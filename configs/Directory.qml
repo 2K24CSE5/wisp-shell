@@ -7,7 +7,7 @@ Singleton {
   id: root
 
   readonly property string homeDir: Quickshell.env("HOME")
-  readonly property string cacheBase: Quickshell.env("XDG_CACHE_HOME")
+  readonly property string cacheBase: Quickshell.env("XDG_CACHE_HOME") || (homeDir + "/.cache")
   readonly property string cacheDir: cacheBase + "/wisp-shell"
 
   property bool ready: false
