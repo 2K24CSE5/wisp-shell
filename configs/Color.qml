@@ -7,7 +7,7 @@ import qs.configs
 Singleton {
   id: root
 
-  readonly property var paletteKeys: ["background", "surface", "overlay", "muted", "subtle", "text", "primary", "secondary", "tertiary", "warning", "info", "error"]
+  readonly property var paletteKeys: ["background", "surface", "overlay", "muted", "subtle", "text", "primary", "warning", "info", "error"]
 
   readonly property var defaultPalette: ({
       dark: {
@@ -18,8 +18,6 @@ Singleton {
         subtle: "#3f4946",
         text: "#dee4e0",
         primary: "#84d6c2",
-        secondary: "#b1ccc4",
-        tertiary: "#aacbe4",
         warning: "#aacbe4",
         info: "#b1ccc4",
         error: "#ffb4ab"
@@ -32,8 +30,6 @@ Singleton {
         subtle: "#bfc9c4",
         text: "#171d1b",
         primary: "#066b5b",
-        secondary: "#4a635d",
-        tertiary: "#436278",
         warning: "#436278",
         info: "#4a635d",
         error: "#ba1a1a"
@@ -57,8 +53,6 @@ Singleton {
   property color subtle: activeScheme.subtle
   property color text: activeScheme.text
   property color primary: activeScheme.primary
-  property color secondary: activeScheme.secondary
-  property color tertiary: activeScheme.tertiary
   property color warning: activeScheme.warning
   property color info: activeScheme.info
   property color error: activeScheme.error
@@ -106,20 +100,6 @@ Singleton {
     }
   }
   Behavior on primary {
-    ColorAnimation {
-      duration: Motion.durationMedium
-      easing.type: Easing.Bezier
-      easing.bezierCurve: Motion.expressiveEffects
-    }
-  }
-  Behavior on secondary {
-    ColorAnimation {
-      duration: Motion.durationMedium
-      easing.type: Easing.Bezier
-      easing.bezierCurve: Motion.expressiveEffects
-    }
-  }
-  Behavior on tertiary {
     ColorAnimation {
       duration: Motion.durationMedium
       easing.type: Easing.Bezier
