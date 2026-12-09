@@ -15,17 +15,19 @@ Singleton {
       paletteSource: "matugen",
       baseRadius: 12,
       wallpaperFramePercent: 1.5,
-      overviewWallpaperFramePercent: 6.0
+      overviewWallpaperFramePercent: 6.0,
+      layoutGap: 12
     })
 
   property string wallpaper: defaultSettings.wallpaper
   property string iconFont: defaultSettings.iconFont
   property string textFont: defaultSettings.textFont
   property bool isDark: defaultSettings.isDark
+  property string paletteSource: defaultSettings.paletteSource
   property int baseRadius: defaultSettings.baseRadius
   property real wallpaperFramePercent: defaultSettings.wallpaperFramePercent
   property real overviewWallpaperFramePercent: defaultSettings.overviewWallpaperFramePercent
-  property string paletteSource: defaultSettings.paletteSource
+  property int layoutGap: defaultSettings.layoutGap
 
   readonly property string settingsFileUrl: Directory.ready ? Directory.toFileUrl(Directory.settingsFile) : ""
 
@@ -43,7 +45,7 @@ Singleton {
     if (!nextSettings || typeof nextSettings !== "object")
       return;
 
-    const keys = ["wallpaper", "iconFont", "textFont", "isDark", "baseRadius", "wallpaperFramePercent", "overviewWallpaperFramePercent", "paletteSource"];
+    const keys = ["wallpaper", "iconFont", "textFont", "isDark", "paletteSource", "baseRadius", "wallpaperFramePercent", "overviewWallpaperFramePercent", "layoutGap"];
     for (let i = 0; i < keys.length; i++) {
       const key = keys[i];
       if (key in nextSettings && root[key] !== nextSettings[key]) {
@@ -58,10 +60,11 @@ Singleton {
       iconFont: iconFont,
       textFont: textFont,
       isDark: isDark,
+      paletteSource: paletteSource,
       baseRadius: baseRadius,
       wallpaperFramePercent: wallpaperFramePercent,
       overviewWallpaperFramePercent: overviewWallpaperFramePercent,
-      paletteSource: paletteSource
+      layoutGap: layoutGap
     };
     const merged = Object.assign({}, current, (nextSettings && typeof nextSettings === "object") ? nextSettings : {});
     applySettings(merged);
