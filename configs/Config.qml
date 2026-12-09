@@ -82,26 +82,19 @@ Singleton {
     if (!hasValidFileViewPath(settingsFile))
       return;
     settingsFile.reload();
-    loadSettingsFromJson();
   }
 
   Component.onCompleted: {
-    if (Directory.ready) {
-      if (hasValidFileViewPath(settingsFile)) {
-        settingsFile.reload();
-      }
-      loadSettingsFromJson();
+    if (hasValidFileViewPath(settingsFile)) {
+      settingsFile.reload();
     }
   }
 
   Connections {
     target: Directory
     function onReadyChanged() {
-      if (Directory.ready) {
-        if (root.hasValidFileViewPath(settingsFile)) {
-          settingsFile.reload();
-        }
-        root.loadSettingsFromJson();
+      if (Directory.ready && root.hasValidFileViewPath(settingsFile)) {
+        settingsFile.reload();
       }
     }
   }
