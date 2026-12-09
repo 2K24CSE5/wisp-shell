@@ -1,20 +1,181 @@
 pragma Singleton
 import Quickshell
+import Quickshell.Io
 import QtQuick
+import qs.configs
 
 Singleton {
   id: root
 
-  readonly property color background: "#0e1513"
-  readonly property color surface: "#171d1b"
-  readonly property color overlay: "#252b29"
-  readonly property color muted: "#89938f"
-  readonly property color subtle: "#3f4945"
-  readonly property color text: "#dee4e0"
-  readonly property color primary: "#85d6c0"
-  readonly property color secondary: "#b1ccc3"
-  readonly property color tertiary: "#aacbe3"
-  readonly property color warning: "#aacbe3"
-  readonly property color info: "#b1ccc3"
-  readonly property color error: "#ffb4ab"
+  readonly property var paletteKeys: ["background", "surface", "overlay", "muted", "subtle", "text", "primary", "secondary", "tertiary", "warning", "info", "error"]
+
+  readonly property var defaultPalette: ({
+      dark: {
+        background: "#0e1513",
+        surface: "#1b211f",
+        overlay: "#252b29",
+        muted: "#89938f",
+        subtle: "#3f4946",
+        text: "#dee4e0",
+        primary: "#84d6c2",
+        secondary: "#b1ccc4",
+        tertiary: "#aacbe4",
+        warning: "#aacbe4",
+        info: "#b1ccc4",
+        error: "#ffb4ab"
+      },
+      light: {
+        background: "#f5fbf7",
+        surface: "#e9efec",
+        overlay: "#e3eae6",
+        muted: "#6f7976",
+        subtle: "#bfc9c4",
+        text: "#171d1b",
+        primary: "#066b5b",
+        secondary: "#4a635d",
+        tertiary: "#436278",
+        warning: "#436278",
+        info: "#4a635d",
+        error: "#ba1a1a"
+      }
+    })
+
+  property var colorsData: defaultPalette
+  property string queuedScheme: ""
+
+  readonly property var activeScheme: {
+    const scheme = Config.isDark ? colorsData.dark : colorsData.light;
+    const fallback = Config.isDark ? defaultPalette.dark : defaultPalette.light;
+    return scheme || fallback;
+  }
+
+  readonly property color background: activeScheme.background
+  readonly property color surface: activeScheme.surface
+  readonly property color overlay: activeScheme.overlay
+  readonly property color muted: activeScheme.muted
+  readonly property color subtle: activeScheme.subtle
+  readonly property color text: activeScheme.text
+  readonly property color primary: activeScheme.primary
+  readonly property color secondary: activeScheme.secondary
+  readonly property color tertiary: activeScheme.tertiary
+  readonly property color warning: activeScheme.warning
+  readonly property color info: activeScheme.info
+  readonly property color error: activeScheme.error
+
+  readonly property string colorsFileUrl: (Directory.ready && Directory.colorsFile) ? Directory.toFileUrl(Directory.colorsFile) : ""
+
+  function hasValidFileViewPath(view) {
+    return Boolean(Directory.ready && view && view.path && view.path.toString().length > 0);
+  }
+
+  function runColorSchemeCommand(scheme) {
+    colorSchemeProc.command = ["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", scheme];
+    colorSchemeProc.running = true;
+  }
+
+  function syncSystemColorScheme() {
+    const scheme = Config.isDark ? "prefer-dark" : "prefer-light";
+    if (colorSchemeProc.running) {
+      queuedScheme = scheme;
+      return;
+    }
+    queuedScheme = "";
+    runColorSchemeCommand(scheme);
+  }
+
+  function normalizeScheme(rawScheme, fallbackScheme) {
+    const src = (rawScheme && typeof rawScheme === "object") ? rawScheme : {};
+    const out = {};
+    for (let i = 0; i < paletteKeys.length; i++) {
+      const key = paletteKeys[i];
+      out[key] = typeof src[key] === "string" ? src[key] : fallbackScheme[key];
+    }
+    return out;
+  }
+
+  function normalizeColors(rawObj) {
+    const src = (rawObj && typeof rawObj === "object") ? rawObj : {};
+    return {
+      dark: normalizeScheme(src.dark, defaultPalette.dark),
+      light: normalizeScheme(src.light, defaultPalette.light)
+    };
+  }
+
+  function loadColorsFromJson() {
+    if (!hasValidFileViewPath(colorsFile))
+      return;
+    const raw = colorsFile.text().trim();
+    if (!raw) {
+      colorsData = defaultPalette;
+      return;
+    }
+
+    try {
+      colorsData = normalizeColors(JSON.parse(raw));
+    } catch (e) {
+      console.warn("Color: invalid colors.json, using defaults:", e);
+      colorsData = defaultPalette;
+    }
+  }
+
+  function handleWatchedFileChange() {
+    if (!hasValidFileViewPath(colorsFile))
+      return;
+    colorsFile.reload();
+  }
+
+  Component.onCompleted: {
+    if (hasValidFileViewPath(colorsFile)) {
+      colorsFile.reload();
+      syncSystemColorScheme();
+    }
+  }
+
+  Connections {
+    target: Directory
+    function onReadyChanged() {
+      if (Directory.ready && root.hasValidFileViewPath(colorsFile)) {
+        colorsFile.reload();
+        root.syncSystemColorScheme();
+      }
+    }
+  }
+
+  Connections {
+    target: Config
+    function onIsDarkChanged() {
+      root.syncSystemColorScheme();
+    }
+  }
+
+  Process {
+    id: colorSchemeProc
+    running: false
+
+    stderr: SplitParser {
+      splitMarker: ""
+      onRead: data => {
+        const msg = data.trim();
+        if (msg.length > 0)
+          console.warn("Color gsettings stderr:", msg);
+      }
+    }
+
+    onRunningChanged: {
+      if (!running && root.queuedScheme !== "") {
+        const next = root.queuedScheme;
+        root.queuedScheme = "";
+        root.runColorSchemeCommand(next);
+      }
+    }
+  }
+
+  FileView {
+    id: colorsFile
+    printErrors: false
+    path: root.colorsFileUrl
+    watchChanges: true
+    onLoaded: root.loadColorsFromJson()
+    onFileChanged: root.handleWatchedFileChange()
+  }
 }
