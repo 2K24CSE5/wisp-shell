@@ -10,6 +10,8 @@ Singleton {
   readonly property string cacheBase: Quickshell.env("XDG_CACHE_HOME") || (homeDir + "/.cache")
   readonly property string cacheDir: cacheBase + "/wisp-shell"
 
+  readonly property string settingsFile: cacheDir + "/settings.json"
+
   property bool ready: false
 
   function expand(path) {
