@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
+import qs.components
 import qs.configs
 import qs.services
 
@@ -29,8 +30,6 @@ Scope {
 
       color: Color.background
 
-      readonly property int bleedMargin: Math.max(24, Math.ceil(Math.max(width, height) * 0.04))
-
       Component.onCompleted: {
         Motion.applyCurve(fadeInAnim, Motion.expressiveEffects);
         Motion.applyCurve(scaleSettleAnim, Motion.expressiveEffects);
@@ -52,14 +51,16 @@ Scope {
         }
       }
 
-      Item {
-        anchors.fill: parent
-        clip: true
+      Frame {
+        id: wallpaperFrame
+        outerMargin: UserInterface.frameMarginFor(wallpaperWindow.width, wallpaperWindow.height)
+        cornerRadius: UserInterface.surfaceRadius
+        frameColor: Color.background
 
         Image {
           id: currentImage
           anchors.fill: parent
-          anchors.margins: -wallpaperWindow.bleedMargin
+          anchors.margins: -UserInterface.wallpaperBleedFor(wallpaperWindow.width, wallpaperWindow.height, Motion.wallpaperEnterScale)
           fillMode: Image.PreserveAspectCrop
           transformOrigin: Item.Center
           asynchronous: true
@@ -72,7 +73,7 @@ Scope {
         Image {
           id: nextImage
           anchors.fill: parent
-          anchors.margins: -wallpaperWindow.bleedMargin
+          anchors.margins: -UserInterface.wallpaperBleedFor(wallpaperWindow.width, wallpaperWindow.height, Motion.wallpaperEnterScale)
           fillMode: Image.PreserveAspectCrop
           transformOrigin: Item.Center
           asynchronous: true
