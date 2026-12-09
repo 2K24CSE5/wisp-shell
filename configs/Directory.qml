@@ -11,6 +11,7 @@ Singleton {
   readonly property string cacheDir: cacheBase + "/wisp-shell"
 
   readonly property string settingsFile: cacheDir + "/settings.json"
+  readonly property string colorsFile: cacheDir + "/colors.json"
 
   property bool ready: false
 
