@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import qs.configs
+import qs.services
 
 Singleton {
   id: root
@@ -87,6 +88,7 @@ Singleton {
       cleanupProcess.command = ["find", Directory.cacheDir, "-maxdepth", "1", "-type", "f", "-name", "wallpaper-*", "!", "-path", destPath, "-delete"];
       cleanupProcess.running = true;
     }
+    MatugenService.generateColors(destPath);
   }
 
   function processQueuedWallpaper() {
