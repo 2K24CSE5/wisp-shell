@@ -53,7 +53,7 @@ Scope {
 
       Frame {
         id: wallpaperFrame
-        outerMargin: UserInterface.frameMarginFor(wallpaperWindow.width, wallpaperWindow.height)
+        outerMargin: UserInterface.wallpaperFrameMarginFor(wallpaperWindow.width, wallpaperWindow.height, NiriService.overviewOpen)
         cornerRadius: UserInterface.surfaceRadius
         frameColor: Color.background
 
