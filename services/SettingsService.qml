@@ -8,6 +8,12 @@ import qs.services
 Singleton {
   id: root
 
+  readonly property var validPaletteSources: ["builtin", "matugen", "custom"]
+
+  function isValidPaletteSource(source) {
+    return typeof source === "string" && validPaletteSources.indexOf(source.trim().toLowerCase()) !== -1;
+  }
+
   function setWallpaper(path) {
     if (typeof path !== "string")
       return;
@@ -22,6 +28,14 @@ Singleton {
 
   function toggleDarkMode() {
     setDarkMode(!Config.isDark);
+  }
+
+  function setPaletteSource(source) {
+    if (!isValidPaletteSource(source))
+      return;
+    Config.saveSettings({
+      paletteSource: source.trim().toLowerCase()
+    });
   }
 
   function setIconFont(fontName) {
@@ -64,6 +78,15 @@ Singleton {
     });
   }
 
+  function setLayoutGap(gap) {
+    const parsed = Math.round(Number(gap));
+    if (!Number.isFinite(parsed) || parsed < 0)
+      return;
+    Config.saveSettings({
+      layoutGap: parsed
+    });
+  }
+
   function resetSettings() {
     Config.saveSettings(Config.defaultSettings);
   }
@@ -83,6 +106,10 @@ Singleton {
       root.toggleDarkMode();
     }
 
+    function setPaletteSource(source: string): void {
+      root.setPaletteSource(source);
+    }
+
     function setIconFont(fontName: string): void {
       root.setIconFont(fontName);
     }
@@ -97,6 +124,10 @@ Singleton {
 
     function setWallpaperFramePercent(percent: real): void {
       root.setWallpaperFramePercent(percent);
+    }
+
+    function setLayoutGap(gap: int): void {
+      root.setLayoutGap(gap);
     }
 
     function reset(): void {
