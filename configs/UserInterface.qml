@@ -18,9 +18,20 @@ Singleton {
     return Math.round(dimension * (percent / 100.0));
   }
 
+  function minScreenEdge(width, height) {
+    return (width > 0 && height > 0) ? Math.min(width, height) : Math.max(width, height, 0);
+  }
+
   function frameMarginFor(width, height) {
-    const minEdge = (width > 0 && height > 0) ? Math.min(width, height) : Math.max(width, height, 0);
-    return percentValue(minEdge, Config.wallpaperFramePercent);
+    return percentValue(minScreenEdge(width, height), Config.wallpaperFramePercent);
+  }
+
+  function overviewFrameMarginFor(width, height) {
+    return percentValue(minScreenEdge(width, height), Config.overviewWallpaperFramePercent);
+  }
+
+  function wallpaperFrameMarginFor(width, height, overviewOpen) {
+    return overviewOpen ? overviewFrameMarginFor(width, height) : frameMarginFor(width, height);
   }
 
   function wallpaperBleedFor(width, height, enterScale) {
