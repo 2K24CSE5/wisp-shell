@@ -188,6 +188,7 @@ Singleton {
     const raw = colorsFile.text().trim();
     if (!raw) {
       if (!hasInitializedColors) {
+        hasInitializedColors = true;
         saveColors(defaultPalette);
       } else {
         colorsData = defaultPalette;
@@ -215,11 +216,8 @@ Singleton {
   function initWhenReady() {
     if (!hasValidFileViewPath(colorsFile))
       return;
-    colorsFile.reload();
-    if (!hasInitializedColors && !colorsFile.text().trim()) {
-      saveColors(defaultPalette);
-    }
     syncSystemColorScheme();
+    colorsFile.reload();
   }
 
   Component.onCompleted: {
