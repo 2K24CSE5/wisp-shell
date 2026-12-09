@@ -13,7 +13,8 @@ Singleton {
       textFont: "Exo 2",
       isDark: true,
       baseRadius: 12,
-      wallpaperFramePercent: 1.5
+      wallpaperFramePercent: 1.5,
+      overviewWallpaperFramePercent: 6.0
     })
 
   property string wallpaper: defaultSettings.wallpaper
@@ -22,6 +23,7 @@ Singleton {
   property bool isDark: defaultSettings.isDark
   property int baseRadius: defaultSettings.baseRadius
   property real wallpaperFramePercent: defaultSettings.wallpaperFramePercent
+  property real overviewWallpaperFramePercent: defaultSettings.overviewWallpaperFramePercent
 
   readonly property string settingsFileUrl: Directory.ready ? Directory.toFileUrl(Directory.settingsFile) : ""
 
@@ -39,7 +41,7 @@ Singleton {
     if (!nextSettings || typeof nextSettings !== "object")
       return;
 
-    const keys = ["wallpaper", "iconFont", "textFont", "isDark", "baseRadius", "wallpaperFramePercent"];
+    const keys = ["wallpaper", "iconFont", "textFont", "isDark", "baseRadius", "wallpaperFramePercent", "overviewWallpaperFramePercent"];
     for (let i = 0; i < keys.length; i++) {
       const key = keys[i];
       if (key in nextSettings && root[key] !== nextSettings[key]) {
@@ -55,7 +57,8 @@ Singleton {
       textFont: textFont,
       isDark: isDark,
       baseRadius: baseRadius,
-      wallpaperFramePercent: wallpaperFramePercent
+      wallpaperFramePercent: wallpaperFramePercent,
+      overviewWallpaperFramePercent: overviewWallpaperFramePercent
     };
     const merged = Object.assign({}, current, (nextSettings && typeof nextSettings === "object") ? nextSettings : {});
     applySettings(merged);
