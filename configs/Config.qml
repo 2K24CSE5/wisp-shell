@@ -12,6 +12,7 @@ Singleton {
       iconFont: "Material Symbols Rounded",
       textFont: "Exo 2",
       isDark: true,
+      paletteSource: "matugen",
       baseRadius: 12,
       wallpaperFramePercent: 1.5,
       overviewWallpaperFramePercent: 6.0
@@ -24,6 +25,7 @@ Singleton {
   property int baseRadius: defaultSettings.baseRadius
   property real wallpaperFramePercent: defaultSettings.wallpaperFramePercent
   property real overviewWallpaperFramePercent: defaultSettings.overviewWallpaperFramePercent
+  property string paletteSource: defaultSettings.paletteSource
 
   readonly property string settingsFileUrl: Directory.ready ? Directory.toFileUrl(Directory.settingsFile) : ""
 
@@ -41,7 +43,7 @@ Singleton {
     if (!nextSettings || typeof nextSettings !== "object")
       return;
 
-    const keys = ["wallpaper", "iconFont", "textFont", "isDark", "baseRadius", "wallpaperFramePercent", "overviewWallpaperFramePercent"];
+    const keys = ["wallpaper", "iconFont", "textFont", "isDark", "baseRadius", "wallpaperFramePercent", "overviewWallpaperFramePercent", "paletteSource"];
     for (let i = 0; i < keys.length; i++) {
       const key = keys[i];
       if (key in nextSettings && root[key] !== nextSettings[key]) {
@@ -58,7 +60,8 @@ Singleton {
       isDark: isDark,
       baseRadius: baseRadius,
       wallpaperFramePercent: wallpaperFramePercent,
-      overviewWallpaperFramePercent: overviewWallpaperFramePercent
+      overviewWallpaperFramePercent: overviewWallpaperFramePercent,
+      paletteSource: paletteSource
     };
     const merged = Object.assign({}, current, (nextSettings && typeof nextSettings === "object") ? nextSettings : {});
     applySettings(merged);
