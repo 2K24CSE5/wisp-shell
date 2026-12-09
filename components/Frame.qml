@@ -1,17 +1,20 @@
+pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Effects
 import qs.configs
 
 Item {
   id: root
 
-  default property alias content: contentContainer.data
+  default property alias content: contentHost.data
 
   property int outerMargin: 0
   property int cornerRadius: UserInterface.baseRadius
   property color frameColor: Color.background
   property bool clipContent: true
 
-  readonly property alias contentItem: contentContainer
+  readonly property bool useRoundedMask: clipContent && cornerRadius > 0
+  readonly property alias contentItem: contentHost
 
   anchors.fill: parent
 
@@ -24,9 +27,35 @@ Item {
     clip: root.clipContent
 
     Item {
-      id: contentContainer
+      id: contentHost
       anchors.fill: parent
       transformOrigin: Item.Center
+      opacity: root.useRoundedMask ? 0.0 : 1.0
+    }
+
+    Item {
+      id: roundedMaskSource
+      anchors.fill: parent
+      visible: false
+      layer.enabled: root.useRoundedMask
+      layer.smooth: true
+
+      Rectangle {
+        anchors.fill: parent
+        radius: root.cornerRadius
+        color: "white"
+      }
+    }
+
+    MultiEffect {
+      id: cornerMaskEffect
+      anchors.fill: parent
+      visible: root.useRoundedMask
+      source: contentHost
+      maskEnabled: true
+      maskSource: roundedMaskSource
+      maskThresholdMin: 0.5
+      maskSpreadAtMin: 1.0
     }
   }
 }
