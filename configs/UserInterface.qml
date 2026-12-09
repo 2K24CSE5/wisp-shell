@@ -1,4 +1,3 @@
-pragma ComponentBehavior: Bound
 pragma Singleton
 import Quickshell
 import QtQuick
@@ -21,7 +20,7 @@ Singleton {
 
   function frameMarginFor(width, height) {
     const minEdge = (width > 0 && height > 0) ? Math.min(width, height) : Math.max(width, height, 0);
-    return percentValue(minEdge, 1.5);
+    return percentValue(minEdge, Config.wallpaperFramePercent);
   }
 
   function wallpaperBleedFor(width, height, enterScale) {
