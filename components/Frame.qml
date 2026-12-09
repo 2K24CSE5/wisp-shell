@@ -17,6 +17,25 @@ Item {
 
   anchors.fill: parent
 
+  Component.onCompleted: {
+    Motion.applyCurve(marginAnim, Motion.expressiveEffects);
+    Motion.applyCurve(radiusAnim, Motion.expressiveEffects);
+  }
+
+  Behavior on outerMargin {
+    NumberAnimation {
+      id: marginAnim
+      duration: Motion.durationMedium
+    }
+  }
+
+  Behavior on cornerRadius {
+    NumberAnimation {
+      id: radiusAnim
+      duration: Motion.durationMedium
+    }
+  }
+
   Rectangle {
     id: frameBox
     anchors.fill: parent
