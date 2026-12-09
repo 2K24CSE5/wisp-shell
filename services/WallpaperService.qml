@@ -8,7 +8,72 @@ Singleton {
   id: root
 
   readonly property string currentWallpaper: Directory.toFileUrl(Config.wallpaper)
+
   property string queuedPath: ""
+  property string displayedSource: ""
+  property string stagedSource: ""
+  property bool transitionActive: false
+  property real incomingScale: 1.0
+  property real incomingOpacity: 0.0
+
+  function syncSource(url) {
+    if (!url) {
+      resetTransition();
+      displayedSource = "";
+      return;
+    }
+
+    if (displayedSource === "") {
+      displayedSource = url;
+      stagedSource = "";
+      transitionActive = false;
+      incomingOpacity = 0.0;
+      incomingScale = 1.0;
+      return;
+    }
+
+    if (displayedSource === url && !transitionActive) {
+      stagedSource = "";
+      return;
+    }
+
+    stagedSource = url;
+    transitionActive = false;
+    incomingOpacity = 0.0;
+    incomingScale = Motion.wallpaperEnterScale;
+  }
+
+  function notifyStagedReady(url) {
+    if (!url || url !== stagedSource || transitionActive)
+      return;
+    incomingOpacity = 0.0;
+    incomingScale = Motion.wallpaperEnterScale;
+    transitionActive = true;
+  }
+
+  function completeTransition() {
+    if (stagedSource.length > 0) {
+      displayedSource = stagedSource;
+    }
+    stagedSource = "";
+    transitionActive = false;
+    incomingOpacity = 0.0;
+    incomingScale = 1.0;
+  }
+
+  function resetTransition() {
+    stagedSource = "";
+    transitionActive = false;
+    incomingOpacity = 0.0;
+    incomingScale = 1.0;
+  }
+
+  onCurrentWallpaperChanged: syncSource(currentWallpaper)
+
+  Component.onCompleted: {
+    if (currentWallpaper)
+      syncSource(currentWallpaper);
+  }
 
   function persistWallpaper(destPath) {
     if (!destPath)

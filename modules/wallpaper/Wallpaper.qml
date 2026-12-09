@@ -29,80 +29,27 @@ Scope {
 
       color: Color.background
 
-      readonly property string targetSource: WallpaperService.currentWallpaper
       readonly property int bleedMargin: Math.max(24, Math.ceil(Math.max(width, height) * 0.04))
-      property string stagedSource: ""
-
-      function applyInitial(url) {
-        crossfadeAnim.stop();
-        stagedSource = "";
-        nextImage.source = "";
-        nextImage.opacity = 0.0;
-        nextImage.scale = 1.0;
-        currentImage.source = url;
-        currentImage.opacity = 1.0;
-        currentImage.scale = 1.0;
-      }
-
-      function startCrossfade() {
-        if (!stagedSource || nextImage.source.toString() !== stagedSource)
-          return;
-        crossfadeAnim.stop();
-        nextImage.opacity = 0.0;
-        nextImage.scale = Motion.wallpaperEnterScale;
-        currentImage.opacity = 1.0;
-        currentImage.scale = 1.0;
-        crossfadeAnim.start();
-      }
-
-      function finishCrossfade() {
-        if (nextImage.status === Image.Ready && nextImage.source.toString().length > 0) {
-          currentImage.source = nextImage.source;
-          currentImage.opacity = 1.0;
-          currentImage.scale = 1.0;
-        }
-        stagedSource = "";
-        nextImage.opacity = 0.0;
-        nextImage.scale = 1.0;
-        nextImage.source = "";
-      }
-
-      function handleSourceChange(url) {
-        if (!url) {
-          crossfadeAnim.stop();
-          stagedSource = "";
-          nextImage.source = "";
-          nextImage.opacity = 0.0;
-          nextImage.scale = 1.0;
-          currentImage.source = "";
-          currentImage.opacity = 0.0;
-          currentImage.scale = 1.0;
-          return;
-        }
-
-        if (currentImage.source.toString() === "") {
-          applyInitial(url);
-          return;
-        }
-
-        if (currentImage.source.toString() === url && !crossfadeAnim.running)
-          return;
-
-        stagedSource = url;
-        nextImage.source = url;
-
-        if (nextImage.status === Image.Ready) {
-          startCrossfade();
-        }
-      }
-
-      onTargetSourceChanged: handleSourceChange(targetSource)
 
       Component.onCompleted: {
         Motion.applyCurve(fadeInAnim, Motion.expressiveEffects);
         Motion.applyCurve(scaleSettleAnim, Motion.expressiveEffects);
-        if (targetSource)
-          applyInitial(targetSource);
+      }
+
+      Connections {
+        target: WallpaperService
+
+        function onTransitionActiveChanged() {
+          if (WallpaperService.transitionActive) {
+            nextImage.opacity = WallpaperService.incomingOpacity;
+            nextImage.scale = WallpaperService.incomingScale;
+            crossfadeAnim.restart();
+          } else {
+            crossfadeAnim.stop();
+            nextImage.opacity = 0.0;
+            nextImage.scale = 1.0;
+          }
+        }
       }
 
       Item {
@@ -118,6 +65,8 @@ Scope {
           asynchronous: true
           cache: true
           smooth: true
+          source: WallpaperService.displayedSource
+          opacity: WallpaperService.displayedSource.length > 0 ? 1.0 : 0.0
         }
 
         Image {
@@ -131,10 +80,11 @@ Scope {
           smooth: true
           opacity: 0.0
           scale: 1.0
+          source: WallpaperService.stagedSource
 
           onStatusChanged: {
-            if (status === Image.Ready && source.toString() === wallpaperWindow.stagedSource) {
-              wallpaperWindow.startCrossfade();
+            if (status === Image.Ready && source.toString() === WallpaperService.stagedSource) {
+              WallpaperService.notifyStagedReady(source.toString());
             }
           }
         }
@@ -161,7 +111,7 @@ Scope {
           duration: Motion.durationWallpaper
         }
 
-        onFinished: wallpaperWindow.finishCrossfade()
+        onFinished: WallpaperService.completeTransition()
       }
     }
   }
