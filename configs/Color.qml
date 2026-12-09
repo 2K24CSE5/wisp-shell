@@ -50,18 +50,103 @@ Singleton {
     return scheme || fallback;
   }
 
-  readonly property color background: activeScheme.background
-  readonly property color surface: activeScheme.surface
-  readonly property color overlay: activeScheme.overlay
-  readonly property color muted: activeScheme.muted
-  readonly property color subtle: activeScheme.subtle
-  readonly property color text: activeScheme.text
-  readonly property color primary: activeScheme.primary
-  readonly property color secondary: activeScheme.secondary
-  readonly property color tertiary: activeScheme.tertiary
-  readonly property color warning: activeScheme.warning
-  readonly property color info: activeScheme.info
-  readonly property color error: activeScheme.error
+  property color background: activeScheme.background
+  property color surface: activeScheme.surface
+  property color overlay: activeScheme.overlay
+  property color muted: activeScheme.muted
+  property color subtle: activeScheme.subtle
+  property color text: activeScheme.text
+  property color primary: activeScheme.primary
+  property color secondary: activeScheme.secondary
+  property color tertiary: activeScheme.tertiary
+  property color warning: activeScheme.warning
+  property color info: activeScheme.info
+  property color error: activeScheme.error
+
+  Behavior on background {
+    ColorAnimation {
+      duration: Motion.durationMedium
+      easing.type: Easing.Bezier
+      easing.bezierCurve: Motion.expressiveEffects
+    }
+  }
+  Behavior on surface {
+    ColorAnimation {
+      duration: Motion.durationMedium
+      easing.type: Easing.Bezier
+      easing.bezierCurve: Motion.expressiveEffects
+    }
+  }
+  Behavior on overlay {
+    ColorAnimation {
+      duration: Motion.durationMedium
+      easing.type: Easing.Bezier
+      easing.bezierCurve: Motion.expressiveEffects
+    }
+  }
+  Behavior on muted {
+    ColorAnimation {
+      duration: Motion.durationMedium
+      easing.type: Easing.Bezier
+      easing.bezierCurve: Motion.expressiveEffects
+    }
+  }
+  Behavior on subtle {
+    ColorAnimation {
+      duration: Motion.durationMedium
+      easing.type: Easing.Bezier
+      easing.bezierCurve: Motion.expressiveEffects
+    }
+  }
+  Behavior on text {
+    ColorAnimation {
+      duration: Motion.durationMedium
+      easing.type: Easing.Bezier
+      easing.bezierCurve: Motion.expressiveEffects
+    }
+  }
+  Behavior on primary {
+    ColorAnimation {
+      duration: Motion.durationMedium
+      easing.type: Easing.Bezier
+      easing.bezierCurve: Motion.expressiveEffects
+    }
+  }
+  Behavior on secondary {
+    ColorAnimation {
+      duration: Motion.durationMedium
+      easing.type: Easing.Bezier
+      easing.bezierCurve: Motion.expressiveEffects
+    }
+  }
+  Behavior on tertiary {
+    ColorAnimation {
+      duration: Motion.durationMedium
+      easing.type: Easing.Bezier
+      easing.bezierCurve: Motion.expressiveEffects
+    }
+  }
+  Behavior on warning {
+    ColorAnimation {
+      duration: Motion.durationMedium
+      easing.type: Easing.Bezier
+      easing.bezierCurve: Motion.expressiveEffects
+    }
+  }
+  Behavior on info {
+    ColorAnimation {
+      duration: Motion.durationMedium
+      easing.type: Easing.Bezier
+      easing.bezierCurve: Motion.expressiveEffects
+    }
+  }
+  Behavior on error {
+    ColorAnimation {
+      duration: Motion.durationMedium
+      easing.type: Easing.Bezier
+      easing.bezierCurve: Motion.expressiveEffects
+    }
+  }
 
   readonly property string colorsFileUrl: (Directory.ready && Directory.colorsFile) ? Directory.toFileUrl(Directory.colorsFile) : ""
 
