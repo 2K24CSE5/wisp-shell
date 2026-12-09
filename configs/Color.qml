@@ -42,6 +42,7 @@ Singleton {
 
   property var colorsData: defaultPalette
   property string queuedScheme: ""
+  property bool hasInitializedColors: false
 
   readonly property var activeScheme: {
     const scheme = Config.isDark ? colorsData.dark : colorsData.light;
@@ -66,6 +67,12 @@ Singleton {
 
   function hasValidFileViewPath(view) {
     return Boolean(Directory.ready && view && view.path && view.path.toString().length > 0);
+  }
+
+  function writeColorsContent(content) {
+    if (!hasValidFileViewPath(colorsFile))
+      return;
+    colorsFile.setText(content);
   }
 
   function runColorSchemeCommand(scheme) {
@@ -101,15 +108,29 @@ Singleton {
     };
   }
 
+  function saveColors(nextColors) {
+    const normalized = normalizeColors(nextColors || colorsData);
+    colorsData = normalized;
+    hasInitializedColors = true;
+    if (hasValidFileViewPath(colorsFile)) {
+      writeColorsContent(JSON.stringify(normalized, null, 2) + "\n");
+    }
+  }
+
   function loadColorsFromJson() {
     if (!hasValidFileViewPath(colorsFile))
       return;
     const raw = colorsFile.text().trim();
     if (!raw) {
-      colorsData = defaultPalette;
+      if (!hasInitializedColors) {
+        saveColors(defaultPalette);
+      } else {
+        colorsData = defaultPalette;
+      }
       return;
     }
 
+    hasInitializedColors = true;
     try {
       colorsData = normalizeColors(JSON.parse(raw));
     } catch (e) {
@@ -118,25 +139,33 @@ Singleton {
     }
   }
 
-  function handleWatchedFileChange() {
+  function reloadColors() {
+    if (!Directory.ready)
+      return;
     if (!hasValidFileViewPath(colorsFile))
       return;
     colorsFile.reload();
   }
 
-  Component.onCompleted: {
-    if (hasValidFileViewPath(colorsFile)) {
-      colorsFile.reload();
-      syncSystemColorScheme();
+  function initWhenReady() {
+    if (!hasValidFileViewPath(colorsFile))
+      return;
+    colorsFile.reload();
+    if (!hasInitializedColors && !colorsFile.text().trim()) {
+      saveColors(defaultPalette);
     }
+    syncSystemColorScheme();
+  }
+
+  Component.onCompleted: {
+    initWhenReady();
   }
 
   Connections {
     target: Directory
     function onReadyChanged() {
-      if (Directory.ready && root.hasValidFileViewPath(colorsFile)) {
-        colorsFile.reload();
-        root.syncSystemColorScheme();
+      if (Directory.ready) {
+        root.initWhenReady();
       }
     }
   }
@@ -172,10 +201,9 @@ Singleton {
 
   FileView {
     id: colorsFile
-    printErrors: false
     path: root.colorsFileUrl
     watchChanges: true
     onLoaded: root.loadColorsFromJson()
-    onFileChanged: root.handleWatchedFileChange()
+    onFileChanged: root.reloadColors()
   }
 }
