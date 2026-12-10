@@ -10,7 +10,7 @@ Singleton {
   readonly property var defaultSettings: ({
       wallpaper: "",
       iconFont: "Material Symbols Rounded",
-      textFont: "Exo 2",
+      textFont: "Inter",
       isDark: true,
       paletteSource: "matugen",
       baseRadius: 12,
