@@ -20,6 +20,27 @@ Singleton {
     return (width > 0 && height > 0) ? Math.min(width, height) : Math.max(width, height, 0);
   }
 
+  function isPortrait(width, height, maxRatio) {
+    if (width <= 0 || height <= 0)
+      return false;
+    const ratio = (maxRatio > 0) ? maxRatio : 0.85;
+    return (width / height) < ratio;
+  }
+
+  function scaleFactor(scale, fallback) {
+    return (scale > 0) ? scale : fallback;
+  }
+
+  function resolveSize(width, height, role, scale, specs, fallbackRole, useEdgeForPortrait) {
+    if (width <= 0 || height <= 0)
+      return specs[fallbackRole].min;
+
+    const entry = specs[role] || specs[fallbackRole];
+    const baseDim = (useEdgeForPortrait && isPortrait(width, height)) ? minScreenEdge(width, height) : height;
+    const raw = percentValue(baseDim, entry.pct) * scaleFactor(scale, 1.0);
+    return Math.max(entry.min, Math.round(raw));
+  }
+
   function frameMarginFor(width, height) {
     return percentValue(minScreenEdge(width, height), Config.wallpaperFramePercent);
   }
@@ -48,185 +69,144 @@ Singleton {
     if (width <= 0 || height <= 0)
       return 16;
 
-    const factor = (scale > 0) ? scale : 1.0;
-    return Math.max(16, percentValue(minScreenEdge(width, height), 1.5 * factor));
+    return Math.max(16, percentValue(minScreenEdge(width, height), 1.5 * scaleFactor(scale, 1.0)));
   }
 
   function sectionGap(width, height, scale) {
     if (width <= 0 || height <= 0)
       return 8;
 
-    const factor = (scale > 0) ? scale : 1.0;
-    return Math.max(8, percentValue(minScreenEdge(width, height), 0.65 * factor));
+    return Math.max(8, percentValue(minScreenEdge(width, height), 0.65 * scaleFactor(scale, 1.0)));
   }
 
   function gutterSize(width, height, scale) {
     if (width <= 0 || height <= 0)
       return 2;
 
-    const factor = (scale > 0) ? scale : 1.0;
-    return Math.max(2, percentValue(minScreenEdge(width, height), 0.18 * factor));
+    return Math.max(2, percentValue(minScreenEdge(width, height), 0.18 * scaleFactor(scale, 1.0)));
   }
 
   function innerRadius(baseRadius, scale, minRadius) {
     const floor = (minRadius >= 0) ? minRadius : 0;
     if (baseRadius <= 0)
       return floor;
-    const factor = (scale > 0) ? scale : 0.25;
-    return Math.max(floor, Math.round(baseRadius * factor));
+    return Math.max(floor, Math.round(baseRadius * scaleFactor(scale, 0.25)));
   }
 
   function fontSize(width, height, role, scale) {
-    if (width <= 0 || height <= 0)
-      return 14;
-
-    const factor = (scale > 0) ? scale : 1.0;
-    let percent = 1.95;
-    let minPx = 12;
-
-    switch (role) {
-    case "display":
-      percent = 4.2;
-      minPx = 28;
-      break;
-    case "headline":
-      percent = 3.2;
-      minPx = 20;
-      break;
-    case "title":
-      percent = 2.5;
-      minPx = 15;
-      break;
-    case "body":
-      percent = 1.95;
-      minPx = 12;
-      break;
-    case "subhead":
-      percent = 1.7;
-      minPx = 11;
-      break;
-    case "label":
-      percent = 1.45;
-      minPx = 10;
-      break;
-    case "badge":
-      percent = 1.35;
-      minPx = 10;
-      break;
-    case "caption":
-      percent = 1.25;
-      minPx = 10;
-      break;
-    default:
-      percent = 1.95;
-      minPx = 12;
-      break;
-    }
-
-    return Math.max(minPx, Math.round(percentValue(height, percent) * factor));
+    const specs = {
+      display: {
+        pct: 4.2,
+        min: 28
+      },
+      headline: {
+        pct: 3.2,
+        min: 20
+      },
+      title: {
+        pct: 2.5,
+        min: 15
+      },
+      body: {
+        pct: 1.95,
+        min: 12
+      },
+      subhead: {
+        pct: 1.7,
+        min: 11
+      },
+      label: {
+        pct: 1.45,
+        min: 10
+      },
+      badge: {
+        pct: 1.35,
+        min: 10
+      },
+      caption: {
+        pct: 1.25,
+        min: 10
+      }
+    };
+    return resolveSize(width, height, role, scale, specs, "body", isPortrait(width, height));
   }
 
   function iconSize(width, height, role, scale) {
-    if (width <= 0 || height <= 0)
-      return 18;
-
-    const factor = (scale > 0) ? scale : 1.0;
-    let percent = 1.65;
-    let minPx = 14;
-
-    switch (role) {
-    case "compact":
-      percent = 1.35;
-      minPx = 12;
-      break;
-    case "badge":
-      percent = 1.5;
-      minPx = 12;
-      break;
-    case "inline":
-      percent = 1.65;
-      minPx = 14;
-      break;
-    case "action":
-      percent = 2.05;
-      minPx = 18;
-      break;
-    case "featured":
-      percent = 2.65;
-      minPx = 22;
-      break;
-    case "hero":
-      percent = 3.35;
-      minPx = 24;
-      break;
-    case "display":
-      percent = 4.4;
-      minPx = 32;
-      break;
-    default:
-      percent = 1.65;
-      minPx = 14;
-      break;
-    }
-
-    return Math.max(minPx, percentValue(minScreenEdge(width, height), percent * factor));
+    const specs = {
+      compact: {
+        pct: 1.35,
+        min: 12
+      },
+      badge: {
+        pct: 1.5,
+        min: 12
+      },
+      inline: {
+        pct: 1.65,
+        min: 14
+      },
+      action: {
+        pct: 2.05,
+        min: 18
+      },
+      featured: {
+        pct: 2.65,
+        min: 22
+      },
+      hero: {
+        pct: 3.35,
+        min: 24
+      },
+      display: {
+        pct: 4.4,
+        min: 32
+      }
+    };
+    return resolveSize(width, height, role, scale, specs, "inline", isPortrait(width, height));
   }
 
   function iconWellSize(containerHeight, scale) {
-    const factor = (scale > 0) ? scale : 1.0;
-    const base = Math.round(containerHeight * 0.68 * factor);
+    const base = Math.round(containerHeight * 0.68 * scaleFactor(scale, 1.0));
     return Math.max(32, base);
   }
 
   function glyphSizeFor(wellSize, scale) {
-    const factor = (scale > 0) ? scale : 1.0;
-    const base = Math.round(wellSize * 0.66 * factor);
+    const base = Math.round(wellSize * 0.66 * scaleFactor(scale, 1.0));
     return Math.max(20, base);
   }
 
   function controlSize(width, height, role, scale) {
-    if (width <= 0 || height <= 0)
-      return 48;
-
-    const factor = (scale > 0) ? scale : 1.0;
-    let percent = 7.2;
-    let minPx = 48;
-
-    switch (role) {
-    case "row":
-      percent = 7.8;
-      minPx = 54;
-      break;
-    case "bar":
-      percent = 7.2;
-      minPx = 48;
-      break;
-    case "action":
-      percent = 3.8;
-      minPx = 28;
-      break;
-    case "pill":
-      percent = 3.6;
-      minPx = 26;
-      break;
-    default:
-      percent = 7.2;
-      minPx = 48;
-      break;
-    }
-
-    return Math.max(minPx, Math.round(percentValue(height, percent) * factor));
+    const portrait = isPortrait(width, height);
+    const specs = {
+      row: {
+        pct: portrait ? 8.4 : 7.8,
+        min: portrait ? 62 : 54
+      },
+      bar: {
+        pct: portrait ? 7.6 : 7.2,
+        min: portrait ? 52 : 48
+      },
+      action: {
+        pct: 3.8,
+        min: 28
+      },
+      pill: {
+        pct: 3.6,
+        min: 26
+      }
+    };
+    return resolveSize(width, height, role, scale, specs, "bar", portrait);
   }
 
   function launcherWidth(width, height) {
-    const base = percentValue(width, 36);
+    const percent = isPortrait(width, height) ? 60 : 36;
     const floor = Math.min(width > 0 ? width : 360, 360);
-    return Math.max(floor, base);
+    return Math.max(floor, percentValue(width, percent));
   }
 
   function launcherHeight(width, height) {
-    const base = percentValue(height, 60);
+    const percent = isPortrait(width, height) ? 40 : 60;
     const floor = Math.min(height > 0 ? height : 420, 420);
-    return Math.max(floor, base);
+    return Math.max(floor, percentValue(height, percent));
   }
 }
