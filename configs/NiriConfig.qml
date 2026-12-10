@@ -100,6 +100,7 @@ binds {
   Mod+Page_Up { focus-workspace-up; }
   Mod+Page_Down { focus-workspace-down; }
   Print { screenshot; }
+  Mod+L { spawn-sh "qs -c wisp-shell ipc call launcher toggle"; }
 }
 `
 
