@@ -69,6 +69,15 @@ Singleton {
     });
   }
 
+  function setwindowRadius(radius) {
+    const parsed = Math.round(Number(radius));
+    if (!Number.isFinite(parsed) || parsed < 0)
+      return;
+    Config.saveSettings({
+      windowRadius: parsed
+    });
+  }
+
   function setWallpaperFramePercent(percent) {
     const parsed = Number(percent);
     if (!Number.isFinite(parsed) || parsed < 0)
@@ -120,6 +129,10 @@ Singleton {
 
     function setBaseRadius(radius: int): void {
       root.setBaseRadius(radius);
+    }
+
+    function setwindowRadius(radius: int): void {
+      root.setwindowRadius(radius);
     }
 
     function setWallpaperFramePercent(percent: real): void {
