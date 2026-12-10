@@ -16,7 +16,8 @@ Singleton {
       baseRadius: 12,
       wallpaperFramePercent: 1.5,
       overviewWallpaperFramePercent: 6.0,
-      layoutGap: 12
+      layoutGap: 12,
+      windowRadius: 12
     })
 
   property string wallpaper: defaultSettings.wallpaper
@@ -28,6 +29,7 @@ Singleton {
   property real wallpaperFramePercent: defaultSettings.wallpaperFramePercent
   property real overviewWallpaperFramePercent: defaultSettings.overviewWallpaperFramePercent
   property int layoutGap: defaultSettings.layoutGap
+  property int windowRadius: defaultSettings.windowRadius
 
   readonly property string settingsFileUrl: Directory.ready ? Directory.toFileUrl(Directory.settingsFile) : ""
 
@@ -45,7 +47,7 @@ Singleton {
     if (!nextSettings || typeof nextSettings !== "object")
       return;
 
-    const keys = ["wallpaper", "iconFont", "textFont", "isDark", "paletteSource", "baseRadius", "wallpaperFramePercent", "overviewWallpaperFramePercent", "layoutGap"];
+    const keys = ["wallpaper", "iconFont", "textFont", "isDark", "paletteSource", "baseRadius", "wallpaperFramePercent", "overviewWallpaperFramePercent", "layoutGap", "windowRadius"];
     for (let i = 0; i < keys.length; i++) {
       const key = keys[i];
       if (key in nextSettings && root[key] !== nextSettings[key]) {
@@ -64,7 +66,8 @@ Singleton {
       baseRadius: baseRadius,
       wallpaperFramePercent: wallpaperFramePercent,
       overviewWallpaperFramePercent: overviewWallpaperFramePercent,
-      layoutGap: layoutGap
+      layoutGap: layoutGap,
+      windowRadius: windowRadius
     };
     const merged = Object.assign({}, current, (nextSettings && typeof nextSettings === "object") ? nextSettings : {});
     applySettings(merged);
