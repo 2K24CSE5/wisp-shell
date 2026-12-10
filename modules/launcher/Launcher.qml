@@ -268,12 +268,19 @@ Scope {
               readonly property bool isSelected: index === LauncherService.selectedIndex
               readonly property bool isHovered: itemMouse.containsMouse
               readonly property int rowHeightPx: UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "row")
+              readonly property bool fitsWithoutClipping: appList.contentHeight < appList.height
+              readonly property bool isLastItem: index === appList.count - 1
+              readonly property int defaultCornerRadius: UserInterface.innerRadius(launcherCard.radius)
+              readonly property int bottomCornerRadius: (fitsWithoutClipping && isLastItem) ? UserInterface.baseRadius : defaultCornerRadius
 
               width: appList.width
               height: rowHeightPx
-              radius: UserInterface.innerRadius(launcherCard.radius)
+              topLeftRadius: defaultCornerRadius
+              topRightRadius: defaultCornerRadius
+              bottomLeftRadius: bottomCornerRadius
+              bottomRightRadius: bottomCornerRadius
               color: (isSelected || isHovered) ? Color.overlay : Color.surface
-              scale: itemMouse.pressed ? 0.985 : (isSelected ? 1.008 : 1.0)
+              scale: itemMouse.pressed ? 0.985 : 1.0
 
               Behavior on scale {
                 NumberAnimation {
