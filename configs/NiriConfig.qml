@@ -69,7 +69,7 @@ layer-rule {
 }
 
 window-rule {
-  geometry-corner-radius ${UserInterface.baseRadius}
+  geometry-corner-radius ${Config.windowRadius}
   clip-to-geometry true
   open-maximized true
   open-maximized-to-edges false
