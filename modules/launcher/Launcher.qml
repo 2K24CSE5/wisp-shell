@@ -42,6 +42,7 @@ Scope {
       Motion.applyCurve(placeholderFadeAnim, Motion.expressiveEffects);
       Motion.applyCurve(clearScaleAnim, Motion.expressiveSpatial);
       Motion.applyCurve(rowScaleAnim, Motion.expressiveSpatial);
+      Motion.applyCurve(rowColorAnim, Motion.expressiveEffects);
       Motion.applyCurve(wellColorAnim, Motion.expressiveEffects);
     }
 
@@ -76,7 +77,7 @@ Scope {
     Rectangle {
       anchors.fill: parent
       color: Color.background
-      opacity: LauncherService.isOpen ? 0.5 : 0.0
+      opacity: LauncherService.isOpen ? 0.45 : 0.0
 
       Behavior on opacity {
         NumberAnimation {
@@ -100,7 +101,7 @@ Scope {
       color: Color.background
       transformOrigin: Item.Center
       opacity: LauncherService.isOpen ? 1.0 : 0.0
-      scale: LauncherService.isOpen ? 1.0 : 0.94
+      scale: LauncherService.isOpen ? 1.0 : 0.95
 
       Behavior on opacity {
         NumberAnimation {
@@ -172,7 +173,7 @@ Scope {
                 Text {
                   anchors.fill: parent
                   verticalAlignment: TextInput.AlignVCenter
-                  text: "Search applications..."
+                  text: "Search apps..."
                   font: searchInput.font
                   color: Color.muted
                   opacity: (!LauncherService.hasQuery) ? 1.0 : 0.0
@@ -189,13 +190,12 @@ Scope {
             }
 
             Rectangle {
-              readonly property int actionPx: UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "action")
               visible: LauncherService.hasQuery
-              Layout.preferredWidth: actionPx
-              Layout.preferredHeight: actionPx
+              Layout.preferredWidth: UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "action")
+              Layout.preferredHeight: UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "action")
               radius: UserInterface.baseRadius
-              color: clearMouse.containsMouse ? Color.subtle : "transparent"
-              scale: clearMouse.pressed ? 0.9 : (clearMouse.containsMouse ? 1.06 : 1.0)
+              color: clearMouse.containsMouse ? Color.overlay : "transparent"
+              scale: clearMouse.pressed ? 0.9 : (clearMouse.containsMouse ? 1.05 : 1.0)
 
               Behavior on scale {
                 NumberAnimation {
@@ -222,9 +222,8 @@ Scope {
             }
 
             Rectangle {
-              readonly property int pillPx: UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "action")
-              Layout.preferredHeight: pillPx
-              Layout.preferredWidth: Math.max(pillPx, countLabel.implicitWidth + launcherWindow.pad)
+              Layout.preferredHeight: UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "action")
+              Layout.preferredWidth: UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "action")
               radius: UserInterface.baseRadius
               color: Color.overlay
 
@@ -267,20 +266,19 @@ Scope {
               readonly property string iconSource: LauncherService.appIconSource(app)
               readonly property bool isSelected: index === LauncherService.selectedIndex
               readonly property bool isHovered: itemMouse.containsMouse
-              readonly property int rowHeightPx: UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "row")
-              readonly property bool fitsWithoutClipping: appList.contentHeight < appList.height
-              readonly property bool isLastItem: index === appList.count - 1
-              readonly property int defaultCornerRadius: UserInterface.innerRadius(launcherCard.radius)
-              readonly property int bottomCornerRadius: (fitsWithoutClipping && isLastItem) ? UserInterface.baseRadius : defaultCornerRadius
 
               width: appList.width
-              height: rowHeightPx
-              topLeftRadius: defaultCornerRadius
-              topRightRadius: defaultCornerRadius
-              bottomLeftRadius: bottomCornerRadius
-              bottomRightRadius: bottomCornerRadius
-              color: (isSelected || isHovered) ? Color.overlay : Color.surface
-              scale: itemMouse.pressed ? 0.985 : 1.0
+              height: UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "row")
+              radius: UserInterface.baseRadius
+              color: isSelected ? Color.surface : (isHovered ? Color.surface : "transparent")
+              scale: itemMouse.pressed ? 0.988 : 1.0
+
+              Behavior on color {
+                ColorAnimation {
+                  id: rowColorAnim
+                  duration: Motion.durationShort
+                }
+              }
 
               Behavior on scale {
                 NumberAnimation {
@@ -290,9 +288,6 @@ Scope {
               }
 
               RowLayout {
-                readonly property int wellPx: UserInterface.iconWellSize(appDelegate.rowHeightPx)
-                readonly property int iconPx: UserInterface.glyphSizeFor(wellPx)
-
                 anchors {
                   fill: parent
                   leftMargin: launcherWindow.pad
@@ -302,8 +297,8 @@ Scope {
 
                 Rectangle {
                   id: iconWell
-                  Layout.preferredWidth: parent.wellPx
-                  Layout.preferredHeight: parent.wellPx
+                  Layout.preferredWidth: UserInterface.iconWellSize(UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "row"))
+                  Layout.preferredHeight: UserInterface.iconWellSize(UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "row"))
                   Layout.alignment: Qt.AlignVCenter
                   radius: UserInterface.baseRadius
                   color: appDelegate.isSelected ? Color.subtle : Color.overlay
@@ -318,8 +313,8 @@ Scope {
                   Image {
                     id: appIconImg
                     anchors.centerIn: parent
-                    width: parent.parent.iconPx
-                    height: parent.parent.iconPx
+                    width: UserInterface.glyphSizeFor(UserInterface.iconWellSize(UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "row")))
+                    height: UserInterface.glyphSizeFor(UserInterface.iconWellSize(UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "row")))
                     source: appDelegate.iconSource
                     sourceSize: Qt.size(width, height)
                     fillMode: Image.PreserveAspectFit
@@ -332,7 +327,7 @@ Scope {
                     visible: !appIconImg.visible
                     text: "apps"
                     font.family: UserInterface.iconFont
-                    font.pixelSize: UserInterface.glyphSizeFor(parent.parent.iconPx)
+                    font.pixelSize: UserInterface.glyphSizeFor(UserInterface.glyphSizeFor(UserInterface.iconWellSize(UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "row"))))
                     color: appDelegate.isSelected ? Color.primary : Color.muted
                   }
                 }
@@ -347,7 +342,7 @@ Scope {
                     elide: Text.ElideRight
                     font.family: UserInterface.textFont
                     font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "subhead")
-                    font.weight: Font.Medium
+                    font.weight: appDelegate.isSelected ? Font.DemiBold : Font.Medium
                     color: appDelegate.isSelected ? Color.primary : Color.text
                   }
 
@@ -365,9 +360,9 @@ Scope {
                 Text {
                   visible: appDelegate.isSelected
                   Layout.alignment: Qt.AlignVCenter
-                  text: "chevron_right"
+                  text: "arrow_forward"
                   font.family: UserInterface.iconFont
-                  font.pixelSize: UserInterface.iconSize(launcherWindow.winW, launcherWindow.winH, "action")
+                  font.pixelSize: UserInterface.iconSize(launcherWindow.winW, launcherWindow.winH, "inline")
                   color: Color.primary
                 }
               }
@@ -410,13 +405,13 @@ Scope {
                 text: "No matching applications"
                 font.family: UserInterface.textFont
                 font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "title")
-                font.weight: Font.Bold
+                font.weight: Font.DemiBold
                 color: Color.text
               }
 
               Text {
                 Layout.alignment: Qt.AlignHCenter
-                text: "Try searching with a different keyword"
+                text: "Try a different search term"
                 font.family: UserInterface.textFont
                 font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "label")
                 color: Color.muted
