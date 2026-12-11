@@ -1,0 +1,113 @@
+import QtQuick
+import QtQuick.Effects
+import qs.configs
+
+Item {
+  id: root
+
+  property color rippleColor: Color.primary
+  property real maxOpacity: 0.14
+  property int cornerRadius: UserInterface.baseRadius
+  property bool clipped: true
+
+  readonly property bool running: rippleAnim.running
+  readonly property bool useMask: root.clipped && root.cornerRadius > 0
+
+  anchors.fill: parent
+  visible: rippleAnim.running
+
+  function trigger(pressX, pressY) {
+    const cx = (pressX >= 0) ? pressX : width / 2;
+    const cy = (pressY >= 0) ? pressY : height / 2;
+
+    const dx = Math.max(cx, width - cx);
+    const dy = Math.max(cy, height - cy);
+    const targetRadius = Math.hypot(dx, dy);
+
+    wave.centerX = cx;
+    wave.centerY = cy;
+    scaleAnim.to = Math.max(1, targetRadius * 2);
+    rippleAnim.restart();
+  }
+
+  Component.onCompleted: {
+    Motion.applyCurve(scaleAnim, Motion.emphasizedDecel);
+    Motion.applyCurve(fadeAnim, Motion.expressiveEffects);
+  }
+
+  Item {
+    id: waveCanvas
+    anchors.fill: parent
+    opacity: root.useMask ? 0.0 : 1.0
+
+    Rectangle {
+      id: wave
+      property real centerX: 0
+      property real centerY: 0
+
+      x: centerX - width / 2
+      y: centerY - height / 2
+      width: 0
+      height: width
+      radius: width / 2
+      color: root.rippleColor
+      opacity: 0.0
+    }
+  }
+
+  Item {
+    id: maskSource
+    anchors.fill: parent
+    visible: false
+    layer.enabled: root.useMask
+    layer.smooth: true
+
+    Rectangle {
+      anchors.fill: parent
+      radius: root.cornerRadius
+      color: "white"
+    }
+  }
+
+  MultiEffect {
+    anchors.fill: parent
+    visible: root.useMask
+    source: waveCanvas
+    maskEnabled: true
+    maskSource: maskSource
+    maskThresholdMin: 0.5
+    maskSpreadAtMin: 1.0
+  }
+
+  ParallelAnimation {
+    id: rippleAnim
+
+    NumberAnimation {
+      id: scaleAnim
+      target: wave
+      property: "width"
+      from: 0
+      to: 100
+      duration: Motion.durationMedium
+    }
+
+    SequentialAnimation {
+      NumberAnimation {
+        target: wave
+        property: "opacity"
+        from: 0.0
+        to: root.maxOpacity
+        duration: Motion.durationMicro
+      }
+
+      NumberAnimation {
+        id: fadeAnim
+        target: wave
+        property: "opacity"
+        from: root.maxOpacity
+        to: 0.0
+        duration: Motion.durationShort
+      }
+    }
+  }
+}
