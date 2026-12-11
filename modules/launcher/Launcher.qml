@@ -1,9 +1,9 @@
 pragma ComponentBehavior: Bound
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Widgets
 import QtQuick
 import QtQuick.Layouts
+import qs.components
 import qs.services
 import qs.configs
 
@@ -41,8 +41,8 @@ Scope {
       Motion.applyCurve(cardScaleAnim, Motion.expressiveSpatial);
       Motion.applyCurve(placeholderFadeAnim, Motion.expressiveEffects);
       Motion.applyCurve(clearScaleAnim, Motion.expressiveSpatial);
+      Motion.applyCurve(clearColorAnim, Motion.expressiveEffects);
       Motion.applyCurve(rowScaleAnim, Motion.expressiveSpatial);
-      Motion.applyCurve(rowColorAnim, Motion.expressiveEffects);
       Motion.applyCurve(wellColorAnim, Motion.expressiveEffects);
     }
 
@@ -190,7 +190,7 @@ Scope {
             }
 
             Rectangle {
-              visible: LauncherService.hasQuery
+              visible: LauncherService.hasQuery || clearRipple.running
               Layout.preferredWidth: UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "action")
               Layout.preferredHeight: UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "action")
               radius: UserInterface.baseRadius
@@ -202,6 +202,14 @@ Scope {
                   id: clearScaleAnim
                   duration: Motion.durationShort
                 }
+              }
+
+              Ripple {
+                id: clearRipple
+                rippleColor: Color.primary
+                maxOpacity: 0.28
+                cornerRadius: UserInterface.baseRadius
+                clipped: true
               }
 
               Text {
@@ -217,6 +225,7 @@ Scope {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
+                onPressed: mouse => clearRipple.trigger(mouse.x, mouse.y)
                 onClicked: LauncherService.clearSearchAndFocus()
               }
             }
@@ -240,182 +249,178 @@ Scope {
           }
         }
 
-        ClippingRectangle {
+        ListView {
+          id: appList
           Layout.fillWidth: true
           Layout.fillHeight: true
-          radius: UserInterface.baseRadius
-          color: "transparent"
+          clip: true
+          spacing: launcherWindow.gutter
+          model: LauncherService.filteredApps
+          currentIndex: LauncherService.selectedIndex
+          boundsBehavior: Flickable.StopAtBounds
 
-          ListView {
-            id: appList
-            anchors.fill: parent
-            clip: true
-            spacing: launcherWindow.gutter
-            model: LauncherService.filteredApps
-            currentIndex: LauncherService.selectedIndex
-            boundsBehavior: Flickable.StopAtBounds
+          delegate: Rectangle {
+            id: appDelegate
+            required property var modelData
+            required property int index
 
-            delegate: Rectangle {
-              id: appDelegate
-              required property var modelData
-              required property int index
+            readonly property var app: (modelData && typeof modelData === "object") ? modelData : null
+            readonly property string appName: LauncherService.appTitle(app)
+            readonly property string subtitleText: LauncherService.appSubtitle(app)
+            readonly property string iconSource: LauncherService.appIconSource(app)
+            readonly property bool isSelected: index === LauncherService.selectedIndex
+            readonly property bool isHovered: itemMouse.containsMouse
 
-              readonly property var app: (modelData && typeof modelData === "object") ? modelData : null
-              readonly property string appName: LauncherService.appTitle(app)
-              readonly property string subtitleText: LauncherService.appSubtitle(app)
-              readonly property string iconSource: LauncherService.appIconSource(app)
-              readonly property bool isSelected: index === LauncherService.selectedIndex
-              readonly property bool isHovered: itemMouse.containsMouse
+            width: appList.width
+            height: UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "row")
+            radius: UserInterface.baseRadius
+            color: isSelected ? Color.surface : (isHovered ? Color.surface : "transparent")
+            scale: itemMouse.pressed ? 0.988 : 1.0
 
-              width: appList.width
-              height: UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "row")
-              radius: UserInterface.baseRadius
-              color: isSelected ? Color.surface : (isHovered ? Color.surface : "transparent")
-              scale: itemMouse.pressed ? 0.988 : 1.0
-
-              Behavior on color {
-                ColorAnimation {
-                  id: rowColorAnim
-                  duration: Motion.durationShort
-                }
-              }
-
-              Behavior on scale {
-                NumberAnimation {
-                  id: rowScaleAnim
-                  duration: Motion.durationShort
-                }
-              }
-
-              RowLayout {
-                anchors {
-                  fill: parent
-                  leftMargin: launcherWindow.pad
-                  rightMargin: launcherWindow.pad
-                }
-                spacing: launcherWindow.pad
-
-                Rectangle {
-                  id: iconWell
-                  Layout.preferredWidth: UserInterface.iconWellSize(UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "row"))
-                  Layout.preferredHeight: UserInterface.iconWellSize(UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "row"))
-                  Layout.alignment: Qt.AlignVCenter
-                  radius: UserInterface.baseRadius
-                  color: appDelegate.isSelected ? Color.subtle : Color.overlay
-
-                  Behavior on color {
-                    ColorAnimation {
-                      id: wellColorAnim
-                      duration: Motion.durationShort
-                    }
-                  }
-
-                  Image {
-                    id: appIconImg
-                    anchors.centerIn: parent
-                    width: UserInterface.glyphSizeFor(UserInterface.iconWellSize(UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "row")))
-                    height: UserInterface.glyphSizeFor(UserInterface.iconWellSize(UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "row")))
-                    source: appDelegate.iconSource
-                    sourceSize: Qt.size(width, height)
-                    fillMode: Image.PreserveAspectFit
-                    smooth: true
-                    visible: appDelegate.iconSource.length > 0 && status === Image.Ready
-                  }
-
-                  Text {
-                    anchors.centerIn: parent
-                    visible: !appIconImg.visible
-                    text: "apps"
-                    font.family: UserInterface.iconFont
-                    font.pixelSize: UserInterface.glyphSizeFor(UserInterface.glyphSizeFor(UserInterface.iconWellSize(UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "row"))))
-                    color: appDelegate.isSelected ? Color.primary : Color.muted
-                  }
-                }
-
-                ColumnLayout {
-                  Layout.fillWidth: true
-                  spacing: launcherWindow.gutter
-
-                  Text {
-                    Layout.fillWidth: true
-                    text: appDelegate.appName
-                    elide: Text.ElideRight
-                    font.family: UserInterface.textFont
-                    font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "subhead")
-                    font.weight: appDelegate.isSelected ? Font.DemiBold : Font.Medium
-                    color: appDelegate.isSelected ? Color.primary : Color.text
-                  }
-
-                  Text {
-                    Layout.fillWidth: true
-                    visible: appDelegate.subtitleText.length > 0
-                    text: appDelegate.subtitleText
-                    elide: Text.ElideRight
-                    font.family: UserInterface.textFont
-                    font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "label")
-                    color: Color.muted
-                  }
-                }
-
-                Text {
-                  visible: appDelegate.isSelected
-                  Layout.alignment: Qt.AlignVCenter
-                  text: "arrow_forward"
-                  font.family: UserInterface.iconFont
-                  font.pixelSize: UserInterface.iconSize(launcherWindow.winW, launcherWindow.winH, "inline")
-                  color: Color.primary
-                }
-              }
-
-              MouseArea {
-                id: itemMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onEntered: mouse => {
-                  const pos = mapToItem(launcherWindow.contentItem, mouse.x, mouse.y);
-                  LauncherService.handlePointerMove(appDelegate.index, pos.x, pos.y);
-                }
-                onPositionChanged: mouse => {
-                  const pos = mapToItem(launcherWindow.contentItem, mouse.x, mouse.y);
-                  LauncherService.handlePointerMove(appDelegate.index, pos.x, pos.y);
-                }
-                onClicked: {
-                  if (appDelegate.app)
-                    LauncherService.launchApp(appDelegate.app);
-                }
+            Behavior on scale {
+              NumberAnimation {
+                id: rowScaleAnim
+                duration: Motion.durationShort
               }
             }
 
-            ColumnLayout {
-              anchors.centerIn: parent
-              spacing: launcherWindow.gap
-              visible: !LauncherService.hasResults
+            Ripple {
+              id: rowRipple
+              z: 1
+              rippleColor: Color.primary
+              cornerRadius: UserInterface.baseRadius
+              clipped: true
+            }
+
+            RowLayout {
+              anchors {
+                fill: parent
+                leftMargin: launcherWindow.pad
+                rightMargin: launcherWindow.pad
+              }
+              spacing: launcherWindow.pad
+
+              Rectangle {
+                id: iconWell
+                Layout.preferredWidth: UserInterface.iconWellSize(UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "row"))
+                Layout.preferredHeight: UserInterface.iconWellSize(UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "row"))
+                Layout.alignment: Qt.AlignVCenter
+                radius: UserInterface.baseRadius
+                color: appDelegate.isSelected || appDelegate.isHovered ? Color.overlay : Color.surface
+
+                Behavior on color {
+                  ColorAnimation {
+                    id: wellColorAnim
+                    duration: Motion.durationShort
+                  }
+                }
+
+                Image {
+                  id: appIconImg
+                  anchors.centerIn: parent
+                  width: UserInterface.glyphSizeFor(UserInterface.iconWellSize(UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "row")))
+                  height: UserInterface.glyphSizeFor(UserInterface.iconWellSize(UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "row")))
+                  source: appDelegate.iconSource
+                  sourceSize: Qt.size(width, height)
+                  fillMode: Image.PreserveAspectFit
+                  smooth: true
+                  visible: appDelegate.iconSource.length > 0 && status === Image.Ready
+                }
+
+                Text {
+                  anchors.centerIn: parent
+                  visible: !appIconImg.visible
+                  text: "apps"
+                  font.family: UserInterface.iconFont
+                  font.pixelSize: UserInterface.glyphSizeFor(appIconImg.width)
+                  color: appDelegate.isSelected ? Color.primary : Color.muted
+                }
+              }
+
+              ColumnLayout {
+                Layout.fillWidth: true
+                spacing: launcherWindow.gutter
+
+                Text {
+                  Layout.fillWidth: true
+                  text: appDelegate.appName
+                  elide: Text.ElideRight
+                  font.family: UserInterface.textFont
+                  font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "subhead")
+                  font.weight: appDelegate.isSelected ? Font.DemiBold : Font.Medium
+                  color: appDelegate.isSelected ? Color.primary : Color.text
+                }
+
+                Text {
+                  Layout.fillWidth: true
+                  visible: appDelegate.subtitleText.length > 0
+                  text: appDelegate.subtitleText
+                  elide: Text.ElideRight
+                  font.family: UserInterface.textFont
+                  font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "label")
+                  color: Color.muted
+                }
+              }
 
               Text {
-                Layout.alignment: Qt.AlignHCenter
-                text: "search_off"
+                visible: appDelegate.isSelected
+                Layout.alignment: Qt.AlignVCenter
+                text: "arrow_forward"
                 font.family: UserInterface.iconFont
-                font.pixelSize: UserInterface.iconSize(launcherWindow.winW, launcherWindow.winH, "hero")
-                color: Color.muted
+                font.pixelSize: UserInterface.iconSize(launcherWindow.winW, launcherWindow.winH, "inline")
+                color: Color.primary
               }
+            }
 
-              Text {
-                Layout.alignment: Qt.AlignHCenter
-                text: "No matching applications"
-                font.family: UserInterface.textFont
-                font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "title")
-                font.weight: Font.DemiBold
-                color: Color.text
+            MouseArea {
+              id: itemMouse
+              anchors.fill: parent
+              hoverEnabled: true
+              cursorShape: Qt.PointingHandCursor
+              onPressed: mouse => rowRipple.trigger(mouse.x, mouse.y)
+              onEntered: mouse => {
+                const pos = mapToItem(launcherWindow.contentItem, mouse.x, mouse.y);
+                LauncherService.handlePointerMove(appDelegate.index, pos.x, pos.y);
               }
+              onPositionChanged: mouse => {
+                const pos = mapToItem(launcherWindow.contentItem, mouse.x, mouse.y);
+                LauncherService.handlePointerMove(appDelegate.index, pos.x, pos.y);
+              }
+              onClicked: {
+                if (appDelegate.app)
+                  LauncherService.launchApp(appDelegate.app);
+              }
+            }
+          }
 
-              Text {
-                Layout.alignment: Qt.AlignHCenter
-                text: "Try a different search term"
-                font.family: UserInterface.textFont
-                font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "label")
-                color: Color.muted
-              }
+          ColumnLayout {
+            anchors.centerIn: parent
+            spacing: launcherWindow.gap
+            visible: !LauncherService.hasResults
+
+            Text {
+              Layout.alignment: Qt.AlignHCenter
+              text: "search_off"
+              font.family: UserInterface.iconFont
+              font.pixelSize: UserInterface.iconSize(launcherWindow.winW, launcherWindow.winH, "hero")
+              color: Color.muted
+            }
+
+            Text {
+              Layout.alignment: Qt.AlignHCenter
+              text: "No matching applications"
+              font.family: UserInterface.textFont
+              font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "title")
+              font.weight: Font.DemiBold
+              color: Color.text
+            }
+
+            Text {
+              Layout.alignment: Qt.AlignHCenter
+              text: "Try a different search term"
+              font.family: UserInterface.textFont
+              font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "label")
+              color: Color.muted
             }
           }
         }
