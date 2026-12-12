@@ -308,12 +308,10 @@ Scope {
           Layout.fillWidth: true
           Layout.fillHeight: true
 
-          ListView {
+          SmoothListView {
             id: appList
             anchors.fill: parent
-            clip: true
             spacing: launcherWindow.gutter
-            boundsBehavior: Flickable.StopAtBounds
             cacheBuffer: Math.round(launcherWindow.rowHeight * 4)
 
             model: ScriptModel {
