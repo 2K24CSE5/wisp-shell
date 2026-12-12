@@ -11,8 +11,12 @@ ListView {
   property real maxScrollVelocity: 5500
   property real wheelAngleStep: 120
   property real minVelocity: 4
+  property real maxEdgeOffset: 16
+  property real edgeResistance: 0.25
+  property real touchpadEdgeScale: 3.0
 
   property real scrollVelocity: 0
+  property real edgeOffset: 0
 
   readonly property real maxContentY: Math.max(0, contentHeight - height)
 
@@ -20,8 +24,37 @@ ListView {
   boundsBehavior: Flickable.StopAtBounds
   interactive: false
 
+  transform: Translate {
+    y: root.edgeOffset
+  }
+
+  Behavior on edgeOffset {
+    NumberAnimation {
+      id: edgeReturnAnim
+      duration: 160
+      easing.type: Easing.OutCubic
+    }
+  }
+
+  Timer {
+    id: edgeReleaseTimer
+    interval: 140
+    repeat: false
+    onTriggered: root.edgeOffset = 0
+  }
+
+  function applyEdgePull(direction: int, deltaMagnitude: real): void {
+    root.scrollVelocity = 0;
+    const step = deltaMagnitude * root.edgeResistance;
+    const nextOffset = root.edgeOffset + direction * step;
+    root.edgeOffset = Math.max(-root.maxEdgeOffset, Math.min(root.maxEdgeOffset, nextOffset));
+    edgeReleaseTimer.restart();
+  }
+
   function stopMomentum(): void {
     scrollVelocity = 0;
+    edgeOffset = 0;
+    edgeReleaseTimer.stop();
   }
 
   function clampContentY(y: real): real {
@@ -73,6 +106,25 @@ ListView {
 
       if (rawDelta === 0)
         return;
+
+      const atTopAndPullingUp = rawDelta > 0 && root.contentY <= 0.5;
+      const atBottomAndPullingDown = rawDelta < 0 && root.contentY >= (root.maxContentY - 0.5);
+      const edgeMagnitude = Math.abs(rawDelta) * (usesTouchpadDelta ? root.touchpadEdgeScale : 1.0);
+
+      if (atTopAndPullingUp) {
+        root.applyEdgePull(1, edgeMagnitude);
+        event.accepted = true;
+        return;
+      }
+
+      if (atBottomAndPullingDown) {
+        root.applyEdgePull(-1, edgeMagnitude);
+        event.accepted = true;
+        return;
+      }
+
+      root.edgeOffset = 0;
+      edgeReleaseTimer.stop();
 
       if (usesTouchpadDelta) {
         const stepY = -rawDelta * root.touchpadMoveMultiplier;
