@@ -12,37 +12,52 @@ Singleton {
   property int selectedIndex: 0
   property var filteredApps: []
   property var allApps: []
-  property point lastPointerPosition: Qt.point(-1, -1)
+  property var pendingApp: null
+  property int lastPointerX: -1
+  property int lastPointerY: -1
+  property int launchDelay: 0
 
   readonly property int resultCount: filteredApps.length
   readonly property bool hasQuery: searchQuery.length > 0
   readonly property bool hasResults: filteredApps.length > 0
+  readonly property bool hasSelection: selectedIndex >= 0 && selectedIndex < filteredApps.length
 
   signal scrollToSelected(int index)
   signal focusRequested
-
-  Connections {
-    target: DesktopEntries.applications
-
-    function onValuesChanged() {
-      root.refreshApps();
-      if (!root.isLaunching) {
-        root.filterApps();
-      }
-    }
-  }
+  signal activated(int index)
 
   Component.onCompleted: {
     refreshApps();
     filterApps();
   }
 
+  Connections {
+    target: DesktopEntries.applications
+
+    function onValuesChanged() {
+      root.refreshApps();
+      if (!root.isLaunching)
+        root.filterApps();
+    }
+  }
+
+  Timer {
+    id: launchTimer
+    interval: root.launchDelay
+    onTriggered: {
+      const app = root.pendingApp;
+      root.pendingApp = null;
+      root.launchApp(app);
+    }
+  }
+
   function open() {
+    cancelPendingLaunch();
     isLaunching = false;
     refreshApps();
     searchQuery = "";
-    selectedIndex = 0;
-    lastPointerPosition = Qt.point(-1, -1);
+    lastPointerX = -1;
+    lastPointerY = -1;
     filterApps();
     isOpen = true;
     scrollToSelected(0);
@@ -50,6 +65,7 @@ Singleton {
   }
 
   function close() {
+    cancelPendingLaunch();
     isOpen = false;
     isLaunching = false;
   }
@@ -62,9 +78,8 @@ Singleton {
   }
 
   function updateSearch(query) {
-    if (!isLaunching && searchQuery !== query) {
+    if (!isLaunching && searchQuery !== query)
       searchQuery = query;
-    }
   }
 
   function clearSearchAndFocus() {
@@ -76,148 +91,138 @@ Singleton {
     focusRequested();
   }
 
-  function refreshApps() {
-    const entries = (typeof DesktopEntries !== "undefined" && DesktopEntries.applications && DesktopEntries.applications.values) ? DesktopEntries.applications.values : [];
-    const list = [];
-    for (let i = 0; i < entries.length; i++) {
-      const app = entries[i];
-      if (!app || app.noDisplay)
-        continue;
-      list.push(app);
-    }
-    list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
-    allApps = list;
-  }
-
   onSearchQueryChanged: {
     if (!isOpen || isLaunching)
       return;
-    selectedIndex = 0;
     filterApps();
     scrollToSelected(0);
   }
 
+  function formatIconSource(icon) {
+    const trimmed = typeof icon === "string" ? icon.trim() : "";
+    if (!trimmed)
+      return "";
+    if (trimmed.startsWith("file://") || trimmed.startsWith("image://"))
+      return trimmed;
+    if (trimmed.startsWith("/"))
+      return "file://" + trimmed;
+    return "image://icon/" + trimmed;
+  }
+
+  function buildAppRow(entry) {
+    const title = typeof entry.name === "string" && entry.name.length > 0 ? entry.name : "Unknown";
+    const subtitle = typeof entry.comment === "string" && entry.comment.length > 0 ? entry.comment : (typeof entry.genericName === "string" && entry.genericName.length > 0 ? entry.genericName : "");
+    const searchExtra = ((entry.genericName || "") + "\n" + (entry.comment || "")).toLowerCase();
+
+    return {
+      app: entry,
+      title: title,
+      subtitle: subtitle,
+      iconSource: formatIconSource(entry.icon),
+      nameLower: title.toLowerCase(),
+      extraLower: searchExtra
+    };
+  }
+
+  function refreshApps() {
+    const entries = DesktopEntries.applications.values;
+    const rows = [];
+
+    for (let i = 0; i < entries.length; i++) {
+      const entry = entries[i];
+      if (!entry || entry.noDisplay)
+        continue;
+      rows.push(buildAppRow(entry));
+    }
+
+    rows.sort((a, b) => a.title.localeCompare(b.title));
+    allApps = rows;
+  }
+
   function filterApps() {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) {
       filteredApps = allApps;
-      selectedIndex = allApps.length > 0 ? 0 : -1;
+      selectedIndex = filteredApps.length > 0 ? 0 : -1;
       return;
     }
 
-    const results = [];
+    const prefixMatches = [];
+    const nameMatches = [];
+    const metadataMatches = [];
+
     for (let i = 0; i < allApps.length; i++) {
-      const app = allApps[i];
-      const name = (app.name || "").toLowerCase();
-      const generic = (app.genericName || "").toLowerCase();
-      const comment = (app.comment || "").toLowerCase();
-
-      let score = 0;
-      if (name.startsWith(q))
-        score = 3;
-      else if (name.includes(q))
-        score = 2;
-      else if (generic.includes(q) || comment.includes(q))
-        score = 1;
-
-      if (score > 0) {
-        results.push({
-          app: app,
-          score: score
-        });
-      }
+      const item = allApps[i];
+      if (item.nameLower.startsWith(query))
+        prefixMatches.push(item);
+      else if (item.nameLower.includes(query))
+        nameMatches.push(item);
+      else if (item.extraLower.includes(query))
+        metadataMatches.push(item);
     }
 
-    results.sort((a, b) => {
-      if (b.score !== a.score)
-        return b.score - a.score;
-      return (a.app.name || "").localeCompare(b.app.name || "");
-    });
-
-    filteredApps = results.map(item => item.app);
+    filteredApps = prefixMatches.concat(nameMatches, metadataMatches);
     selectedIndex = filteredApps.length > 0 ? 0 : -1;
-  }
-
-  function appTitle(app) {
-    if (!app || typeof app.name !== "string" || app.name.length === 0)
-      return "Unknown";
-    return app.name;
-  }
-
-  function appSubtitle(app) {
-    if (!app)
-      return "";
-    if (typeof app.comment === "string" && app.comment.length > 0)
-      return app.comment;
-    if (typeof app.genericName === "string" && app.genericName.length > 0)
-      return app.genericName;
-    return "";
-  }
-
-  function appIconSource(app) {
-    const rawIcon = (app && typeof app.icon === "string") ? app.icon.trim() : "";
-    if (!rawIcon)
-      return "";
-    if (rawIcon.startsWith("file://") || rawIcon.startsWith("image://"))
-      return rawIcon;
-    if (rawIcon.startsWith("/"))
-      return "file://" + rawIcon;
-    return "image://icon/" + rawIcon;
   }
 
   function handleKeyEvent(event) {
     if (isLaunching)
       return;
+
     switch (event.key) {
     case Qt.Key_Down:
-      moveSelectionDown();
-      event.accepted = true;
+      moveSelection(1);
       break;
     case Qt.Key_Up:
-      moveSelectionUp();
-      event.accepted = true;
+      moveSelection(-1);
       break;
     case Qt.Key_Return:
     case Qt.Key_Enter:
-      launchSelected();
-      event.accepted = true;
+      activateSelected();
       break;
     case Qt.Key_Escape:
       close();
-      event.accepted = true;
       break;
+    default:
+      return;
     }
+
+    event.accepted = true;
   }
 
-  function moveSelectionDown() {
-    if (filteredApps.length === 0)
+  function moveSelection(step) {
+    const count = filteredApps.length;
+    if (count === 0)
       return;
-    selectedIndex = (selectedIndex + 1) % filteredApps.length;
-    scrollToSelected(selectedIndex);
-  }
-
-  function moveSelectionUp() {
-    if (filteredApps.length === 0)
-      return;
-    selectedIndex = (selectedIndex - 1 + filteredApps.length) % filteredApps.length;
+    selectedIndex = (selectedIndex + step + count) % count;
     scrollToSelected(selectedIndex);
   }
 
   function handlePointerMove(index, windowX, windowY) {
     if (isLaunching)
       return;
-    const pt = Qt.point(Math.round(windowX), Math.round(windowY));
-    const moved = lastPointerPosition.x >= 0 && (Math.abs(pt.x - lastPointerPosition.x) > 1 || Math.abs(pt.y - lastPointerPosition.y) > 1);
-    lastPointerPosition = pt;
-    if (moved && index !== selectedIndex)
+
+    const x = Math.round(windowX);
+    const y = Math.round(windowY);
+    const pointerMoved = lastPointerX >= 0 && (Math.abs(x - lastPointerX) > 1 || Math.abs(y - lastPointerY) > 1);
+    lastPointerX = x;
+    lastPointerY = y;
+
+    if (pointerMoved && index !== selectedIndex)
       selectedIndex = index;
   }
 
-  function launchSelected() {
-    if (isLaunching || filteredApps.length === 0 || selectedIndex < 0 || selectedIndex >= filteredApps.length) {
+  function activateSelected() {
+    if (isLaunching || launchTimer.running || !hasSelection)
       return;
-    }
-    launchApp(filteredApps[selectedIndex]);
+    pendingApp = filteredApps[selectedIndex].app;
+    activated(selectedIndex);
+    launchTimer.restart();
+  }
+
+  function cancelPendingLaunch() {
+    launchTimer.stop();
+    pendingApp = null;
   }
 
   function launchApp(app) {
@@ -244,9 +249,8 @@ Singleton {
     }
 
     function search(query: string): void {
-      if (!root.isOpen) {
+      if (!root.isOpen)
         root.open();
-      }
       root.updateSearch(query);
     }
   }
