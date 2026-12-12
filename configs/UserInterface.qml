@@ -2,6 +2,7 @@ pragma Singleton
 import Quickshell
 import QtQuick
 import qs.configs
+import qs.services
 
 Singleton {
   id: root
@@ -41,16 +42,11 @@ Singleton {
     return Math.max(entry.min, Math.round(raw));
   }
 
-  function frameMarginFor(width, height) {
-    return percentValue(minScreenEdge(width, height), Config.wallpaperFramePercent);
-  }
-
-  function overviewFrameMarginFor(width, height) {
-    return percentValue(minScreenEdge(width, height), Config.overviewWallpaperFramePercent);
-  }
-
-  function wallpaperFrameMarginFor(width, height, overviewOpen) {
-    return overviewOpen ? overviewFrameMarginFor(width, height) : frameMarginFor(width, height);
+  function overviewInsetFor(width, height, percent) {
+    if (!NiriService.overviewOpen)
+      return 0;
+    const pct = (typeof percent === "number" && percent > 0) ? percent : 6.0;
+    return percentValue(minScreenEdge(width, height), pct);
   }
 
   function wallpaperBleedFor(width, height, enterScale) {
