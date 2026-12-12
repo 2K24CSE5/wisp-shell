@@ -78,15 +78,6 @@ Singleton {
     });
   }
 
-  function setWallpaperFramePercent(percent) {
-    const parsed = Number(percent);
-    if (!Number.isFinite(parsed) || parsed < 0)
-      return;
-    Config.saveSettings({
-      wallpaperFramePercent: parsed
-    });
-  }
-
   function setLayoutGap(gap) {
     const parsed = Math.round(Number(gap));
     if (!Number.isFinite(parsed) || parsed < 0)
@@ -133,10 +124,6 @@ Singleton {
 
     function setwindowRadius(radius: int): void {
       root.setwindowRadius(radius);
-    }
-
-    function setWallpaperFramePercent(percent: real): void {
-      root.setWallpaperFramePercent(percent);
     }
 
     function setLayoutGap(gap: int): void {
