@@ -179,8 +179,8 @@ Singleton {
         min: portrait ? 62 : 54
       },
       bar: {
-        pct: portrait ? 7.6 : 7.2,
-        min: portrait ? 52 : 48
+        pct: portrait ? 7.2 : 6.8,
+        min: portrait ? 48 : 44
       },
       action: {
         pct: 3.8,
