@@ -47,19 +47,44 @@ layout {
 }
 
 animations {
+  workspace-switch {
+    spring damping-ratio=${Motion.expressiveSpatialDefault.dampingRatio} stiffness=${Motion.expressiveSpatialDefault.stiffness} epsilon=${Motion.expressiveSpatialDefault.epsilon}
+  }
+
+  horizontal-view-movement {
+    spring damping-ratio=${Motion.expressiveSpatialFast.dampingRatio} stiffness=${Motion.expressiveSpatialFast.stiffness} epsilon=${Motion.expressiveSpatialFast.epsilon}
+  }
+
+  window-movement {
+    spring damping-ratio=${Motion.expressiveSpatialDefault.dampingRatio} stiffness=${Motion.expressiveSpatialDefault.stiffness} epsilon=${Motion.expressiveSpatialDefault.epsilon}
+  }
+
+  window-resize {
+    spring damping-ratio=${Motion.expressiveSpatialFast.dampingRatio} stiffness=${Motion.expressiveSpatialFast.stiffness} epsilon=${Motion.expressiveSpatialFast.epsilon}
+  }
+
   window-open {
-    duration-ms ${Motion.durationLong}
-    curve "cubic-bezier" 0.05 0.7 0.1 1.0
+    spring damping-ratio=${Motion.expressiveSpatialDefault.dampingRatio} stiffness=${Motion.expressiveSpatialDefault.stiffness} epsilon=${Motion.expressiveSpatialDefault.epsilon}
   }
 
   window-close {
-    duration-ms ${Motion.durationMedium}
-    curve "cubic-bezier" 0.3 0.0 0.8 0.15
+    spring damping-ratio=${Motion.expressiveEffectsDefault.dampingRatio} stiffness=${Motion.expressiveEffectsDefault.stiffness} epsilon=${Motion.expressiveEffectsDefault.epsilon}
   }
 
   overview-open-close {
-    duration-ms ${Motion.durationLong}
-    curve "cubic-bezier" 0.33 1.0 0.68 1.0
+    spring damping-ratio=${Motion.expressiveSpatialSlow.dampingRatio} stiffness=${Motion.expressiveSpatialSlow.stiffness} epsilon=${Motion.expressiveSpatialSlow.epsilon}
+  }
+
+  screenshot-ui-open {
+    spring damping-ratio=${Motion.expressiveEffectsDefault.dampingRatio} stiffness=${Motion.expressiveEffectsDefault.stiffness} epsilon=${Motion.expressiveEffectsDefault.epsilon}
+  }
+
+  recent-windows-close {
+    spring damping-ratio=${Motion.expressiveEffectsFast.dampingRatio} stiffness=${Motion.expressiveEffectsFast.stiffness} epsilon=${Motion.expressiveEffectsFast.epsilon}
+  }
+
+  config-notification-open-close {
+    spring damping-ratio=${Motion.expressiveSpatialFast.dampingRatio} stiffness=${Motion.expressiveSpatialFast.stiffness} epsilon=${Motion.expressiveSpatialFast.epsilon}
   }
 }
 
