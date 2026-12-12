@@ -481,19 +481,6 @@ Scope {
             spacing: launcherWindow.gap
             visible: opacity > 0.01
             opacity: shown ? 1.0 : 0.0
-            transform: Translate {
-              id: emptyStateTranslate
-              y: emptyState.shown ? 0 : 8
-
-              Behavior on y {
-                NumberAnimation {
-                  id: emptyOffsetAnim
-                  duration: Motion.durationShort
-                  easing.type: Easing.Bezier
-                  easing.bezierCurve: Motion.expressiveSpatial
-                }
-              }
-            }
 
             Behavior on opacity {
               NumberAnimation {
