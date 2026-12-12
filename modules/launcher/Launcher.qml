@@ -329,7 +329,6 @@ Scope {
               readonly property bool isSelected: index === LauncherService.selectedIndex
               readonly property bool isHovered: itemMouse.containsMouse
               readonly property string iconSource: modelData ? modelData.iconSource : ""
-              readonly property string subtitleText: modelData ? modelData.subtitle : ""
               readonly property string titleText: modelData ? modelData.title : "Unknown"
 
               width: appList.width
@@ -411,32 +410,16 @@ Scope {
                   }
                 }
 
-                ColumnLayout {
-                  id: appMetaColumn
+                Text {
+                  id: appTitleLabel
                   Layout.fillWidth: true
-                  spacing: launcherWindow.gutter
-
-                  Text {
-                    id: appTitleLabel
-                    Layout.fillWidth: true
-                    text: appDelegate.titleText
-                    elide: Text.ElideRight
-                    font.family: UserInterface.textFont
-                    font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "subhead")
-                    font.weight: appDelegate.isSelected ? Font.DemiBold : Font.Medium
-                    color: appDelegate.isSelected ? Color.primary : Color.text
-                  }
-
-                  Text {
-                    id: appSubtitleLabel
-                    Layout.fillWidth: true
-                    visible: appDelegate.subtitleText.length > 0
-                    text: appDelegate.subtitleText
-                    elide: Text.ElideRight
-                    font.family: UserInterface.textFont
-                    font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "label")
-                    color: Color.muted
-                  }
+                  Layout.alignment: Qt.AlignVCenter
+                  text: appDelegate.titleText
+                  elide: Text.ElideRight
+                  font.family: UserInterface.textFont
+                  font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "subhead")
+                  font.weight: appDelegate.isSelected ? Font.DemiBold : Font.Medium
+                  color: appDelegate.isSelected ? Color.primary : Color.text
                 }
 
                 Text {
