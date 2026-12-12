@@ -1,7 +1,7 @@
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Widgets
 import QtQuick
-import qs.components
 import qs.configs
 import qs.services
 
@@ -51,11 +51,33 @@ Scope {
         }
       }
 
-      Frame {
-        id: wallpaperFrame
-        outerMargin: UserInterface.wallpaperFrameMarginFor(wallpaperWindow.width, wallpaperWindow.height, NiriService.overviewOpen)
-        cornerRadius: UserInterface.baseRadius
-        frameColor: Color.background
+      ClippingRectangle {
+        id: wallpaperStage
+
+        property real inset: UserInterface.overviewInsetFor(wallpaperWindow.width, wallpaperWindow.height)
+
+        anchors {
+          fill: parent
+          margins: wallpaperStage.inset
+        }
+        radius: NiriService.overviewOpen ? UserInterface.baseRadius : 0
+        color: Color.background
+
+        Behavior on inset {
+          NumberAnimation {
+            duration: Motion.durationWallpaper
+            easing.type: Easing.Bezier
+            easing.bezierCurve: Motion.expressiveEffects
+          }
+        }
+
+        Behavior on radius {
+          NumberAnimation {
+            duration: Motion.durationWallpaper
+            easing.type: Easing.Bezier
+            easing.bezierCurve: Motion.expressiveEffects
+          }
+        }
 
         Image {
           id: currentImage
