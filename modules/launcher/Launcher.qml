@@ -33,7 +33,6 @@ Scope {
     readonly property real winH: height
     readonly property int pad: UserInterface.layoutSpacing(winW, winH)
     readonly property int gap: UserInterface.sectionGap(winW, winH)
-    readonly property int gutter: UserInterface.gutterSize(winW, winH)
     readonly property real actionSize: UserInterface.controlSize(winW, winH, "action")
     readonly property real rowHeight: UserInterface.controlSize(winW, winH, "row")
     readonly property real wellSize: UserInterface.iconWellSize(rowHeight)
@@ -160,7 +159,7 @@ Scope {
           fill: parent
           margins: launcherWindow.pad
         }
-        spacing: launcherWindow.gap
+        spacing: launcherWindow.pad
 
         Rectangle {
           id: searchBar
@@ -197,7 +196,7 @@ Scope {
                 verticalAlignment: TextInput.AlignVCenter
                 text: LauncherService.searchQuery
                 font.family: UserInterface.textFont
-                font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "body")
+                font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "subhead")
                 font.weight: Font.Medium
                 color: Color.text
                 selectionColor: Color.primary
@@ -297,7 +296,7 @@ Scope {
                 font.family: UserInterface.textFont
                 font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "badge")
                 font.weight: Font.Bold
-                color: Color.primary
+                color: Color.text
               }
             }
           }
@@ -311,7 +310,7 @@ Scope {
           SmoothListView {
             id: appList
             anchors.fill: parent
-            spacing: launcherWindow.gutter
+            spacing: launcherWindow.gap
             cacheBuffer: Math.round(launcherWindow.rowHeight * 4)
 
             model: ScriptModel {
@@ -395,7 +394,6 @@ Scope {
                     sourceSize: Qt.size(width, height)
                     fillMode: Image.PreserveAspectFit
                     smooth: true
-                    asynchronous: true
                     visible: appDelegate.iconSource.length > 0 && status === Image.Ready
                   }
 
@@ -417,7 +415,7 @@ Scope {
                   text: appDelegate.titleText
                   elide: Text.ElideRight
                   font.family: UserInterface.textFont
-                  font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "subhead")
+                  font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "subtitle")
                   font.weight: appDelegate.isSelected ? Font.DemiBold : Font.Medium
                   color: appDelegate.isSelected ? Color.primary : Color.text
                 }
@@ -428,7 +426,7 @@ Scope {
                   Layout.alignment: Qt.AlignVCenter
                   text: "arrow_forward"
                   font.family: UserInterface.iconFont
-                  font.pixelSize: UserInterface.iconSize(launcherWindow.winW, launcherWindow.winH, "inline")
+                  font.pixelSize: UserInterface.iconSize(launcherWindow.winW, launcherWindow.winH, "action")
                   color: Color.primary
                 }
               }
