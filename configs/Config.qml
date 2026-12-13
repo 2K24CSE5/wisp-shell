@@ -11,8 +11,8 @@ Singleton {
       wallpaper: "",
       iconFont: "Material Symbols Rounded",
       textFont: "Inter",
-      isDark: true,
-      paletteSource: "matugen",
+      paletteMode: "dark",
+      paletteSource: "dynamic",
       baseRadius: 12,
       layoutGap: 12,
       windowRadius: 12,
@@ -22,7 +22,7 @@ Singleton {
   property string wallpaper: defaultSettings.wallpaper
   property string iconFont: defaultSettings.iconFont
   property string textFont: defaultSettings.textFont
-  property bool isDark: defaultSettings.isDark
+  property string paletteMode: defaultSettings.paletteMode
   property string paletteSource: defaultSettings.paletteSource
   property int baseRadius: defaultSettings.baseRadius
   property int layoutGap: defaultSettings.layoutGap
@@ -45,7 +45,7 @@ Singleton {
     if (!nextSettings || typeof nextSettings !== "object")
       return;
 
-    const keys = ["wallpaper", "iconFont", "textFont", "isDark", "paletteSource", "baseRadius", "layoutGap", "windowRadius", "openWindowMaximized"];
+    const keys = ["wallpaper", "iconFont", "textFont", "paletteMode", "paletteSource", "baseRadius", "layoutGap", "windowRadius", "openWindowMaximized"];
     for (let i = 0; i < keys.length; i++) {
       const key = keys[i];
       if (key in nextSettings && root[key] !== nextSettings[key]) {
@@ -59,7 +59,7 @@ Singleton {
       wallpaper: wallpaper,
       iconFont: iconFont,
       textFont: textFont,
-      isDark: isDark,
+      paletteMode: paletteMode,
       paletteSource: paletteSource,
       baseRadius: baseRadius,
       layoutGap: layoutGap,
