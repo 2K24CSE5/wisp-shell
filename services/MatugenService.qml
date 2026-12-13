@@ -13,7 +13,7 @@ Singleton {
   property bool running: false
 
   function isMatugenActive() {
-    return Config.paletteSource === "matugen";
+    return Config.paletteSource === "dynamic";
   }
 
   function generateColors(imagePath) {
