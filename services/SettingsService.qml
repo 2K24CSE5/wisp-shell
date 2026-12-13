@@ -8,34 +8,32 @@ import qs.services
 Singleton {
   id: root
 
-  readonly property var validPaletteSources: ["builtin", "matugen", "custom"]
-
-  function isValidPaletteSource(source) {
-    return typeof source === "string" && validPaletteSources.indexOf(source.trim().toLowerCase()) !== -1;
-  }
-
   function setWallpaper(path) {
     if (typeof path !== "string")
       return;
     WallpaperService.setWallpaper(path);
   }
 
-  function setDarkMode(enabled) {
+  function togglePaletteMode() {
     Config.saveSettings({
-      isDark: Boolean(enabled)
+      paletteMode: Config.paletteMode === "light" ? "dark" : "light"
     });
-  }
-
-  function toggleDarkMode() {
-    setDarkMode(!Config.isDark);
   }
 
   function setPaletteSource(source) {
-    if (!isValidPaletteSource(source))
+    if (typeof source !== "string")
+      return;
+    const normalized = source.trim().toLowerCase();
+    const validSources = ["default", "dynamic"];
+    if (validSources.indexOf(normalized) === -1)
       return;
     Config.saveSettings({
-      paletteSource: source.trim().toLowerCase()
+      paletteSource: normalized
     });
+  }
+
+  function togglePaletteSource() {
+    setPaletteSource(Config.paletteSource === "dynamic" ? "default" : "dynamic");
   }
 
   function setIconFont(fontName) {
@@ -104,16 +102,12 @@ Singleton {
       root.setWallpaper(path);
     }
 
-    function setDarkMode(enabled: bool): void {
-      root.setDarkMode(enabled);
+    function togglePaletteMode(): void {
+      root.togglePaletteMode();
     }
 
-    function toggleDarkMode(): void {
-      root.toggleDarkMode();
-    }
-
-    function setPaletteSource(source: string): void {
-      root.setPaletteSource(source);
+    function togglePaletteSource(): void {
+      root.togglePaletteSource();
     }
 
     function setIconFont(fontName: string): void {
