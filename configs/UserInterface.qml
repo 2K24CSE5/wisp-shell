@@ -82,13 +82,6 @@ Singleton {
     return Math.max(2, percentValue(minScreenEdge(width, height), 0.18 * scaleFactor(scale, 1.0)));
   }
 
-  function innerRadius(baseRadius, scale, minRadius) {
-    const floor = (minRadius >= 0) ? minRadius : 0;
-    if (baseRadius <= 0)
-      return floor;
-    return Math.max(floor, Math.round(baseRadius * scaleFactor(scale, 0.25)));
-  }
-
   function fontSize(width, height, role, scale) {
     const specs = {
       display: {
@@ -108,7 +101,11 @@ Singleton {
         min: 12
       },
       subhead: {
-        pct: 1.7,
+        pct: 1.8,
+        min: 11
+      },
+      subtitle: {
+        pct: 1.6,
         min: 11
       },
       label: {
@@ -145,8 +142,12 @@ Singleton {
         pct: 2.05,
         min: 18
       },
+      medium: {
+        pct: 2.4,
+        min: 20
+      },
       featured: {
-        pct: 2.65,
+        pct: 2.7,
         min: 22
       },
       hero: {
@@ -175,15 +176,19 @@ Singleton {
     const portrait = isPortrait(width, height);
     const specs = {
       row: {
-        pct: portrait ? 8.4 : 7.8,
-        min: portrait ? 62 : 54
+        pct: portrait ? 8.0 : 7.4,
+        min: portrait ? 58 : 50
       },
       bar: {
-        pct: portrait ? 7.2 : 6.8,
-        min: portrait ? 48 : 44
+        pct: portrait ? 6.8 : 6.4,
+        min: portrait ? 44 : 40
+      },
+      nav: {
+        pct: portrait ? 5.6 : 5.2,
+        min: portrait ? 42 : 38
       },
       action: {
-        pct: 3.8,
+        pct: 4,
         min: 28
       },
       pill: {
