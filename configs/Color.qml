@@ -40,9 +40,13 @@ Singleton {
   property string queuedScheme: ""
   property bool hasInitializedColors: false
 
+  readonly property bool isDarkMode: Config.paletteMode !== "light"
+  readonly property bool useDynamicColors: Config.paletteSource === "dynamic"
+
   readonly property var activeScheme: {
-    const scheme = Config.isDark ? colorsData.dark : colorsData.light;
-    const fallback = Config.isDark ? defaultPalette.dark : defaultPalette.light;
+    const source = useDynamicColors ? colorsData : defaultPalette;
+    const scheme = isDarkMode ? source.dark : source.light;
+    const fallback = isDarkMode ? defaultPalette.dark : defaultPalette.light;
     return scheme || fallback;
   }
 
@@ -146,7 +150,7 @@ Singleton {
   }
 
   function syncSystemColorScheme() {
-    const scheme = Config.isDark ? "prefer-dark" : "prefer-light";
+    const scheme = isDarkMode ? "prefer-dark" : "prefer-light";
     if (colorSchemeProc.running) {
       queuedScheme = scheme;
       return;
@@ -235,7 +239,7 @@ Singleton {
 
   Connections {
     target: Config
-    function onIsDarkChanged() {
+    function onPaletteModeChanged() {
       root.syncSystemColorScheme();
     }
   }
