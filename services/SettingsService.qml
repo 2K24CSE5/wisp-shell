@@ -69,7 +69,7 @@ Singleton {
     });
   }
 
-  function setwindowRadius(radius) {
+  function setWindowRadius(radius) {
     const parsed = Math.round(Number(radius));
     if (!Number.isFinite(parsed) || parsed < 0)
       return;
@@ -87,11 +87,17 @@ Singleton {
     });
   }
 
+  function toggleOpenWindowMaximized() {
+    Config.saveSettings({
+      openWindowMaximized: !Config.openWindowMaximized
+    });
+  }
+
   function resetSettings() {
     Config.saveSettings(Config.defaultSettings);
   }
 
-  IpcHandler {
+  property IpcHandler settingsIpc: IpcHandler {
     target: "settings"
 
     function setWallpaper(path: string): void {
@@ -122,12 +128,16 @@ Singleton {
       root.setBaseRadius(radius);
     }
 
-    function setwindowRadius(radius: int): void {
-      root.setwindowRadius(radius);
+    function setWindowRadius(radius: int): void {
+      root.setWindowRadius(radius);
     }
 
     function setLayoutGap(gap: int): void {
       root.setLayoutGap(gap);
+    }
+
+    function toggleOpenWindowMaximized(): void {
+      root.toggleOpenWindowMaximized();
     }
 
     function reset(): void {
