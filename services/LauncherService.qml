@@ -106,7 +106,7 @@ Singleton {
       return trimmed;
     if (trimmed.startsWith("/"))
       return "file://" + trimmed;
-    return "image://icon/" + trimmed;
+    return Quickshell.iconPath(trimmed, true);
   }
 
   function buildAppRow(entry) {
