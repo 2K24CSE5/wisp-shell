@@ -96,7 +96,7 @@ layer-rule {
 window-rule {
   geometry-corner-radius ${Config.windowRadius}
   clip-to-geometry true
-  open-maximized true
+  open-maximized ${Config.openWindowMaximized}
   open-maximized-to-edges false
 }
 
@@ -126,6 +126,7 @@ binds {
   Mod+Page_Down { focus-workspace-down; }
   Print { screenshot; }
   Mod+L { spawn-sh "qs -c wisp-shell ipc call launcher toggle"; }
+  Mod+S { spawn-sh "qs -c wisp-shell ipc call settings toggle"; }
 }
 `
 
