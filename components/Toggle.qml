@@ -52,22 +52,6 @@ Item {
     radius: UserInterface.baseRadius
     color: Color.overlay
 
-    Behavior on color {
-      ColorAnimation {
-        duration: Motion.durationShort
-        easing.type: Easing.Bezier
-        easing.bezierCurve: Motion.expressiveEffects
-      }
-    }
-
-    Behavior on border.color {
-      ColorAnimation {
-        duration: Motion.durationShort
-        easing.type: Easing.Bezier
-        easing.bezierCurve: Motion.expressiveEffects
-      }
-    }
-
     Rectangle {
       id: thumb
       width: (parent.width / 2) - root.padding
@@ -94,14 +78,6 @@ Item {
           easing.bezierCurve: Motion.expressiveSpatial
         }
       }
-
-      Behavior on color {
-        ColorAnimation {
-          duration: Motion.durationShort
-          easing.type: Easing.Bezier
-          easing.bezierCurve: Motion.expressiveEffects
-        }
-      }
     }
 
     Row {
@@ -117,10 +93,11 @@ Item {
           font.family: UserInterface.textFont
           font.pixelSize: UserInterface.fontSize(root.winW, root.winH, "badge")
           font.weight: Font.DemiBold
-          color: !root.checked ? Color.background : (clickArea.containsMouse ? Color.text : Color.muted)
+          color: !root.checked ? Color.background : Color.text
+          opacity: !root.checked ? 1.0 : (clickArea.containsMouse ? 0.95 : 0.65)
 
-          Behavior on color {
-            ColorAnimation {
+          Behavior on opacity {
+            NumberAnimation {
               duration: Motion.durationShort
               easing.type: Easing.Bezier
               easing.bezierCurve: Motion.expressiveEffects
@@ -139,10 +116,11 @@ Item {
           font.family: UserInterface.textFont
           font.pixelSize: UserInterface.fontSize(root.winW, root.winH, "badge")
           font.weight: Font.DemiBold
-          color: root.checked ? Color.background : (clickArea.containsMouse ? Color.text : Color.muted)
+          color: root.checked ? Color.background : Color.text
+          opacity: root.checked ? 1.0 : (clickArea.containsMouse ? 0.95 : 0.65)
 
-          Behavior on color {
-            ColorAnimation {
+          Behavior on opacity {
+            NumberAnimation {
               duration: Motion.durationShort
               easing.type: Easing.Bezier
               easing.bezierCurve: Motion.expressiveEffects
