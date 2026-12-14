@@ -210,4 +210,22 @@ Singleton {
     const floor = Math.min(height > 0 ? height : 420, 420);
     return Math.max(floor, percentValue(height, percent));
   }
+
+  function settingsWidth(width, height) {
+    const percent = isPortrait(width, height) ? 80 : 52;
+    const floor = Math.min(width > 0 ? width : 380, 380);
+    return Math.max(floor, percentValue(width, percent));
+  }
+
+  function settingsHeight(width, height) {
+    const percent = isPortrait(width, height) ? 65 : 82;
+    const floor = Math.min(height > 0 ? height : 420, 420);
+    return Math.max(floor, percentValue(height, percent));
+  }
+
+  function wallpaperPreviewHeight(width, height) {
+    const percent = isPortrait(width, height) ? 20 : 24;
+    const floor = Math.min(height > 0 ? height : 140, 140);
+    return Math.max(floor, percentValue(height, percent));
+  }
 }
