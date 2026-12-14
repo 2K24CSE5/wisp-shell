@@ -8,6 +8,20 @@ import qs.services
 Singleton {
   id: root
 
+  property bool isOpen: false
+
+  function open() {
+    isOpen = true;
+  }
+
+  function close() {
+    isOpen = false;
+  }
+
+  function toggle() {
+    isOpen = !isOpen;
+  }
+
   function setWallpaper(path) {
     if (typeof path !== "string")
       return;
@@ -97,6 +111,18 @@ Singleton {
 
   property IpcHandler settingsIpc: IpcHandler {
     target: "settings"
+
+    function open(): void {
+      root.open();
+    }
+
+    function close(): void {
+      root.close();
+    }
+
+    function toggle(): void {
+      root.toggle();
+    }
 
     function setWallpaper(path: string): void {
       root.setWallpaper(path);
