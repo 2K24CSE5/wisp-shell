@@ -187,6 +187,10 @@ Singleton {
         pct: portrait ? 5.6 : 5.2,
         min: portrait ? 42 : 38
       },
+      toggle: {
+        pct: 4.7,
+        min: 32
+      },
       action: {
         pct: 4,
         min: 28
@@ -227,5 +231,12 @@ Singleton {
     const percent = isPortrait(width, height) ? 20 : 24;
     const floor = Math.min(height > 0 ? height : 140, 140);
     return Math.max(floor, percentValue(height, percent));
+  }
+
+  function toggleWidth(width, height, textWidth, scale) {
+    const labelW = Math.max(0, Number(textWidth) || 0);
+    const pad = sectionGap(width, height, scale) + gutterSize(width, height, scale) * 3;
+    const slotWidth = labelW + pad * 2;
+    return Math.round(slotWidth * 2 * scaleFactor(scale, 1.0));
   }
 }
