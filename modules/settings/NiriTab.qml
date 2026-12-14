@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.configs
 import qs.services
+import qs.components
 
 Item {
   id: root
@@ -14,7 +15,6 @@ Item {
   readonly property int gutter: UserInterface.gutterSize(root.winW, root.winH)
   readonly property int rowH: UserInterface.controlSize(root.winW, root.winH, "bar")
   readonly property int actionH: UserInterface.controlSize(root.winW, root.winH, "action")
-  readonly property int pillH: UserInterface.controlSize(root.winW, root.winH, "pill")
   readonly property int featuredIcon: UserInterface.iconSize(root.winW, root.winH, "featured")
   readonly property int mediumIcon: UserInterface.iconSize(root.winW, root.winH, "medium")
   readonly property int actionIcon: UserInterface.iconSize(root.winW, root.winH, "action")
@@ -115,56 +115,11 @@ Item {
                 }
               }
 
-              Rectangle {
-                id: openMaximizedSwitch
-                readonly property bool checked: Boolean(Config.openWindowMaximized)
-                readonly property real thumbSize: Math.max(14, root.pillH - 6)
-                Layout.preferredWidth: Math.max(root.actionH * 1.6, thumbSize * 2 + 8)
-                Layout.preferredHeight: root.pillH
-                radius: height / 2
-                color: checked ? Color.primary : Color.overlay
-
-                Behavior on color {
-                  ColorAnimation {
-                    duration: Motion.durationShort
-                    easing.type: Easing.Bezier
-                    easing.bezierCurve: Motion.expressiveEffects
-                  }
-                }
-
-                Rectangle {
-                  id: openMaximizedThumb
-                  width: openMaximizedSwitch.thumbSize
-                  height: openMaximizedSwitch.thumbSize
-                  radius: width / 2
-                  anchors.verticalCenter: parent.verticalCenter
-                  x: openMaximizedSwitch.checked ? (parent.width - width - 3) : 3
-                  color: openMaximizedSwitch.checked ? Color.background : Color.text
-
-                  Behavior on x {
-                    NumberAnimation {
-                      duration: Motion.durationShort
-                      easing.type: Easing.Bezier
-                      easing.bezierCurve: Motion.expressiveSpatial
-                    }
-                  }
-
-                  Behavior on color {
-                    ColorAnimation {
-                      duration: Motion.durationShort
-                      easing.type: Easing.Bezier
-                      easing.bezierCurve: Motion.expressiveEffects
-                    }
-                  }
-                }
-
-                MouseArea {
-                  id: openMaximizedMouse
-                  anchors.fill: parent
-                  hoverEnabled: true
-                  cursorShape: Qt.PointingHandCursor
-                  onClicked: SettingsService.toggleOpenWindowMaximized()
-                }
+              Toggle {
+                winW: root.winW
+                winH: root.winH
+                checked: Boolean(Config.openWindowMaximized)
+                onToggled: SettingsService.toggleOpenWindowMaximized()
               }
             }
 

@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell.Widgets
 import qs.configs
 import qs.services
+import qs.components
 
 Item {
   id: root
@@ -257,56 +258,13 @@ Item {
                   }
                 }
 
-                Rectangle {
-                  id: paletteSourceSwitch
-                  readonly property bool checked: Config.paletteSource === "dynamic"
-                  readonly property real thumbSize: Math.max(14, root.pillH - 6)
-                  Layout.preferredWidth: Math.max(root.actionH * 1.6, thumbSize * 2 + 8)
-                  Layout.preferredHeight: root.pillH
-                  radius: height / 2
-                  color: checked ? Color.primary : Color.overlay
-
-                  Behavior on color {
-                    ColorAnimation {
-                      duration: Motion.durationShort
-                      easing.type: Easing.Bezier
-                      easing.bezierCurve: Motion.expressiveEffects
-                    }
-                  }
-
-                  Rectangle {
-                    id: paletteSourceThumb
-                    width: paletteSourceSwitch.thumbSize
-                    height: paletteSourceSwitch.thumbSize
-                    radius: width / 2
-                    anchors.verticalCenter: parent.verticalCenter
-                    x: paletteSourceSwitch.checked ? (parent.width - width - 3) : 3
-                    color: paletteSourceSwitch.checked ? Color.background : Color.text
-
-                    Behavior on x {
-                      NumberAnimation {
-                        duration: Motion.durationShort
-                        easing.type: Easing.Bezier
-                        easing.bezierCurve: Motion.expressiveSpatial
-                      }
-                    }
-
-                    Behavior on color {
-                      ColorAnimation {
-                        duration: Motion.durationShort
-                        easing.type: Easing.Bezier
-                        easing.bezierCurve: Motion.expressiveEffects
-                      }
-                    }
-                  }
-
-                  MouseArea {
-                    id: paletteSourceMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: SettingsService.togglePaletteSource()
-                  }
+                Toggle {
+                  winW: root.winW
+                  winH: root.winH
+                  leftText: "Default"
+                  rightText: "Dynamic"
+                  checked: Config.paletteSource === "dynamic"
+                  onToggled: SettingsService.togglePaletteSource()
                 }
               }
 
@@ -347,56 +305,13 @@ Item {
                   }
                 }
 
-                Rectangle {
-                  id: darkModeSwitch
-                  readonly property bool checked: Config.paletteMode === "dark"
-                  readonly property real thumbSize: Math.max(14, root.pillH - 6)
-                  Layout.preferredWidth: Math.max(root.actionH * 1.6, thumbSize * 2 + 8)
-                  Layout.preferredHeight: root.pillH
-                  radius: height / 2
-                  color: checked ? Color.primary : Color.overlay
-
-                  Behavior on color {
-                    ColorAnimation {
-                      duration: Motion.durationShort
-                      easing.type: Easing.Bezier
-                      easing.bezierCurve: Motion.expressiveEffects
-                    }
-                  }
-
-                  Rectangle {
-                    id: darkModeThumb
-                    width: darkModeSwitch.thumbSize
-                    height: darkModeSwitch.thumbSize
-                    radius: width / 2
-                    anchors.verticalCenter: parent.verticalCenter
-                    x: darkModeSwitch.checked ? (parent.width - width - 3) : 3
-                    color: darkModeSwitch.checked ? Color.background : Color.text
-
-                    Behavior on x {
-                      NumberAnimation {
-                        duration: Motion.durationShort
-                        easing.type: Easing.Bezier
-                        easing.bezierCurve: Motion.expressiveSpatial
-                      }
-                    }
-
-                    Behavior on color {
-                      ColorAnimation {
-                        duration: Motion.durationShort
-                        easing.type: Easing.Bezier
-                        easing.bezierCurve: Motion.expressiveEffects
-                      }
-                    }
-                  }
-
-                  MouseArea {
-                    id: darkModeMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: SettingsService.togglePaletteMode()
-                  }
+                Toggle {
+                  winW: root.winW
+                  winH: root.winH
+                  leftText: "Light"
+                  rightText: "Dark"
+                  checked: Config.paletteMode === "dark"
+                  onToggled: SettingsService.togglePaletteMode()
                 }
               }
 
