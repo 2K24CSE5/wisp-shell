@@ -239,4 +239,11 @@ Singleton {
     const slotWidth = labelW + pad * 2;
     return Math.round(slotWidth * 2 * scaleFactor(scale, 1.0));
   }
+
+  function stepperValueWidth(width, height, actionSize, textWidth, scale) {
+    const minBox = (Number(actionSize) || 0) * 1.4;
+    const labelW = Math.max(0, Number(textWidth) || 0);
+    const pad = sectionGap(width, height, scale) * 2;
+    return Math.max(minBox, Math.round((labelW + pad) * scaleFactor(scale, 1.0)));
+  }
 }
