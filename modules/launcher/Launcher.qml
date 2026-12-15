@@ -376,15 +376,6 @@ Scope {
                   radius: UserInterface.baseRadius
                   color: appDelegate.isSelected || appDelegate.isHovered ? Color.overlay : Color.surface
 
-                  Behavior on color {
-                    ColorAnimation {
-                      id: wellColorAnim
-                      duration: Motion.durationShort
-                      easing.type: Easing.Bezier
-                      easing.bezierCurve: Motion.expressiveEffects
-                    }
-                  }
-
                   Image {
                     id: appIconImg
                     anchors.centerIn: parent

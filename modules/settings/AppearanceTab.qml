@@ -16,11 +16,8 @@ Item {
   readonly property int gutter: UserInterface.gutterSize(root.winW, root.winH)
   readonly property int previewHeight: UserInterface.wallpaperPreviewHeight(root.winW, root.winH)
   readonly property int rowH: UserInterface.controlSize(root.winW, root.winH, "bar")
-  readonly property int actionH: UserInterface.controlSize(root.winW, root.winH, "action")
-  readonly property int pillH: UserInterface.controlSize(root.winW, root.winH, "pill")
   readonly property int featuredIcon: UserInterface.iconSize(root.winW, root.winH, "featured")
   readonly property int mediumIcon: UserInterface.iconSize(root.winW, root.winH, "medium")
-  readonly property int actionIcon: UserInterface.iconSize(root.winW, root.winH, "action")
   readonly property int subhead: UserInterface.fontSize(root.winW, root.winH, "subhead")
   readonly property int subtitle: UserInterface.fontSize(root.winW, root.winH, "subtitle")
   readonly property int badge: UserInterface.fontSize(root.winW, root.winH, "badge")
@@ -352,70 +349,13 @@ Item {
                   }
                 }
 
-                Rectangle {
-                  id: radiusMinusBtn
-                  Layout.preferredWidth: root.actionH
-                  Layout.preferredHeight: root.actionH
-                  radius: UserInterface.baseRadius
-                  color: radiusMinusMouse.containsMouse ? Color.overlay : "transparent"
-
-                  Text {
-                    anchors.centerIn: parent
-                    text: "remove"
-                    font.family: UserInterface.iconFont
-                    font.pixelSize: root.actionIcon
-                    color: Color.text
-                  }
-
-                  MouseArea {
-                    id: radiusMinusMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: SettingsService.setBaseRadius(Config.baseRadius - 1)
-                  }
-                }
-
-                Rectangle {
-                  id: radiusValueBox
-                  Layout.preferredWidth: Math.max(root.actionH * 1.4, radiusValueText.implicitWidth + root.sectionGap * 2)
-                  Layout.preferredHeight: root.actionH
-                  radius: UserInterface.baseRadius
-                  color: Color.overlay
-
-                  Text {
-                    id: radiusValueText
-                    anchors.centerIn: parent
-                    text: String(Config.baseRadius)
-                    font.family: UserInterface.textFont
-                    font.pixelSize: root.subtitle
-                    font.weight: Font.Medium
-                    color: Color.text
-                  }
-                }
-
-                Rectangle {
-                  id: radiusPlusBtn
-                  Layout.preferredWidth: root.actionH
-                  Layout.preferredHeight: root.actionH
-                  radius: UserInterface.baseRadius
-                  color: radiusPlusMouse.containsMouse ? Color.overlay : "transparent"
-
-                  Text {
-                    anchors.centerIn: parent
-                    text: "add"
-                    font.family: UserInterface.iconFont
-                    font.pixelSize: root.actionIcon
-                    color: Color.text
-                  }
-
-                  MouseArea {
-                    id: radiusPlusMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: SettingsService.setBaseRadius(Config.baseRadius + 1)
-                  }
+                Stepper {
+                  winW: root.winW
+                  winH: root.winH
+                  value: Config.baseRadius
+                  minValue: 0
+                  maxValue: 28
+                  onChanged: nextValue => SettingsService.setBaseRadius(nextValue)
                 }
               }
             }

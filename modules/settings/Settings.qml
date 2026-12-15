@@ -158,15 +158,6 @@ Scope {
                 color: selected ? Color.primary : (hovered ? Color.surface : "transparent")
                 scale: tabMouse.pressed ? 0.985 : 1.0
 
-                Behavior on color {
-                  ColorAnimation {
-                    id: tabBgAnim
-                    duration: Motion.durationShort
-                    easing.type: Easing.Bezier
-                    easing.bezierCurve: Motion.expressiveEffects
-                  }
-                }
-
                 Behavior on scale {
                   NumberAnimation {
                     id: tabScaleAnim
@@ -189,14 +180,6 @@ Scope {
                     font.family: UserInterface.iconFont
                     font.pixelSize: UserInterface.iconSize(settingsWindow.width, settingsWindow.height, "featured")
                     color: tabItem.targetFg
-
-                    Behavior on color {
-                      ColorAnimation {
-                        duration: Motion.durationShort
-                        easing.type: Easing.Bezier
-                        easing.bezierCurve: Motion.expressiveEffects
-                      }
-                    }
                   }
 
                   Text {
@@ -207,14 +190,6 @@ Scope {
                     font.pixelSize: UserInterface.fontSize(settingsWindow.width, settingsWindow.height, "subtitle")
                     font.weight: Font.DemiBold
                     color: tabItem.targetFg
-
-                    Behavior on color {
-                      ColorAnimation {
-                        duration: Motion.durationShort
-                        easing.type: Easing.Bezier
-                        easing.bezierCurve: Motion.expressiveEffects
-                      }
-                    }
                   }
                 }
 
