@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.configs
+import qs.components
 
 RowLayout {
   id: root
@@ -126,6 +127,12 @@ RowLayout {
       color: Color.text
     }
 
+    Ripple {
+      id: minusRipple
+      cornerRadius: parent.radius
+      rippleColor: Color.text
+    }
+
     MouseArea {
       id: minusMouse
       anchors.fill: parent
@@ -133,7 +140,10 @@ RowLayout {
       hoverEnabled: true
       pressAndHoldInterval: Motion.durationMedium
       cursorShape: root.canDecrement ? Qt.PointingHandCursor : Qt.ArrowCursor
-      onPressed: root.startPress(-root.step)
+      onPressed: mouse => {
+        minusRipple.trigger(mouse.x, mouse.y);
+        root.startPress(-root.step);
+      }
       onPressAndHold: root.startHoldRepeat(-root.step)
       onReleased: root.stopHold()
       onCanceled: root.stopHold()
@@ -186,6 +196,12 @@ RowLayout {
       color: Color.text
     }
 
+    Ripple {
+      id: plusRipple
+      cornerRadius: parent.radius
+      rippleColor: Color.text
+    }
+
     MouseArea {
       id: plusMouse
       anchors.fill: parent
@@ -193,7 +209,10 @@ RowLayout {
       hoverEnabled: true
       pressAndHoldInterval: Motion.durationMedium
       cursorShape: root.canIncrement ? Qt.PointingHandCursor : Qt.ArrowCursor
-      onPressed: root.startPress(root.step)
+      onPressed: mouse => {
+        plusRipple.trigger(mouse.x, mouse.y);
+        root.startPress(root.step);
+      }
       onPressAndHold: root.startHoldRepeat(root.step)
       onReleased: root.stopHold()
       onCanceled: root.stopHold()
