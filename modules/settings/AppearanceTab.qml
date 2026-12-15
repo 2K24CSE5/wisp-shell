@@ -117,6 +117,15 @@ Item {
                 Layout.preferredHeight: root.rowH
                 radius: UserInterface.baseRadius
                 color: actionRowMouse.containsMouse ? Color.overlay : "transparent"
+                scale: actionRowMouse.pressed ? 0.99 : 1.0
+
+                Behavior on scale {
+                  NumberAnimation {
+                    duration: Motion.durationMicro
+                    easing.type: Easing.Bezier
+                    easing.bezierCurve: Motion.expressiveSpatial
+                  }
+                }
 
                 RowLayout {
                   anchors {
@@ -165,11 +174,18 @@ Item {
                   }
                 }
 
+                Ripple {
+                  id: actionRowRipple
+                  cornerRadius: parent.radius
+                  rippleColor: Color.primary
+                }
+
                 MouseArea {
                   id: actionRowMouse
                   anchors.fill: parent
                   hoverEnabled: true
                   cursorShape: Qt.PointingHandCursor
+                  onPressed: mouse => actionRowRipple.trigger(mouse.x, mouse.y)
                 }
               }
             }

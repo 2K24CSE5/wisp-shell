@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.services
 import qs.configs
+import qs.components
 
 Scope {
   id: settingsScope
@@ -35,6 +36,8 @@ Scope {
     readonly property int gutter: UserInterface.gutterSize(settingsWindow.width, settingsWindow.height)
 
     property int activeTab: 0
+    property int pendingTab: 0
+    readonly property int tabShiftPx: Math.max(8, Math.round(settingsWindow.sectionGap * 1.25))
 
     readonly property var tabs: [
       {
@@ -50,6 +53,80 @@ Scope {
         source: Qt.resolvedUrl("NiriTab.qml")
       }
     ]
+
+    function selectTab(nextIndex) {
+      if (nextIndex < 0 || nextIndex >= tabs.length)
+        return;
+
+      if (!SettingsService.isOpen || !tabLoader.item) {
+        activeTab = nextIndex;
+        pendingTab = nextIndex;
+        tabContentWrapper.opacity = 1.0;
+        tabContentWrapper.x = 0;
+        return;
+      }
+
+      if (nextIndex === activeTab && !tabSwapAnim.running)
+        return;
+
+      pendingTab = nextIndex;
+      tabSwapAnim.restart();
+    }
+
+    onActiveTabChanged: {
+      if (pendingTab !== activeTab) {
+        pendingTab = activeTab;
+      }
+    }
+
+    SequentialAnimation {
+      id: tabSwapAnim
+
+      ParallelAnimation {
+        NumberAnimation {
+          target: tabContentWrapper
+          property: "opacity"
+          to: 0.0
+          duration: Math.round(Motion.durationMicro * 0.85)
+          easing.type: Easing.Bezier
+          easing.bezierCurve: Motion.standardAccel
+        }
+        NumberAnimation {
+          target: tabContentWrapper
+          property: "x"
+          to: -settingsWindow.tabShiftPx
+          duration: Math.round(Motion.durationMicro * 0.85)
+          easing.type: Easing.Bezier
+          easing.bezierCurve: Motion.standardAccel
+        }
+      }
+
+      ScriptAction {
+        script: {
+          settingsWindow.activeTab = settingsWindow.pendingTab;
+          tabContentWrapper.x = settingsWindow.tabShiftPx;
+        }
+      }
+
+      ParallelAnimation {
+        NumberAnimation {
+          target: tabContentWrapper
+          property: "opacity"
+          to: 1.0
+          duration: Motion.durationShort
+          easing.type: Easing.Bezier
+          easing.bezierCurve: Motion.expressiveEffects
+        }
+        NumberAnimation {
+          target: tabContentWrapper
+          property: "x"
+          to: 0
+          duration: Motion.durationShort
+          easing.type: Easing.Bezier
+          easing.bezierCurve: Motion.expressiveSpatial
+        }
+      }
+    }
 
     Rectangle {
       id: settingsBackdrop
@@ -148,14 +225,14 @@ Scope {
                 required property var modelData
                 required property int index
 
-                readonly property bool selected: index === settingsWindow.activeTab
+                readonly property bool selected: index === settingsWindow.pendingTab
                 readonly property bool hovered: tabMouse.containsMouse
                 readonly property color targetFg: selected ? Color.background : Color.text
 
                 Layout.fillWidth: true
                 Layout.preferredHeight: UserInterface.controlSize(settingsWindow.width, settingsWindow.height, "nav")
                 radius: UserInterface.baseRadius
-                color: selected ? Color.primary : (hovered ? Color.surface : "transparent")
+                color: hovered && !selected ? Color.surface : "transparent"
                 scale: tabMouse.pressed ? 0.985 : 1.0
 
                 Behavior on scale {
@@ -164,6 +241,22 @@ Scope {
                     duration: Motion.durationMicro
                     easing.type: Easing.Bezier
                     easing.bezierCurve: Motion.expressiveSpatial
+                  }
+                }
+
+                Rectangle {
+                  id: activePill
+                  anchors.fill: parent
+                  radius: parent.radius
+                  color: Color.primary
+                  opacity: tabItem.selected ? 1.0 : 0.0
+
+                  Behavior on opacity {
+                    NumberAnimation {
+                      duration: Motion.durationShort
+                      easing.type: Easing.Bezier
+                      easing.bezierCurve: Motion.expressiveEffects
+                    }
                   }
                 }
 
@@ -193,12 +286,19 @@ Scope {
                   }
                 }
 
+                Ripple {
+                  id: tabRipple
+                  cornerRadius: parent.radius
+                  rippleColor: tabItem.selected ? Color.background : Color.primary
+                }
+
                 MouseArea {
                   id: tabMouse
                   anchors.fill: parent
                   hoverEnabled: true
                   cursorShape: Qt.PointingHandCursor
-                  onClicked: settingsWindow.activeTab = tabItem.index
+                  onPressed: mouse => tabRipple.trigger(mouse.x, mouse.y)
+                  onClicked: settingsWindow.selectTab(tabItem.index)
                 }
               }
             }
@@ -214,19 +314,26 @@ Scope {
           Layout.fillWidth: true
           Layout.preferredWidth: 7.4
           Layout.fillHeight: true
+          clip: true
           color: "transparent"
 
-          Loader {
-            id: tabLoader
-            anchors {
-              fill: parent
-            }
-            active: SettingsService.isOpen
-            source: settingsWindow.tabs[settingsWindow.activeTab].source
-            onLoaded: {
-              if (item) {
-                item.winW = Qt.binding(() => settingsWindow.width);
-                item.winH = Qt.binding(() => settingsWindow.height);
+          Item {
+            id: tabContentWrapper
+            width: parent.width
+            height: parent.height
+            x: 0
+            opacity: 1.0
+
+            Loader {
+              id: tabLoader
+              anchors.fill: parent
+              active: SettingsService.isOpen
+              source: settingsWindow.tabs[settingsWindow.activeTab].source
+              onLoaded: {
+                if (item) {
+                  item.winW = Qt.binding(() => settingsWindow.width);
+                  item.winH = Qt.binding(() => settingsWindow.height);
+                }
               }
             }
           }
