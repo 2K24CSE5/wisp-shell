@@ -107,7 +107,7 @@ RowLayout {
     Layout.preferredWidth: root.actionSize
     Layout.preferredHeight: root.actionSize
     radius: UserInterface.baseRadius
-    color: (minusMouse.containsMouse && root.canDecrement) ? Color.overlay : "transparent"
+    color: "transparent"
     opacity: root.canDecrement ? 1.0 : 0.45
     scale: (minusMouse.pressed && root.canDecrement) ? 0.94 : ((minusMouse.containsMouse && root.canDecrement) ? 1.03 : 1.0)
 
@@ -117,6 +117,14 @@ RowLayout {
         easing.type: Easing.Bezier
         easing.bezierCurve: Motion.expressiveSpatial
       }
+    }
+
+    HoverPlate {
+      id: minusHover
+      surfaceColor: Color.overlay
+      hovered: minusMouse.containsMouse && root.canDecrement
+      pressed: minusMouse.pressed && root.canDecrement
+      pressedScale: 1.0
     }
 
     Text {
@@ -176,7 +184,7 @@ RowLayout {
     Layout.preferredWidth: root.actionSize
     Layout.preferredHeight: root.actionSize
     radius: UserInterface.baseRadius
-    color: (plusMouse.containsMouse && root.canIncrement) ? Color.overlay : "transparent"
+    color: "transparent"
     opacity: root.canIncrement ? 1.0 : 0.45
     scale: (plusMouse.pressed && root.canIncrement) ? 0.94 : ((plusMouse.containsMouse && root.canIncrement) ? 1.03 : 1.0)
 
@@ -186,6 +194,14 @@ RowLayout {
         easing.type: Easing.Bezier
         easing.bezierCurve: Motion.expressiveSpatial
       }
+    }
+
+    HoverPlate {
+      id: plusHover
+      surfaceColor: Color.overlay
+      hovered: plusMouse.containsMouse && root.canIncrement
+      pressed: plusMouse.pressed && root.canIncrement
+      pressedScale: 1.0
     }
 
     Text {
