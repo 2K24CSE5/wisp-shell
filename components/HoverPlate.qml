@@ -7,7 +7,7 @@ Rectangle {
   property bool active: false
   property bool hovered: false
   property bool pressed: false
-  property color surfaceColor: Color.surface
+  property color surfaceColor: Theme.surface
   property int inset: 0
   property real inactiveScale: 0.96
   property real activeScale: 1.0

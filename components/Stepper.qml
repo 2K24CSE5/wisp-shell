@@ -121,7 +121,7 @@ RowLayout {
 
     HoverPlate {
       id: minusHover
-      surfaceColor: Color.overlay
+      surfaceColor: Theme.overlay
       hovered: minusMouse.containsMouse && root.canDecrement
       pressed: minusMouse.pressed && root.canDecrement
       pressedScale: 1.0
@@ -132,13 +132,13 @@ RowLayout {
       text: "remove"
       font.family: UserInterface.iconFont
       font.pixelSize: root.actionIconSize
-      color: Color.text
+      color: Theme.text
     }
 
     Ripple {
       id: minusRipple
       cornerRadius: parent.radius
-      rippleColor: Color.text
+      rippleColor: Theme.text
     }
 
     MouseArea {
@@ -167,7 +167,7 @@ RowLayout {
     Layout.preferredWidth: UserInterface.stepperValueWidth(root.winW, root.winH, root.actionSize, valueMetrics.advanceWidth)
     Layout.preferredHeight: root.actionSize
     radius: UserInterface.baseRadius
-    color: Color.overlay
+    color: Theme.overlay
 
     Text {
       anchors.centerIn: parent
@@ -175,7 +175,7 @@ RowLayout {
       font.family: UserInterface.textFont
       font.pixelSize: root.valueFontSize
       font.weight: Font.Medium
-      color: Color.text
+      color: Theme.text
     }
   }
 
@@ -198,7 +198,7 @@ RowLayout {
 
     HoverPlate {
       id: plusHover
-      surfaceColor: Color.overlay
+      surfaceColor: Theme.overlay
       hovered: plusMouse.containsMouse && root.canIncrement
       pressed: plusMouse.pressed && root.canIncrement
       pressedScale: 1.0
@@ -209,13 +209,13 @@ RowLayout {
       text: "add"
       font.family: UserInterface.iconFont
       font.pixelSize: root.actionIconSize
-      color: Color.text
+      color: Theme.text
     }
 
     Ripple {
       id: plusRipple
       cornerRadius: parent.radius
-      rippleColor: Color.text
+      rippleColor: Theme.text
     }
 
     MouseArea {

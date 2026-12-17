@@ -55,7 +55,7 @@ Item {
               text: "wallpaper"
               font.family: UserInterface.iconFont
               font.pixelSize: root.featuredIcon
-              color: Color.text
+              color: Theme.text
             }
 
             Text {
@@ -64,7 +64,7 @@ Item {
               font.family: UserInterface.textFont
               font.pixelSize: root.subhead
               font.weight: Font.DemiBold
-              color: Color.text
+              color: Theme.text
             }
           }
 
@@ -72,7 +72,7 @@ Item {
             id: wallpaperCard
             Layout.fillWidth: true
             radius: UserInterface.baseRadius
-            color: Color.surface
+            color: Theme.surface
             implicitHeight: wallpaperCardLayout.implicitHeight + root.layoutSpace * 2
 
             ColumnLayout {
@@ -88,7 +88,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: root.previewHeight
                 radius: UserInterface.baseRadius
-                color: Color.overlay
+                color: Theme.overlay
 
                 Image {
                   id: wallpaperPreview
@@ -107,7 +107,7 @@ Item {
                   text: wallpaperPreview.status === Image.Error ? "Unable to load image" : "No wallpaper preview"
                   font.family: UserInterface.textFont
                   font.pixelSize: root.subtitle
-                  color: Color.text
+                  color: Theme.text
                 }
               }
 
@@ -116,7 +116,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: root.rowH
                 radius: UserInterface.baseRadius
-                color: actionRowMouse.containsMouse ? Color.overlay : "transparent"
+                color: actionRowMouse.containsMouse ? Theme.overlay : "transparent"
                 scale: actionRowMouse.pressed ? 0.99 : 1.0
 
                 Behavior on scale {
@@ -139,7 +139,7 @@ Item {
                     text: "wallpaper"
                     font.family: UserInterface.iconFont
                     font.pixelSize: root.mediumIcon
-                    color: Color.text
+                    color: Theme.text
                   }
 
                   ColumnLayout {
@@ -153,7 +153,7 @@ Item {
                       font.family: UserInterface.textFont
                       font.pixelSize: root.subtitle
                       font.weight: Font.DemiBold
-                      color: Color.text
+                      color: Theme.text
                     }
 
                     Text {
@@ -162,7 +162,7 @@ Item {
                       elide: Text.ElideRight
                       font.family: UserInterface.textFont
                       font.pixelSize: root.badge
-                      color: Color.muted
+                      color: Theme.muted
                     }
                   }
 
@@ -170,14 +170,14 @@ Item {
                     text: "chevron_right"
                     font.family: UserInterface.iconFont
                     font.pixelSize: root.mediumIcon
-                    color: Color.text
+                    color: Theme.text
                   }
                 }
 
                 Ripple {
                   id: actionRowRipple
                   cornerRadius: parent.radius
-                  rippleColor: Color.primary
+                  rippleColor: Theme.primary
                 }
 
                 MouseArea {
@@ -206,7 +206,7 @@ Item {
               text: "style"
               font.family: UserInterface.iconFont
               font.pixelSize: root.featuredIcon
-              color: Color.text
+              color: Theme.text
             }
 
             Text {
@@ -215,7 +215,7 @@ Item {
               font.family: UserInterface.textFont
               font.pixelSize: root.subhead
               font.weight: Font.DemiBold
-              color: Color.text
+              color: Theme.text
             }
           }
 
@@ -223,7 +223,7 @@ Item {
             id: styleCard
             Layout.fillWidth: true
             radius: UserInterface.baseRadius
-            color: Color.surface
+            color: Theme.surface
             implicitHeight: styleCardLayout.implicitHeight + root.layoutSpace * 2
 
             ColumnLayout {
@@ -244,7 +244,7 @@ Item {
                   text: "colors"
                   font.family: UserInterface.iconFont
                   font.pixelSize: root.mediumIcon
-                  color: Color.text
+                  color: Theme.text
                 }
 
                 ColumnLayout {
@@ -258,7 +258,7 @@ Item {
                     font.family: UserInterface.textFont
                     font.pixelSize: root.subtitle
                     font.weight: Font.DemiBold
-                    color: Color.text
+                    color: Theme.text
                   }
 
                   Text {
@@ -267,7 +267,7 @@ Item {
                     elide: Text.ElideRight
                     font.family: UserInterface.textFont
                     font.pixelSize: root.badge
-                    color: Color.muted
+                    color: Theme.muted
                   }
                 }
 
@@ -291,7 +291,7 @@ Item {
                   text: "brightness_medium"
                   font.family: UserInterface.iconFont
                   font.pixelSize: root.mediumIcon
-                  color: Color.text
+                  color: Theme.text
                 }
 
                 ColumnLayout {
@@ -305,7 +305,7 @@ Item {
                     font.family: UserInterface.textFont
                     font.pixelSize: root.subtitle
                     font.weight: Font.DemiBold
-                    color: Color.text
+                    color: Theme.text
                   }
 
                   Text {
@@ -314,7 +314,7 @@ Item {
                     elide: Text.ElideRight
                     font.family: UserInterface.textFont
                     font.pixelSize: root.badge
-                    color: Color.muted
+                    color: Theme.muted
                   }
                 }
 
@@ -338,7 +338,7 @@ Item {
                   text: "rounded_corner"
                   font.family: UserInterface.iconFont
                   font.pixelSize: root.mediumIcon
-                  color: Color.text
+                  color: Theme.text
                 }
 
                 ColumnLayout {
@@ -352,7 +352,7 @@ Item {
                     font.family: UserInterface.textFont
                     font.pixelSize: root.subtitle
                     font.weight: Font.DemiBold
-                    color: Color.text
+                    color: Theme.text
                   }
 
                   Text {
@@ -361,7 +361,7 @@ Item {
                     elide: Text.ElideRight
                     font.family: UserInterface.textFont
                     font.pixelSize: root.badge
-                    color: Color.muted
+                    color: Theme.muted
                   }
                 }
 

@@ -101,7 +101,7 @@ Scope {
     Rectangle {
       id: backdrop
       anchors.fill: parent
-      color: Color.background
+      color: Theme.background
       opacity: LauncherService.isOpen ? 0.45 : 0.0
 
       Behavior on opacity {
@@ -126,7 +126,7 @@ Scope {
       width: UserInterface.launcherWidth(launcherWindow.winW, launcherWindow.winH)
       height: UserInterface.launcherHeight(launcherWindow.winW, launcherWindow.winH)
       radius: UserInterface.baseRadius
-      color: Color.background
+      color: Theme.background
       opacity: LauncherService.isOpen ? 1.0 : 0.0
       scale: LauncherService.isOpen ? 1.0 : 0.95
 
@@ -166,7 +166,7 @@ Scope {
           Layout.fillWidth: true
           Layout.preferredHeight: UserInterface.controlSize(launcherWindow.winW, launcherWindow.winH, "bar")
           radius: UserInterface.baseRadius
-          color: Color.surface
+          color: Theme.surface
 
           RowLayout {
             id: searchBarLayout
@@ -182,7 +182,7 @@ Scope {
               text: "search"
               font.family: UserInterface.iconFont
               font.pixelSize: UserInterface.iconSize(launcherWindow.winW, launcherWindow.winH, "featured")
-              color: searchInput.activeFocus ? Color.primary : Color.muted
+              color: searchInput.activeFocus ? Theme.primary : Theme.muted
             }
 
             Item {
@@ -198,9 +198,9 @@ Scope {
                 font.family: UserInterface.textFont
                 font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "subhead")
                 font.weight: Font.Medium
-                color: Color.text
-                selectionColor: Color.primary
-                selectedTextColor: Color.background
+                color: Theme.text
+                selectionColor: Theme.primary
+                selectedTextColor: Theme.background
                 clip: true
 
                 onTextEdited: LauncherService.updateSearch(text)
@@ -212,7 +212,7 @@ Scope {
                   verticalAlignment: TextInput.AlignVCenter
                   text: "Search apps..."
                   font: searchInput.font
-                  color: Color.muted
+                  color: Theme.muted
                   opacity: LauncherService.hasQuery ? 0.0 : 1.0
                   visible: opacity > 0.01
 
@@ -235,7 +235,7 @@ Scope {
               Layout.preferredWidth: launcherWindow.actionSize
               Layout.preferredHeight: launcherWindow.actionSize
               radius: UserInterface.baseRadius
-              color: clearMouse.containsMouse ? Color.overlay : "transparent"
+              color: clearMouse.containsMouse ? Theme.overlay : "transparent"
               opacity: active ? 1.0 : 0.0
               scale: !active ? 0.8 : (clearMouse.pressed ? 0.9 : (clearMouse.containsMouse ? 1.05 : 1.0))
 
@@ -268,7 +268,7 @@ Scope {
                 text: "close"
                 font.family: UserInterface.iconFont
                 font.pixelSize: UserInterface.iconSize(launcherWindow.winW, launcherWindow.winH, "action")
-                color: clearMouse.containsMouse ? Color.text : Color.muted
+                color: clearMouse.containsMouse ? Theme.text : Theme.muted
               }
 
               MouseArea {
@@ -287,7 +287,7 @@ Scope {
               Layout.preferredWidth: launcherWindow.actionSize
               Layout.preferredHeight: launcherWindow.actionSize
               radius: UserInterface.baseRadius
-              color: Color.overlay
+              color: Theme.overlay
 
               Text {
                 id: countBadgeText
@@ -296,7 +296,7 @@ Scope {
                 font.family: UserInterface.textFont
                 font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "badge")
                 font.weight: Font.Bold
-                color: Color.text
+                color: Theme.text
               }
             }
           }
@@ -333,7 +333,7 @@ Scope {
               width: appList.width
               height: launcherWindow.rowHeight
               radius: UserInterface.baseRadius
-              color: isSelected || isHovered ? Color.surface : "transparent"
+              color: isSelected || isHovered ? Theme.surface : "transparent"
               scale: itemMouse.pressed ? 0.988 : 1.0
 
               NumberAnimation on opacity {
@@ -374,7 +374,7 @@ Scope {
                   Layout.preferredHeight: launcherWindow.wellSize
                   Layout.alignment: Qt.AlignVCenter
                   radius: UserInterface.baseRadius
-                  color: appDelegate.isSelected || appDelegate.isHovered ? Color.overlay : Color.surface
+                  color: appDelegate.isSelected || appDelegate.isHovered ? Theme.overlay : Theme.surface
 
                   Image {
                     id: appIconImg
@@ -395,7 +395,7 @@ Scope {
                     text: "apps"
                     font.family: UserInterface.iconFont
                     font.pixelSize: UserInterface.glyphSizeFor(launcherWindow.glyphSize)
-                    color: appDelegate.isSelected ? Color.primary : Color.muted
+                    color: appDelegate.isSelected ? Theme.primary : Theme.muted
                   }
                 }
 
@@ -408,7 +408,7 @@ Scope {
                   font.family: UserInterface.textFont
                   font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "subtitle")
                   font.weight: appDelegate.isSelected ? Font.DemiBold : Font.Medium
-                  color: appDelegate.isSelected ? Color.primary : Color.text
+                  color: appDelegate.isSelected ? Theme.primary : Theme.text
                 }
 
                 Text {
@@ -418,7 +418,7 @@ Scope {
                   text: "arrow_forward"
                   font.family: UserInterface.iconFont
                   font.pixelSize: UserInterface.iconSize(launcherWindow.winW, launcherWindow.winH, "action")
-                  color: Color.primary
+                  color: Theme.primary
                 }
               }
 
@@ -467,7 +467,7 @@ Scope {
               text: "search_off"
               font.family: UserInterface.iconFont
               font.pixelSize: UserInterface.iconSize(launcherWindow.winW, launcherWindow.winH, "hero")
-              color: Color.muted
+              color: Theme.muted
             }
 
             Text {
@@ -477,7 +477,7 @@ Scope {
               font.family: UserInterface.textFont
               font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "title")
               font.weight: Font.DemiBold
-              color: Color.text
+              color: Theme.text
             }
 
             Text {
@@ -486,7 +486,7 @@ Scope {
               text: "Try a different search term"
               font.family: UserInterface.textFont
               font.pixelSize: UserInterface.fontSize(launcherWindow.winW, launcherWindow.winH, "label")
-              color: Color.muted
+              color: Theme.muted
             }
           }
         }

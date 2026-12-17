@@ -50,7 +50,7 @@ Item {
     id: track
     anchors.fill: parent
     radius: UserInterface.baseRadius
-    color: Color.overlay
+    color: Theme.overlay
 
     Rectangle {
       id: thumb
@@ -61,7 +61,7 @@ Item {
       x: root.checked ? (parent.width / 2) : root.padding
       scale: clickArea.pressed ? 0.94 : 1.0
 
-      color: Color.primary
+      color: Theme.primary
 
       Behavior on x {
         NumberAnimation {
@@ -93,7 +93,7 @@ Item {
           font.family: UserInterface.textFont
           font.pixelSize: UserInterface.fontSize(root.winW, root.winH, "badge")
           font.weight: Font.DemiBold
-          color: !root.checked ? Color.background : Color.text
+          color: !root.checked ? Theme.background : Theme.text
           opacity: !root.checked ? 1.0 : (clickArea.containsMouse ? 0.95 : 0.65)
 
           Behavior on opacity {
@@ -116,7 +116,7 @@ Item {
           font.family: UserInterface.textFont
           font.pixelSize: UserInterface.fontSize(root.winW, root.winH, "badge")
           font.weight: Font.DemiBold
-          color: root.checked ? Color.background : Color.text
+          color: root.checked ? Theme.background : Theme.text
           opacity: root.checked ? 1.0 : (clickArea.containsMouse ? 0.95 : 0.65)
 
           Behavior on opacity {

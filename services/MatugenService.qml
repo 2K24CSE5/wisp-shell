@@ -76,8 +76,8 @@ Singleton {
       const parsed = JSON.parse(raw.slice(jsonStart, jsonEnd + 1));
       const colors = parsed.colors ? parsed.colors : parsed;
       const palettes = {
-        dark: mapPalette(colors, "dark", Color.defaultPalette.dark),
-        light: mapPalette(colors, "light", Color.defaultPalette.light)
+        dark: mapPalette(colors, "dark", Theme.defaultPalette.dark),
+        light: mapPalette(colors, "light", Theme.defaultPalette.light)
       };
 
       const newJson = JSON.stringify(palettes, null, 2) + "\n";
@@ -85,7 +85,7 @@ Singleton {
       if (newJson !== colorsWriter.text()) {
         colorsWriter.setText(newJson);
       }
-      Color.reloadColors();
+      Theme.reloadColors();
     } catch (e) {
       console.warn("MatugenService: JSON parse error:", e);
     }

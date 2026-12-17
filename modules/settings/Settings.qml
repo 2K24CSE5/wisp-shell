@@ -131,7 +131,7 @@ Scope {
     Rectangle {
       id: settingsBackdrop
       anchors.fill: parent
-      color: Color.background
+      color: Theme.background
       opacity: SettingsService.isOpen ? 0.45 : 0.0
 
       Behavior on opacity {
@@ -156,7 +156,7 @@ Scope {
       width: settingsWindow.settingsWidth
       height: settingsWindow.settingsHeight
       radius: UserInterface.baseRadius
-      color: Color.background
+      color: Theme.background
       clip: true
       opacity: SettingsService.isOpen ? 1.0 : 0.0
       scale: SettingsService.isOpen ? 1.0 : 0.95
@@ -213,7 +213,7 @@ Scope {
               font.family: UserInterface.textFont
               font.pixelSize: UserInterface.fontSize(settingsWindow.width, settingsWindow.height, "title")
               font.weight: Font.DemiBold
-              color: Color.text
+              color: Theme.text
             }
 
             Repeater {
@@ -227,12 +227,12 @@ Scope {
 
                 readonly property bool selected: index === settingsWindow.pendingTab
                 readonly property bool hovered: tabMouse.containsMouse
-                readonly property color targetFg: selected ? Color.background : Color.text
+                readonly property color targetFg: selected ? Theme.background : Theme.text
 
                 Layout.fillWidth: true
                 Layout.preferredHeight: UserInterface.controlSize(settingsWindow.width, settingsWindow.height, "nav")
                 radius: UserInterface.baseRadius
-                color: hovered && !selected ? Color.surface : "transparent"
+                color: hovered && !selected ? Theme.surface : "transparent"
                 scale: tabMouse.pressed ? 0.985 : 1.0
 
                 Behavior on scale {
@@ -248,7 +248,7 @@ Scope {
                   id: activePill
                   anchors.fill: parent
                   radius: parent.radius
-                  color: Color.primary
+                  color: Theme.primary
                   opacity: tabItem.selected ? 1.0 : 0.0
 
                   Behavior on opacity {
@@ -289,7 +289,7 @@ Scope {
                 Ripple {
                   id: tabRipple
                   cornerRadius: parent.radius
-                  rippleColor: tabItem.selected ? Color.background : Color.primary
+                  rippleColor: tabItem.selected ? Theme.background : Theme.primary
                 }
 
                 MouseArea {

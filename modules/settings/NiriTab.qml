@@ -48,7 +48,7 @@ Item {
             text: "space_dashboard"
             font.family: UserInterface.iconFont
             font.pixelSize: root.featuredIcon
-            color: Color.text
+            color: Theme.text
           }
 
           Text {
@@ -57,7 +57,7 @@ Item {
             font.family: UserInterface.textFont
             font.pixelSize: root.subhead
             font.weight: Font.DemiBold
-            color: Color.text
+            color: Theme.text
           }
         }
 
@@ -65,7 +65,7 @@ Item {
           id: layoutCard
           Layout.fillWidth: true
           radius: UserInterface.baseRadius
-          color: Color.surface
+          color: Theme.surface
           implicitHeight: layoutCardLayout.implicitHeight + root.layoutSpace * 2
 
           ColumnLayout {
@@ -86,7 +86,7 @@ Item {
                 text: "open_in_full"
                 font.family: UserInterface.iconFont
                 font.pixelSize: root.mediumIcon
-                color: Color.text
+                color: Theme.text
               }
 
               ColumnLayout {
@@ -100,7 +100,7 @@ Item {
                   font.family: UserInterface.textFont
                   font.pixelSize: root.subtitle
                   font.weight: Font.DemiBold
-                  color: Color.text
+                  color: Theme.text
                 }
 
                 Text {
@@ -109,7 +109,7 @@ Item {
                   elide: Text.ElideRight
                   font.family: UserInterface.textFont
                   font.pixelSize: root.badge
-                  color: Color.muted
+                  color: Theme.muted
                 }
               }
 
@@ -131,7 +131,7 @@ Item {
                 text: "horizontal_distribute"
                 font.family: UserInterface.iconFont
                 font.pixelSize: root.mediumIcon
-                color: Color.text
+                color: Theme.text
               }
 
               ColumnLayout {
@@ -145,7 +145,7 @@ Item {
                   font.family: UserInterface.textFont
                   font.pixelSize: root.subtitle
                   font.weight: Font.DemiBold
-                  color: Color.text
+                  color: Theme.text
                 }
 
                 Text {
@@ -154,7 +154,7 @@ Item {
                   elide: Text.ElideRight
                   font.family: UserInterface.textFont
                   font.pixelSize: root.badge
-                  color: Color.muted
+                  color: Theme.muted
                 }
               }
 
@@ -178,7 +178,7 @@ Item {
                 text: "rounded_corner"
                 font.family: UserInterface.iconFont
                 font.pixelSize: root.mediumIcon
-                color: Color.text
+                color: Theme.text
               }
 
               ColumnLayout {
@@ -192,7 +192,7 @@ Item {
                   font.family: UserInterface.textFont
                   font.pixelSize: root.subtitle
                   font.weight: Font.DemiBold
-                  color: Color.text
+                  color: Theme.text
                 }
 
                 Text {
@@ -201,7 +201,7 @@ Item {
                   elide: Text.ElideRight
                   font.family: UserInterface.textFont
                   font.pixelSize: root.badge
-                  color: Color.muted
+                  color: Theme.muted
                 }
               }
 

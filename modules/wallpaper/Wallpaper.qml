@@ -28,7 +28,7 @@ Scope {
         right: true
       }
 
-      color: Color.background
+      color: Theme.background
 
       Component.onCompleted: {
         Motion.applyCurve(fadeInAnim, Motion.expressiveEffects);
@@ -61,7 +61,7 @@ Scope {
           margins: wallpaperStage.inset
         }
         radius: NiriService.overviewOpen ? UserInterface.baseRadius : 0
-        color: Color.background
+        color: Theme.background
 
         Behavior on inset {
           NumberAnimation {

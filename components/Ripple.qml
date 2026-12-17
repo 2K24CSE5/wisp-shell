@@ -5,7 +5,7 @@ import qs.configs
 Item {
   id: root
 
-  property color rippleColor: Color.primary
+  property color rippleColor: Theme.primary
   property real maxOpacity: 0.14
   property int cornerRadius: UserInterface.baseRadius
   property bool clipped: true

@@ -109,8 +109,8 @@ overview {
 
 recent-windows {
   highlight {
-    active-color "${Color.primary}"
-    urgent-color "${Color.error}"
+    active-color "${Theme.primary}"
+    urgent-color "${Theme.error}"
     padding ${Config.layoutGap}
     corner-radius ${UserInterface.baseRadius}
   }
