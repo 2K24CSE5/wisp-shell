@@ -77,6 +77,9 @@ Scope {
         Region {
           item: dateTimeWidget.visible && dateTimeWidget.opacity > 0.05 ? dateTimeWidget : null
         }
+        Region {
+          item: launcherWidget.visible && launcherWidget.opacity > 0.05 ? launcherWidget : null
+        }
       }
 
       SettingsWidget {
@@ -146,6 +149,17 @@ Scope {
           right: parent.right
           bottomMargin: widgetsWindow.quickCornerOffset
           rightMargin: widgetsWindow.quickCornerOffset
+        }
+      }
+
+      LauncherWidget {
+        id: launcherWidget
+        winW: widgetsWindow.width
+        winH: widgetsWindow.height
+        anchors {
+          verticalCenter: parent.verticalCenter
+          right: parent.right
+          rightMargin: widgetsWindow.cornerOffset
         }
       }
     }
