@@ -1,43 +1,32 @@
 pragma ComponentBehavior: Bound
 import Quickshell
-import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
+import qs.components
 import qs.services
 import qs.configs
-import qs.components
 
-Scope {
-  id: settingsScope
+Modal {
+  namespace: "wisp-settings"
+  open: SettingsService.isOpen
+  cardWidthFor: (w, h) => UserInterface.settingsWidth(w, h)
+  cardHeightFor: (w, h) => UserInterface.settingsHeight(w, h)
 
-  // qmllint disable uncreatable-type
-  PanelWindow {
-    id: settingsWindow
-    visible: SettingsService.isOpen || cardOpacityAnim.running || cardScaleAnim.running || backdropFadeAnim.running
+  onDismissed: SettingsService.close()
 
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "wisp-settings"
-    WlrLayershell.keyboardFocus: SettingsService.isOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    exclusionMode: ExclusionMode.Ignore
+  Item {
+    id: root
 
-    anchors {
-      top: true
-      bottom: true
-      left: true
-      right: true
-    }
+    property real winW: 0
+    property real winH: 0
 
-    color: "transparent"
-
-    readonly property int settingsWidth: UserInterface.settingsWidth(settingsWindow.width, settingsWindow.height)
-    readonly property int settingsHeight: UserInterface.settingsHeight(settingsWindow.width, settingsWindow.height)
-    readonly property int layoutSpace: UserInterface.layoutSpacing(settingsWindow.width, settingsWindow.height)
-    readonly property int sectionGap: UserInterface.sectionGap(settingsWindow.width, settingsWindow.height)
-    readonly property int gutter: UserInterface.gutterSize(settingsWindow.width, settingsWindow.height)
+    readonly property int layoutSpace: UserInterface.layoutSpacing(winW, winH)
+    readonly property int sectionGap: UserInterface.sectionGap(winW, winH)
+    readonly property int gutter: UserInterface.gutterSize(winW, winH)
 
     property int activeTab: 0
     property int pendingTab: 0
-    readonly property int tabShiftPx: Math.max(8, Math.round(settingsWindow.sectionGap * 1.25))
+    readonly property int tabShiftPx: Math.max(8, Math.round(root.sectionGap * 1.25))
 
     readonly property var tabs: [
       {
@@ -58,7 +47,7 @@ Scope {
       if (nextIndex < 0 || nextIndex >= tabs.length)
         return;
 
-      if (!SettingsService.isOpen || !tabLoader.item) {
+      if (!tabLoader.item) {
         activeTab = nextIndex;
         pendingTab = nextIndex;
         tabContentWrapper.opacity = 1.0;
@@ -94,7 +83,7 @@ Scope {
         NumberAnimation {
           target: tabContentWrapper
           property: "x"
-          to: -settingsWindow.tabShiftPx
+          to: -root.tabShiftPx
           duration: Math.round(Motion.durationMicro * 0.85)
           easing.type: Easing.Bezier
           easing.bezierCurve: Motion.standardAccel
@@ -103,8 +92,8 @@ Scope {
 
       ScriptAction {
         script: {
-          settingsWindow.activeTab = settingsWindow.pendingTab;
-          tabContentWrapper.x = settingsWindow.tabShiftPx;
+          root.activeTab = root.pendingTab;
+          tabContentWrapper.x = root.tabShiftPx;
         }
       }
 
@@ -128,220 +117,163 @@ Scope {
       }
     }
 
-    Rectangle {
-      id: settingsBackdrop
-      anchors.fill: parent
-      color: Theme.background
-      opacity: SettingsService.isOpen ? 0.45 : 0.0
-
-      Behavior on opacity {
-        NumberAnimation {
-          id: backdropFadeAnim
-          duration: Motion.durationShort
-          easing.type: Easing.Bezier
-          easing.bezierCurve: Motion.expressiveEffects
-        }
+    RowLayout {
+      id: settingsBody
+      anchors {
+        fill: parent
+        margins: root.layoutSpace
       }
+      spacing: root.layoutSpace
 
-      MouseArea {
-        id: backdropMouse
-        anchors.fill: parent
-        onClicked: SettingsService.close()
-      }
-    }
+      Rectangle {
+        id: sidebarRail
+        Layout.fillWidth: true
+        Layout.preferredWidth: 2.6
+        Layout.fillHeight: true
+        color: "transparent"
 
-    Rectangle {
-      id: settingsCard
-      anchors.centerIn: parent
-      width: settingsWindow.settingsWidth
-      height: settingsWindow.settingsHeight
-      radius: UserInterface.baseRadius
-      color: Theme.background
-      clip: true
-      opacity: SettingsService.isOpen ? 1.0 : 0.0
-      scale: SettingsService.isOpen ? 1.0 : 0.95
+        ColumnLayout {
+          id: sidebarLayout
+          anchors {
+            fill: parent
+          }
+          spacing: root.sectionGap
 
-      Behavior on opacity {
-        NumberAnimation {
-          id: cardOpacityAnim
-          duration: Motion.durationShort
-          easing.type: Easing.Bezier
-          easing.bezierCurve: Motion.expressiveEffects
-        }
-      }
+          Text {
+            id: sidebarTitle
+            Layout.fillWidth: true
+            text: "Settings"
+            font.family: UserInterface.textFont
+            font.pixelSize: UserInterface.fontSize(root.winW, root.winH, "title")
+            font.weight: Font.DemiBold
+            color: Theme.text
+          }
 
-      Behavior on scale {
-        NumberAnimation {
-          id: cardScaleAnim
-          duration: Motion.durationMedium
-          easing.type: Easing.Bezier
-          easing.bezierCurve: Motion.expressiveSpatial
-        }
-      }
+          Repeater {
+            id: tabRepeater
+            model: root.tabs
 
-      MouseArea {
-        id: cardClickBlocker
-        anchors.fill: parent
-      }
+            delegate: Rectangle {
+              id: tabItem
+              required property var modelData
+              required property int index
 
-      RowLayout {
-        id: settingsBody
-        anchors {
-          fill: parent
-          margins: settingsWindow.layoutSpace
-        }
-        spacing: settingsWindow.layoutSpace
+              readonly property bool selected: index === root.pendingTab
+              readonly property bool hovered: tabMouse.containsMouse
+              readonly property color targetFg: selected ? Theme.background : Theme.text
 
-        Rectangle {
-          id: sidebarRail
-          Layout.fillWidth: true
-          Layout.preferredWidth: 2.6
-          Layout.fillHeight: true
-          color: "transparent"
-
-          ColumnLayout {
-            id: sidebarLayout
-            anchors {
-              fill: parent
-            }
-            spacing: settingsWindow.sectionGap
-
-            Text {
-              id: sidebarTitle
               Layout.fillWidth: true
-              text: "Settings"
-              font.family: UserInterface.textFont
-              font.pixelSize: UserInterface.fontSize(settingsWindow.width, settingsWindow.height, "title")
-              font.weight: Font.DemiBold
-              color: Theme.text
-            }
+              Layout.preferredHeight: UserInterface.controlSize(root.winW, root.winH, "nav")
+              radius: UserInterface.baseRadius
+              color: "transparent"
+              scale: tabMouse.pressed ? 0.985 : 1.0
 
-            Repeater {
-              id: tabRepeater
-              model: settingsWindow.tabs
-
-              delegate: Rectangle {
-                id: tabItem
-                required property var modelData
-                required property int index
-
-                readonly property bool selected: index === settingsWindow.pendingTab
-                readonly property bool hovered: tabMouse.containsMouse
-                readonly property color targetFg: selected ? Theme.background : Theme.text
-
-                Layout.fillWidth: true
-                Layout.preferredHeight: UserInterface.controlSize(settingsWindow.width, settingsWindow.height, "nav")
-                radius: UserInterface.baseRadius
-                color: "transparent"
-                scale: tabMouse.pressed ? 0.985 : 1.0
-
-                Behavior on scale {
-                  NumberAnimation {
-                    id: tabScaleAnim
-                    duration: Motion.durationMicro
-                    easing.type: Easing.Bezier
-                    easing.bezierCurve: Motion.expressiveSpatial
-                  }
-                }
-
-                HoverPlate {
-                  id: tabHoverPlate
-                  surfaceColor: Theme.surface
-                  hovered: tabItem.hovered && !tabItem.selected
-                  pressed: tabMouse.pressed && !tabItem.selected
-                  pressedScale: 1.0
-                }
-
-                Rectangle {
-                  id: activePill
-                  anchors.fill: parent
-                  radius: parent.radius
-                  color: Theme.primary
-                  opacity: tabItem.selected ? 1.0 : 0.0
-
-                  Behavior on opacity {
-                    NumberAnimation {
-                      duration: Motion.durationShort
-                      easing.type: Easing.Bezier
-                      easing.bezierCurve: Motion.expressiveEffects
-                    }
-                  }
-                }
-
-                RowLayout {
-                  anchors {
-                    fill: parent
-                    leftMargin: settingsWindow.layoutSpace
-                    rightMargin: settingsWindow.layoutSpace
-                  }
-                  spacing: settingsWindow.sectionGap
-
-                  Text {
-                    text: tabItem.modelData.icon
-                    font.family: UserInterface.iconFont
-                    font.pixelSize: UserInterface.iconSize(settingsWindow.width, settingsWindow.height, "featured")
-                    color: tabItem.targetFg
-                  }
-
-                  Text {
-                    Layout.fillWidth: true
-                    text: tabItem.modelData.title
-                    elide: Text.ElideRight
-                    font.family: UserInterface.textFont
-                    font.pixelSize: UserInterface.fontSize(settingsWindow.width, settingsWindow.height, "subtitle")
-                    font.weight: Font.DemiBold
-                    color: tabItem.targetFg
-                  }
-                }
-
-                Ripple {
-                  id: tabRipple
-                  cornerRadius: parent.radius
-                  rippleColor: tabItem.selected ? Theme.background : Theme.primary
-                }
-
-                MouseArea {
-                  id: tabMouse
-                  anchors.fill: parent
-                  hoverEnabled: true
-                  cursorShape: Qt.PointingHandCursor
-                  onPressed: mouse => tabRipple.trigger(mouse.x, mouse.y)
-                  onClicked: settingsWindow.selectTab(tabItem.index)
+              Behavior on scale {
+                NumberAnimation {
+                  id: tabScaleAnim
+                  duration: Motion.durationMicro
+                  easing.type: Easing.Bezier
+                  easing.bezierCurve: Motion.expressiveSpatial
                 }
               }
-            }
 
-            Item {
-              Layout.fillHeight: true
+              HoverPlate {
+                id: tabHoverPlate
+                surfaceColor: Theme.surface
+                hovered: tabItem.hovered && !tabItem.selected
+                pressed: tabMouse.pressed && !tabItem.selected
+                pressedScale: 1.0
+              }
+
+              Rectangle {
+                id: activePill
+                anchors.fill: parent
+                radius: parent.radius
+                color: Theme.primary
+                opacity: tabItem.selected ? 1.0 : 0.0
+
+                Behavior on opacity {
+                  NumberAnimation {
+                    duration: Motion.durationShort
+                    easing.type: Easing.Bezier
+                    easing.bezierCurve: Motion.expressiveEffects
+                  }
+                }
+              }
+
+              RowLayout {
+                anchors {
+                  fill: parent
+                  leftMargin: root.layoutSpace
+                  rightMargin: root.layoutSpace
+                }
+                spacing: root.sectionGap
+
+                Text {
+                  text: tabItem.modelData.icon
+                  font.family: UserInterface.iconFont
+                  font.pixelSize: UserInterface.iconSize(root.winW, root.winH, "featured")
+                  color: tabItem.targetFg
+                }
+
+                Text {
+                  Layout.fillWidth: true
+                  text: tabItem.modelData.title
+                  elide: Text.ElideRight
+                  font.family: UserInterface.textFont
+                  font.pixelSize: UserInterface.fontSize(root.winW, root.winH, "subtitle")
+                  font.weight: Font.DemiBold
+                  color: tabItem.targetFg
+                }
+              }
+
+              Ripple {
+                id: tabRipple
+                cornerRadius: parent.radius
+                rippleColor: tabItem.selected ? Theme.background : Theme.primary
+              }
+
+              MouseArea {
+                id: tabMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onPressed: mouse => tabRipple.trigger(mouse.x, mouse.y)
+                onClicked: root.selectTab(tabItem.index)
+              }
             }
           }
-        }
-
-        Rectangle {
-          id: contentPane
-          Layout.fillWidth: true
-          Layout.preferredWidth: 7.4
-          Layout.fillHeight: true
-          clip: true
-          color: "transparent"
 
           Item {
-            id: tabContentWrapper
-            width: parent.width
-            height: parent.height
-            x: 0
-            opacity: 1.0
+            Layout.fillHeight: true
+          }
+        }
+      }
 
-            Loader {
-              id: tabLoader
-              anchors.fill: parent
-              active: SettingsService.isOpen
-              source: settingsWindow.tabs[settingsWindow.activeTab].source
-              onLoaded: {
-                if (item) {
-                  item.winW = Qt.binding(() => settingsWindow.width);
-                  item.winH = Qt.binding(() => settingsWindow.height);
-                }
+      Rectangle {
+        id: contentPane
+        Layout.fillWidth: true
+        Layout.preferredWidth: 7.4
+        Layout.fillHeight: true
+        clip: true
+        color: "transparent"
+
+        Item {
+          id: tabContentWrapper
+          width: parent.width
+          height: parent.height
+          x: 0
+          opacity: 1.0
+
+          Loader {
+            id: tabLoader
+            anchors.fill: parent
+            active: true
+            source: root.tabs[root.activeTab].source
+            onLoaded: {
+              if (item) {
+                item.winW = Qt.binding(() => root.winW);
+                item.winH = Qt.binding(() => root.winH);
               }
             }
           }
