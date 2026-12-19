@@ -232,7 +232,7 @@ Scope {
                 Layout.fillWidth: true
                 Layout.preferredHeight: UserInterface.controlSize(settingsWindow.width, settingsWindow.height, "nav")
                 radius: UserInterface.baseRadius
-                color: hovered && !selected ? Theme.surface : "transparent"
+                color: "transparent"
                 scale: tabMouse.pressed ? 0.985 : 1.0
 
                 Behavior on scale {
@@ -242,6 +242,14 @@ Scope {
                     easing.type: Easing.Bezier
                     easing.bezierCurve: Motion.expressiveSpatial
                   }
+                }
+
+                HoverPlate {
+                  id: tabHoverPlate
+                  surfaceColor: Theme.surface
+                  hovered: tabItem.hovered && !tabItem.selected
+                  pressed: tabMouse.pressed && !tabItem.selected
+                  pressedScale: 1.0
                 }
 
                 Rectangle {

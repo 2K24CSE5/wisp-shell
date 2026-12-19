@@ -116,7 +116,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: root.rowH
                 radius: UserInterface.baseRadius
-                color: actionRowMouse.containsMouse ? Theme.overlay : "transparent"
+                color: "transparent"
                 scale: actionRowMouse.pressed ? 0.99 : 1.0
 
                 Behavior on scale {
@@ -125,6 +125,14 @@ Item {
                     easing.type: Easing.Bezier
                     easing.bezierCurve: Motion.expressiveSpatial
                   }
+                }
+
+                HoverPlate {
+                  id: actionRowHover
+                  surfaceColor: Theme.overlay
+                  hovered: actionRowMouse.containsMouse
+                  pressed: actionRowMouse.pressed
+                  pressedScale: 1.0
                 }
 
                 RowLayout {
