@@ -54,7 +54,7 @@ Scope {
       ClippingRectangle {
         id: wallpaperStage
 
-        property real inset: UserInterface.overviewInsetFor(wallpaperWindow.width, wallpaperWindow.height)
+        property real inset: UserInterface.overviewInset(wallpaperWindow.width, wallpaperWindow.height)
 
         anchors {
           fill: parent
