@@ -8,7 +8,7 @@ Item {
   property real screenWidth: 1920
   property real screenHeight: 1080
   property string iconRole: "hero"
-  property int iconSizePx: UserInterface.iconSize(screenWidth, screenHeight, iconRole)
+  property int iconSizePx: UserInterface.size(screenWidth, screenHeight, iconRole)
   property color iconColor: Theme.text
   property real iconScale: 1.0
 

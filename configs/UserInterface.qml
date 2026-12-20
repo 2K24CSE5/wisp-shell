@@ -66,146 +66,162 @@ Singleton {
     return Math.max(minBleed, scaleBleed);
   }
 
-  function layoutSpacing(width, height, scale) {
-    if (width <= 0 || height <= 0)
-      return 16;
-
-    return Math.max(16, percentValue(minScreenEdge(width, height), 1.5 * scaleFactor(scale, 1.0)));
-  }
-
-  function sectionGap(width, height, scale) {
-    if (width <= 0 || height <= 0)
-      return 8;
-
-    return Math.max(8, percentValue(minScreenEdge(width, height), 0.65 * scaleFactor(scale, 1.0)));
-  }
-
-  function gutterSize(width, height, scale) {
-    if (width <= 0 || height <= 0)
-      return 2;
-
-    return Math.max(2, percentValue(minScreenEdge(width, height), 0.18 * scaleFactor(scale, 1.0)));
-  }
-
-  function fontSize(width, height, role, scale) {
+  function space(width, height, role, scale) {
     const specs = {
-      display: {
-        pct: 4.2,
-        min: 28
+      layout: {
+        pct: 1.5,
+        min: 16
       },
-      headline: {
-        pct: 3.2,
-        min: 20
+      section: {
+        pct: 0.65,
+        min: 8
       },
-      title: {
-        pct: 2.5,
-        min: 15
-      },
-      body: {
-        pct: 1.95,
-        min: 12
-      },
-      subhead: {
-        pct: 1.8,
-        min: 11
-      },
-      subtitle: {
-        pct: 1.6,
-        min: 11
-      },
-      label: {
-        pct: 1.45,
-        min: 10
-      },
-      badge: {
-        pct: 1.35,
-        min: 10
-      },
-      caption: {
-        pct: 1.25,
-        min: 10
+      gutter: {
+        pct: 0.18,
+        min: 2
       }
     };
-    return resolveSize(width, height, role, scale, specs, "body", isPortrait(width, height));
+    const entry = specs[role] || specs.section;
+    if (width <= 0 || height <= 0)
+      return entry.min;
+
+    return Math.max(entry.min, percentValue(minScreenEdge(width, height), entry.pct * scaleFactor(scale, 1.0)));
   }
 
-  function iconSize(width, height, role, scale) {
-    const specs = {
-      compact: {
+  function size(width, height, name, scale) {
+    const portrait = isPortrait(width, height);
+    const spec = {
+      micro: {
+        pct: 0.70,
+        min: 6
+      },
+      nano: {
+        pct: 0.90,
+        min: 8
+      },
+      labelMini: {
+        pct: 1.05,
+        min: 9
+      },
+      labelSmall: {
+        pct: 1.15,
+        min: 10
+      },
+      labelMedium: {
         pct: 1.35,
+        min: 11
+      },
+      labelLarge: {
+        pct: 1.55,
         min: 12
       },
-      badge: {
-        pct: 1.5,
-        min: 12
+      labelWide: {
+        pct: 1.70,
+        min: 13
       },
-      inline: {
+      bodyCompact: {
         pct: 1.65,
+        min: 13
+      },
+      bodySmall: {
+        pct: 1.80,
         min: 14
       },
-      action: {
-        pct: 2.05,
+      bodyMedium: {
+        pct: 2.10,
+        min: 16
+      },
+      bodyLarge: {
+        pct: 2.40,
         min: 18
       },
-      medium: {
-        pct: 2.4,
+      bodyWide: {
+        pct: 2.75,
         min: 20
       },
-      featured: {
-        pct: 2.7,
+      titleCompact: {
+        pct: 2.80,
+        min: 20
+      },
+      titleSmall: {
+        pct: 3.00,
         min: 22
       },
-      hero: {
-        pct: 3.35,
-        min: 24
-      },
-      display: {
-        pct: 4.4,
-        min: 32
-      }
-    };
-    return resolveSize(width, height, role, scale, specs, "inline", isPortrait(width, height));
-  }
-
-  function iconWellSize(containerHeight, scale) {
-    const base = Math.round(containerHeight * 0.68 * scaleFactor(scale, 1.0));
-    return Math.max(32, base);
-  }
-
-  function glyphSizeFor(wellSize, scale) {
-    const base = Math.round(wellSize * 0.66 * scaleFactor(scale, 1.0));
-    return Math.max(20, base);
-  }
-
-  function controlSize(width, height, role, scale) {
-    const portrait = isPortrait(width, height);
-    const specs = {
-      row: {
-        pct: portrait ? 8.0 : 7.4,
-        min: portrait ? 58 : 50
-      },
-      bar: {
-        pct: portrait ? 6.8 : 6.4,
-        min: portrait ? 44 : 40
-      },
-      nav: {
-        pct: portrait ? 5.6 : 5.2,
-        min: portrait ? 42 : 38
-      },
-      toggle: {
-        pct: 4.7,
-        min: 32
-      },
-      action: {
-        pct: 4,
-        min: 28
-      },
-      pill: {
-        pct: 3.6,
+      titleMedium: {
+        pct: 3.80,
         min: 26
+      },
+      titleLarge: {
+        pct: 4.40,
+        min: 32
+      },
+      titleWide: {
+        pct: 4.75,
+        min: 34
+      },
+      headlineCompact: {
+        pct: 4.85,
+        min: 35
+      },
+      headlineSmall: {
+        pct: 5.00,
+        min: 36
+      },
+      headlineMedium: {
+        pct: 5.40,
+        min: 40
+      },
+      headlineLarge: {
+        pct: 6.00,
+        min: 44
+      },
+      headlineWide: {
+        pct: 6.35,
+        min: 45
+      },
+      displayCompact: {
+        pct: 6.40,
+        min: 45
+      },
+      displaySmall: {
+        pct: 6.60,
+        min: 46
+      },
+      displayMedium: {
+        pct: 7.00,
+        min: 48
+      },
+      displayLarge: {
+        pct: portrait ? 7.6 : 7.4,
+        min: portrait ? 56 : 52
+      },
+      displayHero: {
+        pct: portrait ? 8.6 : 8.4,
+        min: portrait ? 64 : 60
+      },
+      displayMega: {
+        pct: portrait ? 10.2 : 9.8,
+        min: portrait ? 76 : 72
+      },
+      previewHeight: {
+        pct: portrait ? 20 : 24,
+        min: 140,
+        axis: "h"
       }
     };
-    return resolveSize(width, height, role, scale, specs, "bar", portrait);
+
+    const entry = spec[name] || spec.bodyMedium;
+    if (width <= 0 || height <= 0)
+      return entry.min;
+
+    if (entry.axis === "h") {
+      const floor = Math.min(height, entry.min);
+      return Math.max(floor, percentValue(height, entry.pct));
+    }
+
+    const baseDim = portrait ? minScreenEdge(width, height) : height;
+    const raw = percentValue(baseDim, entry.pct) * scaleFactor(scale, 1.0);
+    return Math.max(entry.min, Math.round(raw));
   }
 
   function launcherWidth(width, height) {

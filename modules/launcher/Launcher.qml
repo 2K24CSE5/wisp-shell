@@ -23,12 +23,25 @@ Modal {
     property real winW: 0
     property real winH: 0
 
-    readonly property int pad: UserInterface.layoutSpacing(winW, winH)
-    readonly property int gap: UserInterface.sectionGap(winW, winH)
-    readonly property real actionSize: UserInterface.controlSize(winW, winH, "action")
-    readonly property real rowHeight: UserInterface.controlSize(winW, winH, "row")
-    readonly property real wellSize: UserInterface.iconWellSize(rowHeight)
-    readonly property real glyphSize: UserInterface.glyphSizeFor(wellSize)
+    readonly property real layoutSpace: UserInterface.space(winW, winH, "layout")
+    readonly property real sectionSpace: UserInterface.space(winW, winH, "section")
+
+    readonly property real searchBarHeight: UserInterface.size(winW, winH, "headlineWide")
+    readonly property real controlButtonSize: UserInterface.size(winW, winH, "titleMedium")
+    readonly property real rowHeight: UserInterface.size(winW, winH, "displayMedium")
+    readonly property real iconWellSize: UserInterface.size(winW, winH, "headlineSmall")
+    readonly property real appIconSize: UserInterface.size(winW, winH, "bodyWide")
+
+    readonly property real searchIconSize: UserInterface.size(winW, winH, "bodyLarge")
+    readonly property real searchInputFontSize: UserInterface.size(winW, winH, "bodySmall")
+    readonly property real clearIconSize: UserInterface.size(winW, winH, "bodySmall")
+    readonly property real badgeFontSize: UserInterface.size(winW, winH, "labelMedium")
+    readonly property real fallbackIconSize: UserInterface.size(winW, winH, "labelMedium")
+    readonly property real appTitleFontSize: UserInterface.size(winW, winH, "bodyCompact")
+    readonly property real arrowIconSize: UserInterface.size(winW, winH, "bodySmall")
+    readonly property real emptyIconSize: UserInterface.size(winW, winH, "bodyWide")
+    readonly property real emptyTitleFontSize: UserInterface.size(winW, winH, "bodyLarge")
+    readonly property real emptyHintFontSize: UserInterface.size(winW, winH, "bodyCompact")
 
     Binding {
       target: LauncherService
@@ -55,15 +68,6 @@ Modal {
       function onScrollToSelected(index) {
         if (index >= 0 && index < appList.count)
           appList.positionViewAtIndex(index, ListView.Contain);
-      }
-
-      function onActivated(index) {
-        if (index < 0 || index >= appList.count)
-          return;
-        appList.positionViewAtIndex(index, ListView.Contain);
-        const item = appList.itemAtIndex(index);
-        if (item)
-          item.rowRipple.trigger(-1, -1);
       }
     }
 
@@ -97,14 +101,14 @@ Modal {
       id: cardLayout
       anchors {
         fill: parent
-        margins: root.pad
+        margins: root.layoutSpace
       }
-      spacing: root.pad
+      spacing: root.layoutSpace
 
       Rectangle {
         id: searchBar
         Layout.fillWidth: true
-        Layout.preferredHeight: UserInterface.controlSize(root.winW, root.winH, "bar")
+        Layout.preferredHeight: root.searchBarHeight
         radius: UserInterface.baseRadius
         color: Theme.surface
 
@@ -112,16 +116,16 @@ Modal {
           id: searchBarLayout
           anchors {
             fill: parent
-            leftMargin: root.pad
-            rightMargin: root.pad
+            leftMargin: root.layoutSpace
+            rightMargin: root.layoutSpace
           }
-          spacing: root.pad
+          spacing: root.layoutSpace
 
           Text {
             id: searchIcon
             text: "search"
             font.family: UserInterface.iconFont
-            font.pixelSize: UserInterface.iconSize(root.winW, root.winH, "featured")
+            font.pixelSize: root.searchIconSize
             color: searchInput.activeFocus ? Theme.primary : Theme.muted
           }
 
@@ -136,7 +140,7 @@ Modal {
               verticalAlignment: TextInput.AlignVCenter
               text: LauncherService.searchQuery
               font.family: UserInterface.textFont
-              font.pixelSize: UserInterface.fontSize(root.winW, root.winH, "subhead")
+              font.pixelSize: root.searchInputFontSize
               font.weight: Font.Medium
               color: Theme.text
               selectionColor: Theme.primary
@@ -144,7 +148,7 @@ Modal {
               clip: true
 
               onTextEdited: LauncherService.updateSearch(text)
-              Keys.onPressed: LauncherService.handleKeyEvent(event)
+              Keys.onPressed: event => LauncherService.handleKeyEvent(event)
 
               Text {
                 id: searchPlaceholder
@@ -172,8 +176,8 @@ Modal {
             id: clearButton
             readonly property bool active: LauncherService.hasQuery
             visible: opacity > 0.01 || clearRipple.running
-            Layout.preferredWidth: root.actionSize
-            Layout.preferredHeight: root.actionSize
+            Layout.preferredWidth: root.controlButtonSize
+            Layout.preferredHeight: root.controlButtonSize
             radius: UserInterface.baseRadius
             color: clearMouse.containsMouse ? Theme.overlay : "transparent"
             opacity: active ? 1.0 : 0.0
@@ -207,7 +211,7 @@ Modal {
               anchors.centerIn: parent
               text: "close"
               font.family: UserInterface.iconFont
-              font.pixelSize: UserInterface.iconSize(root.winW, root.winH, "action")
+              font.pixelSize: root.clearIconSize
               color: clearMouse.containsMouse ? Theme.text : Theme.muted
             }
 
@@ -224,8 +228,8 @@ Modal {
 
           Rectangle {
             id: countBadge
-            Layout.preferredWidth: root.actionSize
-            Layout.preferredHeight: root.actionSize
+            Layout.preferredWidth: root.controlButtonSize
+            Layout.preferredHeight: root.controlButtonSize
             radius: UserInterface.baseRadius
             color: Theme.overlay
 
@@ -234,7 +238,7 @@ Modal {
               anchors.centerIn: parent
               text: String(LauncherService.resultCount)
               font.family: UserInterface.textFont
-              font.pixelSize: UserInterface.fontSize(root.winW, root.winH, "badge")
+              font.pixelSize: root.badgeFontSize
               font.weight: Font.Bold
               color: Theme.text
             }
@@ -250,8 +254,7 @@ Modal {
         SmoothListView {
           id: appList
           anchors.fill: parent
-          spacing: root.gap
-          cacheBuffer: Math.round(root.rowHeight * 4)
+          spacing: root.sectionSpace
 
           model: ScriptModel {
             id: filteredAppsModel
@@ -263,8 +266,6 @@ Modal {
             required property var modelData
             required property int index
 
-            property alias rowRipple: rowRipple
-
             readonly property bool isSelected: index === LauncherService.selectedIndex
             readonly property bool isHovered: itemMouse.containsMouse
             readonly property string iconSource: modelData ? modelData.iconSource : ""
@@ -275,6 +276,15 @@ Modal {
             radius: UserInterface.baseRadius
             color: isSelected || isHovered ? Theme.surface : "transparent"
             scale: itemMouse.pressed ? 0.988 : 1.0
+
+            Connections {
+              target: LauncherService
+
+              function onActivationSeqChanged() {
+                if (LauncherService.activationSeq > 0 && LauncherService.activatedIndex === appDelegate.index)
+                  rowRipple.trigger(-1, -1);
+              }
+            }
 
             NumberAnimation on opacity {
               id: rowAppearAnim
@@ -303,15 +313,15 @@ Modal {
               id: appRowLayout
               anchors {
                 fill: parent
-                leftMargin: root.pad
-                rightMargin: root.pad
+                leftMargin: root.layoutSpace
+                rightMargin: root.layoutSpace
               }
-              spacing: root.pad
+              spacing: root.layoutSpace
 
               Rectangle {
                 id: appIconWell
-                Layout.preferredWidth: root.wellSize
-                Layout.preferredHeight: root.wellSize
+                Layout.preferredWidth: root.iconWellSize
+                Layout.preferredHeight: root.iconWellSize
                 Layout.alignment: Qt.AlignVCenter
                 radius: UserInterface.baseRadius
                 color: appDelegate.isSelected || appDelegate.isHovered ? Theme.overlay : Theme.surface
@@ -319,8 +329,8 @@ Modal {
                 Image {
                   id: appIconImg
                   anchors.centerIn: parent
-                  width: root.glyphSize
-                  height: root.glyphSize
+                  width: root.appIconSize
+                  height: root.appIconSize
                   source: appDelegate.iconSource
                   sourceSize: Qt.size(width, height)
                   fillMode: Image.PreserveAspectFit
@@ -334,7 +344,7 @@ Modal {
                   visible: !appIconImg.visible
                   text: "apps"
                   font.family: UserInterface.iconFont
-                  font.pixelSize: UserInterface.glyphSizeFor(root.glyphSize)
+                  font.pixelSize: root.fallbackIconSize
                   color: appDelegate.isSelected ? Theme.primary : Theme.muted
                 }
               }
@@ -346,7 +356,7 @@ Modal {
                 text: appDelegate.titleText
                 elide: Text.ElideRight
                 font.family: UserInterface.textFont
-                font.pixelSize: UserInterface.fontSize(root.winW, root.winH, "subtitle")
+                font.pixelSize: root.appTitleFontSize
                 font.weight: appDelegate.isSelected ? Font.DemiBold : Font.Medium
                 color: appDelegate.isSelected ? Theme.primary : Theme.text
               }
@@ -357,7 +367,7 @@ Modal {
                 Layout.alignment: Qt.AlignVCenter
                 text: "arrow_forward"
                 font.family: UserInterface.iconFont
-                font.pixelSize: UserInterface.iconSize(root.winW, root.winH, "action")
+                font.pixelSize: root.arrowIconSize
                 color: Theme.primary
               }
             }
@@ -373,7 +383,7 @@ Modal {
                 LauncherService.handlePointerMove(appDelegate.index, pos.x, pos.y);
               }
               onPositionChanged: mouse => {
-                const pos = mapToItem(root, mouse.x, mouseY);
+                const pos = mapToItem(root, mouseX, mouseY);
                 LauncherService.handlePointerMove(appDelegate.index, pos.x, pos.y);
               }
               onClicked: {
@@ -388,7 +398,7 @@ Modal {
           id: emptyState
           readonly property bool shown: !LauncherService.hasResults
           anchors.centerIn: parent
-          spacing: root.gap
+          spacing: root.sectionSpace
           visible: opacity > 0.01
           opacity: shown ? 1.0 : 0.0
 
@@ -406,7 +416,7 @@ Modal {
             Layout.alignment: Qt.AlignHCenter
             text: "search_off"
             font.family: UserInterface.iconFont
-            font.pixelSize: UserInterface.iconSize(root.winW, root.winH, "hero")
+            font.pixelSize: root.emptyIconSize
             color: Theme.muted
           }
 
@@ -415,7 +425,7 @@ Modal {
             Layout.alignment: Qt.AlignHCenter
             text: "No matching applications"
             font.family: UserInterface.textFont
-            font.pixelSize: UserInterface.fontSize(root.winW, root.winH, "title")
+            font.pixelSize: root.emptyTitleFontSize
             font.weight: Font.DemiBold
             color: Theme.text
           }
@@ -425,7 +435,7 @@ Modal {
             Layout.alignment: Qt.AlignHCenter
             text: "Try a different search term"
             font.family: UserInterface.textFont
-            font.pixelSize: UserInterface.fontSize(root.winW, root.winH, "label")
+            font.pixelSize: root.emptyHintFontSize
             color: Theme.muted
           }
         }

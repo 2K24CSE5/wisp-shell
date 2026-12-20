@@ -13,10 +13,16 @@ Item {
 
   signal toggled(bool isChecked)
 
-  readonly property int toggleHeight: UserInterface.controlSize(root.winW, root.winH, "toggle")
+  readonly property int sectionSpace: UserInterface.space(root.winW, root.winH, "section")
+  readonly property int gutterSpace: UserInterface.space(root.winW, root.winH, "gutter")
+
+  readonly property int toggleHeight: UserInterface.size(root.winW, root.winH, "titleLarge")
+  readonly property int labelFontSize: UserInterface.size(root.winW, root.winH, "labelMedium")
+  readonly property int thumbInset: Math.max(2, root.gutterSpace)
+
   readonly property int maxTextWidth: Math.max(leftMetrics.advanceWidth, rightMetrics.advanceWidth)
-  readonly property int toggleWidth: UserInterface.toggleWidth(root.winW, root.winH, root.maxTextWidth)
-  readonly property int padding: 3
+  readonly property int slotWidth: root.maxTextWidth + (root.sectionSpace + root.gutterSpace * 3) * 2
+  readonly property int toggleWidth: Math.round(root.slotWidth * 2)
 
   implicitWidth: toggleWidth
   implicitHeight: toggleHeight
@@ -25,7 +31,7 @@ Item {
   TextMetrics {
     id: leftMetrics
     font.family: UserInterface.textFont
-    font.pixelSize: UserInterface.fontSize(root.winW, root.winH, "badge")
+    font.pixelSize: root.labelFontSize
     font.weight: Font.DemiBold
     text: root.leftText
   }
@@ -33,7 +39,7 @@ Item {
   TextMetrics {
     id: rightMetrics
     font.family: UserInterface.textFont
-    font.pixelSize: UserInterface.fontSize(root.winW, root.winH, "badge")
+    font.pixelSize: root.labelFontSize
     font.weight: Font.DemiBold
     text: root.rightText
   }
@@ -54,11 +60,11 @@ Item {
 
     Rectangle {
       id: thumb
-      width: (parent.width / 2) - root.padding
-      height: parent.height - (root.padding * 2)
+      width: (parent.width / 2) - root.thumbInset
+      height: parent.height - (root.thumbInset * 2)
       radius: UserInterface.baseRadius
       anchors.verticalCenter: parent.verticalCenter
-      x: root.checked ? (parent.width / 2) : root.padding
+      x: root.checked ? (parent.width / 2) : root.thumbInset
       scale: clickArea.pressed ? 0.94 : 1.0
 
       color: Theme.primary
@@ -91,7 +97,7 @@ Item {
           anchors.centerIn: parent
           text: root.leftText
           font.family: UserInterface.textFont
-          font.pixelSize: UserInterface.fontSize(root.winW, root.winH, "badge")
+          font.pixelSize: root.labelFontSize
           font.weight: Font.DemiBold
           color: !root.checked ? Theme.background : Theme.text
           opacity: !root.checked ? 1.0 : (clickArea.containsMouse ? 0.95 : 0.65)
@@ -114,7 +120,7 @@ Item {
           anchors.centerIn: parent
           text: root.rightText
           font.family: UserInterface.textFont
-          font.pixelSize: UserInterface.fontSize(root.winW, root.winH, "badge")
+          font.pixelSize: root.labelFontSize
           font.weight: Font.DemiBold
           color: root.checked ? Theme.background : Theme.text
           opacity: root.checked ? 1.0 : (clickArea.containsMouse ? 0.95 : 0.65)

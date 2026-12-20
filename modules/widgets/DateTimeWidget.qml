@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.configs
@@ -7,14 +8,19 @@ import qs.components
 Widget {
   id: root
 
-  readonly property int pad: UserInterface.sectionGap(root.winW, root.winH)
-  readonly property int iconPx: UserInterface.iconSize(root.winW, root.winH, "action")
-  readonly property int dayPx: Math.max(8, Math.round(UserInterface.fontSize(root.winW, root.winH, "badge") * 0.75))
-  readonly property int datePx: Math.max(9, Math.round(UserInterface.fontSize(root.winW, root.winH, "badge") * 0.85))
-  readonly property int timePx: UserInterface.fontSize(root.winW, root.winH, "label")
+  readonly property int sectionSpace: UserInterface.space(root.winW, root.winH, "section")
+  readonly property int gutterSpace: UserInterface.space(root.winW, root.winH, "gutter")
 
-  readonly property int widgetWidth: Math.max(iconPx + pad, clockRow.implicitWidth + pad)
-  readonly property int widgetHeight: iconPx + pad
+  readonly property int iconPx: UserInterface.size(root.winW, root.winH, "bodyLarge")
+  readonly property int dayPx: UserInterface.size(root.winW, root.winH, "labelSmall")
+  readonly property int datePx: UserInterface.size(root.winW, root.winH, "labelMedium")
+  readonly property int timePx: UserInterface.size(root.winW, root.winH, "bodyCompact")
+
+  readonly property int rowSpacing: Math.max(6, Math.round(root.gutterSpace * 1.5))
+  readonly property int dividerHeight: Math.round(root.timePx * 1.1)
+
+  readonly property int widgetWidth: Math.max(root.iconPx + root.sectionSpace, clockRow.implicitWidth + root.sectionSpace)
+  readonly property int widgetHeight: root.iconPx + root.sectionSpace
   readonly property int size: widgetWidth
 
   width: widgetWidth
@@ -25,7 +31,7 @@ Widget {
   RowLayout {
     id: clockRow
     anchors.centerIn: parent
-    spacing: Math.max(6, Math.round(UserInterface.gutterSize(root.winW, root.winH) * 1.5))
+    spacing: root.rowSpacing
 
     ColumnLayout {
       spacing: -1
@@ -52,7 +58,7 @@ Widget {
 
     Rectangle {
       implicitWidth: 1
-      implicitHeight: Math.round(root.timePx * 1.1)
+      implicitHeight: root.dividerHeight
       color: Theme.muted
       opacity: 0.65
       Layout.alignment: Qt.AlignVCenter

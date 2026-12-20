@@ -10,15 +10,17 @@ Item {
   property real winW: 0
   property real winH: 0
 
-  readonly property int layoutSpace: UserInterface.layoutSpacing(root.winW, root.winH)
-  readonly property int sectionGap: UserInterface.sectionGap(root.winW, root.winH)
-  readonly property int gutter: UserInterface.gutterSize(root.winW, root.winH)
-  readonly property int rowH: UserInterface.controlSize(root.winW, root.winH, "bar")
-  readonly property int featuredIcon: UserInterface.iconSize(root.winW, root.winH, "featured")
-  readonly property int mediumIcon: UserInterface.iconSize(root.winW, root.winH, "medium")
-  readonly property int subhead: UserInterface.fontSize(root.winW, root.winH, "subhead")
-  readonly property int subtitle: UserInterface.fontSize(root.winW, root.winH, "subtitle")
-  readonly property int badge: UserInterface.fontSize(root.winW, root.winH, "badge")
+  readonly property int layoutSpace: UserInterface.space(winW, winH, "layout")
+  readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
+  readonly property int gutterSpace: UserInterface.space(winW, winH, "gutter")
+
+  readonly property int rowHeight: UserInterface.size(root.winW, root.winH, "displaySmall")
+
+  readonly property int sectionIconSize: UserInterface.size(root.winW, root.winH, "bodyWide")
+  readonly property int sectionTitleFontSize: UserInterface.size(root.winW, root.winH, "bodySmall")
+  readonly property int rowIconSize: UserInterface.size(root.winW, root.winH, "bodyLarge")
+  readonly property int rowTitleFontSize: UserInterface.size(root.winW, root.winH, "bodyCompact")
+  readonly property int rowSubtitleFontSize: UserInterface.size(root.winW, root.winH, "labelMedium")
 
   ColumnLayout {
     id: layout
@@ -37,17 +39,17 @@ Item {
           left: parent.left
           right: parent.right
         }
-        spacing: root.sectionGap
+        spacing: root.sectionSpace
 
         RowLayout {
           id: sectionHeaderRow
           Layout.fillWidth: true
-          spacing: root.sectionGap
+          spacing: root.sectionSpace
 
           Text {
             text: "space_dashboard"
             font.family: UserInterface.iconFont
-            font.pixelSize: root.featuredIcon
+            font.pixelSize: root.sectionIconSize
             color: Theme.text
           }
 
@@ -55,7 +57,7 @@ Item {
             Layout.fillWidth: true
             text: "Layout"
             font.family: UserInterface.textFont
-            font.pixelSize: root.subhead
+            font.pixelSize: root.sectionTitleFontSize
             font.weight: Font.DemiBold
             color: Theme.text
           }
@@ -74,31 +76,31 @@ Item {
               fill: parent
               margins: root.layoutSpace
             }
-            spacing: root.sectionGap
+            spacing: root.sectionSpace
 
             RowLayout {
               id: openMaximizedRow
               Layout.fillWidth: true
-              Layout.preferredHeight: root.rowH
-              spacing: root.sectionGap
+              Layout.preferredHeight: root.rowHeight
+              spacing: root.sectionSpace
 
               Text {
                 text: "open_in_full"
                 font.family: UserInterface.iconFont
-                font.pixelSize: root.mediumIcon
+                font.pixelSize: root.rowIconSize
                 color: Theme.text
               }
 
               ColumnLayout {
                 Layout.fillWidth: true
-                spacing: root.gutter
+                spacing: root.gutterSpace
 
                 Text {
                   Layout.fillWidth: true
                   text: "Window Maximized"
                   elide: Text.ElideRight
                   font.family: UserInterface.textFont
-                  font.pixelSize: root.subtitle
+                  font.pixelSize: root.rowTitleFontSize
                   font.weight: Font.DemiBold
                   color: Theme.text
                 }
@@ -108,7 +110,7 @@ Item {
                   text: "Open new windows maximized by default"
                   elide: Text.ElideRight
                   font.family: UserInterface.textFont
-                  font.pixelSize: root.badge
+                  font.pixelSize: root.rowSubtitleFontSize
                   color: Theme.muted
                 }
               }
@@ -124,26 +126,26 @@ Item {
             RowLayout {
               id: gapsRow
               Layout.fillWidth: true
-              Layout.preferredHeight: root.rowH
-              spacing: root.sectionGap
+              Layout.preferredHeight: root.rowHeight
+              spacing: root.sectionSpace
 
               Text {
                 text: "horizontal_distribute"
                 font.family: UserInterface.iconFont
-                font.pixelSize: root.mediumIcon
+                font.pixelSize: root.rowIconSize
                 color: Theme.text
               }
 
               ColumnLayout {
                 Layout.fillWidth: true
-                spacing: root.gutter
+                spacing: root.gutterSpace
 
                 Text {
                   Layout.fillWidth: true
                   text: "Gaps"
                   elide: Text.ElideRight
                   font.family: UserInterface.textFont
-                  font.pixelSize: root.subtitle
+                  font.pixelSize: root.rowTitleFontSize
                   font.weight: Font.DemiBold
                   color: Theme.text
                 }
@@ -153,7 +155,7 @@ Item {
                   text: "Adjust the spacing around windows"
                   elide: Text.ElideRight
                   font.family: UserInterface.textFont
-                  font.pixelSize: root.badge
+                  font.pixelSize: root.rowSubtitleFontSize
                   color: Theme.muted
                 }
               }
@@ -171,26 +173,26 @@ Item {
             RowLayout {
               id: radiusRow
               Layout.fillWidth: true
-              Layout.preferredHeight: root.rowH
-              spacing: root.sectionGap
+              Layout.preferredHeight: root.rowHeight
+              spacing: root.sectionSpace
 
               Text {
                 text: "rounded_corner"
                 font.family: UserInterface.iconFont
-                font.pixelSize: root.mediumIcon
+                font.pixelSize: root.rowIconSize
                 color: Theme.text
               }
 
               ColumnLayout {
                 Layout.fillWidth: true
-                spacing: root.gutter
+                spacing: root.gutterSpace
 
                 Text {
                   Layout.fillWidth: true
                   text: "Corner Radius"
                   elide: Text.ElideRight
                   font.family: UserInterface.textFont
-                  font.pixelSize: root.subtitle
+                  font.pixelSize: root.rowTitleFontSize
                   font.weight: Font.DemiBold
                   color: Theme.text
                 }
@@ -200,7 +202,7 @@ Item {
                   text: "Adjust the corner radius of windows"
                   elide: Text.ElideRight
                   font.family: UserInterface.textFont
-                  font.pixelSize: root.badge
+                  font.pixelSize: root.rowSubtitleFontSize
                   color: Theme.muted
                 }
               }

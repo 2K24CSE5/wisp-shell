@@ -23,13 +23,18 @@ Widget {
     return Theme.primary;
   }
 
-  readonly property int pad: UserInterface.sectionGap(root.winW, root.winH)
-  readonly property int labelPx: Math.max(7, Math.round(UserInterface.fontSize(root.winW, root.winH, "badge") * 0.72))
-  readonly property int pctPx: UserInterface.fontSize(root.winW, root.winH, "label")
-  readonly property int iconPx: UserInterface.iconSize(root.winW, root.winH, "action")
+  readonly property int sectionSpace: UserInterface.space(root.winW, root.winH, "section")
+  readonly property int gutterSpace: UserInterface.space(root.winW, root.winH, "gutter")
 
-  readonly property int widgetWidth: Math.max(iconPx + pad, batCol.implicitWidth + pad)
-  readonly property int widgetHeight: iconPx + pad
+  readonly property int labelPx: UserInterface.size(root.winW, root.winH, "labelSmall")
+  readonly property int pctPx: UserInterface.size(root.winW, root.winH, "bodyCompact")
+  readonly property int iconPx: UserInterface.size(root.winW, root.winH, "bodyLarge")
+  readonly property int boltPx: UserInterface.size(root.winW, root.winH, "labelMedium")
+  readonly property int rowSpacing: Math.max(1, root.gutterSpace)
+  readonly property int colSpacing: Math.round(-2 * (root.pctPx / 11))
+
+  readonly property int widgetWidth: Math.max(root.iconPx + root.sectionSpace, batCol.implicitWidth + root.sectionSpace)
+  readonly property int widgetHeight: root.iconPx + root.sectionSpace
   readonly property int size: widgetWidth
 
   available: hasBattery
@@ -41,17 +46,17 @@ Widget {
   ColumnLayout {
     id: batCol
     anchors.centerIn: parent
-    spacing: Math.round(-2 * (root.pctPx / 11))
+    spacing: root.colSpacing
 
     RowLayout {
-      spacing: Math.max(1, Math.round(UserInterface.gutterSize(root.winW, root.winH) * 0.25))
+      spacing: root.rowSpacing
       Layout.alignment: Qt.AlignRight
 
       Text {
         visible: root.isCharging
         text: "bolt"
         font.family: UserInterface.iconFont
-        font.pixelSize: Math.max(8, root.labelPx + 1)
+        font.pixelSize: root.boltPx
         color: root.accentColor
         verticalAlignment: Text.AlignVCenter
       }

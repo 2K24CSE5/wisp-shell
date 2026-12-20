@@ -6,14 +6,16 @@ import qs.components
 Widget {
   id: root
 
-  readonly property int iconPx: UserInterface.iconSize(root.winW, root.winH, "action")
-  readonly property int pad: UserInterface.sectionGap(root.winW, root.winH)
-  readonly property int spacing: UserInterface.gutterSize(root.winW, root.winH) * 2
+  readonly property int sectionSpace: UserInterface.space(root.winW, root.winH, "section")
+  readonly property int gutterSpace: UserInterface.space(root.winW, root.winH, "gutter")
+
+  readonly property int iconPx: UserInterface.size(root.winW, root.winH, "bodyLarge")
+  readonly property int rowSpacing: root.gutterSpace * 2
   readonly property int iconCount: BluetoothService.available ? 2 : 1
   readonly property bool quickSettingsOpen: (typeof QuickSettingsService !== "undefined" && Boolean(QuickSettingsService.isOpen))
 
-  readonly property int widgetWidth: (iconPx * iconCount) + (spacing * Math.max(0, iconCount - 1)) + pad
-  readonly property int widgetHeight: iconPx + pad
+  readonly property int widgetWidth: (root.iconPx * root.iconCount) + (root.rowSpacing * Math.max(0, root.iconCount - 1)) + root.sectionSpace
+  readonly property int widgetHeight: root.iconPx + root.sectionSpace
   readonly property int size: widgetWidth
 
   active: root.quickSettingsOpen
@@ -31,7 +33,7 @@ Widget {
     id: iconRow
     x: Math.round((parent.width - width) / 2)
     y: Math.round((parent.height - height) / 2)
-    spacing: root.spacing
+    spacing: root.rowSpacing
 
     Text {
       id: networkIcon

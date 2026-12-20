@@ -1,5 +1,4 @@
 pragma ComponentBehavior: Bound
-import Quickshell
 import QtQuick
 import QtQuick.Layouts
 import qs.components
@@ -20,13 +19,17 @@ Modal {
     property real winW: 0
     property real winH: 0
 
-    readonly property int layoutSpace: UserInterface.layoutSpacing(winW, winH)
-    readonly property int sectionGap: UserInterface.sectionGap(winW, winH)
-    readonly property int gutter: UserInterface.gutterSize(winW, winH)
+    readonly property real layoutSpace: UserInterface.space(winW, winH, "layout")
+    readonly property real sectionSpace: UserInterface.space(winW, winH, "section")
+
+    readonly property real tabRowHeight: UserInterface.size(winW, winH, "headlineMedium")
+    readonly property real sidebarTitleFontSize: UserInterface.size(winW, winH, "bodyLarge")
+    readonly property real tabIconSize: UserInterface.size(winW, winH, "bodyWide")
+    readonly property real tabLabelFontSize: UserInterface.size(winW, winH, "bodyCompact")
 
     property int activeTab: 0
     property int pendingTab: 0
-    readonly property int tabShiftPx: Math.max(8, Math.round(root.sectionGap * 1.25))
+    readonly property int tabShiftPx: Math.max(8, Math.round(root.sectionSpace * 1.25))
 
     readonly property var tabs: [
       {
@@ -137,14 +140,14 @@ Modal {
           anchors {
             fill: parent
           }
-          spacing: root.sectionGap
+          spacing: root.sectionSpace
 
           Text {
             id: sidebarTitle
             Layout.fillWidth: true
             text: "Settings"
             font.family: UserInterface.textFont
-            font.pixelSize: UserInterface.fontSize(root.winW, root.winH, "title")
+            font.pixelSize: root.sidebarTitleFontSize
             font.weight: Font.DemiBold
             color: Theme.text
           }
@@ -163,7 +166,7 @@ Modal {
               readonly property color targetFg: selected ? Theme.background : Theme.text
 
               Layout.fillWidth: true
-              Layout.preferredHeight: UserInterface.controlSize(root.winW, root.winH, "nav")
+              Layout.preferredHeight: root.tabRowHeight
               radius: UserInterface.baseRadius
               color: "transparent"
               scale: tabMouse.pressed ? 0.985 : 1.0
@@ -207,12 +210,12 @@ Modal {
                   leftMargin: root.layoutSpace
                   rightMargin: root.layoutSpace
                 }
-                spacing: root.sectionGap
+                spacing: root.sectionSpace
 
                 Text {
                   text: tabItem.modelData.icon
                   font.family: UserInterface.iconFont
-                  font.pixelSize: UserInterface.iconSize(root.winW, root.winH, "featured")
+                  font.pixelSize: root.tabIconSize
                   color: tabItem.targetFg
                 }
 
@@ -221,7 +224,7 @@ Modal {
                   text: tabItem.modelData.title
                   elide: Text.ElideRight
                   font.family: UserInterface.textFont
-                  font.pixelSize: UserInterface.fontSize(root.winW, root.winH, "subtitle")
+                  font.pixelSize: root.tabLabelFontSize
                   font.weight: Font.DemiBold
                   color: tabItem.targetFg
                 }
@@ -270,12 +273,20 @@ Modal {
             anchors.fill: parent
             active: true
             source: root.tabs[root.activeTab].source
-            onLoaded: {
-              if (item) {
-                item.winW = Qt.binding(() => root.winW);
-                item.winH = Qt.binding(() => root.winH);
-              }
-            }
+          }
+
+          Binding {
+            target: tabLoader.item
+            property: "winW"
+            value: root.winW
+            when: tabLoader.status === Loader.Ready && tabLoader.item !== null
+          }
+
+          Binding {
+            target: tabLoader.item
+            property: "winH"
+            value: root.winH
+            when: tabLoader.status === Loader.Ready && tabLoader.item !== null
           }
         }
       }

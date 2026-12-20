@@ -16,17 +16,18 @@ Widget {
   }
 
   readonly property int count: Math.max(1, wsWindows.length)
-  readonly property int pad: UserInterface.sectionGap(root.winW, root.winH)
-  readonly property int iconPx: UserInterface.iconSize(root.winW, root.winH, "action")
-  readonly property int captionFontPx: UserInterface.fontSize(root.winW, root.winH, "caption")
-  readonly property int menuGap: UserInterface.gutterSize(root.winW, root.winH) * 2
 
-  readonly property int segmentGap: 3
-  readonly property int segmentHeight: Math.max(5, Math.min(8, Math.round(iconPx * 0.28)))
+  readonly property int sectionSpace: UserInterface.space(root.winW, root.winH, "section")
+  readonly property int gutterSpace: UserInterface.space(root.winW, root.winH, "gutter")
+  readonly property int menuGap: root.gutterSpace * 2
+
+  readonly property int segmentGap: Math.max(3, root.gutterSpace)
+  readonly property int segmentHeight: UserInterface.size(root.winW, root.winH, "micro")
   readonly property int segmentRadius: Math.min(4, Math.floor(segmentHeight / 2))
-  readonly property int minSegmentWidth: 16
-  readonly property int maxSegmentWidth: 72
+  readonly property int minSegmentWidth: UserInterface.size(root.winW, root.winH, "bodyMedium")
+  readonly property int maxSegmentWidth: UserInterface.size(root.winW, root.winH, "displayLarge")
   readonly property int maxStripWidth: Math.max(180, Math.min(540, Math.round(root.winW * 0.32)))
+  readonly property int captionFontPx: UserInterface.size(root.winW, root.winH, "labelSmall")
 
   readonly property int segmentWidth: {
     const totalGaps = Math.max(0, count - 1) * segmentGap;
@@ -55,7 +56,7 @@ Widget {
   scale: canShow ? 1.0 : 0.85
   transformOrigin: Item.Bottom
 
-  width: stripWidth + pad
+  width: stripWidth + sectionSpace
   height: canShow ? segmentHeight : 0
   implicitWidth: width
   implicitHeight: segmentHeight

@@ -21,10 +21,12 @@ RowLayout {
   readonly property bool canDecrement: root.value > root.minValue
   readonly property bool canIncrement: root.value < root.maxValue
 
-  readonly property int actionSize: UserInterface.controlSize(root.winW, root.winH, "action")
-  readonly property int actionIconSize: UserInterface.iconSize(root.winW, root.winH, "action")
-  readonly property int valueFontSize: UserInterface.fontSize(root.winW, root.winH, "subtitle")
-  readonly property int gapSpacing: UserInterface.sectionGap(root.winW, root.winH)
+  readonly property int gapSpacing: UserInterface.space(root.winW, root.winH, "section")
+  readonly property int sectionSpace: UserInterface.space(root.winW, root.winH, "section")
+
+  readonly property int actionSize: UserInterface.size(root.winW, root.winH, "titleMedium")
+  readonly property int actionIconSize: UserInterface.size(root.winW, root.winH, "bodySmall")
+  readonly property int valueFontSize: UserInterface.size(root.winW, root.winH, "labelLarge")
 
   property int liveValue: value
   property bool heldStepping: false
@@ -164,7 +166,7 @@ RowLayout {
 
   Rectangle {
     id: valueBox
-    Layout.preferredWidth: UserInterface.stepperValueWidth(root.winW, root.winH, root.actionSize, valueMetrics.advanceWidth)
+    Layout.preferredWidth: Math.max(root.actionSize * 1.4, valueMetrics.advanceWidth + root.sectionSpace * 2)
     Layout.preferredHeight: root.actionSize
     radius: UserInterface.baseRadius
     color: Theme.overlay

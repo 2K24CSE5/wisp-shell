@@ -11,15 +11,15 @@ Widget {
   readonly property var workspaces: NiriService.workspaces
   readonly property int count: Math.max(1, workspaces.length)
 
-  readonly property int pad: UserInterface.sectionGap(root.winW, root.winH)
-  readonly property int iconPx: UserInterface.iconSize(root.winW, root.winH, "action")
+  readonly property int sectionSpace: UserInterface.space(root.winW, root.winH, "section")
+  readonly property int gutterSpace: UserInterface.space(root.winW, root.winH, "gutter")
 
-  readonly property int edgeGap: 4
-  readonly property int edgeWidth: Math.max(5, Math.min(8, Math.round(iconPx * 0.25)))
+  readonly property int edgeGap: Math.max(4, root.gutterSpace * 2)
+  readonly property int edgeWidth: UserInterface.size(root.winW, root.winH, "micro")
   readonly property int edgeRadius: Math.min(4, Math.floor(edgeWidth / 2))
-  readonly property int maxColumnHeight: Math.max(140, Math.min(320, Math.round(root.winH * 0.28)))
-  readonly property int minEdgeHeight: 8
-  readonly property int maxEdgeHeight: 32
+  readonly property int maxColumnHeight: Math.max(UserInterface.size(root.winW, root.winH, "previewHeight"), Math.min(320, Math.round(root.winH * 0.28)))
+  readonly property int minEdgeHeight: UserInterface.size(root.winW, root.winH, "micro")
+  readonly property int maxEdgeHeight: UserInterface.size(root.winW, root.winH, "titleLarge")
   readonly property int baseEdgeHeight: {
     const totalGaps = Math.max(0, count - 1) * edgeGap;
     const available = Math.max(minEdgeHeight * count, maxColumnHeight - totalGaps);
@@ -27,13 +27,13 @@ Widget {
     return Math.max(minEdgeHeight, Math.min(maxEdgeHeight, perSegment));
   }
 
-  readonly property int pillGap: Math.max(6, Math.round(UserInterface.gutterSize(root.winW, root.winH) * 1.25))
-  readonly property int pillWidth: Math.max(10, Math.round(iconPx * 0.55))
+  readonly property int pillGap: Math.max(6, Math.round(root.gutterSpace * 1.25))
+  readonly property int pillWidth: UserInterface.size(root.winW, root.winH, "labelMedium")
   readonly property int inactivePillHeight: pillWidth
-  readonly property int activePillHeight: Math.round(pillWidth * 2.6)
+  readonly property int activePillHeight: UserInterface.size(root.winW, root.winH, "titleMedium")
 
   readonly property int slotSpacing: root.overviewOpen ? root.pillGap : root.edgeGap
-  readonly property int expandedWidth: iconPx + pad
+  readonly property int expandedWidth: UserInterface.size(root.winW, root.winH, "titleMedium")
   readonly property int collapsedWidth: edgeWidth
   readonly property int widgetWidth: root.overviewOpen ? expandedWidth : collapsedWidth
 
@@ -49,8 +49,8 @@ Widget {
     return total + gaps;
   }
 
-  readonly property int expandedHeight: Math.max(iconPx + pad, contentHeight + pad)
-  readonly property int collapsedHeight: Math.max(iconPx + pad, contentHeight)
+  readonly property int expandedHeight: Math.max(expandedWidth, contentHeight + sectionSpace)
+  readonly property int collapsedHeight: Math.max(expandedWidth, contentHeight)
   readonly property int widgetHeight: root.overviewOpen ? expandedHeight : collapsedHeight
   readonly property int size: widgetWidth
 

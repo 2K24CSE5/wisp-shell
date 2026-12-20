@@ -16,6 +16,8 @@ Singleton {
   property int lastPointerX: -1
   property int lastPointerY: -1
   property int launchDelay: 0
+  property int activationSeq: 0
+  property int activatedIndex: -1
 
   readonly property int resultCount: filteredApps.length
   readonly property bool hasQuery: searchQuery.length > 0
@@ -54,6 +56,7 @@ Singleton {
   function open() {
     cancelPendingLaunch();
     isLaunching = false;
+    activatedIndex = -1;
     refreshApps();
     searchQuery = "";
     lastPointerX = -1;
@@ -68,6 +71,7 @@ Singleton {
     cancelPendingLaunch();
     isOpen = false;
     isLaunching = false;
+    activatedIndex = -1;
   }
 
   function toggle() {
@@ -216,6 +220,8 @@ Singleton {
     if (isLaunching || launchTimer.running || !hasSelection)
       return;
     pendingApp = filteredApps[selectedIndex].app;
+    activatedIndex = selectedIndex;
+    activationSeq += 1;
     activated(selectedIndex);
     launchTimer.restart();
   }

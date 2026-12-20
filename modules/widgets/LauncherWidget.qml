@@ -1,4 +1,3 @@
-pragma ComponentBehavior: Bound
 import QtQuick
 import qs.configs
 import qs.services
@@ -7,8 +6,9 @@ import qs.components
 Widget {
   id: root
 
-  readonly property int iconPx: UserInterface.iconSize(root.winW, root.winH, "action")
-  readonly property int size: iconPx + UserInterface.sectionGap(root.winW, root.winH)
+  readonly property int sectionSpace: UserInterface.space(root.winW, root.winH, "section")
+  readonly property int iconPx: UserInterface.size(root.winW, root.winH, "bodyLarge")
+  readonly property int size: iconPx + sectionSpace
   readonly property bool launcherOpen: (typeof LauncherService !== "undefined" && Boolean(LauncherService.isOpen))
 
   active: root.launcherOpen

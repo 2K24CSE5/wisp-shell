@@ -14,10 +14,11 @@ Item {
 
   readonly property bool shouldShow: available && Boolean(NiriService.overviewOpen)
   readonly property bool canReveal: shouldShow && root.winW > 0 && root.winH > 0
-  readonly property int surfaceInset: Math.round(UserInterface.gutterSize(root.winW, root.winH) * root.insetMultiplier)
-  readonly property alias containsMouse: mouseArea.containsMouse
-  readonly property alias pressed: mouseArea.pressed
-  readonly property alias mouseArea: mouseArea
+  readonly property int widgetGutterSpace: UserInterface.space(root.winW, root.winH, "gutter")
+  readonly property int surfaceInset: Math.round(root.widgetGutterSpace * root.insetMultiplier)
+  readonly property alias containsMouse: inputArea.containsMouse
+  readonly property alias pressed: inputArea.pressed
+  readonly property alias mouseArea: inputArea
 
   default property alias content: contentContainer.data
 
@@ -52,7 +53,7 @@ Item {
 
   visible: shouldShow || opacityAnim.running || scaleAnim.running
   opacity: revealed ? 1.0 : 0.0
-  scale: revealed ? (mouseArea.pressed ? 0.94 : (mouseArea.containsMouse ? 1.05 : 1.0)) : 0.85
+  scale: revealed ? (inputArea.pressed ? 0.94 : (inputArea.containsMouse ? 1.05 : 1.0)) : 0.85
   transformOrigin: Item.Center
 
   Behavior on opacity {
@@ -78,14 +79,14 @@ Item {
     surfaceColor: Theme.surface
     inset: root.surfaceInset
     active: root.active
-    hovered: mouseArea.containsMouse
+    hovered: inputArea.containsMouse
     inactiveScale: 0.94
   }
 
   Item {
     id: contentContainer
     anchors.fill: parent
-    scale: mouseArea.pressed ? 0.92 : (mouseArea.containsMouse ? 1.08 : 1.0)
+    scale: inputArea.pressed ? 0.92 : (inputArea.containsMouse ? 1.08 : 1.0)
     transformOrigin: Item.Center
 
     Behavior on scale {
@@ -98,7 +99,7 @@ Item {
   }
 
   MouseArea {
-    id: mouseArea
+    id: inputArea
     anchors.fill: parent
     enabled: root.shouldShow
     hoverEnabled: true

@@ -6,8 +6,9 @@ import qs.components
 Widget {
   id: root
 
-  readonly property int iconPx: UserInterface.iconSize(root.winW, root.winH, "action")
-  readonly property int size: iconPx + UserInterface.sectionGap(root.winW, root.winH)
+  readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
+  readonly property int iconPx: UserInterface.size(winW, winH, "bodyLarge")
+  readonly property int size: iconPx + sectionSpace
 
   active: Boolean(SettingsService.isOpen)
   width: size
