@@ -105,6 +105,12 @@ Singleton {
     });
   }
 
+  function toggleAlwaysShowWidgets() {
+    Config.saveSettings({
+      alwaysShowWidgets: !Config.alwaysShowWidgets
+    });
+  }
+
   function resetSettings() {
     Config.saveSettings(Config.defaultSettings);
   }
@@ -158,6 +164,10 @@ Singleton {
 
     function toggleOpenWindowMaximized(): void {
       root.toggleOpenWindowMaximized();
+    }
+
+    function toggleAlwaysShowWidgets(): void {
+      root.toggleAlwaysShowWidgets();
     }
 
     function reset(): void {
