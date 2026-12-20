@@ -16,7 +16,8 @@ Singleton {
       baseRadius: 12,
       layoutGap: 12,
       windowRadius: 12,
-      openWindowMaximized: true
+      openWindowMaximized: true,
+      alwaysShowWidgets: false
     })
 
   property string wallpaper: defaultSettings.wallpaper
@@ -28,6 +29,7 @@ Singleton {
   property int layoutGap: defaultSettings.layoutGap
   property int windowRadius: defaultSettings.windowRadius
   property bool openWindowMaximized: defaultSettings.openWindowMaximized
+  property bool alwaysShowWidgets: defaultSettings.alwaysShowWidgets
 
   readonly property string settingsFileUrl: Directory.ready ? Directory.toFileUrl(Directory.settingsFile) : ""
 
@@ -45,7 +47,7 @@ Singleton {
     if (!nextSettings || typeof nextSettings !== "object")
       return;
 
-    const keys = ["wallpaper", "iconFont", "textFont", "paletteMode", "paletteSource", "baseRadius", "layoutGap", "windowRadius", "openWindowMaximized"];
+    const keys = ["wallpaper", "iconFont", "textFont", "paletteMode", "paletteSource", "baseRadius", "layoutGap", "windowRadius", "openWindowMaximized", "alwaysShowWidgets"];
     for (let i = 0; i < keys.length; i++) {
       const key = keys[i];
       if (key in nextSettings && root[key] !== nextSettings[key]) {
@@ -64,7 +66,8 @@ Singleton {
       baseRadius: baseRadius,
       layoutGap: layoutGap,
       windowRadius: windowRadius,
-      openWindowMaximized: openWindowMaximized
+      openWindowMaximized: openWindowMaximized,
+      alwaysShowWidgets: alwaysShowWidgets
     };
     const merged = Object.assign({}, current, (nextSettings && typeof nextSettings === "object") ? nextSettings : {});
     applySettings(merged);
