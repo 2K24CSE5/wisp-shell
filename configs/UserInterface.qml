@@ -42,29 +42,16 @@ Singleton {
     return Math.max(entry.min, Math.round(raw));
   }
 
-  function overviewInset(width, height, percent) {
-    if (!NiriService.overviewOpen)
-      return 0;
-    return overviewInsetTarget(width, height, percent);
-  }
-
-  function overviewInsetTarget(width, height, percent) {
+  function overviewInset(width, height, kind, controlSize, percent) {
     const pct = (typeof percent === "number" && percent > 0) ? percent : 6.0;
-    return percentValue(minScreenEdge(width, height), pct);
-  }
-
-  function overviewCornerOffset(width, height, percent) {
-    const inset = overviewInset(width, height, percent);
-    if (inset <= 0)
-      return 0;
-    return Math.max(8, Math.round(inset * 0.35));
-  }
-
-  function overviewMarginOffset(width, height, controlSize, percent) {
-    const inset = overviewInset(width, height, percent);
-    if (inset <= 0)
-      return 0;
-    return Math.max(0, Math.round((inset - (Number(controlSize) || 0)) / 2));
+    const inset = (kind === "target" || NiriService.overviewOpen) ? percentValue(minScreenEdge(width, height), pct) : 0;
+    if (inset <= 0 || kind === "inset" || kind === "target")
+      return inset;
+    if (kind === "corner")
+      return Math.max(8, Math.round(inset * 0.35));
+    if (kind === "margin")
+      return Math.max(0, Math.round((inset - (Number(controlSize) || 0)) / 2));
+    return inset;
   }
 
   function wallpaperBleedFor(width, height, enterScale) {
