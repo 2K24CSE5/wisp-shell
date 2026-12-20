@@ -35,8 +35,8 @@ Scope {
 
       color: "transparent"
 
-      readonly property int topLeftOffset: UserInterface.overviewMarginOffset(widgetsWindow.width, widgetsWindow.height, settingsWidget.size)
-      readonly property int bottomRightOffset: UserInterface.overviewMarginOffset(widgetsWindow.width, widgetsWindow.height, quickSettingsWidget.widgetHeight)
+      readonly property int topLeftOffset: UserInterface.overviewInset(widgetsWindow.width, widgetsWindow.height, "margin", settingsWidget.size)
+      readonly property int bottomRightOffset: UserInterface.overviewInset(widgetsWindow.width, widgetsWindow.height, "margin", quickSettingsWidget.widgetHeight)
       readonly property int widgetGap: UserInterface.sectionGap(widgetsWindow.width, widgetsWindow.height) + batteryWidget.surfaceInset + quickSettingsWidget.surfaceInset
 
       property real cornerOffset: topLeftOffset
