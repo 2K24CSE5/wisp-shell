@@ -9,10 +9,13 @@ Item {
   property real winH: 0
   property bool available: true
   property bool active: false
+  property bool forceShow: false
+  property color backdropColor: "transparent"
   property int revealDelayMs: Math.round(Motion.durationWallpaper * 0.1)
   property int insetMultiplier: 3
 
-  readonly property bool shouldShow: available && Boolean(NiriService.overviewOpen)
+  readonly property bool shouldShow: available && (Boolean(NiriService.overviewOpen) || root.forceShow)
+  readonly property bool hoverScaleEnabled: Boolean(NiriService.overviewOpen)
   readonly property bool canReveal: shouldShow && root.winW > 0 && root.winH > 0
   readonly property int widgetGutterSpace: UserInterface.space(root.winW, root.winH, "gutter")
   readonly property int surfaceInset: Math.round(root.widgetGutterSpace * root.insetMultiplier)
@@ -53,7 +56,7 @@ Item {
 
   visible: shouldShow || opacityAnim.running || scaleAnim.running
   opacity: revealed ? 1.0 : 0.0
-  scale: revealed ? (inputArea.pressed ? 0.94 : (inputArea.containsMouse ? 1.05 : 1.0)) : 0.85
+  scale: revealed ? (inputArea.pressed ? 0.94 : (root.hoverScaleEnabled && inputArea.containsMouse ? 1.00 : 1.0)) : 0.85
   transformOrigin: Item.Center
 
   Behavior on opacity {
@@ -74,19 +77,31 @@ Item {
     }
   }
 
+  Rectangle {
+    id: backdropRect
+    visible: root.backdropColor.a > 0
+    x: -root.surfaceInset
+    y: -root.surfaceInset
+    width: parent.width + root.surfaceInset * 2
+    height: parent.height + root.surfaceInset * 2
+    radius: UserInterface.baseRadius
+    color: root.backdropColor
+    z: -1
+  }
+
   HoverPlate {
     id: surfaceBg
     surfaceColor: Theme.surface
     inset: root.surfaceInset
     active: root.active
     hovered: inputArea.containsMouse
-    inactiveScale: 0.94
+    inactiveScale: root.hoverScaleEnabled ? 0.94 : 1.0
   }
 
   Item {
     id: contentContainer
     anchors.fill: parent
-    scale: inputArea.pressed ? 0.92 : (inputArea.containsMouse ? 1.08 : 1.0)
+    scale: inputArea.pressed ? 0.92 : (root.hoverScaleEnabled && inputArea.containsMouse ? 1.08 : 1.0)
     transformOrigin: Item.Center
 
     Behavior on scale {

@@ -8,7 +8,9 @@ import qs.services
 Scope {
   id: root
 
+  readonly property bool alwaysShowBottom: Boolean(Config.alwaysShowWidgets)
   readonly property bool anyOverviewWidgetActive: Boolean(NiriService.overviewOpen)
+  readonly property bool barModeActive: root.alwaysShowBottom && !root.anyOverviewWidgetActive
 
   Variants {
     model: Quickshell.screens
@@ -19,7 +21,7 @@ Scope {
       required property var modelData
       screen: modelData
 
-      visible: root.anyOverviewWidgetActive || settingsWidget.visible || workspaceWidget.visible || quickSettingsWidget.visible || batteryWidget.visible || dateTimeWidget.visible
+      visible: root.anyOverviewWidgetActive || root.alwaysShowBottom || settingsWidget.visible || workspaceWidget.visible || activeWindowWidget.visible || quickSettingsWidget.visible || batteryWidget.visible || dateTimeWidget.visible || launcherWidget.visible
 
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.namespace: "wisp-widgets"
@@ -41,6 +43,21 @@ Scope {
 
       property real cornerOffset: topLeftOffset
       property real quickCornerOffset: bottomRightOffset
+
+      readonly property real frameInset: UserInterface.overviewInset(widgetsWindow.width, widgetsWindow.height, "target", 0)
+
+      function frameMargin(widgetSize) {
+        return Math.max(0, Math.round((frameInset - widgetSize) / 2));
+      }
+
+      readonly property int barBottomMargin: frameMargin(quickSettingsWidget.widgetHeight)
+      readonly property int barLeftMargin: frameMargin(settingsWidget.size)
+
+      readonly property int clockBottomMargin: root.alwaysShowBottom ? barBottomMargin : Math.round(quickCornerOffset)
+      readonly property int clockLeftMargin: root.alwaysShowBottom ? barLeftMargin : Math.round(cornerOffset)
+      readonly property int bottomWidgetsBottomMargin: root.alwaysShowBottom ? barBottomMargin : Math.round(quickCornerOffset)
+      readonly property int quickRightMargin: root.alwaysShowBottom ? barBottomMargin : Math.round(quickCornerOffset)
+      readonly property int batteryRightMargin: Math.round((root.alwaysShowBottom ? barBottomMargin : quickCornerOffset) + quickSettingsWidget.widgetWidth + widgetGap)
 
       Behavior on cornerOffset {
         NumberAnimation {
@@ -109,11 +126,13 @@ Scope {
         id: dateTimeWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
+        forceShow: root.alwaysShowBottom
+        backdropColor: root.alwaysShowBottom ? Theme.background : "transparent"
         anchors {
           bottom: parent.bottom
           left: parent.left
-          bottomMargin: widgetsWindow.cornerOffset
-          leftMargin: widgetsWindow.cornerOffset
+          bottomMargin: widgetsWindow.clockBottomMargin
+          leftMargin: widgetsWindow.clockLeftMargin
         }
       }
 
@@ -132,11 +151,13 @@ Scope {
         id: batteryWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
+        forceShow: root.alwaysShowBottom
+        backdropColor: root.alwaysShowBottom ? Theme.background : "transparent"
         anchors {
           bottom: parent.bottom
           right: parent.right
-          bottomMargin: widgetsWindow.quickCornerOffset
-          rightMargin: widgetsWindow.quickCornerOffset + (quickSettingsWidget.visible ? (quickSettingsWidget.widgetWidth + widgetsWindow.widgetGap) : 0)
+          bottomMargin: widgetsWindow.bottomWidgetsBottomMargin
+          rightMargin: widgetsWindow.batteryRightMargin
         }
       }
 
@@ -144,11 +165,13 @@ Scope {
         id: quickSettingsWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
+        forceShow: root.alwaysShowBottom
+        backdropColor: root.alwaysShowBottom ? Theme.background : "transparent"
         anchors {
           bottom: parent.bottom
           right: parent.right
-          bottomMargin: widgetsWindow.quickCornerOffset
-          rightMargin: widgetsWindow.quickCornerOffset
+          bottomMargin: widgetsWindow.bottomWidgetsBottomMargin
+          rightMargin: widgetsWindow.quickRightMargin
         }
       }
 
@@ -162,6 +185,38 @@ Scope {
           rightMargin: widgetsWindow.cornerOffset
         }
       }
+    }
+  }
+
+  Variants {
+    model: Quickshell.screens
+
+    // qmllint disable uncreatable-type
+    PanelWindow {
+      id: bottomBarWindow
+      required property var modelData
+      screen: modelData
+
+      readonly property int barIconPx: UserInterface.size(bottomBarWindow.width, bottomBarWindow.height, "bodyLarge")
+      readonly property int barSectionSpace: UserInterface.space(bottomBarWindow.width, bottomBarWindow.height, "section")
+      readonly property int barHeight: barIconPx + (barSectionSpace * 4)
+
+      visible: root.barModeActive
+
+      WlrLayershell.layer: WlrLayer.Top
+      WlrLayershell.namespace: "wisp-bottom-bar"
+      WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+      exclusionMode: ExclusionMode.Normal
+      exclusiveZone: root.barModeActive ? barHeight : 0
+
+      anchors {
+        bottom: true
+        left: true
+        right: true
+      }
+
+      implicitHeight: barHeight
+      color: "transparent"
     }
   }
 }
