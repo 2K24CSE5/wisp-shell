@@ -90,7 +90,7 @@ Item {
                 spacing: root.sectionSpace
 
                 Text {
-                  text: "align_vertical_top"
+                  text: WidgetsService.desiredAtTop ? "align_vertical_top" : "align_vertical_bottom"
                   font.family: UserInterface.iconFont
                   font.pixelSize: root.rowIconSize
                   color: Theme.text
@@ -125,7 +125,8 @@ Item {
                   winH: root.winH
                   leftText: "Top"
                   rightText: "Bottom"
-                  checked: Config.widgetsPosition === "bottom"
+                  checked: !WidgetsService.desiredAtTop
+                  enabled: !WidgetsService.positionSwapping
                   onToggled: SettingsService.toggleWidgetsPosition()
                 }
               }
@@ -217,7 +218,7 @@ Item {
                   winH: root.winH
                   leftText: "Off"
                   rightText: "On"
-                  checked: Boolean(Config.alwaysShowWidgets)
+                  checked: WidgetsService.alwaysShowWidgets
                   onToggled: SettingsService.toggleAlwaysShowWidgets()
                 }
               }

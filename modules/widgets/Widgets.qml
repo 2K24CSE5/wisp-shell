@@ -8,39 +8,6 @@ import qs.services
 Scope {
   id: root
 
-  readonly property bool alwaysShowBottom: Boolean(Config.alwaysShowWidgets)
-  readonly property bool widgetsAtTop: Config.widgetsPosition === "top"
-  readonly property bool anyOverviewWidgetActive: Boolean(NiriService.overviewOpen)
-
-  property bool positionSwapping: false
-  property bool barAtTop: widgetsAtTop
-  readonly property bool barModeActive: root.alwaysShowBottom
-
-  Connections {
-    target: Config
-    function onWidgetsPositionChanged() {
-      const hasVisibleWidgets = root.anyOverviewWidgetActive || root.alwaysShowBottom;
-      if (!hasVisibleWidgets) {
-        rootSwapTimer.stop();
-        root.positionSwapping = false;
-        root.barAtTop = root.widgetsAtTop;
-        return;
-      }
-      root.positionSwapping = true;
-      rootSwapTimer.restart();
-    }
-  }
-
-  Timer {
-    id: rootSwapTimer
-    interval: Motion.durationMedium + 40
-    repeat: false
-    onTriggered: {
-      root.barAtTop = root.widgetsAtTop;
-      root.positionSwapping = false;
-    }
-  }
-
   Variants {
     model: Quickshell.screens
 
@@ -50,7 +17,7 @@ Scope {
       required property var modelData
       screen: modelData
 
-      visible: root.anyOverviewWidgetActive || root.alwaysShowBottom || barRevealAnim.running || barRevealProgress > 0.001 || settingsWidget.visible || workspaceWidget.visible || activeWindowWidget.visible || quickSettingsWidget.visible || batteryWidget.visible || dateTimeWidget.visible || launcherWidget.visible
+      visible: WidgetsService.overviewOpen || WidgetsService.alwaysShowWidgets || WidgetsService.barHiding || barRevealAnim.running || barRevealProgress > 0.001 || settingsWidget.visible || workspaceWidget.visible || activeWindowWidget.visible || quickSettingsWidget.visible || batteryWidget.visible || dateTimeWidget.visible || launcherWidget.visible
 
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.namespace: "wisp-widgets"
@@ -66,45 +33,19 @@ Scope {
 
       color: "transparent"
 
-      readonly property bool effectiveWidgetsAtTop: root.barAtTop
-      property bool barLayoutActive: root.alwaysShowBottom
-
-      readonly property bool barShownForWindow: root.alwaysShowBottom
+      readonly property bool effectiveWidgetsAtTop: WidgetsService.barAtTop
+      readonly property bool barLayoutActive: WidgetsService.barLayoutActive
+      readonly property bool useBarLayout: barLayoutActive || WidgetsService.barHiding
       property real barRevealProgress: 0.0
 
-      Component.onCompleted: {
-        barLayoutActive = barShownForWindow;
-        barRevealProgress = barShownForWindow ? 1.0 : 0.0;
-      }
+      Component.onCompleted: barRevealProgress = WidgetsService.revealTarget
 
-      onBarShownForWindowChanged: {
-        if (barShownForWindow) {
-          layoutReleaseTimer.stop();
-          barLayoutActive = true;
-          barRevealProgress = 1.0;
-        } else {
-          barRevealProgress = 0.0;
-          layoutReleaseTimer.restart();
+      Connections {
+        target: WidgetsService
+        function onRevealTargetChanged() {
+          widgetsWindow.barRevealProgress = WidgetsService.revealTarget;
         }
       }
-
-      onBarRevealProgressChanged: {
-        if (!barShownForWindow && barRevealProgress <= 0.001) {
-          layoutReleaseTimer.restart();
-        }
-      }
-
-      Timer {
-        id: layoutReleaseTimer
-        interval: Motion.durationMedium + 60
-        repeat: false
-        onTriggered: {
-          if (!widgetsWindow.barShownForWindow)
-            widgetsWindow.barLayoutActive = false;
-        }
-      }
-
-      readonly property bool useBarLayout: barLayoutActive
 
       Behavior on barRevealProgress {
         NumberAnimation {
@@ -183,7 +124,7 @@ Scope {
         id: settingsWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
-        swapHidden: root.positionSwapping
+        swapHidden: WidgetsService.positionSwapping
         anchors {
           left: parent.left
           leftMargin: widgetsWindow.cornerOffset
@@ -228,10 +169,10 @@ Scope {
         id: dateTimeWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
-        forceShow: widgetsWindow.barLayoutActive
-        swapHidden: root.positionSwapping
+        forceShow: widgetsWindow.barLayoutActive || WidgetsService.barHiding
+        swapHidden: WidgetsService.positionSwapping
         barRevealProgress: widgetsWindow.barRevealProgress
-        backdropColor: widgetsWindow.barLayoutActive ? Theme.background : "transparent"
+        backdropColor: (widgetsWindow.barLayoutActive || WidgetsService.barHiding) ? Theme.background : "transparent"
         anchors {
           left: parent.left
           leftMargin: widgetsWindow.clockLeftMargin
@@ -276,10 +217,10 @@ Scope {
         id: batteryWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
-        forceShow: widgetsWindow.barLayoutActive
-        swapHidden: root.positionSwapping
+        forceShow: widgetsWindow.barLayoutActive || WidgetsService.barHiding
+        swapHidden: WidgetsService.positionSwapping
         barRevealProgress: widgetsWindow.barRevealProgress
-        backdropColor: widgetsWindow.barLayoutActive ? Theme.background : "transparent"
+        backdropColor: (widgetsWindow.barLayoutActive || WidgetsService.barHiding) ? Theme.background : "transparent"
         anchors {
           right: parent.right
           rightMargin: widgetsWindow.batteryRightMargin
@@ -313,10 +254,10 @@ Scope {
         id: quickSettingsWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
-        forceShow: widgetsWindow.barLayoutActive
-        swapHidden: root.positionSwapping
+        forceShow: widgetsWindow.barLayoutActive || WidgetsService.barHiding
+        swapHidden: WidgetsService.positionSwapping
         barRevealProgress: widgetsWindow.barRevealProgress
-        backdropColor: widgetsWindow.barLayoutActive ? Theme.background : "transparent"
+        backdropColor: (widgetsWindow.barLayoutActive || WidgetsService.barHiding) ? Theme.background : "transparent"
         anchors {
           right: parent.right
           rightMargin: widgetsWindow.quickRightMargin
@@ -372,44 +313,17 @@ Scope {
       readonly property int barSectionSpace: UserInterface.space(bottomBarWindow.width, bottomBarWindow.height, "section")
       readonly property int barHeight: barIconPx + (barSectionSpace * 4)
 
-      property bool zoneActive: false
-
-      Component.onCompleted: zoneActive = root.barModeActive
-
-      visible: zoneActive
+      visible: WidgetsService.zoneActive
 
       WlrLayershell.layer: WlrLayer.Top
       WlrLayershell.namespace: "wisp-bar"
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
       exclusionMode: ExclusionMode.Normal
-      exclusiveZone: zoneActive ? barHeight : 0
-
-      Timer {
-        id: zoneReleaseTimer
-        interval: Motion.durationMedium
-        repeat: false
-        onTriggered: {
-          if (!root.barModeActive)
-            bottomBarWindow.zoneActive = false;
-        }
-      }
-
-      Connections {
-        target: root
-
-        function onBarModeActiveChanged() {
-          if (root.barModeActive) {
-            zoneReleaseTimer.stop();
-            bottomBarWindow.zoneActive = true;
-          } else {
-            zoneReleaseTimer.restart();
-          }
-        }
-      }
+      exclusiveZone: WidgetsService.zoneActive ? barHeight : 0
 
       anchors {
-        top: root.barAtTop
-        bottom: !root.barAtTop
+        top: WidgetsService.barAtTop
+        bottom: !WidgetsService.barAtTop
         left: true
         right: true
       }
