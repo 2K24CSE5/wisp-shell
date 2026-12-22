@@ -111,6 +111,21 @@ Singleton {
     });
   }
 
+  function setWidgetsPosition(position) {
+    if (typeof position !== "string")
+      return;
+    const normalized = position.trim().toLowerCase();
+    if (normalized !== "top" && normalized !== "bottom")
+      return;
+    Config.saveSettings({
+      widgetsPosition: normalized
+    });
+  }
+
+  function toggleWidgetsPosition() {
+    setWidgetsPosition(Config.widgetsPosition === "top" ? "bottom" : "top");
+  }
+
   function resetSettings() {
     Config.saveSettings(Config.defaultSettings);
   }
@@ -168,6 +183,10 @@ Singleton {
 
     function toggleAlwaysShowWidgets(): void {
       root.toggleAlwaysShowWidgets();
+    }
+
+    function toggleWidgetsPosition(): void {
+      root.toggleWidgetsPosition();
     }
 
     function reset(): void {
