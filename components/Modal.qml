@@ -49,6 +49,13 @@ Scope {
     }
   }
 
+  Binding {
+    target: enterPause
+    property: "duration"
+    value: ModalService.enterDelay
+    restoreMode: Binding.RestoreNone
+  }
+
   property Animation enterAnim: ParallelAnimation {
     NumberAnimation {
       target: root
@@ -61,7 +68,8 @@ Scope {
 
     SequentialAnimation {
       PauseAnimation {
-        duration: ModalService.enterDelay
+        id: enterPause
+        duration: 0
       }
 
       ParallelAnimation {
@@ -123,7 +131,7 @@ Scope {
       color: "transparent"
 
       readonly property bool isPrimaryScreen: Quickshell.screens.length > 0 && modelData === Quickshell.screens[0]
-      readonly property int outerPad: UserInterface.layoutSpacing(width, height)
+      readonly property int outerPad: UserInterface.space(width, height, "layout")
       readonly property int maxW: Math.max(260, width - outerPad * 2)
       readonly property int maxH: Math.max(200, height - outerPad * 2)
 
@@ -153,6 +161,16 @@ Scope {
         root.openedOnPrimary(contentLoader.item);
       }
 
+      function bindItemDimensions(loadedItem) {
+        if (!loadedItem)
+          return;
+        const obj = loadedItem;
+        if (typeof obj.winW !== "undefined")
+          obj.winW = Qt.binding(() => window.width);
+        if (typeof obj.winH !== "undefined")
+          obj.winH = Qt.binding(() => window.height);
+      }
+
       Connections {
         target: root
         function onIsActiveChanged() {
@@ -180,9 +198,11 @@ Scope {
         focus: window.isPrimaryScreen
         anchors.centerIn: parent
 
+        property real contentImplicitHeight: 0
+
         readonly property real wantW: root.cardWidthFor(window.width, window.height)
         readonly property real wantH: root.cardHeightFor(window.width, window.height)
-        readonly property real contentH: contentLoader.item ? contentLoader.item.implicitHeight : 0
+        readonly property real contentH: contentImplicitHeight
 
         width: Math.min(window.maxW, wantW)
         height: Math.min(window.maxH, wantH > 0 ? wantH : Math.max(80, contentH))
@@ -205,6 +225,14 @@ Scope {
           onClicked: card.forceActiveFocus()
         }
 
+        Binding {
+          target: card
+          property: "contentImplicitHeight"
+          value: contentLoader.implicitHeight
+          when: contentLoader.item !== null
+          restoreMode: Binding.RestoreNone
+        }
+
         Loader {
           id: contentLoader
           anchors.fill: parent
@@ -212,12 +240,12 @@ Scope {
           sourceComponent: root.contentComponent
 
           onLoaded: {
-            if (!item)
+            if (!item) {
+              card.contentImplicitHeight = 0;
               return;
-            if (item.hasOwnProperty("winW"))
-              item.winW = Qt.binding(() => window.width);
-            if (item.hasOwnProperty("winH"))
-              item.winH = Qt.binding(() => window.height);
+            }
+            card.contentImplicitHeight = implicitHeight;
+            window.bindItemDimensions(item);
             Qt.callLater(window.focusContent);
           }
         }
