@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.configs
@@ -50,7 +51,7 @@ Item {
               winH: root.winH
               leftText: "Top"
               rightText: "Bottom"
-              checked: WidgetsService.desiredAtTop
+              checked: !WidgetsService.desiredAtTop
               enabled: !WidgetsService.positionSwapping
               onToggled: SettingsService.toggleWidgetsPosition()
             }
@@ -67,7 +68,7 @@ Item {
             id: alwaysShowRow
             winW: root.winW
             winH: root.winH
-            icon: WidgetsService.barAtTop ? "dock_to_top" : "dock_to_bottom"
+            icon: "dock_to_bottom"
             title: "Always Show Widgets"
             subtitle: "Dock widgets as a bar and reserve screen space"
 
