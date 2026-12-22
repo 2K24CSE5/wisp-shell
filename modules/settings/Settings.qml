@@ -27,53 +27,24 @@ Modal {
     readonly property real tabIconSize: UserInterface.size(winW, winH, "bodyWide")
     readonly property real tabLabelFontSize: UserInterface.size(winW, winH, "bodyCompact")
 
-    property int activeTab: 0
-    property int pendingTab: 0
     readonly property int tabShiftPx: Math.max(8, Math.round(root.sectionSpace * 1.25))
 
-    readonly property var tabs: [
-      {
-        id: "appearance",
-        title: "Appearance",
-        icon: "palette",
-        source: Qt.resolvedUrl("AppearanceTab.qml")
-      },
-      {
-        id: "niri",
-        title: "Niri",
-        icon: "view_quilt",
-        source: Qt.resolvedUrl("NiriTab.qml")
-      },
-      {
-        id: "widgets",
-        title: "Widgets",
-        icon: "widgets",
-        source: Qt.resolvedUrl("WidgetsTab.qml")
-      }
-    ]
+    Connections {
+      target: SettingsService
 
-    function selectTab(nextIndex) {
-      if (nextIndex < 0 || nextIndex >= tabs.length)
-        return;
-
-      if (!tabLoader.item) {
-        activeTab = nextIndex;
-        pendingTab = nextIndex;
-        tabContentWrapper.opacity = 1.0;
-        tabContentWrapper.x = 0;
-        return;
+      function onTabSwapRequested() {
+        if (!tabLoader.item) {
+          SettingsService.commitPendingTab();
+          SettingsService.finishTabSwap();
+          tabContentWrapper.opacity = 1.0;
+          tabContentWrapper.x = 0;
+          return;
+        }
+        tabSwapAnim.restart();
       }
 
-      if (nextIndex === activeTab && !tabSwapAnim.running)
-        return;
-
-      pendingTab = nextIndex;
-      tabSwapAnim.restart();
-    }
-
-    onActiveTabChanged: {
-      if (pendingTab !== activeTab) {
-        pendingTab = activeTab;
+      function onTabCommitRequested() {
+        tabContentWrapper.x = root.tabShiftPx;
       }
     }
 
@@ -96,13 +67,6 @@ Modal {
           duration: Math.round(Motion.durationMicro * 0.85)
           easing.type: Easing.Bezier
           easing.bezierCurve: Motion.standardAccel
-        }
-      }
-
-      ScriptAction {
-        script: {
-          root.activeTab = root.pendingTab;
-          tabContentWrapper.x = root.tabShiftPx;
         }
       }
 
@@ -160,14 +124,14 @@ Modal {
 
           Repeater {
             id: tabRepeater
-            model: root.tabs
+            model: SettingsService.tabs
 
             delegate: Rectangle {
               id: tabItem
               required property var modelData
               required property int index
 
-              readonly property bool selected: index === root.pendingTab
+              readonly property bool selected: index === SettingsService.pendingTab
               readonly property bool hovered: tabMouse.containsMouse
               readonly property color targetFg: selected ? Theme.background : Theme.text
 
@@ -248,7 +212,7 @@ Modal {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onPressed: mouse => tabRipple.trigger(mouse.x, mouse.y)
-                onClicked: root.selectTab(tabItem.index)
+                onClicked: SettingsService.selectTab(tabItem.index, false)
               }
             }
           }
@@ -278,7 +242,7 @@ Modal {
             id: tabLoader
             anchors.fill: parent
             active: true
-            source: root.tabs[root.activeTab].source
+            source: SettingsService.tabs[SettingsService.activeTab].source
           }
 
           Binding {
@@ -286,6 +250,7 @@ Modal {
             property: "winW"
             value: root.winW
             when: tabLoader.status === Loader.Ready && tabLoader.item !== null
+            restoreMode: Binding.RestoreNone
           }
 
           Binding {
@@ -293,6 +258,7 @@ Modal {
             property: "winH"
             value: root.winH
             when: tabLoader.status === Loader.Ready && tabLoader.item !== null
+            restoreMode: Binding.RestoreNone
           }
         }
       }

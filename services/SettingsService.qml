@@ -9,6 +9,33 @@ Singleton {
   id: root
 
   property bool isOpen: false
+  property int activeTab: 0
+  property int pendingTab: 0
+  property bool tabSwapping: false
+
+  readonly property var tabs: [
+    {
+      id: "appearance",
+      title: "Appearance",
+      icon: "palette",
+      source: Qt.resolvedUrl("../modules/settings/AppearanceTab.qml")
+    },
+    {
+      id: "niri",
+      title: "Niri",
+      icon: "view_quilt",
+      source: Qt.resolvedUrl("../modules/settings/NiriTab.qml")
+    },
+    {
+      id: "widgets",
+      title: "Widgets",
+      icon: "widgets",
+      source: Qt.resolvedUrl("../modules/settings/WidgetsTab.qml")
+    }
+  ]
+
+  signal tabSwapRequested(int nextIndex)
+  signal tabCommitRequested(int nextIndex)
 
   function open() {
     isOpen = true;
@@ -20,6 +47,53 @@ Singleton {
 
   function toggle() {
     isOpen = !isOpen;
+  }
+
+  function selectTab(nextIndex, immediate) {
+    if (nextIndex < 0 || nextIndex >= tabs.length)
+      return;
+
+    if (immediate) {
+      tabSwapTimer.stop();
+      tabSwapping = false;
+      activeTab = nextIndex;
+      pendingTab = nextIndex;
+      return;
+    }
+
+    if (nextIndex === activeTab && !tabSwapping)
+      return;
+
+    pendingTab = nextIndex;
+    tabSwapping = true;
+    tabSwapRequested(nextIndex);
+    tabSwapTimer.restart();
+  }
+
+  function commitPendingTab() {
+    activeTab = pendingTab;
+    tabCommitRequested(pendingTab);
+  }
+
+  function finishTabSwap() {
+    tabSwapping = false;
+  }
+
+  Timer {
+    id: tabSwapTimer
+    interval: Math.max(40, Math.round(Motion.durationMicro * 0.85))
+    repeat: false
+    onTriggered: {
+      root.commitPendingTab();
+      tabFinishTimer.restart();
+    }
+  }
+
+  Timer {
+    id: tabFinishTimer
+    interval: Motion.durationShort
+    repeat: false
+    onTriggered: root.finishTabSwap()
   }
 
   function setWallpaper(path) {
@@ -50,7 +124,7 @@ Singleton {
     setPaletteSource(Config.paletteSource === "dynamic" ? "default" : "dynamic");
   }
 
-  function _setTrimmedString(key, value) {
+  function setTrimmedString(key, value) {
     if (typeof value !== "string")
       return;
     const trimmed = value.trim();
@@ -61,7 +135,7 @@ Singleton {
     Config.saveSettings(update);
   }
 
-  function _setNonNegativeInt(key, value) {
+  function setNonNegativeInt(key, value) {
     const parsed = Math.round(Number(value));
     if (!Number.isFinite(parsed) || parsed < 0)
       return;
@@ -71,23 +145,23 @@ Singleton {
   }
 
   function setIconFont(fontName) {
-    _setTrimmedString("iconFont", fontName);
+    setTrimmedString("iconFont", fontName);
   }
 
   function setTextFont(fontName) {
-    _setTrimmedString("textFont", fontName);
+    setTrimmedString("textFont", fontName);
   }
 
   function setBaseRadius(radius) {
-    _setNonNegativeInt("baseRadius", radius);
+    setNonNegativeInt("baseRadius", radius);
   }
 
   function setWindowRadius(radius) {
-    _setNonNegativeInt("windowRadius", radius);
+    setNonNegativeInt("windowRadius", radius);
   }
 
   function setLayoutGap(gap) {
-    _setNonNegativeInt("layoutGap", gap);
+    setNonNegativeInt("layoutGap", gap);
   }
 
   function toggleOpenWindowMaximized() {
@@ -134,6 +208,10 @@ Singleton {
 
     function toggle(): void {
       root.toggle();
+    }
+
+    function setTab(index: int): void {
+      root.selectTab(index, false);
     }
 
     function setWallpaper(path: string): void {

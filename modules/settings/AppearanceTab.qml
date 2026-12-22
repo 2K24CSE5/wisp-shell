@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Widgets
@@ -18,8 +19,6 @@ Item {
   readonly property int previewHeight: UserInterface.size(root.winW, root.winH, "previewHeight")
   readonly property int rowHeight: UserInterface.size(root.winW, root.winH, "displaySmall")
 
-  readonly property int sectionIconSize: UserInterface.size(root.winW, root.winH, "bodyWide")
-  readonly property int sectionTitleFontSize: UserInterface.size(root.winW, root.winH, "bodySmall")
   readonly property int rowIconSize: UserInterface.size(root.winW, root.winH, "bodyLarge")
   readonly property int rowTitleFontSize: UserInterface.size(root.winW, root.winH, "bodyCompact")
   readonly property int rowSubtitleFontSize: UserInterface.size(root.winW, root.winH, "labelMedium")
@@ -44,347 +43,271 @@ Item {
         }
         spacing: root.layoutSpace
 
-        ColumnLayout {
-          id: wallpaperSection
-          Layout.fillWidth: true
-          spacing: root.sectionSpace
+        SettingsSection {
+          winW: root.winW
+          winH: root.winH
+          icon: "wallpaper"
+          title: "Wallpaper"
 
-          RowLayout {
-            id: sectionHeaderRow
+          ClippingRectangle {
+            id: previewBox
             Layout.fillWidth: true
-            spacing: root.sectionSpace
+            Layout.preferredHeight: root.previewHeight
+            radius: UserInterface.baseRadius
+            color: Theme.overlay
 
-            Text {
-              text: "wallpaper"
-              font.family: UserInterface.iconFont
-              font.pixelSize: root.sectionIconSize
-              color: Theme.text
+            Image {
+              id: wallpaperPreview
+              anchors.fill: parent
+              source: Config.wallpaper
+              fillMode: Image.PreserveAspectCrop
+              asynchronous: true
+              cache: true
+              visible: status === Image.Ready
             }
 
             Text {
-              Layout.fillWidth: true
-              text: "Wallpaper"
+              anchors.centerIn: parent
+              readonly property bool hasSource: typeof Config.wallpaper === "string" && Config.wallpaper.trim().length > 0
+              visible: !hasSource || wallpaperPreview.status === Image.Error
+              text: wallpaperPreview.status === Image.Error ? "Unable to load image" : "No wallpaper preview"
               font.family: UserInterface.textFont
-              font.pixelSize: root.sectionTitleFontSize
-              font.weight: Font.DemiBold
+              font.pixelSize: root.emptyStateFontSize
               color: Theme.text
             }
           }
 
           Rectangle {
-            id: wallpaperCard
+            id: wallpaperActionRow
             Layout.fillWidth: true
+            Layout.preferredHeight: root.rowHeight
             radius: UserInterface.baseRadius
-            color: Theme.surface
-            implicitHeight: wallpaperCardLayout.implicitHeight + root.layoutSpace * 2
+            color: "transparent"
+            scale: actionRowMouse.pressed ? 0.99 : 1.0
 
-            ColumnLayout {
-              id: wallpaperCardLayout
+            Behavior on scale {
+              NumberAnimation {
+                duration: Motion.durationMicro
+                easing.type: Easing.Bezier
+                easing.bezierCurve: Motion.expressiveSpatial
+              }
+            }
+
+            HoverPlate {
+              id: actionRowHover
+              surfaceColor: Theme.overlay
+              hovered: actionRowMouse.containsMouse
+              pressed: actionRowMouse.pressed
+              pressedScale: 1.0
+            }
+
+            RowLayout {
               anchors {
                 fill: parent
-                margins: root.layoutSpace
+                leftMargin: root.sectionSpace
+                rightMargin: root.sectionSpace
               }
               spacing: root.sectionSpace
 
-              ClippingRectangle {
-                id: previewBox
-                Layout.fillWidth: true
-                Layout.preferredHeight: root.previewHeight
-                radius: UserInterface.baseRadius
-                color: Theme.overlay
+              Text {
+                text: "wallpaper"
+                font.family: UserInterface.iconFont
+                font.pixelSize: root.rowIconSize
+                color: Theme.text
+              }
 
-                Image {
-                  id: wallpaperPreview
-                  anchors.fill: parent
-                  source: Config.wallpaper
-                  fillMode: Image.PreserveAspectCrop
-                  asynchronous: true
-                  cache: true
-                  visible: status === Image.Ready
+              ColumnLayout {
+                Layout.fillWidth: true
+                spacing: root.gutterSpace
+
+                Text {
+                  Layout.fillWidth: true
+                  text: "Wallpaper"
+                  elide: Text.ElideRight
+                  font.family: UserInterface.textFont
+                  font.pixelSize: root.rowTitleFontSize
+                  font.weight: Font.DemiBold
+                  color: Theme.text
                 }
 
                 Text {
-                  anchors.centerIn: parent
-                  readonly property bool hasSource: typeof Config.wallpaper === "string" && Config.wallpaper.trim().length > 0
-                  visible: !hasSource || wallpaperPreview.status === Image.Error
-                  text: wallpaperPreview.status === Image.Error ? "Unable to load image" : "No wallpaper preview"
+                  Layout.fillWidth: true
+                  text: "Choose a wallpaper"
+                  elide: Text.ElideRight
                   font.family: UserInterface.textFont
-                  font.pixelSize: root.emptyStateFontSize
-                  color: Theme.text
+                  font.pixelSize: root.rowSubtitleFontSize
+                  color: Theme.muted
                 }
               }
 
-              Rectangle {
-                id: wallpaperActionRow
-                Layout.fillWidth: true
-                Layout.preferredHeight: root.rowHeight
-                radius: UserInterface.baseRadius
-                color: "transparent"
-                scale: actionRowMouse.pressed ? 0.99 : 1.0
-
-                Behavior on scale {
-                  NumberAnimation {
-                    duration: Motion.durationMicro
-                    easing.type: Easing.Bezier
-                    easing.bezierCurve: Motion.expressiveSpatial
-                  }
-                }
-
-                HoverPlate {
-                  id: actionRowHover
-                  surfaceColor: Theme.overlay
-                  hovered: actionRowMouse.containsMouse
-                  pressed: actionRowMouse.pressed
-                  pressedScale: 1.0
-                }
-
-                RowLayout {
-                  anchors {
-                    fill: parent
-                    leftMargin: root.sectionSpace
-                    rightMargin: root.sectionSpace
-                  }
-                  spacing: root.sectionSpace
-
-                  Text {
-                    text: "wallpaper"
-                    font.family: UserInterface.iconFont
-                    font.pixelSize: root.rowIconSize
-                    color: Theme.text
-                  }
-
-                  ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: root.gutterSpace
-
-                    Text {
-                      Layout.fillWidth: true
-                      text: "Wallpaper"
-                      elide: Text.ElideRight
-                      font.family: UserInterface.textFont
-                      font.pixelSize: root.rowTitleFontSize
-                      font.weight: Font.DemiBold
-                      color: Theme.text
-                    }
-
-                    Text {
-                      Layout.fillWidth: true
-                      text: "Choose a wallpaper"
-                      elide: Text.ElideRight
-                      font.family: UserInterface.textFont
-                      font.pixelSize: root.rowSubtitleFontSize
-                      color: Theme.muted
-                    }
-                  }
-
-                  Text {
-                    text: "chevron_right"
-                    font.family: UserInterface.iconFont
-                    font.pixelSize: root.rowIconSize
-                    color: Theme.text
-                  }
-                }
-
-                Ripple {
-                  id: actionRowRipple
-                  cornerRadius: parent.radius
-                  rippleColor: Theme.primary
-                }
-
-                MouseArea {
-                  id: actionRowMouse
-                  anchors.fill: parent
-                  hoverEnabled: true
-                  cursorShape: Qt.PointingHandCursor
-                  onPressed: mouse => actionRowRipple.trigger(mouse.x, mouse.y)
-                }
+              Text {
+                text: "chevron_right"
+                font.family: UserInterface.iconFont
+                font.pixelSize: root.rowIconSize
+                color: Theme.text
               }
+            }
+
+            Ripple {
+              id: actionRowRipple
+              cornerRadius: parent.radius
+              rippleColor: Theme.primary
+            }
+
+            MouseArea {
+              id: actionRowMouse
+              anchors.fill: parent
+              hoverEnabled: true
+              cursorShape: Qt.PointingHandCursor
+              onPressed: mouse => actionRowRipple.trigger(mouse.x, mouse.y)
             }
           }
         }
 
-        ColumnLayout {
-          id: styleSection
-          Layout.fillWidth: true
-          spacing: root.sectionSpace
+        SettingsSection {
+          winW: root.winW
+          winH: root.winH
+          icon: "style"
+          title: "Style"
 
           RowLayout {
-            id: styleHeaderRow
+            id: paletteSourceRow
             Layout.fillWidth: true
+            Layout.preferredHeight: root.rowHeight
             spacing: root.sectionSpace
 
             Text {
-              text: "style"
+              text: "colors"
               font.family: UserInterface.iconFont
-              font.pixelSize: root.sectionIconSize
+              font.pixelSize: root.rowIconSize
               color: Theme.text
             }
 
-            Text {
+            ColumnLayout {
               Layout.fillWidth: true
-              text: "Style"
-              font.family: UserInterface.textFont
-              font.pixelSize: root.sectionTitleFontSize
-              font.weight: Font.DemiBold
-              color: Theme.text
+              spacing: root.gutterSpace
+
+              Text {
+                Layout.fillWidth: true
+                text: "Palette Source"
+                elide: Text.ElideRight
+                font.family: UserInterface.textFont
+                font.pixelSize: root.rowTitleFontSize
+                font.weight: Font.DemiBold
+                color: Theme.text
+              }
+
+              Text {
+                Layout.fillWidth: true
+                text: "Switch between default and dynamic palette"
+                elide: Text.ElideRight
+                font.family: UserInterface.textFont
+                font.pixelSize: root.rowSubtitleFontSize
+                color: Theme.muted
+              }
+            }
+
+            Toggle {
+              winW: root.winW
+              winH: root.winH
+              leftText: "Default"
+              rightText: "Dynamic"
+              checked: Config.paletteSource === "dynamic"
+              onToggled: SettingsService.togglePaletteSource()
             }
           }
 
-          Rectangle {
-            id: styleCard
+          RowLayout {
+            id: darkModeRow
             Layout.fillWidth: true
-            radius: UserInterface.baseRadius
-            color: Theme.surface
-            implicitHeight: styleCardLayout.implicitHeight + root.layoutSpace * 2
+            Layout.preferredHeight: root.rowHeight
+            spacing: root.sectionSpace
+
+            Text {
+              text: "brightness_medium"
+              font.family: UserInterface.iconFont
+              font.pixelSize: root.rowIconSize
+              color: Theme.text
+            }
 
             ColumnLayout {
-              id: styleCardLayout
-              anchors {
-                fill: parent
-                margins: root.layoutSpace
-              }
-              spacing: root.sectionSpace
+              Layout.fillWidth: true
+              spacing: root.gutterSpace
 
-              RowLayout {
-                id: paletteSourceRow
+              Text {
                 Layout.fillWidth: true
-                Layout.preferredHeight: root.rowHeight
-                spacing: root.sectionSpace
-
-                Text {
-                  text: "colors"
-                  font.family: UserInterface.iconFont
-                  font.pixelSize: root.rowIconSize
-                  color: Theme.text
-                }
-
-                ColumnLayout {
-                  Layout.fillWidth: true
-                  spacing: root.gutterSpace
-
-                  Text {
-                    Layout.fillWidth: true
-                    text: "Palette Source"
-                    elide: Text.ElideRight
-                    font.family: UserInterface.textFont
-                    font.pixelSize: root.rowTitleFontSize
-                    font.weight: Font.DemiBold
-                    color: Theme.text
-                  }
-
-                  Text {
-                    Layout.fillWidth: true
-                    text: "Switch between default and dynamic palette"
-                    elide: Text.ElideRight
-                    font.family: UserInterface.textFont
-                    font.pixelSize: root.rowSubtitleFontSize
-                    color: Theme.muted
-                  }
-                }
-
-                Toggle {
-                  winW: root.winW
-                  winH: root.winH
-                  leftText: "Default"
-                  rightText: "Dynamic"
-                  checked: Config.paletteSource === "dynamic"
-                  onToggled: SettingsService.togglePaletteSource()
-                }
+                text: "Palette Mode"
+                elide: Text.ElideRight
+                font.family: UserInterface.textFont
+                font.pixelSize: root.rowTitleFontSize
+                font.weight: Font.DemiBold
+                color: Theme.text
               }
 
-              RowLayout {
-                id: darkModeRow
+              Text {
                 Layout.fillWidth: true
-                Layout.preferredHeight: root.rowHeight
-                spacing: root.sectionSpace
-
-                Text {
-                  text: "brightness_medium"
-                  font.family: UserInterface.iconFont
-                  font.pixelSize: root.rowIconSize
-                  color: Theme.text
-                }
-
-                ColumnLayout {
-                  Layout.fillWidth: true
-                  spacing: root.gutterSpace
-
-                  Text {
-                    Layout.fillWidth: true
-                    text: "Palette Mode"
-                    elide: Text.ElideRight
-                    font.family: UserInterface.textFont
-                    font.pixelSize: root.rowTitleFontSize
-                    font.weight: Font.DemiBold
-                    color: Theme.text
-                  }
-
-                  Text {
-                    Layout.fillWidth: true
-                    text: "Switch between dark and light palette"
-                    elide: Text.ElideRight
-                    font.family: UserInterface.textFont
-                    font.pixelSize: root.rowSubtitleFontSize
-                    color: Theme.muted
-                  }
-                }
-
-                Toggle {
-                  winW: root.winW
-                  winH: root.winH
-                  leftText: "Light"
-                  rightText: "Dark"
-                  checked: Config.paletteMode === "dark"
-                  onToggled: SettingsService.togglePaletteMode()
-                }
+                text: "Switch between dark and light palette"
+                elide: Text.ElideRight
+                font.family: UserInterface.textFont
+                font.pixelSize: root.rowSubtitleFontSize
+                color: Theme.muted
               }
+            }
 
-              RowLayout {
-                id: cornerRadiusRow
+            Toggle {
+              winW: root.winW
+              winH: root.winH
+              leftText: "Light"
+              rightText: "Dark"
+              checked: Config.paletteMode === "dark"
+              onToggled: SettingsService.togglePaletteMode()
+            }
+          }
+
+          RowLayout {
+            id: cornerRadiusRow
+            Layout.fillWidth: true
+            Layout.preferredHeight: root.rowHeight
+            spacing: root.sectionSpace
+
+            Text {
+              text: "rounded_corner"
+              font.family: UserInterface.iconFont
+              font.pixelSize: root.rowIconSize
+              color: Theme.text
+            }
+
+            ColumnLayout {
+              Layout.fillWidth: true
+              spacing: root.gutterSpace
+
+              Text {
                 Layout.fillWidth: true
-                Layout.preferredHeight: root.rowHeight
-                spacing: root.sectionSpace
-
-                Text {
-                  text: "rounded_corner"
-                  font.family: UserInterface.iconFont
-                  font.pixelSize: root.rowIconSize
-                  color: Theme.text
-                }
-
-                ColumnLayout {
-                  Layout.fillWidth: true
-                  spacing: root.gutterSpace
-
-                  Text {
-                    Layout.fillWidth: true
-                    text: "Corner Radius"
-                    elide: Text.ElideRight
-                    font.family: UserInterface.textFont
-                    font.pixelSize: root.rowTitleFontSize
-                    font.weight: Font.DemiBold
-                    color: Theme.text
-                  }
-
-                  Text {
-                    Layout.fillWidth: true
-                    text: "Choose a roundness for the shell"
-                    elide: Text.ElideRight
-                    font.family: UserInterface.textFont
-                    font.pixelSize: root.rowSubtitleFontSize
-                    color: Theme.muted
-                  }
-                }
-
-                Stepper {
-                  winW: root.winW
-                  winH: root.winH
-                  value: Config.baseRadius
-                  minValue: 0
-                  maxValue: 28
-                  onChanged: nextValue => SettingsService.setBaseRadius(nextValue)
-                }
+                text: "Corner Radius"
+                elide: Text.ElideRight
+                font.family: UserInterface.textFont
+                font.pixelSize: root.rowTitleFontSize
+                font.weight: Font.DemiBold
+                color: Theme.text
               }
+
+              Text {
+                Layout.fillWidth: true
+                text: "Choose a roundness for the shell"
+                elide: Text.ElideRight
+                font.family: UserInterface.textFont
+                font.pixelSize: root.rowSubtitleFontSize
+                color: Theme.muted
+              }
+            }
+
+            Stepper {
+              winW: root.winW
+              winH: root.winH
+              value: Config.baseRadius
+              minValue: 0
+              maxValue: 28
+              onChanged: nextValue => SettingsService.setBaseRadius(nextValue)
             }
           }
         }

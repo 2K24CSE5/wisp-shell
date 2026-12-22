@@ -16,8 +16,6 @@ Item {
 
   readonly property int rowHeight: UserInterface.size(root.winW, root.winH, "displaySmall")
 
-  readonly property int sectionIconSize: UserInterface.size(root.winW, root.winH, "bodyWide")
-  readonly property int sectionTitleFontSize: UserInterface.size(root.winW, root.winH, "bodySmall")
   readonly property int rowIconSize: UserInterface.size(root.winW, root.winH, "bodyLarge")
   readonly property int rowTitleFontSize: UserInterface.size(root.winW, root.winH, "bodyCompact")
   readonly property int rowSubtitleFontSize: UserInterface.size(root.winW, root.winH, "labelMedium")
@@ -41,187 +39,111 @@ Item {
         }
         spacing: root.layoutSpace
 
-        ColumnLayout {
-          id: positionSection
-          Layout.fillWidth: true
-          spacing: root.sectionSpace
+        SettingsSection {
+          winW: root.winW
+          winH: root.winH
+          icon: "vertical_align_center"
+          title: "Position"
 
           RowLayout {
-            id: positionHeaderRow
+            id: widgetsPositionRow
             Layout.fillWidth: true
+            Layout.preferredHeight: root.rowHeight
             spacing: root.sectionSpace
 
             Text {
-              text: "vertical_align_center"
+              text: WidgetsService.desiredAtTop ? "align_vertical_top" : "align_vertical_bottom"
               font.family: UserInterface.iconFont
-              font.pixelSize: root.sectionIconSize
+              font.pixelSize: root.rowIconSize
               color: Theme.text
             }
-
-            Text {
-              Layout.fillWidth: true
-              text: "Position"
-              font.family: UserInterface.textFont
-              font.pixelSize: root.sectionTitleFontSize
-              font.weight: Font.DemiBold
-              color: Theme.text
-            }
-          }
-
-          Rectangle {
-            id: positionCard
-            Layout.fillWidth: true
-            radius: UserInterface.baseRadius
-            color: Theme.surface
-            implicitHeight: positionCardLayout.implicitHeight + root.layoutSpace * 2
 
             ColumnLayout {
-              id: positionCardLayout
-              anchors {
-                fill: parent
-                margins: root.layoutSpace
-              }
-              spacing: root.sectionSpace
+              Layout.fillWidth: true
+              spacing: root.gutterSpace
 
-              RowLayout {
-                id: widgetsPositionRow
+              Text {
                 Layout.fillWidth: true
-                Layout.preferredHeight: root.rowHeight
-                spacing: root.sectionSpace
-
-                Text {
-                  text: WidgetsService.desiredAtTop ? "align_vertical_top" : "align_vertical_bottom"
-                  font.family: UserInterface.iconFont
-                  font.pixelSize: root.rowIconSize
-                  color: Theme.text
-                }
-
-                ColumnLayout {
-                  Layout.fillWidth: true
-                  spacing: root.gutterSpace
-
-                  Text {
-                    Layout.fillWidth: true
-                    text: "Widgets Position"
-                    elide: Text.ElideRight
-                    font.family: UserInterface.textFont
-                    font.pixelSize: root.rowTitleFontSize
-                    font.weight: Font.DemiBold
-                    color: Theme.text
-                  }
-
-                  Text {
-                    Layout.fillWidth: true
-                    text: "Place clock, battery, and quick settings at top or bottom"
-                    elide: Text.ElideRight
-                    font.family: UserInterface.textFont
-                    font.pixelSize: root.rowSubtitleFontSize
-                    color: Theme.muted
-                  }
-                }
-
-                Toggle {
-                  winW: root.winW
-                  winH: root.winH
-                  leftText: "Top"
-                  rightText: "Bottom"
-                  checked: !WidgetsService.desiredAtTop
-                  enabled: !WidgetsService.positionSwapping
-                  onToggled: SettingsService.toggleWidgetsPosition()
-                }
+                text: "Widgets Position"
+                elide: Text.ElideRight
+                font.family: UserInterface.textFont
+                font.pixelSize: root.rowTitleFontSize
+                font.weight: Font.DemiBold
+                color: Theme.text
               }
+
+              Text {
+                Layout.fillWidth: true
+                text: "Place clock, battery, and quick settings at top or bottom"
+                elide: Text.ElideRight
+                font.family: UserInterface.textFont
+                font.pixelSize: root.rowSubtitleFontSize
+                color: Theme.muted
+              }
+            }
+
+            Toggle {
+              winW: root.winW
+              winH: root.winH
+              leftText: "Top"
+              rightText: "Bottom"
+              checked: !WidgetsService.desiredAtTop
+              enabled: !WidgetsService.positionSwapping
+              onToggled: SettingsService.toggleWidgetsPosition()
             }
           }
         }
 
-        ColumnLayout {
-          id: behaviorSection
-          Layout.fillWidth: true
-          spacing: root.sectionSpace
+        SettingsSection {
+          winW: root.winW
+          winH: root.winH
+          icon: "widgets"
+          title: "Behavior"
 
           RowLayout {
-            id: behaviorHeaderRow
+            id: alwaysShowRow
             Layout.fillWidth: true
+            Layout.preferredHeight: root.rowHeight
             spacing: root.sectionSpace
 
             Text {
-              text: "widgets"
+              text: "dock_to_bottom"
               font.family: UserInterface.iconFont
-              font.pixelSize: root.sectionIconSize
+              font.pixelSize: root.rowIconSize
               color: Theme.text
             }
-
-            Text {
-              Layout.fillWidth: true
-              text: "Behavior"
-              font.family: UserInterface.textFont
-              font.pixelSize: root.sectionTitleFontSize
-              font.weight: Font.DemiBold
-              color: Theme.text
-            }
-          }
-
-          Rectangle {
-            id: behaviorCard
-            Layout.fillWidth: true
-            radius: UserInterface.baseRadius
-            color: Theme.surface
-            implicitHeight: behaviorCardLayout.implicitHeight + root.layoutSpace * 2
 
             ColumnLayout {
-              id: behaviorCardLayout
-              anchors {
-                fill: parent
-                margins: root.layoutSpace
-              }
-              spacing: root.sectionSpace
+              Layout.fillWidth: true
+              spacing: root.gutterSpace
 
-              RowLayout {
-                id: alwaysShowRow
+              Text {
                 Layout.fillWidth: true
-                Layout.preferredHeight: root.rowHeight
-                spacing: root.sectionSpace
-
-                Text {
-                  text: "dock_to_bottom"
-                  font.family: UserInterface.iconFont
-                  font.pixelSize: root.rowIconSize
-                  color: Theme.text
-                }
-
-                ColumnLayout {
-                  Layout.fillWidth: true
-                  spacing: root.gutterSpace
-
-                  Text {
-                    Layout.fillWidth: true
-                    text: "Always Show Widgets"
-                    elide: Text.ElideRight
-                    font.family: UserInterface.textFont
-                    font.pixelSize: root.rowTitleFontSize
-                    font.weight: Font.DemiBold
-                    color: Theme.text
-                  }
-
-                  Text {
-                    Layout.fillWidth: true
-                    text: "Dock widgets as a bar and reserve screen space"
-                    elide: Text.ElideRight
-                    font.family: UserInterface.textFont
-                    font.pixelSize: root.rowSubtitleFontSize
-                    color: Theme.muted
-                  }
-                }
-
-                Toggle {
-                  winW: root.winW
-                  winH: root.winH
-                  leftText: "Off"
-                  rightText: "On"
-                  checked: WidgetsService.alwaysShowWidgets
-                  onToggled: SettingsService.toggleAlwaysShowWidgets()
-                }
+                text: "Always Show Widgets"
+                elide: Text.ElideRight
+                font.family: UserInterface.textFont
+                font.pixelSize: root.rowTitleFontSize
+                font.weight: Font.DemiBold
+                color: Theme.text
               }
+
+              Text {
+                Layout.fillWidth: true
+                text: "Dock widgets as a bar and reserve screen space"
+                elide: Text.ElideRight
+                font.family: UserInterface.textFont
+                font.pixelSize: root.rowSubtitleFontSize
+                color: Theme.muted
+              }
+            }
+
+            Toggle {
+              winW: root.winW
+              winH: root.winH
+              leftText: "Off"
+              rightText: "On"
+              checked: WidgetsService.alwaysShowWidgets
+              onToggled: SettingsService.toggleAlwaysShowWidgets()
             }
           }
         }
