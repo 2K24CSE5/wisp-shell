@@ -11,14 +11,6 @@ Item {
   property real winH: 0
 
   readonly property int layoutSpace: UserInterface.space(winW, winH, "layout")
-  readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
-  readonly property int gutterSpace: UserInterface.space(winW, winH, "gutter")
-
-  readonly property int rowHeight: UserInterface.size(root.winW, root.winH, "displaySmall")
-
-  readonly property int rowIconSize: UserInterface.size(root.winW, root.winH, "bodyLarge")
-  readonly property int rowTitleFontSize: UserInterface.size(root.winW, root.winH, "bodyCompact")
-  readonly property int rowSubtitleFontSize: UserInterface.size(root.winW, root.winH, "labelMedium")
 
   ColumnLayout {
     id: layout
@@ -45,49 +37,20 @@ Item {
           icon: "vertical_align_center"
           title: "Position"
 
-          RowLayout {
+          SettingsRow {
             id: widgetsPositionRow
-            Layout.fillWidth: true
-            Layout.preferredHeight: root.rowHeight
-            spacing: root.sectionSpace
-
-            Text {
-              text: WidgetsService.desiredAtTop ? "align_vertical_top" : "align_vertical_bottom"
-              font.family: UserInterface.iconFont
-              font.pixelSize: root.rowIconSize
-              color: Theme.text
-            }
-
-            ColumnLayout {
-              Layout.fillWidth: true
-              spacing: root.gutterSpace
-
-              Text {
-                Layout.fillWidth: true
-                text: "Widgets Position"
-                elide: Text.ElideRight
-                font.family: UserInterface.textFont
-                font.pixelSize: root.rowTitleFontSize
-                font.weight: Font.DemiBold
-                color: Theme.text
-              }
-
-              Text {
-                Layout.fillWidth: true
-                text: "Place clock, battery, and quick settings at top or bottom"
-                elide: Text.ElideRight
-                font.family: UserInterface.textFont
-                font.pixelSize: root.rowSubtitleFontSize
-                color: Theme.muted
-              }
-            }
+            winW: root.winW
+            winH: root.winH
+            icon: WidgetsService.desiredAtTop ? "align_vertical_top" : "align_vertical_bottom"
+            title: "Widgets Position"
+            subtitle: "Place clock, battery, and quick settings at top or bottom"
 
             Toggle {
               winW: root.winW
               winH: root.winH
               leftText: "Top"
               rightText: "Bottom"
-              checked: !WidgetsService.desiredAtTop
+              checked: WidgetsService.desiredAtTop
               enabled: !WidgetsService.positionSwapping
               onToggled: SettingsService.toggleWidgetsPosition()
             }
@@ -100,42 +63,13 @@ Item {
           icon: "widgets"
           title: "Behavior"
 
-          RowLayout {
+          SettingsRow {
             id: alwaysShowRow
-            Layout.fillWidth: true
-            Layout.preferredHeight: root.rowHeight
-            spacing: root.sectionSpace
-
-            Text {
-              text: "dock_to_bottom"
-              font.family: UserInterface.iconFont
-              font.pixelSize: root.rowIconSize
-              color: Theme.text
-            }
-
-            ColumnLayout {
-              Layout.fillWidth: true
-              spacing: root.gutterSpace
-
-              Text {
-                Layout.fillWidth: true
-                text: "Always Show Widgets"
-                elide: Text.ElideRight
-                font.family: UserInterface.textFont
-                font.pixelSize: root.rowTitleFontSize
-                font.weight: Font.DemiBold
-                color: Theme.text
-              }
-
-              Text {
-                Layout.fillWidth: true
-                text: "Dock widgets as a bar and reserve screen space"
-                elide: Text.ElideRight
-                font.family: UserInterface.textFont
-                font.pixelSize: root.rowSubtitleFontSize
-                color: Theme.muted
-              }
-            }
+            winW: root.winW
+            winH: root.winH
+            icon: WidgetsService.barAtTop ? "dock_to_top" : "dock_to_bottom"
+            title: "Always Show Widgets"
+            subtitle: "Dock widgets as a bar and reserve screen space"
 
             Toggle {
               winW: root.winW

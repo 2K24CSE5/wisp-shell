@@ -1,4 +1,3 @@
-pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Widgets
@@ -170,42 +169,13 @@ Item {
           icon: "style"
           title: "Style"
 
-          RowLayout {
+          SettingsRow {
             id: paletteSourceRow
-            Layout.fillWidth: true
-            Layout.preferredHeight: root.rowHeight
-            spacing: root.sectionSpace
-
-            Text {
-              text: "colors"
-              font.family: UserInterface.iconFont
-              font.pixelSize: root.rowIconSize
-              color: Theme.text
-            }
-
-            ColumnLayout {
-              Layout.fillWidth: true
-              spacing: root.gutterSpace
-
-              Text {
-                Layout.fillWidth: true
-                text: "Palette Source"
-                elide: Text.ElideRight
-                font.family: UserInterface.textFont
-                font.pixelSize: root.rowTitleFontSize
-                font.weight: Font.DemiBold
-                color: Theme.text
-              }
-
-              Text {
-                Layout.fillWidth: true
-                text: "Switch between default and dynamic palette"
-                elide: Text.ElideRight
-                font.family: UserInterface.textFont
-                font.pixelSize: root.rowSubtitleFontSize
-                color: Theme.muted
-              }
-            }
+            winW: root.winW
+            winH: root.winH
+            icon: "colors"
+            title: "Palette Source"
+            subtitle: "Switch between default and dynamic palette"
 
             Toggle {
               winW: root.winW
@@ -217,42 +187,13 @@ Item {
             }
           }
 
-          RowLayout {
+          SettingsRow {
             id: darkModeRow
-            Layout.fillWidth: true
-            Layout.preferredHeight: root.rowHeight
-            spacing: root.sectionSpace
-
-            Text {
-              text: "brightness_medium"
-              font.family: UserInterface.iconFont
-              font.pixelSize: root.rowIconSize
-              color: Theme.text
-            }
-
-            ColumnLayout {
-              Layout.fillWidth: true
-              spacing: root.gutterSpace
-
-              Text {
-                Layout.fillWidth: true
-                text: "Palette Mode"
-                elide: Text.ElideRight
-                font.family: UserInterface.textFont
-                font.pixelSize: root.rowTitleFontSize
-                font.weight: Font.DemiBold
-                color: Theme.text
-              }
-
-              Text {
-                Layout.fillWidth: true
-                text: "Switch between dark and light palette"
-                elide: Text.ElideRight
-                font.family: UserInterface.textFont
-                font.pixelSize: root.rowSubtitleFontSize
-                color: Theme.muted
-              }
-            }
+            winW: root.winW
+            winH: root.winH
+            icon: "brightness_medium"
+            title: "Palette Mode"
+            subtitle: "Switch between dark and light palette"
 
             Toggle {
               winW: root.winW
@@ -264,42 +205,13 @@ Item {
             }
           }
 
-          RowLayout {
+          SettingsRow {
             id: cornerRadiusRow
-            Layout.fillWidth: true
-            Layout.preferredHeight: root.rowHeight
-            spacing: root.sectionSpace
-
-            Text {
-              text: "rounded_corner"
-              font.family: UserInterface.iconFont
-              font.pixelSize: root.rowIconSize
-              color: Theme.text
-            }
-
-            ColumnLayout {
-              Layout.fillWidth: true
-              spacing: root.gutterSpace
-
-              Text {
-                Layout.fillWidth: true
-                text: "Corner Radius"
-                elide: Text.ElideRight
-                font.family: UserInterface.textFont
-                font.pixelSize: root.rowTitleFontSize
-                font.weight: Font.DemiBold
-                color: Theme.text
-              }
-
-              Text {
-                Layout.fillWidth: true
-                text: "Choose a roundness for the shell"
-                elide: Text.ElideRight
-                font.family: UserInterface.textFont
-                font.pixelSize: root.rowSubtitleFontSize
-                color: Theme.muted
-              }
-            }
+            winW: root.winW
+            winH: root.winH
+            icon: "rounded_corner"
+            title: "Corner Radius"
+            subtitle: "Choose a roundness for the shell"
 
             Stepper {
               winW: root.winW

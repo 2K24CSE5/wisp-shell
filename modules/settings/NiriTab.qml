@@ -11,14 +11,6 @@ Item {
   property real winH: 0
 
   readonly property int layoutSpace: UserInterface.space(winW, winH, "layout")
-  readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
-  readonly property int gutterSpace: UserInterface.space(winW, winH, "gutter")
-
-  readonly property int rowHeight: UserInterface.size(root.winW, root.winH, "displaySmall")
-
-  readonly property int rowIconSize: UserInterface.size(root.winW, root.winH, "bodyLarge")
-  readonly property int rowTitleFontSize: UserInterface.size(root.winW, root.winH, "bodyCompact")
-  readonly property int rowSubtitleFontSize: UserInterface.size(root.winW, root.winH, "labelMedium")
 
   ColumnLayout {
     id: layout
@@ -45,42 +37,13 @@ Item {
           icon: "space_dashboard"
           title: "Layout"
 
-          RowLayout {
+          SettingsRow {
             id: openMaximizedRow
-            Layout.fillWidth: true
-            Layout.preferredHeight: root.rowHeight
-            spacing: root.sectionSpace
-
-            Text {
-              text: "open_in_full"
-              font.family: UserInterface.iconFont
-              font.pixelSize: root.rowIconSize
-              color: Theme.text
-            }
-
-            ColumnLayout {
-              Layout.fillWidth: true
-              spacing: root.gutterSpace
-
-              Text {
-                Layout.fillWidth: true
-                text: "Window Maximized"
-                elide: Text.ElideRight
-                font.family: UserInterface.textFont
-                font.pixelSize: root.rowTitleFontSize
-                font.weight: Font.DemiBold
-                color: Theme.text
-              }
-
-              Text {
-                Layout.fillWidth: true
-                text: "Open new windows maximized by default"
-                elide: Text.ElideRight
-                font.family: UserInterface.textFont
-                font.pixelSize: root.rowSubtitleFontSize
-                color: Theme.muted
-              }
-            }
+            winW: root.winW
+            winH: root.winH
+            icon: "open_in_full"
+            title: "Window Maximized"
+            subtitle: "Open new windows maximized by default"
 
             Toggle {
               winW: root.winW
@@ -90,42 +53,13 @@ Item {
             }
           }
 
-          RowLayout {
+          SettingsRow {
             id: gapsRow
-            Layout.fillWidth: true
-            Layout.preferredHeight: root.rowHeight
-            spacing: root.sectionSpace
-
-            Text {
-              text: "horizontal_distribute"
-              font.family: UserInterface.iconFont
-              font.pixelSize: root.rowIconSize
-              color: Theme.text
-            }
-
-            ColumnLayout {
-              Layout.fillWidth: true
-              spacing: root.gutterSpace
-
-              Text {
-                Layout.fillWidth: true
-                text: "Gaps"
-                elide: Text.ElideRight
-                font.family: UserInterface.textFont
-                font.pixelSize: root.rowTitleFontSize
-                font.weight: Font.DemiBold
-                color: Theme.text
-              }
-
-              Text {
-                Layout.fillWidth: true
-                text: "Adjust the spacing around windows"
-                elide: Text.ElideRight
-                font.family: UserInterface.textFont
-                font.pixelSize: root.rowSubtitleFontSize
-                color: Theme.muted
-              }
-            }
+            winW: root.winW
+            winH: root.winH
+            icon: "horizontal_distribute"
+            title: "Gaps"
+            subtitle: "Adjust the spacing around windows"
 
             Stepper {
               winW: root.winW
@@ -137,42 +71,13 @@ Item {
             }
           }
 
-          RowLayout {
+          SettingsRow {
             id: radiusRow
-            Layout.fillWidth: true
-            Layout.preferredHeight: root.rowHeight
-            spacing: root.sectionSpace
-
-            Text {
-              text: "rounded_corner"
-              font.family: UserInterface.iconFont
-              font.pixelSize: root.rowIconSize
-              color: Theme.text
-            }
-
-            ColumnLayout {
-              Layout.fillWidth: true
-              spacing: root.gutterSpace
-
-              Text {
-                Layout.fillWidth: true
-                text: "Corner Radius"
-                elide: Text.ElideRight
-                font.family: UserInterface.textFont
-                font.pixelSize: root.rowTitleFontSize
-                font.weight: Font.DemiBold
-                color: Theme.text
-              }
-
-              Text {
-                Layout.fillWidth: true
-                text: "Adjust the corner radius of windows"
-                elide: Text.ElideRight
-                font.family: UserInterface.textFont
-                font.pixelSize: root.rowSubtitleFontSize
-                color: Theme.muted
-              }
-            }
+            winW: root.winW
+            winH: root.winH
+            icon: "rounded_corner"
+            title: "Corner Radius"
+            subtitle: "Adjust the corner radius of windows"
 
             Stepper {
               winW: root.winW
