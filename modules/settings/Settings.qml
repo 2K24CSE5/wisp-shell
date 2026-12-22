@@ -43,6 +43,12 @@ Modal {
         title: "Niri",
         icon: "view_quilt",
         source: Qt.resolvedUrl("NiriTab.qml")
+      },
+      {
+        id: "widgets",
+        title: "Widgets",
+        icon: "widgets",
+        source: Qt.resolvedUrl("WidgetsTab.qml")
       }
     ]
 

@@ -9,8 +9,36 @@ Scope {
   id: root
 
   readonly property bool alwaysShowBottom: Boolean(Config.alwaysShowWidgets)
+  readonly property bool widgetsAtTop: Config.widgetsPosition === "top"
   readonly property bool anyOverviewWidgetActive: Boolean(NiriService.overviewOpen)
+
+  property bool positionSwapping: false
+  property bool barAtTop: widgetsAtTop
   readonly property bool barModeActive: root.alwaysShowBottom && !root.anyOverviewWidgetActive
+
+  Connections {
+    target: Config
+    function onWidgetsPositionChanged() {
+      if (!root.alwaysShowBottom) {
+        rootSwapTimer.stop();
+        root.positionSwapping = false;
+        root.barAtTop = root.widgetsAtTop;
+        return;
+      }
+      root.positionSwapping = true;
+      rootSwapTimer.restart();
+    }
+  }
+
+  Timer {
+    id: rootSwapTimer
+    interval: Motion.durationMedium + 40
+    repeat: false
+    onTriggered: {
+      root.barAtTop = root.widgetsAtTop;
+      root.positionSwapping = false;
+    }
+  }
 
   Variants {
     model: Quickshell.screens
@@ -21,7 +49,7 @@ Scope {
       required property var modelData
       screen: modelData
 
-      visible: root.anyOverviewWidgetActive || root.alwaysShowBottom || settingsWidget.visible || workspaceWidget.visible || activeWindowWidget.visible || quickSettingsWidget.visible || batteryWidget.visible || dateTimeWidget.visible || launcherWidget.visible
+      visible: root.anyOverviewWidgetActive || root.alwaysShowBottom || barRevealAnim.running || barRevealProgress > 0.001 || settingsWidget.visible || workspaceWidget.visible || activeWindowWidget.visible || quickSettingsWidget.visible || batteryWidget.visible || dateTimeWidget.visible || launcherWidget.visible
 
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.namespace: "wisp-widgets"
@@ -37,6 +65,46 @@ Scope {
 
       color: "transparent"
 
+      readonly property bool effectiveWidgetsAtTop: root.barAtTop
+      property bool barLayoutActive: root.alwaysShowBottom
+
+      readonly property bool barShownForWindow: root.alwaysShowBottom
+      property real barRevealProgress: barShownForWindow ? 1.0 : 0.0
+
+      onBarShownForWindowChanged: {
+        if (barShownForWindow) {
+          layoutReleaseTimer.stop();
+          barLayoutActive = true;
+        }
+      }
+
+      onBarRevealProgressChanged: {
+        if (!barShownForWindow && barRevealProgress <= 0.001) {
+          layoutReleaseTimer.restart();
+        }
+      }
+
+      Timer {
+        id: layoutReleaseTimer
+        interval: Motion.durationMedium + 60
+        repeat: false
+        onTriggered: {
+          if (!widgetsWindow.barShownForWindow)
+            widgetsWindow.barLayoutActive = false;
+        }
+      }
+
+      readonly property bool useBarLayout: barLayoutActive && !root.anyOverviewWidgetActive
+
+      Behavior on barRevealProgress {
+        NumberAnimation {
+          id: barRevealAnim
+          duration: Motion.durationMedium
+          easing.type: Easing.Bezier
+          easing.bezierCurve: Motion.expressiveEffects
+        }
+      }
+
       readonly property int topLeftOffset: UserInterface.overviewInset(widgetsWindow.width, widgetsWindow.height, "margin", settingsWidget.size)
       readonly property int bottomRightOffset: UserInterface.overviewInset(widgetsWindow.width, widgetsWindow.height, "margin", quickSettingsWidget.widgetHeight)
       readonly property int widgetGap: UserInterface.space(widgetsWindow.width, widgetsWindow.height, "section") + batteryWidget.surfaceInset + quickSettingsWidget.surfaceInset
@@ -50,14 +118,16 @@ Scope {
         return Math.max(0, Math.round((frameInset - widgetSize) / 2));
       }
 
+      readonly property int barTopMargin: frameMargin(quickSettingsWidget.widgetHeight)
       readonly property int barBottomMargin: frameMargin(quickSettingsWidget.widgetHeight)
+      readonly property int barVerticalMargin: widgetsWindow.effectiveWidgetsAtTop ? barTopMargin : barBottomMargin
       readonly property int barLeftMargin: frameMargin(settingsWidget.size)
 
-      readonly property int clockBottomMargin: root.alwaysShowBottom ? barBottomMargin : Math.round(quickCornerOffset)
-      readonly property int clockLeftMargin: root.alwaysShowBottom ? barLeftMargin : Math.round(cornerOffset)
-      readonly property int bottomWidgetsBottomMargin: root.alwaysShowBottom ? barBottomMargin : Math.round(quickCornerOffset)
-      readonly property int quickRightMargin: root.alwaysShowBottom ? barBottomMargin : Math.round(quickCornerOffset)
-      readonly property int batteryRightMargin: Math.round((root.alwaysShowBottom ? barBottomMargin : quickCornerOffset) + quickSettingsWidget.widgetWidth + widgetGap)
+      readonly property int clockVerticalMargin: useBarLayout ? barVerticalMargin : Math.round(quickCornerOffset)
+      readonly property int clockLeftMargin: useBarLayout ? barLeftMargin : Math.round(cornerOffset)
+      readonly property int sideWidgetsVerticalMargin: useBarLayout ? barVerticalMargin : Math.round(quickCornerOffset)
+      readonly property int quickRightMargin: useBarLayout ? barVerticalMargin : Math.round(quickCornerOffset)
+      readonly property int batteryRightMargin: Math.round((useBarLayout ? barVerticalMargin : quickCornerOffset) + quickSettingsWidget.widgetWidth + widgetGap)
 
       Behavior on cornerOffset {
         NumberAnimation {
@@ -103,12 +173,34 @@ Scope {
         id: settingsWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
+        swapHidden: root.positionSwapping
         anchors {
-          top: parent.top
           left: parent.left
-          topMargin: widgetsWindow.cornerOffset
           leftMargin: widgetsWindow.cornerOffset
+          topMargin: widgetsWindow.effectiveWidgetsAtTop ? 0 : widgetsWindow.cornerOffset
+          bottomMargin: widgetsWindow.effectiveWidgetsAtTop ? widgetsWindow.cornerOffset : 0
         }
+
+        states: [
+          State {
+            name: "bottom"
+            when: widgetsWindow.effectiveWidgetsAtTop
+            AnchorChanges {
+              target: settingsWidget
+              anchors.bottom: settingsWidget.parent.bottom
+              anchors.top: undefined
+            }
+          },
+          State {
+            name: "top"
+            when: !widgetsWindow.effectiveWidgetsAtTop
+            AnchorChanges {
+              target: settingsWidget
+              anchors.top: settingsWidget.parent.top
+              anchors.bottom: undefined
+            }
+          }
+        ]
       }
 
       WorkspaceWidget {
@@ -126,14 +218,37 @@ Scope {
         id: dateTimeWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
-        forceShow: root.alwaysShowBottom
-        backdropColor: root.alwaysShowBottom ? Theme.background : "transparent"
+        forceShow: widgetsWindow.barLayoutActive
+        swapHidden: root.positionSwapping
+        barRevealProgress: widgetsWindow.barRevealProgress
+        backdropColor: widgetsWindow.barLayoutActive ? Theme.background : "transparent"
         anchors {
-          bottom: parent.bottom
           left: parent.left
-          bottomMargin: widgetsWindow.clockBottomMargin
           leftMargin: widgetsWindow.clockLeftMargin
+          topMargin: widgetsWindow.effectiveWidgetsAtTop ? widgetsWindow.clockVerticalMargin : 0
+          bottomMargin: widgetsWindow.effectiveWidgetsAtTop ? 0 : widgetsWindow.clockVerticalMargin
         }
+
+        states: [
+          State {
+            name: "top"
+            when: widgetsWindow.effectiveWidgetsAtTop
+            AnchorChanges {
+              target: dateTimeWidget
+              anchors.top: dateTimeWidget.parent.top
+              anchors.bottom: undefined
+            }
+          },
+          State {
+            name: "bottom"
+            when: !widgetsWindow.effectiveWidgetsAtTop
+            AnchorChanges {
+              target: dateTimeWidget
+              anchors.bottom: dateTimeWidget.parent.bottom
+              anchors.top: undefined
+            }
+          }
+        ]
       }
 
       ActiveWindowWidget {
@@ -151,28 +266,74 @@ Scope {
         id: batteryWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
-        forceShow: root.alwaysShowBottom
-        backdropColor: root.alwaysShowBottom ? Theme.background : "transparent"
+        forceShow: widgetsWindow.barLayoutActive
+        swapHidden: root.positionSwapping
+        barRevealProgress: widgetsWindow.barRevealProgress
+        backdropColor: widgetsWindow.barLayoutActive ? Theme.background : "transparent"
         anchors {
-          bottom: parent.bottom
           right: parent.right
-          bottomMargin: widgetsWindow.bottomWidgetsBottomMargin
           rightMargin: widgetsWindow.batteryRightMargin
+          topMargin: widgetsWindow.effectiveWidgetsAtTop ? widgetsWindow.sideWidgetsVerticalMargin : 0
+          bottomMargin: widgetsWindow.effectiveWidgetsAtTop ? 0 : widgetsWindow.sideWidgetsVerticalMargin
         }
+
+        states: [
+          State {
+            name: "top"
+            when: widgetsWindow.effectiveWidgetsAtTop
+            AnchorChanges {
+              target: batteryWidget
+              anchors.top: batteryWidget.parent.top
+              anchors.bottom: undefined
+            }
+          },
+          State {
+            name: "bottom"
+            when: !widgetsWindow.effectiveWidgetsAtTop
+            AnchorChanges {
+              target: batteryWidget
+              anchors.bottom: batteryWidget.parent.bottom
+              anchors.top: undefined
+            }
+          }
+        ]
       }
 
       QuickSettingsWidget {
         id: quickSettingsWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
-        forceShow: root.alwaysShowBottom
-        backdropColor: root.alwaysShowBottom ? Theme.background : "transparent"
+        forceShow: widgetsWindow.barLayoutActive
+        swapHidden: root.positionSwapping
+        barRevealProgress: widgetsWindow.barRevealProgress
+        backdropColor: widgetsWindow.barLayoutActive ? Theme.background : "transparent"
         anchors {
-          bottom: parent.bottom
           right: parent.right
-          bottomMargin: widgetsWindow.bottomWidgetsBottomMargin
           rightMargin: widgetsWindow.quickRightMargin
+          topMargin: widgetsWindow.effectiveWidgetsAtTop ? widgetsWindow.sideWidgetsVerticalMargin : 0
+          bottomMargin: widgetsWindow.effectiveWidgetsAtTop ? 0 : widgetsWindow.sideWidgetsVerticalMargin
         }
+
+        states: [
+          State {
+            name: "top"
+            when: widgetsWindow.effectiveWidgetsAtTop
+            AnchorChanges {
+              target: quickSettingsWidget
+              anchors.top: quickSettingsWidget.parent.top
+              anchors.bottom: undefined
+            }
+          },
+          State {
+            name: "bottom"
+            when: !widgetsWindow.effectiveWidgetsAtTop
+            AnchorChanges {
+              target: quickSettingsWidget
+              anchors.bottom: quickSettingsWidget.parent.bottom
+              anchors.top: undefined
+            }
+          }
+        ]
       }
 
       LauncherWidget {
@@ -201,16 +362,44 @@ Scope {
       readonly property int barSectionSpace: UserInterface.space(bottomBarWindow.width, bottomBarWindow.height, "section")
       readonly property int barHeight: barIconPx + (barSectionSpace * 4)
 
-      visible: root.barModeActive
+      property bool zoneActive: false
+
+      Component.onCompleted: zoneActive = root.barModeActive
+
+      visible: zoneActive
 
       WlrLayershell.layer: WlrLayer.Top
-      WlrLayershell.namespace: "wisp-bottom-bar"
+      WlrLayershell.namespace: "wisp-bar"
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
       exclusionMode: ExclusionMode.Normal
-      exclusiveZone: root.barModeActive ? barHeight : 0
+      exclusiveZone: zoneActive ? barHeight : 0
+
+      Timer {
+        id: zoneReleaseTimer
+        interval: Motion.durationMedium
+        repeat: false
+        onTriggered: {
+          if (!root.barModeActive)
+            bottomBarWindow.zoneActive = false;
+        }
+      }
+
+      Connections {
+        target: root
+
+        function onBarModeActiveChanged() {
+          if (root.barModeActive) {
+            zoneReleaseTimer.stop();
+            bottomBarWindow.zoneActive = true;
+          } else {
+            zoneReleaseTimer.restart();
+          }
+        }
+      }
 
       anchors {
-        bottom: true
+        top: root.barAtTop
+        bottom: !root.barAtTop
         left: true
         right: true
       }
