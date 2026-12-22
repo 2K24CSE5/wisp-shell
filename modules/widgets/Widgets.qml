@@ -34,8 +34,7 @@ Scope {
       color: "transparent"
 
       readonly property bool effectiveWidgetsAtTop: WidgetsService.barAtTop
-      readonly property bool barLayoutActive: WidgetsService.barLayoutActive
-      readonly property bool useBarLayout: barLayoutActive || WidgetsService.barHiding
+      readonly property bool useBarLayout: WidgetsService.useBarLayout
       property real barRevealProgress: 0.0
 
       Component.onCompleted: barRevealProgress = WidgetsService.revealTarget
@@ -69,9 +68,7 @@ Scope {
         return Math.max(0, Math.round((frameInset - widgetSize) / 2));
       }
 
-      readonly property int barTopMargin: frameMargin(quickSettingsWidget.widgetHeight)
-      readonly property int barBottomMargin: frameMargin(quickSettingsWidget.widgetHeight)
-      readonly property int barVerticalMargin: widgetsWindow.effectiveWidgetsAtTop ? barTopMargin : barBottomMargin
+      readonly property int barVerticalMargin: frameMargin(quickSettingsWidget.widgetHeight)
       readonly property int barLeftMargin: frameMargin(settingsWidget.size)
 
       readonly property int clockVerticalMargin: useBarLayout ? barVerticalMargin : Math.round(quickCornerOffset)
@@ -169,10 +166,10 @@ Scope {
         id: dateTimeWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
-        forceShow: widgetsWindow.barLayoutActive || WidgetsService.barHiding
+        forceShow: widgetsWindow.useBarLayout
         swapHidden: WidgetsService.positionSwapping
         barRevealProgress: widgetsWindow.barRevealProgress
-        backdropColor: (widgetsWindow.barLayoutActive || WidgetsService.barHiding) ? Theme.background : "transparent"
+        backdropColor: WidgetsService.barBackdropColor
         anchors {
           left: parent.left
           leftMargin: widgetsWindow.clockLeftMargin
@@ -217,10 +214,10 @@ Scope {
         id: batteryWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
-        forceShow: widgetsWindow.barLayoutActive || WidgetsService.barHiding
+        forceShow: widgetsWindow.useBarLayout
         swapHidden: WidgetsService.positionSwapping
         barRevealProgress: widgetsWindow.barRevealProgress
-        backdropColor: (widgetsWindow.barLayoutActive || WidgetsService.barHiding) ? Theme.background : "transparent"
+        backdropColor: WidgetsService.barBackdropColor
         anchors {
           right: parent.right
           rightMargin: widgetsWindow.batteryRightMargin
@@ -254,10 +251,10 @@ Scope {
         id: quickSettingsWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
-        forceShow: widgetsWindow.barLayoutActive || WidgetsService.barHiding
+        forceShow: widgetsWindow.useBarLayout
         swapHidden: WidgetsService.positionSwapping
         barRevealProgress: widgetsWindow.barRevealProgress
-        backdropColor: (widgetsWindow.barLayoutActive || WidgetsService.barHiding) ? Theme.background : "transparent"
+        backdropColor: WidgetsService.barBackdropColor
         anchors {
           right: parent.right
           rightMargin: widgetsWindow.quickRightMargin

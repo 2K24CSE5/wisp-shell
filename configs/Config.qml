@@ -49,7 +49,7 @@ Singleton {
     if (!nextSettings || typeof nextSettings !== "object")
       return;
 
-    const keys = ["wallpaper", "iconFont", "textFont", "paletteMode", "paletteSource", "baseRadius", "layoutGap", "windowRadius", "openWindowMaximized", "alwaysShowWidgets", "widgetsPosition"];
+    const keys = Object.keys(defaultSettings);
     for (let i = 0; i < keys.length; i++) {
       const key = keys[i];
       if (key in nextSettings && root[key] !== nextSettings[key]) {
@@ -59,19 +59,12 @@ Singleton {
   }
 
   function saveSettings(nextSettings) {
-    const current = {
-      wallpaper: wallpaper,
-      iconFont: iconFont,
-      textFont: textFont,
-      paletteMode: paletteMode,
-      paletteSource: paletteSource,
-      baseRadius: baseRadius,
-      layoutGap: layoutGap,
-      windowRadius: windowRadius,
-      openWindowMaximized: openWindowMaximized,
-      alwaysShowWidgets: alwaysShowWidgets,
-      widgetsPosition: widgetsPosition
-    };
+    const current = {};
+    const keys = Object.keys(defaultSettings);
+    for (let i = 0; i < keys.length; i++) {
+      const key = keys[i];
+      current[key] = root[key];
+    }
     const merged = Object.assign({}, current, (nextSettings && typeof nextSettings === "object") ? nextSettings : {});
     applySettings(merged);
     if (hasValidFileViewPath(settingsFile)) {

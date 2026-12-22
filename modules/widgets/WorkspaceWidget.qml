@@ -55,6 +55,7 @@ Widget {
   readonly property int size: widgetWidth
 
   readonly property bool canShow: NiriService.available && workspaces.length > 0
+  interactive: false
   insetMultiplier: 0
   available: canShow
   visible: canShow || root.opacity > 0.01
@@ -65,14 +66,6 @@ Widget {
   height: widgetHeight
   implicitWidth: widgetWidth
   implicitHeight: widgetHeight
-
-  Component.onCompleted: {
-    if (root.mouseArea) {
-      root.mouseArea.enabled = false;
-      root.mouseArea.hoverEnabled = false;
-      root.mouseArea.visible = false;
-    }
-  }
 
   Behavior on opacity {
     NumberAnimation {

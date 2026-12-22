@@ -9,6 +9,7 @@ Item {
   property real winH: 0
   property bool available: true
   property bool active: false
+  property bool interactive: true
   property bool forceShow: false
   property bool swapHidden: false
   property real barRevealProgress: 1.0
@@ -133,9 +134,10 @@ Item {
   MouseArea {
     id: inputArea
     anchors.fill: parent
-    enabled: root.shouldShow && !root.swapHidden
-    hoverEnabled: true
-    cursorShape: (root.shouldShow && !root.swapHidden) ? Qt.PointingHandCursor : Qt.ArrowCursor
+    visible: root.interactive
+    enabled: root.interactive && root.shouldShow && !root.swapHidden
+    hoverEnabled: root.interactive
+    cursorShape: (root.interactive && root.shouldShow && !root.swapHidden) ? Qt.PointingHandCursor : Qt.ArrowCursor
     onClicked: mouse => root.clicked(mouse)
   }
 }

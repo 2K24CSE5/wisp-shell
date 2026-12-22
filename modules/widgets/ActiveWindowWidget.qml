@@ -9,11 +9,7 @@ Widget {
 
   readonly property bool overviewOpen: Boolean(NiriService.overviewOpen)
 
-  readonly property var wsWindows: {
-    if (typeof NiriService.workspaceWindows !== "undefined")
-      return NiriService.workspaceWindows;
-    return Array.isArray(NiriService.windows) ? NiriService.windows : [];
-  }
+  readonly property var wsWindows: NiriService.workspaceWindows
 
   readonly property int count: Math.max(1, wsWindows.length)
 
@@ -41,14 +37,11 @@ Widget {
   property int menuWindowId: -1
   property real menuAnchorX: 0
 
-  readonly property bool hasWindows: {
-    if (typeof NiriService.hasWindows === "boolean")
-      return NiriService.hasWindows;
-    return wsWindows.length > 0;
-  }
+  readonly property bool hasWindows: NiriService.hasWindows
 
   readonly property bool canShow: hasWindows && !root.overviewOpen
 
+  interactive: false
   insetMultiplier: 0
   available: hasWindows
   visible: canShow || root.opacity > 0.01
@@ -69,14 +62,6 @@ Widget {
   onVisibleChanged: {
     if (!visible)
       menuWindowId = -1;
-  }
-
-  Component.onCompleted: {
-    if (root.mouseArea) {
-      root.mouseArea.enabled = false;
-      root.mouseArea.hoverEnabled = false;
-      root.mouseArea.visible = false;
-    }
   }
 
   Behavior on opacity {
@@ -132,7 +117,7 @@ Widget {
       onClicked: {
         const targetId = root.menuWindowId;
         root.menuWindowId = -1;
-        if (targetId >= 0 && typeof NiriService.closeWindow === "function")
+        if (targetId >= 0)
           NiriService.closeWindow(targetId);
       }
     }
@@ -201,8 +186,7 @@ Widget {
               }
             } else {
               root.menuWindowId = -1;
-              if (typeof NiriService.focusWindow === "function")
-                NiriService.focusWindow(segment.windowId);
+              NiriService.focusWindow(segment.windowId);
             }
           }
         }

@@ -50,53 +50,44 @@ Singleton {
     setPaletteSource(Config.paletteSource === "dynamic" ? "default" : "dynamic");
   }
 
-  function setIconFont(fontName) {
-    if (typeof fontName !== "string")
+  function _setTrimmedString(key, value) {
+    if (typeof value !== "string")
       return;
-    const trimmed = fontName.trim();
+    const trimmed = value.trim();
     if (trimmed.length === 0)
       return;
-    Config.saveSettings({
-      iconFont: trimmed
-    });
+    const update = {};
+    update[key] = trimmed;
+    Config.saveSettings(update);
+  }
+
+  function _setNonNegativeInt(key, value) {
+    const parsed = Math.round(Number(value));
+    if (!Number.isFinite(parsed) || parsed < 0)
+      return;
+    const update = {};
+    update[key] = parsed;
+    Config.saveSettings(update);
+  }
+
+  function setIconFont(fontName) {
+    _setTrimmedString("iconFont", fontName);
   }
 
   function setTextFont(fontName) {
-    if (typeof fontName !== "string")
-      return;
-    const trimmed = fontName.trim();
-    if (trimmed.length === 0)
-      return;
-    Config.saveSettings({
-      textFont: trimmed
-    });
+    _setTrimmedString("textFont", fontName);
   }
 
   function setBaseRadius(radius) {
-    const parsed = Math.round(Number(radius));
-    if (!Number.isFinite(parsed) || parsed < 0)
-      return;
-    Config.saveSettings({
-      baseRadius: parsed
-    });
+    _setNonNegativeInt("baseRadius", radius);
   }
 
   function setWindowRadius(radius) {
-    const parsed = Math.round(Number(radius));
-    if (!Number.isFinite(parsed) || parsed < 0)
-      return;
-    Config.saveSettings({
-      windowRadius: parsed
-    });
+    _setNonNegativeInt("windowRadius", radius);
   }
 
   function setLayoutGap(gap) {
-    const parsed = Math.round(Number(gap));
-    if (!Number.isFinite(parsed) || parsed < 0)
-      return;
-    Config.saveSettings({
-      layoutGap: parsed
-    });
+    _setNonNegativeInt("layoutGap", gap);
   }
 
   function toggleOpenWindowMaximized() {

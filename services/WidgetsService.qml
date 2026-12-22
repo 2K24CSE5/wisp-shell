@@ -18,15 +18,8 @@ Singleton {
   property bool zoneActive: alwaysShowWidgets
   property real revealTarget: alwaysShowWidgets ? 1.0 : 0.0
 
-  readonly property bool barModeActive: alwaysShowWidgets
-
-  Component.onCompleted: {
-    barAtTop = desiredAtTop;
-    barLayoutActive = alwaysShowWidgets;
-    barHiding = false;
-    zoneActive = alwaysShowWidgets;
-    revealTarget = alwaysShowWidgets ? 1.0 : 0.0;
-  }
+  readonly property bool useBarLayout: barLayoutActive || barHiding
+  readonly property color barBackdropColor: useBarLayout ? Theme.background : "transparent"
 
   Connections {
     target: Config

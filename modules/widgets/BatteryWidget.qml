@@ -7,18 +7,16 @@ import qs.components
 Widget {
   id: root
 
-  readonly property bool hasBattery: (typeof BatteryService !== "undefined") && Boolean(BatteryService.available)
+  readonly property bool hasBattery: Boolean(BatteryService.available)
   readonly property bool isCharging: hasBattery && Boolean(BatteryService.charging)
   readonly property int pct: hasBattery ? BatteryService.percentage : 0
   readonly property bool isLow: hasBattery && !isCharging && pct <= 15
   readonly property bool isWarning: hasBattery && !isCharging && pct > 15 && pct <= 30
 
   readonly property color accentColor: {
-    if (root.isCharging)
-      return Theme.primary;
     if (root.isLow)
       return Theme.error;
-    if (root.isWarning && typeof Theme.warning !== "undefined")
+    if (root.isWarning)
       return Theme.warning;
     return Theme.primary;
   }
