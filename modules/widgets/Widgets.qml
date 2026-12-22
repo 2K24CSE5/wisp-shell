@@ -14,12 +14,13 @@ Scope {
 
   property bool positionSwapping: false
   property bool barAtTop: widgetsAtTop
-  readonly property bool barModeActive: root.alwaysShowBottom && !root.anyOverviewWidgetActive
+  readonly property bool barModeActive: root.alwaysShowBottom
 
   Connections {
     target: Config
     function onWidgetsPositionChanged() {
-      if (!root.alwaysShowBottom) {
+      const hasVisibleWidgets = root.anyOverviewWidgetActive || root.alwaysShowBottom;
+      if (!hasVisibleWidgets) {
         rootSwapTimer.stop();
         root.positionSwapping = false;
         root.barAtTop = root.widgetsAtTop;
@@ -69,12 +70,21 @@ Scope {
       property bool barLayoutActive: root.alwaysShowBottom
 
       readonly property bool barShownForWindow: root.alwaysShowBottom
-      property real barRevealProgress: barShownForWindow ? 1.0 : 0.0
+      property real barRevealProgress: 0.0
+
+      Component.onCompleted: {
+        barLayoutActive = barShownForWindow;
+        barRevealProgress = barShownForWindow ? 1.0 : 0.0;
+      }
 
       onBarShownForWindowChanged: {
         if (barShownForWindow) {
           layoutReleaseTimer.stop();
           barLayoutActive = true;
+          barRevealProgress = 1.0;
+        } else {
+          barRevealProgress = 0.0;
+          layoutReleaseTimer.restart();
         }
       }
 
@@ -94,7 +104,7 @@ Scope {
         }
       }
 
-      readonly property bool useBarLayout: barLayoutActive && !root.anyOverviewWidgetActive
+      readonly property bool useBarLayout: barLayoutActive
 
       Behavior on barRevealProgress {
         NumberAnimation {
