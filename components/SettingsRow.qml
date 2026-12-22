@@ -1,0 +1,66 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Layouts
+import qs.configs
+
+RowLayout {
+  id: root
+
+  property real winW: 0
+  property real winH: 0
+  property string icon: ""
+  property string title: ""
+  property string subtitle: ""
+
+  default property alias control: controlSlot.data
+
+  readonly property int rowHeight: UserInterface.size(winW, winH, "displaySmall")
+  readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
+  readonly property int gutterSpace: UserInterface.space(winW, winH, "gutter")
+
+  readonly property int rowIconSize: UserInterface.size(winW, winH, "bodyLarge")
+  readonly property int rowTitleFontSize: UserInterface.size(winW, winH, "bodyCompact")
+  readonly property int rowSubtitleFontSize: UserInterface.size(winW, winH, "labelMedium")
+
+  Layout.fillWidth: true
+  Layout.preferredHeight: rowHeight
+  spacing: sectionSpace
+
+  Text {
+    visible: root.icon.length > 0
+    text: root.icon
+    font.family: UserInterface.iconFont
+    font.pixelSize: root.rowIconSize
+    color: Theme.text
+  }
+
+  ColumnLayout {
+    Layout.fillWidth: true
+    spacing: root.gutterSpace
+
+    Text {
+      Layout.fillWidth: true
+      text: root.title
+      elide: Text.ElideRight
+      font.family: UserInterface.textFont
+      font.pixelSize: root.rowTitleFontSize
+      font.weight: Font.DemiBold
+      color: Theme.text
+    }
+
+    Text {
+      Layout.fillWidth: true
+      visible: root.subtitle.length > 0
+      text: root.subtitle
+      elide: Text.ElideRight
+      font.family: UserInterface.textFont
+      font.pixelSize: root.rowSubtitleFontSize
+      color: Theme.muted
+    }
+  }
+
+  RowLayout {
+    id: controlSlot
+    spacing: root.gutterSpace
+  }
+}
