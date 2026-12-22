@@ -10,13 +10,19 @@ Item {
   property bool available: true
   property bool active: false
   property bool forceShow: false
+  property bool swapHidden: false
+  property real barRevealProgress: 1.0
   property color backdropColor: "transparent"
   property int revealDelayMs: Math.round(Motion.durationWallpaper * 0.1)
   property int insetMultiplier: 3
 
-  readonly property bool shouldShow: available && (Boolean(NiriService.overviewOpen) || root.forceShow)
-  readonly property bool hoverScaleEnabled: Boolean(NiriService.overviewOpen)
-  readonly property bool canReveal: shouldShow && root.winW > 0 && root.winH > 0
+  readonly property bool overviewOpen: Boolean(NiriService.overviewOpen)
+  readonly property bool barAnimating: barRevealProgress > 0.01 && barRevealProgress < 0.99
+  readonly property bool shouldShow: available && (overviewOpen || root.forceShow || barAnimating)
+  readonly property bool hoverScaleEnabled: overviewOpen
+  readonly property bool barActiveReveal: !overviewOpen && (root.forceShow || barAnimating)
+  readonly property real activeProgress: barActiveReveal ? root.barRevealProgress : 1.0
+  readonly property bool canReveal: shouldShow && !root.swapHidden && root.winW > 0 && root.winH > 0
   readonly property int widgetGutterSpace: UserInterface.space(root.winW, root.winH, "gutter")
   readonly property int surfaceInset: Math.round(root.widgetGutterSpace * root.insetMultiplier)
   readonly property alias containsMouse: inputArea.containsMouse
@@ -33,7 +39,7 @@ Item {
     if (canReveal) {
       revealTimer.interval = Math.max(0, revealDelayMs);
       revealTimer.restart();
-    } else {
+    } else if (!barAnimating) {
       revealTimer.stop();
       revealed = false;
     }
@@ -54,9 +60,9 @@ Item {
     }
   }
 
-  visible: shouldShow || opacityAnim.running || scaleAnim.running
-  opacity: revealed ? 1.0 : 0.0
-  scale: revealed ? (inputArea.pressed ? 0.94 : (root.hoverScaleEnabled && inputArea.containsMouse ? 1.00 : 1.0)) : 0.85
+  visible: shouldShow || opacityAnim.running || scaleAnim.running || barAnimating
+  opacity: (revealed && !root.swapHidden) ? activeProgress : 0.0
+  scale: (revealed && !root.swapHidden) ? ((inputArea.pressed ? 0.94 : (root.hoverScaleEnabled && inputArea.containsMouse ? 1.00 : 1.0)) * (0.92 + 0.08 * activeProgress)) : 0.85
   transformOrigin: Item.Center
 
   Behavior on opacity {
@@ -79,7 +85,9 @@ Item {
 
   Rectangle {
     id: backdropRect
-    visible: root.backdropColor.a > 0
+    readonly property bool showBackdrop: root.backdropColor.a > 0 && root.activeProgress > 0.01
+    visible: showBackdrop || backdropOpacityAnim.running
+    opacity: showBackdrop ? root.activeProgress : 0.0
     x: -root.surfaceInset
     y: -root.surfaceInset
     width: parent.width + root.surfaceInset * 2
@@ -87,6 +95,15 @@ Item {
     radius: UserInterface.baseRadius
     color: root.backdropColor
     z: -1
+
+    Behavior on opacity {
+      NumberAnimation {
+        id: backdropOpacityAnim
+        duration: Motion.durationShort
+        easing.type: Easing.Bezier
+        easing.bezierCurve: Motion.expressiveEffects
+      }
+    }
   }
 
   HoverPlate {
@@ -116,9 +133,9 @@ Item {
   MouseArea {
     id: inputArea
     anchors.fill: parent
-    enabled: root.shouldShow
+    enabled: root.shouldShow && !root.swapHidden
     hoverEnabled: true
-    cursorShape: root.shouldShow ? Qt.PointingHandCursor : Qt.ArrowCursor
+    cursorShape: (root.shouldShow && !root.swapHidden) ? Qt.PointingHandCursor : Qt.ArrowCursor
     onClicked: mouse => root.clicked(mouse)
   }
 }
