@@ -128,8 +128,6 @@ binds {
   Mod+L { spawn-sh "qs -c wisp-shell ipc call launcher toggle"; }
   Mod+S { spawn-sh "qs -c wisp-shell ipc call settings toggle"; }
   Mod+N { spawn-sh "qs -c wisp-shell ipc call notification toggle"; }
-  Mod+R { spawn "niri" "msg" "output" "eDP-1" "transform" "normal"; }
-  Mod+M { spawn "niri" "msg" "output" "eDP-1" "transform" "90"; }
 }
 `
 
