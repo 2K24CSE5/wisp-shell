@@ -128,12 +128,10 @@ binds {
   Mod+L { spawn-sh "qs -c wisp-shell ipc call launcher toggle"; }
   Mod+S { spawn-sh "qs -c wisp-shell ipc call settings toggle"; }
   Mod+N { spawn-sh "qs -c wisp-shell ipc call notification toggle"; }
+  Mod+R { spawn "niri" "msg" "output" "eDP-1" "transform" "normal"; }
+  Mod+M { spawn "niri" "msg" "output" "eDP-1" "transform" "90"; }
 }
 `
-
-  function hasValidFileViewPath(view) {
-    return Boolean(Directory.ready && view && view.path && view.path.toString().length > 0);
-  }
 
   function writeAtomicFile(proc, targetPath, content) {
     if (!Directory.ready || proc.running)
@@ -143,7 +141,7 @@ binds {
   }
 
   function syncWispConfig(forceWrite) {
-    if (!hasValidFileViewPath(wispConfigFile))
+    if (!Directory.hasValidFileViewPath(wispConfigFile))
       return;
     const current = wispConfigFile.text();
     if (forceWrite || current.trim().length === 0) {
@@ -162,7 +160,7 @@ binds {
   }
 
   function ensureMainConfigInclude() {
-    if (!hasValidFileViewPath(mainConfigFile))
+    if (!Directory.hasValidFileViewPath(mainConfigFile))
       return;
     if (!isExactMainConfig(mainConfigFile.text())) {
       writeAtomicFile(writeMainConfigProc, Directory.expand(Directory.niriConfigFile), expectedMainConfig);
@@ -207,7 +205,7 @@ binds {
     }
 
     onRunningChanged: {
-      if (!running && root.hasValidFileViewPath(wispConfigFile)) {
+      if (!running && Directory.hasValidFileViewPath(wispConfigFile)) {
         wispConfigFile.reload();
       }
     }
@@ -227,7 +225,7 @@ binds {
     }
 
     onRunningChanged: {
-      if (!running && root.hasValidFileViewPath(mainConfigFile)) {
+      if (!running && Directory.hasValidFileViewPath(mainConfigFile)) {
         mainConfigFile.reload();
       }
     }

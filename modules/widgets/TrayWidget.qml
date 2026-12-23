@@ -37,9 +37,19 @@ Widget {
       TrayService.closeMenu();
   }
 
+  property var _displayMenu: null
+
+  Connections {
+    target: TrayService
+    function onActiveMenuItemChanged() {
+      if (TrayService.activeMenuItem && TrayService.activeMenuItem.menu)
+        root._displayMenu = TrayService.activeMenuItem.menu;
+    }
+  }
+
   QsMenuOpener {
     id: menuOpener
-    menu: TrayService.activeMenuItem ? TrayService.activeMenuItem.menu : null
+    menu: trayMenuModal.presented ? root._displayMenu : null
   }
 
   Modal {
@@ -56,6 +66,10 @@ Widget {
     cardWidthFor: (w, h) => Math.min(240, Math.max(160, Math.round(w * 0.14)))
     cardHeightFor: (w, h) => 0
     onDismissed: TrayService.closeMenu()
+    onPresentedChanged: {
+      if (!presented && !TrayService.menuOpen)
+        root._displayMenu = null;
+    }
 
     contentComponent: ColumnLayout {
       id: menuContent

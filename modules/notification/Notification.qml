@@ -14,8 +14,8 @@ Scope {
     id: centerModal
     open: NotificationService.centerOpen
     namespace: "wisp-notification-center"
-    cardWidthFor: (w, h) => UserInterface.notificationWidth(w, h)
-    cardHeightFor: (w, h) => UserInterface.notificationHeight(w, h)
+    cardWidthFor: (w, h) => UserInterface.size(w, h, "notificationCenterWidth")
+    cardHeightFor: (w, h) => UserInterface.size(w, h, "notificationCenterHeight")
     onDismissed: NotificationService.closeCenter()
 
     contentComponent: NotificationCenter {}
@@ -33,14 +33,11 @@ Scope {
       readonly property real screenW: (screen && screen.width > 0) ? screen.width : 1440
       readonly property real screenH: (screen && screen.height > 0) ? screen.height : 900
 
-      readonly property int layoutPad: UserInterface.space(screenW, screenH, "layout")
       readonly property int sectionPad: UserInterface.space(screenW, screenH, "section")
       readonly property int gutterPad: UserInterface.space(screenW, screenH, "gutter")
 
       readonly property bool dockedTopBar: WidgetsService.alwaysShowWidgets && WidgetsService.barAtTop
-      readonly property int barIconPx: UserInterface.size(screenW, screenH, "bodyLarge")
-      readonly property int barSectionSpace: UserInterface.space(screenW, screenH, "section")
-      readonly property int dockedBarHeight: barIconPx + (barSectionSpace * 4)
+      readonly property int dockedBarHeight: WidgetsService.barHeightFor(screenW, screenH)
 
       readonly property real topOffset: dockedTopBar ? (dockedBarHeight + sectionPad) : sectionPad
       readonly property real cardMarginRight: sectionPad

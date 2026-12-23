@@ -56,7 +56,7 @@ Item {
   }
 
   Item {
-    id: maskSource
+    id: rippleMask
     anchors.fill: parent
     visible: false
     layer.enabled: root.useMask
@@ -74,7 +74,7 @@ Item {
     visible: root.useMask
     source: waveCanvas
     maskEnabled: true
-    maskSource: maskSource
+    maskSource: rippleMask
     maskThresholdMin: 0.5
     maskSpreadAtMin: 1.0
   }

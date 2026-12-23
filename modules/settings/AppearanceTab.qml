@@ -67,7 +67,7 @@ Item {
 
             Text {
               anchors.centerIn: parent
-              readonly property bool hasSource: typeof Config.wallpaper === "string" && Config.wallpaper.trim().length > 0
+              readonly property bool hasSource: Config.wallpaper.trim().length > 0
               visible: !hasSource || wallpaperPreview.status === Image.Error
               text: wallpaperPreview.status === Image.Error ? "Unable to load image" : "No wallpaper preview"
               font.family: UserInterface.textFont

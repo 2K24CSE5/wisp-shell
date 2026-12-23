@@ -36,6 +36,10 @@ Singleton {
     return clean ? ("file://" + clean) : "";
   }
 
+  function hasValidFileViewPath(view) {
+    return Boolean(root.ready && view && view.path && view.path.toString().length > 0);
+  }
+
   Component.onCompleted: mkdirProc.running = true
 
   Process {

@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.SystemTray
+import qs.configs
 import qs.services
 
 Singleton {
@@ -28,7 +29,28 @@ Singleton {
   property var activeMenuItem: null
   property var menuAnchorItem: null
   property rect menuAnchorRect: Qt.rect(0, 0, 0, 0)
+  property var _pendingMenuItem: null
+  property var _pendingAnchorItem: null
+  property rect _pendingAnchorRect: Qt.rect(0, 0, 0, 0)
   readonly property bool menuOpen: activeMenuItem !== null && activeMenuItem.hasMenu && menuAnchorItem !== null
+
+  Timer {
+    id: menuSwitchTimer
+    interval: Motion.durationShort + 30
+    repeat: false
+    onTriggered: {
+      const nextItem = root._pendingMenuItem;
+      const nextAnchor = root._pendingAnchorItem;
+      const nextRect = root._pendingAnchorRect;
+      root._pendingMenuItem = null;
+      root._pendingAnchorItem = null;
+      if (nextItem && nextItem.hasMenu && nextAnchor) {
+        root.menuAnchorRect = nextRect;
+        root.menuAnchorItem = nextAnchor;
+        root.activeMenuItem = nextItem;
+      }
+    }
+  }
 
   function iconSource(item): string {
     if (!item || !item.icon)
@@ -103,12 +125,30 @@ Singleton {
       return;
     }
     const pos = anchorItem.mapToItem(null, 0, 0);
-    root.menuAnchorRect = Qt.rect(pos.x, pos.y, anchorItem.width, anchorItem.height);
+    const nextRect = Qt.rect(pos.x, pos.y, anchorItem.width, anchorItem.height);
+
+    if (root.menuOpen) {
+      root._pendingMenuItem = item;
+      root._pendingAnchorItem = anchorItem;
+      root._pendingAnchorRect = nextRect;
+      root.activeMenuItem = null;
+      root.menuAnchorItem = null;
+      menuSwitchTimer.restart();
+      return;
+    }
+
+    menuSwitchTimer.stop();
+    root._pendingMenuItem = null;
+    root._pendingAnchorItem = null;
+    root.menuAnchorRect = nextRect;
     root.menuAnchorItem = anchorItem;
     root.activeMenuItem = item;
   }
 
   function closeMenu(): void {
+    menuSwitchTimer.stop();
+    root._pendingMenuItem = null;
+    root._pendingAnchorItem = null;
     root.activeMenuItem = null;
     root.menuAnchorItem = null;
   }

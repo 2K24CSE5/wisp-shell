@@ -11,8 +11,8 @@ Modal {
   namespace: "wisp-launcher"
   open: LauncherService.isOpen
   needsKeyboard: true
-  cardWidthFor: (w, h) => UserInterface.launcherWidth(w, h)
-  cardHeightFor: (w, h) => UserInterface.launcherHeight(w, h)
+  cardWidthFor: (w, h) => UserInterface.size(w, h, "launcherWidth")
+  cardHeightFor: (w, h) => UserInterface.size(w, h, "launcherHeight")
   onDismissed: LauncherService.close()
   onOpenedOnPrimary: item => item.focusSearch()
 

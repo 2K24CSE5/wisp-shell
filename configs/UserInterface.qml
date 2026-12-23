@@ -32,18 +32,8 @@ Singleton {
     return (scale > 0) ? scale : fallback;
   }
 
-  function resolveSize(width, height, role, scale, specs, fallbackRole, useEdgeForPortrait) {
-    if (width <= 0 || height <= 0)
-      return specs[fallbackRole].min;
-
-    const entry = specs[role] || specs[fallbackRole];
-    const baseDim = (useEdgeForPortrait && isPortrait(width, height)) ? minScreenEdge(width, height) : height;
-    const raw = percentValue(baseDim, entry.pct) * scaleFactor(scale, 1.0);
-    return Math.max(entry.min, Math.round(raw));
-  }
-
   function overviewInset(width, height, kind, controlSize, percent) {
-    const pct = (typeof percent === "number" && percent > 0) ? percent : 6.0;
+    const pct = (typeof percent === "number" && percent > 0) ? percent : 6.5;
     const inset = (kind === "target" || NiriService.overviewOpen) ? percentValue(minScreenEdge(width, height), pct) : 0;
     if (inset <= 0 || kind === "inset" || kind === "target")
       return inset;
@@ -207,6 +197,30 @@ Singleton {
         pct: portrait ? 20 : 24,
         min: 140,
         axis: "h"
+      },
+      launcherWidth: {
+        pct: 60,
+        min: 360
+      },
+      launcherHeight: {
+        pct: portrait ? 80 : 60,
+        min: 420
+      },
+      settingsWidth: {
+        pct: 90,
+        min: 380
+      },
+      settingsHeight: {
+        pct: portrait ? 120 : 85,
+        min: 420
+      },
+      notificationCenterWidth: {
+        pct: 60,
+        min: 360
+      },
+      notificationCenterHeight: {
+        pct: portrait ? 80 : 70,
+        min: 400
       }
     };
 
@@ -222,61 +236,5 @@ Singleton {
     const baseDim = portrait ? minScreenEdge(width, height) : height;
     const raw = percentValue(baseDim, entry.pct) * scaleFactor(scale, 1.0);
     return Math.max(entry.min, Math.round(raw));
-  }
-
-  function launcherWidth(width, height) {
-    const percent = isPortrait(width, height) ? 60 : 36;
-    const floor = Math.min(width > 0 ? width : 360, 360);
-    return Math.max(floor, percentValue(width, percent));
-  }
-
-  function launcherHeight(width, height) {
-    const percent = isPortrait(width, height) ? 40 : 60;
-    const floor = Math.min(height > 0 ? height : 420, 420);
-    return Math.max(floor, percentValue(height, percent));
-  }
-
-  function settingsWidth(width, height) {
-    const percent = isPortrait(width, height) ? 80 : 52;
-    const floor = Math.min(width > 0 ? width : 380, 380);
-    return Math.max(floor, percentValue(width, percent));
-  }
-
-  function settingsHeight(width, height) {
-    const percent = isPortrait(width, height) ? 65 : 82;
-    const floor = Math.min(height > 0 ? height : 420, 420);
-    return Math.max(floor, percentValue(height, percent));
-  }
-
-  function notificationWidth(width, height) {
-    const percent = isPortrait(width, height) ? 56 : 32;
-    const floor = Math.min(width > 0 ? width : 360, 360);
-    return Math.max(floor, percentValue(width, percent));
-  }
-
-  function notificationHeight(width, height) {
-    const percent = isPortrait(width, height) ? 49 : 66;
-    const floor = Math.min(height > 0 ? height : 400, 400);
-    return Math.max(floor, percentValue(height, percent));
-  }
-
-  function wallpaperPreviewHeight(width, height) {
-    const percent = isPortrait(width, height) ? 20 : 24;
-    const floor = Math.min(height > 0 ? height : 140, 140);
-    return Math.max(floor, percentValue(height, percent));
-  }
-
-  function toggleWidth(width, height, textWidth, scale) {
-    const labelW = Math.max(0, Number(textWidth) || 0);
-    const pad = space(width, height, "section", scale) + space(width, height, "gutter", scale) * 3;
-    const slotWidth = labelW + pad * 2;
-    return Math.round(slotWidth * 2 * scaleFactor(scale, 1.0));
-  }
-
-  function stepperValueWidth(width, height, actionSize, textWidth, scale) {
-    const minBox = (Number(actionSize) || 0) * 1.4;
-    const labelW = Math.max(0, Number(textWidth) || 0);
-    const pad = space(width, height, "section", scale) * 2;
-    return Math.max(minBox, Math.round((labelW + pad) * scaleFactor(scale, 1.0)));
   }
 }

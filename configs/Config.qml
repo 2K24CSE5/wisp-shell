@@ -35,12 +35,8 @@ Singleton {
 
   readonly property string settingsFileUrl: Directory.ready ? Directory.toFileUrl(Directory.settingsFile) : ""
 
-  function hasValidFileViewPath(view) {
-    return Boolean(Directory.ready && view && view.path && view.path.toString().length > 0);
-  }
-
   function writeSettingsContent(content) {
-    if (!hasValidFileViewPath(settingsFile))
+    if (!Directory.hasValidFileViewPath(settingsFile))
       return;
     settingsFile.setText(content);
   }
@@ -67,13 +63,13 @@ Singleton {
     }
     const merged = Object.assign({}, current, (nextSettings && typeof nextSettings === "object") ? nextSettings : {});
     applySettings(merged);
-    if (hasValidFileViewPath(settingsFile)) {
+    if (Directory.hasValidFileViewPath(settingsFile)) {
       writeSettingsContent(JSON.stringify(merged, null, 2) + "\n");
     }
   }
 
   function loadSettingsFromJson() {
-    if (!hasValidFileViewPath(settingsFile))
+    if (!Directory.hasValidFileViewPath(settingsFile))
       return;
     const raw = settingsFile.text().trim();
     if (!raw) {
@@ -90,13 +86,13 @@ Singleton {
   }
 
   function handleWatchedFileChange() {
-    if (!hasValidFileViewPath(settingsFile))
+    if (!Directory.hasValidFileViewPath(settingsFile))
       return;
     settingsFile.reload();
   }
 
   Component.onCompleted: {
-    if (hasValidFileViewPath(settingsFile)) {
+    if (Directory.hasValidFileViewPath(settingsFile)) {
       settingsFile.reload();
     }
   }
@@ -104,7 +100,7 @@ Singleton {
   Connections {
     target: Directory
     function onReadyChanged() {
-      if (Directory.ready && root.hasValidFileViewPath(settingsFile)) {
+      if (Directory.hasValidFileViewPath(settingsFile)) {
         settingsFile.reload();
       }
     }

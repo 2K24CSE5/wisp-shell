@@ -134,12 +134,8 @@ Singleton {
 
   readonly property string colorsFileUrl: (Directory.ready && Directory.colorsFile) ? Directory.toFileUrl(Directory.colorsFile) : ""
 
-  function hasValidFileViewPath(view) {
-    return Boolean(Directory.ready && view && view.path && view.path.toString().length > 0);
-  }
-
   function writeColorsContent(content) {
-    if (!hasValidFileViewPath(colorsFile))
+    if (!Directory.hasValidFileViewPath(colorsFile))
       return;
     colorsFile.setText(content);
   }
@@ -181,13 +177,13 @@ Singleton {
     const normalized = normalizeColors(nextColors || colorsData);
     colorsData = normalized;
     hasInitializedColors = true;
-    if (hasValidFileViewPath(colorsFile)) {
+    if (Directory.hasValidFileViewPath(colorsFile)) {
       writeColorsContent(JSON.stringify(normalized, null, 2) + "\n");
     }
   }
 
   function loadColorsFromJson() {
-    if (!hasValidFileViewPath(colorsFile))
+    if (!Directory.hasValidFileViewPath(colorsFile))
       return;
     const raw = colorsFile.text().trim();
     if (!raw) {
@@ -210,15 +206,13 @@ Singleton {
   }
 
   function reloadColors() {
-    if (!Directory.ready)
-      return;
-    if (!hasValidFileViewPath(colorsFile))
+    if (!Directory.hasValidFileViewPath(colorsFile))
       return;
     colorsFile.reload();
   }
 
   function initWhenReady() {
-    if (!hasValidFileViewPath(colorsFile))
+    if (!Directory.hasValidFileViewPath(colorsFile))
       return;
     syncSystemColorScheme();
     colorsFile.reload();

@@ -217,7 +217,7 @@ Scope {
           radius: UserInterface.baseRadius
           color: Theme.background
           clip: true
-          transformOrigin: root.anchoredToRect ? (root.anchorAbove ? Item.Bottom : Item.Top) : Item.Center
+          transformOrigin: Item.Center
           scale: root.cardScale
           opacity: root.cardOpacity
 

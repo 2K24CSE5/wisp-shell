@@ -8,8 +8,8 @@ import qs.configs
 Modal {
   namespace: "wisp-settings"
   open: SettingsService.isOpen
-  cardWidthFor: (w, h) => UserInterface.settingsWidth(w, h)
-  cardHeightFor: (w, h) => UserInterface.settingsHeight(w, h)
+  cardWidthFor: (w, h) => UserInterface.size(w, h, "settingsWidth")
+  cardHeightFor: (w, h) => UserInterface.size(w, h, "settingsHeight")
 
   onDismissed: SettingsService.close()
 
