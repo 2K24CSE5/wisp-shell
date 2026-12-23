@@ -17,7 +17,7 @@ Scope {
       required property var modelData
       screen: modelData
 
-      visible: WidgetsService.overviewOpen || WidgetsService.alwaysShowWidgets || WidgetsService.barHiding || barRevealAnim.running || barRevealProgress > 0.001 || settingsWidget.visible || workspaceWidget.visible || activeWindowWidget.visible || quickSettingsWidget.visible || batteryWidget.visible || dateTimeWidget.visible || launcherWidget.visible
+      visible: WidgetsService.overviewOpen || WidgetsService.alwaysShowWidgets || WidgetsService.barHiding || barRevealAnim.running || barRevealProgress > 0.001 || settingsWidget.visible || notificationWidget.visible || workspaceWidget.visible || activeWindowWidget.visible || quickSettingsWidget.visible || batteryWidget.visible || dateTimeWidget.visible || launcherWidget.visible
 
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.namespace: "wisp-widgets"
@@ -114,6 +114,9 @@ Scope {
         }
         Region {
           item: launcherWidget.visible && launcherWidget.opacity > 0.05 ? launcherWidget : null
+        }
+        Region {
+          item: notificationWidget.visible && notificationWidget.opacity > 0.05 ? notificationWidget : null
         }
       }
 
@@ -293,6 +296,40 @@ Scope {
           right: parent.right
           rightMargin: widgetsWindow.cornerOffset
         }
+      }
+
+      NotificationWidget {
+        id: notificationWidget
+        winW: widgetsWindow.width
+        winH: widgetsWindow.height
+        swapHidden: WidgetsService.positionSwapping
+        anchors {
+          right: parent.right
+          rightMargin: widgetsWindow.cornerOffset
+          topMargin: widgetsWindow.effectiveWidgetsAtTop ? 0 : widgetsWindow.cornerOffset
+          bottomMargin: widgetsWindow.effectiveWidgetsAtTop ? widgetsWindow.cornerOffset : 0
+        }
+
+        states: [
+          State {
+            name: "bottom"
+            when: widgetsWindow.effectiveWidgetsAtTop
+            AnchorChanges {
+              target: notificationWidget
+              anchors.bottom: notificationWidget.parent.bottom
+              anchors.top: undefined
+            }
+          },
+          State {
+            name: "top"
+            when: !widgetsWindow.effectiveWidgetsAtTop
+            AnchorChanges {
+              target: notificationWidget
+              anchors.top: notificationWidget.parent.top
+              anchors.bottom: undefined
+            }
+          }
+        ]
       }
     }
   }

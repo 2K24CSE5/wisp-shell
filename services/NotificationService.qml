@@ -1,0 +1,660 @@
+pragma Singleton
+import Quickshell
+import Quickshell.Io
+import Quickshell.Services.Notifications
+import QtQuick
+
+Singleton {
+  id: root
+
+  property bool centerOpen: false
+  property bool doNotDisturb: false
+  property var activePopups: []
+  property var activePopupIds: []
+  property var collapsedApps: ({})
+  property var notificationTimes: []
+  property int timeRevision: 0
+
+  property var dismissedIds: ({})
+  property var popupExpiries: []
+  property var notificationGroups: []
+  property int trackedCount: 0
+
+  // UI state moved out of NotificationCenter and NotificationToast
+  property bool clearingAll: false
+  property var centerDismissingIds: ({})
+  property var seenNotifIds: ({})
+  property var toastDismissingGroupApps: ({})
+  property var toastDismissingRowIds: ({})
+  property var expandedNotifIds: ({})
+
+  readonly property alias notifications: server.trackedNotifications
+  readonly property int unreadCount: trackedCount
+  readonly property bool isEmpty: trackedCount === 0
+  readonly property bool hasPopups: !centerOpen && activePopupIds.length > 0
+  readonly property int activeDismissingCount: Object.keys(centerDismissingIds).length
+
+  function _clearDismissed(notifId): void {
+    if (!root.dismissedIds[notifId])
+      return;
+    const cleaned = Object.assign({}, root.dismissedIds);
+    delete cleaned[notifId];
+    root.dismissedIds = cleaned;
+  }
+
+  function isNiri(appName): bool {
+    return (appName || "").toLowerCase() === "niri";
+  }
+
+  function iconForApp(appName, appIcon, isCriticalRow = false): string {
+    if (isCriticalRow)
+      return "priority_high";
+    if (isNiri(appName))
+      return "local_fire_department";
+    return "";
+  }
+
+  function fallbackIconForApp(appName, isCriticalRow = false): string {
+    if (isCriticalRow)
+      return "priority_high";
+    if (isNiri(appName))
+      return "local_fire_department";
+    return "notifications";
+  }
+
+  function inlineMessage(notif): string {
+    if (!notif)
+      return "";
+    const summaryText = notif.summary ? notif.summary : "";
+    const bodyText = notif.body ? notif.body : "";
+    if (summaryText.length > 0 && bodyText.length > 0)
+      return summaryText + " " + bodyText;
+    return summaryText.length > 0 ? summaryText : bodyText;
+  }
+
+  function isNotifExpanded(notifId): bool {
+    return notifId >= 0 && Boolean(root.expandedNotifIds[notifId]);
+  }
+
+  function toggleNotifExpanded(notifId): void {
+    if (notifId < 0)
+      return;
+    const next = Object.assign({}, root.expandedNotifIds);
+    if (next[notifId])
+      delete next[notifId];
+    else
+      next[notifId] = true;
+    root.expandedNotifIds = next;
+  }
+
+  function hasExpandableMessage(notif, isTruncated = false): bool {
+    const msg = inlineMessage(notif);
+    if (msg.length === 0)
+      return false;
+    const bodyText = notif && notif.body ? notif.body : "";
+    const notifId = notif ? notif.id : -1;
+    return isTruncated || isNotifExpanded(notifId) || bodyText.length > 64 || msg.length > 72;
+  }
+
+  function markSeen(notifId): void {
+    if (notifId < 0 || root.seenNotifIds[notifId])
+      return;
+    const next = Object.assign({}, root.seenNotifIds);
+    next[notifId] = true;
+    root.seenNotifIds = next;
+  }
+
+  function isSeen(notifId): bool {
+    return notifId >= 0 && Boolean(root.seenNotifIds[notifId]);
+  }
+
+  function clearSeen(notifId): void {
+    if (notifId < 0 || !root.seenNotifIds[notifId])
+      return;
+    const next = Object.assign({}, root.seenNotifIds);
+    delete next[notifId];
+    root.seenNotifIds = next;
+  }
+
+  function clearSeenForGroup(groupItems): void {
+    if (!groupItems || groupItems.length === 0)
+      return;
+    const next = Object.assign({}, root.seenNotifIds);
+    for (let i = 0; i < groupItems.length; i++) {
+      if (groupItems[i])
+        delete next[groupItems[i].id];
+    }
+    root.seenNotifIds = next;
+  }
+
+  function isCenterRowDismissing(notifId): bool {
+    return notifId >= 0 && Boolean(root.centerDismissingIds[notifId]);
+  }
+
+  function isCenterGroupDismissing(items): bool {
+    if (!items || items.length === 0)
+      return false;
+    return centerRemainingCount(items) === 0;
+  }
+
+  function centerRemainingCount(items): int {
+    if (!items)
+      return 0;
+    let count = 0;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i] && !root.centerDismissingIds[items[i].id])
+        count++;
+    }
+    return count;
+  }
+
+  function isToastGroupDismissing(appName, items): bool {
+    if (root.toastDismissingGroupApps[appName])
+      return true;
+    if (!items || items.length === 0)
+      return false;
+    let dismissingCount = 0;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i] && root.toastDismissingRowIds[items[i].id])
+        dismissingCount++;
+    }
+    return Math.max(0, items.length - dismissingCount) === 0;
+  }
+
+  function isToastRowDismissing(notifId): bool {
+    return notifId >= 0 && Boolean(root.toastDismissingRowIds[notifId]);
+  }
+
+  function _groupNotifications(list, filterIds): var {
+    const byApp = new Map();
+    const appOrder = [];
+    const seenIds = new Set();
+
+    for (let i = 0; i < list.length; i++) {
+      const notif = list[i];
+      let notifId = -1;
+      let appName = "System";
+      let appIcon = "";
+      try {
+        if (!notif)
+          continue;
+        notifId = notif.id;
+        appName = (notif.appName && notif.appName.length > 0) ? notif.appName : "System";
+        appIcon = notif.appIcon || "";
+      } catch (e) {
+        continue;
+      }
+
+      if (seenIds.has(notifId) || root.dismissedIds[notifId])
+        continue;
+      if (filterIds && filterIds.indexOf(notifId) === -1)
+        continue;
+      seenIds.add(notifId);
+
+      if (!byApp.has(appName)) {
+        byApp.set(appName, {
+          appName: appName,
+          appIcon: appIcon,
+          notifications: []
+        });
+        appOrder.push(appName);
+      }
+      const grp = byApp.get(appName);
+      if (!grp.appIcon && appIcon)
+        grp.appIcon = appIcon;
+      grp.notifications.push(notif);
+    }
+
+    const groups = [];
+    for (let i = 0; i < appOrder.length; i++)
+      groups.push(byApp.get(appOrder[i]));
+    return {
+      groups: groups,
+      count: seenIds.size
+    };
+  }
+
+  readonly property var toastGroups: {
+    if (!root.hasPopups)
+      return [];
+    return root._groupNotifications(root.activePopups, root.activePopupIds).groups;
+  }
+
+  function rebuildNotificationGroups(pendingNotif = null): void {
+    const list = [...server.trackedNotifications.values];
+    if (pendingNotif && pendingNotif.tracked)
+      list.unshift(pendingNotif);
+    const result = root._groupNotifications(list, null);
+    root.trackedCount = result.count;
+    root.notificationGroups = result.groups;
+    if (result.count === 0) {
+      root.centerDismissingIds = ({});
+      root.clearingAll = false;
+    }
+  }
+
+  function syncToastExpiry(): void {
+    const incoming = root.hasPopups ? root.activePopups : [];
+    const now = Date.now();
+    const updated = [];
+
+    for (let i = 0; i < incoming.length; i++) {
+      const n = incoming[i];
+      let notifId = -1;
+      try {
+        if (!n)
+          continue;
+        notifId = n.id;
+      } catch (e) {
+        continue;
+      }
+
+      if (root.dismissedIds[notifId] || root.activePopupIds.indexOf(notifId) === -1)
+        continue;
+
+      const existing = root.popupExpiries.find(item => item.id === notifId);
+      if (existing) {
+        updated.push({
+          id: notifId,
+          critical: existing.critical,
+          expiresAt: existing.expiresAt
+        });
+      } else {
+        updated.push({
+          id: notifId,
+          critical: root.isCritical(n),
+          expiresAt: now + popupTimeoutMs(n)
+        });
+      }
+    }
+
+    root.popupExpiries = updated;
+  }
+
+  onCenterOpenChanged: syncToastExpiry()
+  onActivePopupIdsChanged: syncToastExpiry()
+  onActivePopupsChanged: syncToastExpiry()
+
+  function isCritical(notif): bool {
+    try {
+      return Boolean(notif && notif.urgency === 2);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function popupTimeoutMs(notif): int {
+    try {
+      if (!notif || notif.expireTimeout <= 0)
+        return 5000;
+      const ms = notif.expireTimeout > 120 ? notif.expireTimeout : notif.expireTimeout * 1000;
+      return Math.max(1500, Math.min(30000, Math.round(ms)));
+    } catch (e) {
+      return 5000;
+    }
+  }
+
+  function toggleDoNotDisturb(): void {
+    root.doNotDisturb = !root.doNotDisturb;
+  }
+
+  function toggleApp(appName: string): void {
+    const updated = Object.assign({}, root.collapsedApps);
+    updated[appName] = !updated[appName];
+    root.collapsedApps = updated;
+  }
+
+  function isAppCollapsed(appName: string): bool {
+    return Boolean(root.collapsedApps[appName]);
+  }
+
+  function relativeTime(notif): string {
+    root.timeRevision;
+    let notifId = -1;
+    try {
+      notifId = notif ? notif.id : -1;
+    } catch (e) {
+      return "now";
+    }
+    const entry = notifId >= 0 ? root.notificationTimes.find(item => item.id === notifId) : null;
+    const minutes = entry ? Math.floor((Date.now() - entry.receivedAt) / 60000) : 0;
+    if (minutes < 1)
+      return "now";
+    if (minutes < 60)
+      return minutes + "m";
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24)
+      return hours + "h";
+    return Math.floor(hours / 24) + "d";
+  }
+
+  function openCenter(): void {
+    root.centerOpen = true;
+    root.activePopupIds = [];
+    root.activePopups = [];
+  }
+
+  function closeCenter(): void {
+    root.centerOpen = false;
+  }
+
+  function toggleCenter(): void {
+    if (root.centerOpen)
+      root.closeCenter();
+    else
+      root.openCenter();
+  }
+
+  // Animated dismiss for Center rows
+  function requestCenterDismiss(notif, durationMs: int): void {
+    if (!notif || root.clearingAll || root.centerDismissingIds[notif.id])
+      return;
+
+    if (root.unreadCount - root.activeDismissingCount <= 1) {
+      requestClearAll(durationMs);
+      return;
+    }
+
+    const next = Object.assign({}, root.centerDismissingIds);
+    next[notif.id] = true;
+    root.centerDismissingIds = next;
+
+    centerRowDismissTimer.pendingNotif = notif;
+    centerRowDismissTimer.interval = durationMs;
+    centerRowDismissTimer.restart();
+  }
+
+  function requestClearAll(durationMs: int): void {
+    if (root.clearingAll)
+      return;
+    root.clearingAll = true;
+    clearAllTimer.interval = durationMs;
+    clearAllTimer.restart();
+  }
+
+  // Animated dismiss for Toasts
+  function requestToastClose(appName: string, items, notif, durationMs: int): void {
+    if (items && items.length <= 1) {
+      if (!root.toastDismissingGroupApps[appName] && appName.length > 0) {
+        const next = Object.assign({}, root.toastDismissingGroupApps);
+        next[appName] = true;
+        root.toastDismissingGroupApps = next;
+
+        toastGroupDismissTimer.targetAppName = appName;
+        toastGroupDismissTimer.targetItems = items;
+        toastGroupDismissTimer.interval = durationMs;
+        toastGroupDismissTimer.restart();
+      }
+      return;
+    }
+
+    if (!notif || root.toastDismissingGroupApps[appName] || root.toastDismissingRowIds[notif.id])
+      return;
+
+    const next = Object.assign({}, root.toastDismissingRowIds);
+    next[notif.id] = true;
+    root.toastDismissingRowIds = next;
+
+    toastRowDismissTimer.pendingNotif = notif;
+    toastRowDismissTimer.interval = durationMs;
+    toastRowDismissTimer.restart();
+  }
+
+  function dismissNotification(notif): void {
+    if (!notif)
+      return;
+    let notifId = -1;
+    try {
+      notifId = notif.id;
+    } catch (e) {
+      return;
+    }
+    const nextDismissed = Object.assign({}, root.dismissedIds);
+    nextDismissed[notifId] = true;
+    root.dismissedIds = nextDismissed;
+
+    const nextExpanded = Object.assign({}, root.expandedNotifIds);
+    delete nextExpanded[notifId];
+    root.expandedNotifIds = nextExpanded;
+
+    root.dismissPopupById(notifId);
+    root.notificationTimes = root.notificationTimes.filter(item => item.id !== notifId);
+    root.rebuildNotificationGroups();
+    try {
+      notif.dismiss();
+    } catch (e) {}
+  }
+
+  function dismissPopupById(notifId): void {
+    root.activePopupIds = root.activePopupIds.filter(id => id !== notifId);
+    root.activePopups = root.activePopups.filter(n => {
+      try {
+        return Boolean(n) && n.id !== notifId;
+      } catch (e) {
+        return false;
+      }
+    });
+    const nextRow = Object.assign({}, root.toastDismissingRowIds);
+    delete nextRow[notifId];
+    root.toastDismissingRowIds = nextRow;
+  }
+
+  function dismissPopup(notif): void {
+    if (!notif)
+      return;
+    try {
+      root.dismissPopupById(notif.id);
+    } catch (e) {}
+  }
+
+  function dismissPopupGroup(appName: string): void {
+    const keepIds = [];
+    const keepNotifs = [];
+    for (let i = 0; i < root.activePopups.length; i++) {
+      const n = root.activePopups[i];
+      try {
+        if (!n)
+          continue;
+        const name = (n.appName && n.appName.length > 0) ? n.appName : "System";
+        if (name !== appName) {
+          keepIds.push(n.id);
+          keepNotifs.push(n);
+        }
+      } catch (e) {}
+    }
+    root.activePopupIds = keepIds;
+    root.activePopups = keepNotifs;
+
+    const nextGroup = Object.assign({}, root.toastDismissingGroupApps);
+    delete nextGroup[appName];
+    root.toastDismissingGroupApps = nextGroup;
+  }
+
+  function invokeAction(notif, actionItem, dismissToastAfter: bool): void {
+    if (actionItem && typeof actionItem.invoke === "function")
+      actionItem.invoke();
+    if (dismissToastAfter && notif)
+      root.dismissPopup(notif);
+  }
+
+  function dismissAll(): void {
+    const list = [...server.trackedNotifications.values];
+    const nextDismissed = Object.assign({}, root.dismissedIds);
+    for (let i = 0; i < list.length; i++) {
+      try {
+        if (list[i])
+          nextDismissed[list[i].id] = true;
+      } catch (e) {}
+    }
+    root.dismissedIds = nextDismissed;
+    root.activePopupIds = [];
+    root.activePopups = [];
+    root.notificationTimes = [];
+    root.trackedCount = 0;
+    root.notificationGroups = [];
+    root.centerDismissingIds = ({});
+    root.clearingAll = false;
+    root.expandedNotifIds = ({});
+
+    for (let i = 0; i < list.length; i++) {
+      try {
+        if (list[i])
+          list[i].dismiss();
+      } catch (e) {}
+    }
+  }
+
+  Timer {
+    id: clearAllTimer
+    interval: 150
+    onTriggered: root.dismissAll()
+  }
+
+  Timer {
+    id: centerRowDismissTimer
+    property var pendingNotif: null
+    interval: 150
+    onTriggered: {
+      const target = pendingNotif;
+      pendingNotif = null;
+      if (target) {
+        const next = Object.assign({}, root.centerDismissingIds);
+        delete next[target.id];
+        root.centerDismissingIds = next;
+        root.dismissNotification(target);
+      }
+    }
+  }
+
+  Timer {
+    id: toastGroupDismissTimer
+    property string targetAppName: ""
+    property var targetItems: []
+    interval: 150
+    onTriggered: {
+      const app = targetAppName;
+      const items = targetItems;
+      targetAppName = "";
+      targetItems = [];
+      root.clearSeenForGroup(items);
+      if (app.length > 0)
+        root.dismissPopupGroup(app);
+    }
+  }
+
+  Timer {
+    id: toastRowDismissTimer
+    property var pendingNotif: null
+    interval: 150
+    onTriggered: {
+      const target = pendingNotif;
+      pendingNotif = null;
+      if (target) {
+        root.clearSeen(target.id);
+        root.dismissPopup(target);
+      }
+    }
+  }
+
+  Connections {
+    target: server.trackedNotifications
+    function onValuesChanged(): void {
+      root.rebuildNotificationGroups();
+    }
+  }
+
+  Timer {
+    id: expirySweepTimer
+    interval: 150
+    repeat: true
+    running: root.popupExpiries.length > 0
+    onTriggered: {
+      const now = Date.now();
+      const expiredIds = [];
+      for (let i = 0; i < root.popupExpiries.length; i++) {
+        const item = root.popupExpiries[i];
+        if (!item.critical && now >= item.expiresAt)
+          expiredIds.push(item.id);
+      }
+      for (let i = 0; i < expiredIds.length; i++)
+        root.dismissPopupById(expiredIds[i]);
+    }
+  }
+
+  NotificationServer {
+    id: server
+    bodySupported: true
+    bodyMarkupSupported: false
+    actionsSupported: true
+    imageSupported: true
+    persistenceSupported: true
+    keepOnReload: true
+
+    onNotification: notif => {
+      const notifId = notif.id;
+      root._clearDismissed(notifId);
+
+      notif.tracked = true;
+      root.notificationTimes = [...root.notificationTimes.filter(item => item.id !== notifId),
+        {
+          id: notifId,
+          receivedAt: Date.now()
+        }
+      ];
+
+      if (!root.doNotDisturb && !root.centerOpen && (!notif.transient || root.isNiri(notif.appName))) {
+        root.activePopupIds = [notifId, ...root.activePopupIds.filter(id => id !== notifId)];
+        root.activePopups = [notif, ...root.activePopups.filter(n => {
+            try {
+              return Boolean(n) && n.id !== notifId;
+            } catch (e) {
+              return false;
+            }
+          })];
+      }
+
+      notif.closed.connect(() => {
+        root._clearDismissed(notifId);
+        root.dismissPopupById(notifId);
+        root.clearSeen(notifId);
+        root.notificationTimes = root.notificationTimes.filter(item => item.id !== notifId);
+        root.rebuildNotificationGroups();
+      });
+
+      root.rebuildNotificationGroups(notif);
+    }
+  }
+
+  Component.onCompleted: rebuildNotificationGroups()
+
+  Timer {
+    interval: 60000
+    repeat: true
+    running: true
+    onTriggered: root.timeRevision++
+  }
+
+  IpcHandler {
+    target: "notification"
+
+    function toggle(): void {
+      root.toggleCenter();
+    }
+
+    function open(): void {
+      root.openCenter();
+    }
+
+    function close(): void {
+      root.closeCenter();
+    }
+
+    function toggleDnd(): void {
+      root.toggleDoNotDisturb();
+    }
+
+    function clearAll(): void {
+      root.dismissAll();
+    }
+  }
+}
