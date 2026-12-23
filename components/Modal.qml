@@ -13,6 +13,10 @@ Scope {
   property real scrimOpacity: 0.35
   property bool closeOnBackdropClick: true
   property bool closeOnEscape: true
+  property bool anchoredToRect: false
+  property rect anchorRect: Qt.rect(0, 0, 0, 0)
+  property bool anchorAbove: false
+  property real anchorMargin: 0
 
   property var cardWidthFor: (w, h) => 520
   property var cardHeightFor: (w, h) => 0
@@ -196,7 +200,7 @@ Scope {
         id: card
         visible: window.isPrimaryScreen
         focus: window.isPrimaryScreen
-        anchors.centerIn: parent
+        anchors.centerIn: root.anchoredToRect ? undefined : parent
 
         property real contentImplicitHeight: 0
 
@@ -206,9 +210,36 @@ Scope {
 
         width: Math.min(window.maxW, wantW)
         height: Math.min(window.maxH, wantH > 0 ? wantH : Math.max(80, contentH))
+
+        readonly property real targetX: {
+          if (!root.anchoredToRect)
+            return 0;
+          const inset = UserInterface.overviewInset(window.width, window.height, "target");
+          const gap = UserInterface.space(window.width, window.height, "gutter");
+          const minPad = inset + gap;
+          const centered = root.anchorRect.x + (root.anchorRect.width - width) / 2;
+          return Math.max(minPad, Math.min(window.width - width - minPad, centered));
+        }
+
+        readonly property real targetY: {
+          if (!root.anchoredToRect)
+            return 0;
+          const inset = UserInterface.overviewInset(window.width, window.height, "target");
+          const gap = UserInterface.space(window.width, window.height, "gutter");
+          const pad = root.anchorMargin > 0 ? root.anchorMargin : (inset + gap);
+          if (root.anchorAbove) {
+            return Math.max(inset + gap, window.height - pad - height);
+          } else {
+            return Math.min(window.height - height - (inset + gap), pad);
+          }
+        }
+
+        x: root.anchoredToRect ? targetX : x
+        y: root.anchoredToRect ? targetY : y
         radius: UserInterface.baseRadius
         color: Theme.background
         clip: true
+        transformOrigin: root.anchoredToRect ? (root.anchorAbove ? Item.Bottom : Item.Top) : Item.Center
 
         scale: root.cardScale
         opacity: root.cardOpacity

@@ -177,6 +177,12 @@ Singleton {
     proc.running = true;
   }
 
+  function closeOverview() {
+    if (!overviewOpen)
+      return;
+    runAction(overviewProc, ["close-overview"]);
+  }
+
   function focusWorkspace(idx) {
     if (idx < 0)
       return;
@@ -221,6 +227,11 @@ Singleton {
           root.windows = list;
       }
     }
+  }
+
+  Process {
+    id: overviewProc
+    running: false
   }
 
   Process {

@@ -17,7 +17,7 @@ Scope {
       required property var modelData
       screen: modelData
 
-      visible: WidgetsService.overviewOpen || WidgetsService.alwaysShowWidgets || WidgetsService.barHiding || barRevealAnim.running || barRevealProgress > 0.001 || settingsWidget.visible || notificationWidget.visible || workspaceWidget.visible || activeWindowWidget.visible || quickSettingsWidget.visible || batteryWidget.visible || dateTimeWidget.visible || launcherWidget.visible
+      visible: WidgetsService.overviewOpen || WidgetsService.alwaysShowWidgets || WidgetsService.barHiding || barRevealAnim.running || barRevealProgress > 0.001 || settingsWidget.visible || notificationWidget.visible || workspaceWidget.visible || activeWindowWidget.visible || quickSettingsWidget.visible || batteryWidget.visible || trayWidget.visible || dateTimeWidget.visible || launcherWidget.visible
 
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.namespace: "wisp-widgets"
@@ -76,6 +76,7 @@ Scope {
       readonly property int sideWidgetsVerticalMargin: useBarLayout ? barVerticalMargin : Math.round(quickCornerOffset)
       readonly property int quickRightMargin: useBarLayout ? barVerticalMargin : Math.round(quickCornerOffset)
       readonly property int batteryRightMargin: Math.round((useBarLayout ? barVerticalMargin : quickCornerOffset) + quickSettingsWidget.widgetWidth + widgetGap)
+      readonly property int trayRightMargin: Math.round(batteryRightMargin + batteryWidget.widgetWidth + widgetGap)
 
       Behavior on cornerOffset {
         NumberAnimation {
@@ -108,6 +109,9 @@ Scope {
         }
         Region {
           item: batteryWidget.visible && batteryWidget.opacity > 0.05 ? batteryWidget : null
+        }
+        Region {
+          item: trayWidget.visible && trayWidget.opacity > 0.05 ? trayWidget : null
         }
         Region {
           item: dateTimeWidget.visible && dateTimeWidget.opacity > 0.05 ? dateTimeWidget : null
@@ -211,6 +215,43 @@ Scope {
           horizontalCenter: parent.horizontalCenter
           bottomMargin: 0
         }
+      }
+
+      TrayWidget {
+        id: trayWidget
+        winW: widgetsWindow.width
+        winH: widgetsWindow.height
+        forceShow: widgetsWindow.useBarLayout
+        swapHidden: WidgetsService.positionSwapping
+        barRevealProgress: widgetsWindow.barRevealProgress
+        backdropColor: WidgetsService.barBackdropColor
+        anchors {
+          right: parent.right
+          rightMargin: widgetsWindow.trayRightMargin
+          topMargin: widgetsWindow.effectiveWidgetsAtTop ? widgetsWindow.sideWidgetsVerticalMargin : 0
+          bottomMargin: widgetsWindow.effectiveWidgetsAtTop ? 0 : widgetsWindow.sideWidgetsVerticalMargin
+        }
+
+        states: [
+          State {
+            name: "top"
+            when: widgetsWindow.effectiveWidgetsAtTop
+            AnchorChanges {
+              target: trayWidget
+              anchors.top: trayWidget.parent.top
+              anchors.bottom: undefined
+            }
+          },
+          State {
+            name: "bottom"
+            when: !widgetsWindow.effectiveWidgetsAtTop
+            AnchorChanges {
+              target: trayWidget
+              anchors.bottom: trayWidget.parent.bottom
+              anchors.top: undefined
+            }
+          }
+        ]
       }
 
       BatteryWidget {
