@@ -81,6 +81,10 @@ Singleton {
   function size(width, height, name, scale) {
     const portrait = isPortrait(width, height);
     const spec = {
+      indicator: {
+        pct: 0.50,
+        min: 2
+      },
       micro: {
         pct: 0.70,
         min: 6

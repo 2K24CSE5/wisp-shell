@@ -15,7 +15,7 @@ Widget {
   readonly property int gutterSpace: UserInterface.space(root.winW, root.winH, "gutter")
 
   readonly property int edgeGap: Math.max(4, root.gutterSpace * 2)
-  readonly property int edgeWidth: UserInterface.size(root.winW, root.winH, "micro")
+  readonly property int edgeWidth: UserInterface.size(root.winW, root.winH, "indicator")
   readonly property int edgeRadius: Math.min(4, Math.floor(edgeWidth / 2))
   readonly property int maxColumnHeight: Math.max(UserInterface.size(root.winW, root.winH, "previewHeight"), Math.min(320, Math.round(root.winH * 0.28)))
   readonly property int minEdgeHeight: UserInterface.size(root.winW, root.winH, "micro")

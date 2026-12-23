@@ -18,7 +18,7 @@ Widget {
   readonly property int menuGap: root.gutterSpace * 2
 
   readonly property int segmentGap: Math.max(3, root.gutterSpace)
-  readonly property int segmentHeight: UserInterface.size(root.winW, root.winH, "micro")
+  readonly property int segmentHeight: UserInterface.size(root.winW, root.winH, "indicator")
   readonly property int segmentRadius: Math.min(4, Math.floor(segmentHeight / 2))
   readonly property int minSegmentWidth: UserInterface.size(root.winW, root.winH, "bodyMedium")
   readonly property int maxSegmentWidth: UserInterface.size(root.winW, root.winH, "displayLarge")
