@@ -9,8 +9,33 @@ Singleton {
   property var modals: []
   property var activeModal: null
   property int enterDelay: 0
+  property bool readyToDismissOnFocusChange: false
 
   readonly property bool hasOpenModal: activeModal !== null && Boolean(activeModal.open)
+
+  Timer {
+    id: focusGuardTimer
+    interval: 150
+    repeat: false
+    onTriggered: root.readyToDismissOnFocusChange = true
+  }
+
+  Connections {
+    target: NiriService
+    function onActiveWindowChanged() {
+      if (root.activeModal && root.activeModal.open && root.activeModal.closeOnBackdropClick && root.readyToDismissOnFocusChange) {
+        root.dismissActive();
+      }
+    }
+  }
+
+  function restartFocusGuard() {
+    readyToDismissOnFocusChange = false;
+    if (activeModal)
+      focusGuardTimer.restart();
+    else
+      focusGuardTimer.stop();
+  }
 
   function indexOfModal(modal) {
     return modal ? modals.indexOf(modal) : -1;
@@ -42,8 +67,10 @@ Singleton {
     const idx = indexOfModal(modal);
     if (idx !== -1)
       modals.splice(idx, 1);
-    if (activeModal === modal)
+    if (activeModal === modal) {
       activeModal = findNextOpenModal(null);
+      restartFocusGuard();
+    }
   }
 
   function claim(modal) {
@@ -61,6 +88,7 @@ Singleton {
     }
 
     activeModal = modal;
+    restartFocusGuard();
   }
 
   function release(modal) {
@@ -70,6 +98,12 @@ Singleton {
     if (next)
       prepareEnter(next);
     activeModal = next;
+    restartFocusGuard();
+  }
+
+  function dismissActive() {
+    if (activeModal && activeModal.open)
+      activeModal.dismissed();
   }
 
   function closeAll() {

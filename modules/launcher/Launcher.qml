@@ -8,12 +8,11 @@ import qs.configs
 
 Modal {
   id: launcherModal
-
   namespace: "wisp-launcher"
   open: LauncherService.isOpen
+  needsKeyboard: true
   cardWidthFor: (w, h) => UserInterface.launcherWidth(w, h)
   cardHeightFor: (w, h) => UserInterface.launcherHeight(w, h)
-
   onDismissed: LauncherService.close()
   onOpenedOnPrimary: item => item.focusSearch()
 

@@ -19,13 +19,10 @@ Item {
 
   readonly property bool overviewOpen: Boolean(NiriService.overviewOpen)
   readonly property bool barAnimating: barRevealProgress > 0.01 && barRevealProgress < 0.99
-  readonly property bool shouldShow: available && (overviewOpen || root.forceShow || barAnimating)
-  readonly property bool hoverScaleEnabled: overviewOpen
-  readonly property bool barActiveReveal: !overviewOpen && (root.forceShow || barAnimating)
-  readonly property real activeProgress: barActiveReveal ? root.barRevealProgress : 1.0
-  readonly property bool canReveal: shouldShow && !root.swapHidden && root.winW > 0 && root.winH > 0
-  readonly property int widgetGutterSpace: UserInterface.space(root.winW, root.winH, "gutter")
-  readonly property int surfaceInset: Math.round(root.widgetGutterSpace * root.insetMultiplier)
+  readonly property bool shouldShow: available && (overviewOpen || forceShow || barAnimating)
+  readonly property real activeProgress: (!overviewOpen && (forceShow || barAnimating)) ? barRevealProgress : 1.0
+  readonly property bool canReveal: shouldShow && !swapHidden && winW > 0 && winH > 0
+  readonly property int surfaceInset: Math.round(UserInterface.space(winW, winH, "gutter") * insetMultiplier)
   readonly property alias containsMouse: inputArea.containsMouse
   readonly property alias pressed: inputArea.pressed
   readonly property alias mouseArea: inputArea
@@ -36,9 +33,8 @@ Item {
 
   property bool revealed: false
 
-  function syncReveal(): void {
+  function syncReveal() {
     if (canReveal) {
-      revealTimer.interval = Math.max(0, revealDelayMs);
       revealTimer.restart();
     } else if (!barAnimating) {
       revealTimer.stop();
@@ -47,23 +43,24 @@ Item {
   }
 
   onCanRevealChanged: syncReveal()
-  onRevealDelayMsChanged: syncReveal()
   Component.onCompleted: syncReveal()
+  Component.onDestruction: {
+    if (inputArea.containsMouse)
+      WidgetsService.setPointerOverWidget(false);
+  }
 
   Timer {
     id: revealTimer
     interval: Math.max(0, root.revealDelayMs)
-    repeat: false
     onTriggered: {
-      if (root.canReveal) {
+      if (root.canReveal)
         root.revealed = true;
-      }
     }
   }
 
   visible: shouldShow || opacityAnim.running || scaleAnim.running || barAnimating
-  opacity: (revealed && !root.swapHidden) ? activeProgress : 0.0
-  scale: (revealed && !root.swapHidden) ? ((inputArea.pressed ? 0.94 : (root.hoverScaleEnabled && inputArea.containsMouse ? 1.00 : 1.0)) * (0.92 + 0.08 * activeProgress)) : 0.85
+  opacity: (revealed && !swapHidden) ? activeProgress : 0.0
+  scale: (revealed && !swapHidden) ? (inputArea.pressed ? 0.94 : 1.0) * (0.92 + 0.08 * activeProgress) : 0.85
   transformOrigin: Item.Center
 
   Behavior on opacity {
@@ -108,18 +105,17 @@ Item {
   }
 
   HoverPlate {
-    id: surfaceBg
     surfaceColor: Theme.surface
     inset: root.surfaceInset
     active: root.active
     hovered: inputArea.containsMouse
-    inactiveScale: root.hoverScaleEnabled ? 0.94 : 1.0
+    inactiveScale: root.overviewOpen ? 0.94 : 1.0
   }
 
   Item {
     id: contentContainer
     anchors.fill: parent
-    scale: inputArea.pressed ? 0.92 : (root.hoverScaleEnabled && inputArea.containsMouse ? 1.08 : 1.0)
+    scale: inputArea.pressed ? 0.92 : (root.overviewOpen && inputArea.containsMouse ? 1.08 : 1.0)
     transformOrigin: Item.Center
 
     Behavior on scale {
@@ -137,7 +133,13 @@ Item {
     visible: root.interactive
     enabled: root.interactive && root.shouldShow && !root.swapHidden
     hoverEnabled: root.interactive
-    cursorShape: (root.interactive && root.shouldShow && !root.swapHidden) ? Qt.PointingHandCursor : Qt.ArrowCursor
+    cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+    onEntered: WidgetsService.setPointerOverWidget(true)
+    onExited: WidgetsService.setPointerOverWidget(false)
+    onEnabledChanged: {
+      if (!enabled && containsMouse)
+        WidgetsService.setPointerOverWidget(false);
+    }
     onClicked: mouse => root.clicked(mouse)
   }
 }

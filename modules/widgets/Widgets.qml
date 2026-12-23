@@ -16,6 +16,7 @@ Scope {
       id: widgetsWindow
       required property var modelData
       screen: modelData
+      color: "transparent"
 
       visible: WidgetsService.overviewOpen || WidgetsService.alwaysShowWidgets || WidgetsService.barHiding || barRevealAnim.running || barRevealProgress > 0.001 || settingsWidget.visible || notificationWidget.visible || workspaceWidget.visible || activeWindowWidget.visible || quickSettingsWidget.visible || batteryWidget.visible || trayWidget.visible || dateTimeWidget.visible || launcherWidget.visible
 
@@ -31,10 +32,8 @@ Scope {
         right: true
       }
 
-      color: "transparent"
-
-      readonly property bool effectiveWidgetsAtTop: WidgetsService.barAtTop
-      readonly property bool useBarLayout: WidgetsService.useBarLayout
+      readonly property bool atTop: WidgetsService.barAtTop
+      readonly property bool barMode: WidgetsService.useBarLayout
       property real barRevealProgress: 0.0
 
       Component.onCompleted: barRevealProgress = WidgetsService.revealTarget
@@ -55,28 +54,14 @@ Scope {
         }
       }
 
-      readonly property int topLeftOffset: UserInterface.overviewInset(widgetsWindow.width, widgetsWindow.height, "margin", settingsWidget.size)
-      readonly property int bottomRightOffset: UserInterface.overviewInset(widgetsWindow.width, widgetsWindow.height, "margin", quickSettingsWidget.widgetHeight)
-      readonly property int widgetGap: UserInterface.space(widgetsWindow.width, widgetsWindow.height, "section") + batteryWidget.surfaceInset + quickSettingsWidget.surfaceInset
+      property real cornerOffset: WidgetsService.cornerOffsetFor(width, height, settingsWidget.size)
+      property real quickCornerOffset: WidgetsService.cornerOffsetFor(width, height, quickSettingsWidget.widgetHeight)
 
-      property real cornerOffset: topLeftOffset
-      property real quickCornerOffset: bottomRightOffset
-
-      readonly property real frameInset: UserInterface.overviewInset(widgetsWindow.width, widgetsWindow.height, "target", 0)
-
-      function frameMargin(widgetSize) {
-        return Math.max(0, Math.round((frameInset - widgetSize) / 2));
-      }
-
-      readonly property int barVerticalMargin: frameMargin(quickSettingsWidget.widgetHeight)
-      readonly property int barLeftMargin: frameMargin(settingsWidget.size)
-
-      readonly property int clockVerticalMargin: useBarLayout ? barVerticalMargin : Math.round(quickCornerOffset)
-      readonly property int clockLeftMargin: useBarLayout ? barLeftMargin : Math.round(cornerOffset)
-      readonly property int sideWidgetsVerticalMargin: useBarLayout ? barVerticalMargin : Math.round(quickCornerOffset)
-      readonly property int quickRightMargin: useBarLayout ? barVerticalMargin : Math.round(quickCornerOffset)
-      readonly property int batteryRightMargin: Math.round((useBarLayout ? barVerticalMargin : quickCornerOffset) + quickSettingsWidget.widgetWidth + widgetGap)
-      readonly property int trayRightMargin: Math.round(batteryRightMargin + batteryWidget.widgetWidth + widgetGap)
+      readonly property int widgetGap: WidgetsService.widgetGapFor(width, height, batteryWidget.surfaceInset, quickSettingsWidget.surfaceInset)
+      readonly property int verticalMargin: WidgetsService.verticalMarginFor(width, height, quickSettingsWidget.widgetHeight, quickCornerOffset)
+      readonly property int clockLeftMargin: WidgetsService.clockLeftMarginFor(width, height, settingsWidget.size, cornerOffset)
+      readonly property int batteryRightMargin: WidgetsService.batteryRightMarginFor(verticalMargin, quickSettingsWidget.widgetWidth, widgetGap)
+      readonly property int trayRightMargin: WidgetsService.trayRightMarginFor(batteryRightMargin, batteryWidget.widgetWidth, widgetGap)
 
       Behavior on cornerOffset {
         NumberAnimation {
@@ -132,26 +117,23 @@ Scope {
         anchors {
           left: parent.left
           leftMargin: widgetsWindow.cornerOffset
-          topMargin: widgetsWindow.effectiveWidgetsAtTop ? 0 : widgetsWindow.cornerOffset
-          bottomMargin: widgetsWindow.effectiveWidgetsAtTop ? widgetsWindow.cornerOffset : 0
+          topMargin: widgetsWindow.atTop ? 0 : widgetsWindow.cornerOffset
+          bottomMargin: widgetsWindow.atTop ? widgetsWindow.cornerOffset : 0
         }
-
         states: [
           State {
-            name: "bottom"
-            when: widgetsWindow.effectiveWidgetsAtTop
+            when: widgetsWindow.atTop
             AnchorChanges {
               target: settingsWidget
-              anchors.bottom: settingsWidget.parent.bottom
+              anchors.bottom: parent.bottom
               anchors.top: undefined
             }
           },
           State {
-            name: "top"
-            when: !widgetsWindow.effectiveWidgetsAtTop
+            when: !widgetsWindow.atTop
             AnchorChanges {
               target: settingsWidget
-              anchors.top: settingsWidget.parent.top
+              anchors.top: parent.top
               anchors.bottom: undefined
             }
           }
@@ -173,33 +155,30 @@ Scope {
         id: dateTimeWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
-        forceShow: widgetsWindow.useBarLayout
+        forceShow: widgetsWindow.barMode
         swapHidden: WidgetsService.positionSwapping
         barRevealProgress: widgetsWindow.barRevealProgress
         backdropColor: WidgetsService.barBackdropColor
         anchors {
           left: parent.left
           leftMargin: widgetsWindow.clockLeftMargin
-          topMargin: widgetsWindow.effectiveWidgetsAtTop ? widgetsWindow.clockVerticalMargin : 0
-          bottomMargin: widgetsWindow.effectiveWidgetsAtTop ? 0 : widgetsWindow.clockVerticalMargin
+          topMargin: widgetsWindow.atTop ? widgetsWindow.verticalMargin : 0
+          bottomMargin: widgetsWindow.atTop ? 0 : widgetsWindow.verticalMargin
         }
-
         states: [
           State {
-            name: "top"
-            when: widgetsWindow.effectiveWidgetsAtTop
+            when: widgetsWindow.atTop
             AnchorChanges {
               target: dateTimeWidget
-              anchors.top: dateTimeWidget.parent.top
+              anchors.top: parent.top
               anchors.bottom: undefined
             }
           },
           State {
-            name: "bottom"
-            when: !widgetsWindow.effectiveWidgetsAtTop
+            when: !widgetsWindow.atTop
             AnchorChanges {
               target: dateTimeWidget
-              anchors.bottom: dateTimeWidget.parent.bottom
+              anchors.bottom: parent.bottom
               anchors.top: undefined
             }
           }
@@ -213,7 +192,6 @@ Scope {
         anchors {
           bottom: parent.bottom
           horizontalCenter: parent.horizontalCenter
-          bottomMargin: 0
         }
       }
 
@@ -221,33 +199,30 @@ Scope {
         id: trayWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
-        forceShow: widgetsWindow.useBarLayout
+        forceShow: widgetsWindow.barMode
         swapHidden: WidgetsService.positionSwapping
         barRevealProgress: widgetsWindow.barRevealProgress
         backdropColor: WidgetsService.barBackdropColor
         anchors {
           right: parent.right
           rightMargin: widgetsWindow.trayRightMargin
-          topMargin: widgetsWindow.effectiveWidgetsAtTop ? widgetsWindow.sideWidgetsVerticalMargin : 0
-          bottomMargin: widgetsWindow.effectiveWidgetsAtTop ? 0 : widgetsWindow.sideWidgetsVerticalMargin
+          topMargin: widgetsWindow.atTop ? widgetsWindow.verticalMargin : 0
+          bottomMargin: widgetsWindow.atTop ? 0 : widgetsWindow.verticalMargin
         }
-
         states: [
           State {
-            name: "top"
-            when: widgetsWindow.effectiveWidgetsAtTop
+            when: widgetsWindow.atTop
             AnchorChanges {
               target: trayWidget
-              anchors.top: trayWidget.parent.top
+              anchors.top: parent.top
               anchors.bottom: undefined
             }
           },
           State {
-            name: "bottom"
-            when: !widgetsWindow.effectiveWidgetsAtTop
+            when: !widgetsWindow.atTop
             AnchorChanges {
               target: trayWidget
-              anchors.bottom: trayWidget.parent.bottom
+              anchors.bottom: parent.bottom
               anchors.top: undefined
             }
           }
@@ -258,33 +233,30 @@ Scope {
         id: batteryWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
-        forceShow: widgetsWindow.useBarLayout
+        forceShow: widgetsWindow.barMode
         swapHidden: WidgetsService.positionSwapping
         barRevealProgress: widgetsWindow.barRevealProgress
         backdropColor: WidgetsService.barBackdropColor
         anchors {
           right: parent.right
           rightMargin: widgetsWindow.batteryRightMargin
-          topMargin: widgetsWindow.effectiveWidgetsAtTop ? widgetsWindow.sideWidgetsVerticalMargin : 0
-          bottomMargin: widgetsWindow.effectiveWidgetsAtTop ? 0 : widgetsWindow.sideWidgetsVerticalMargin
+          topMargin: widgetsWindow.atTop ? widgetsWindow.verticalMargin : 0
+          bottomMargin: widgetsWindow.atTop ? 0 : widgetsWindow.verticalMargin
         }
-
         states: [
           State {
-            name: "top"
-            when: widgetsWindow.effectiveWidgetsAtTop
+            when: widgetsWindow.atTop
             AnchorChanges {
               target: batteryWidget
-              anchors.top: batteryWidget.parent.top
+              anchors.top: parent.top
               anchors.bottom: undefined
             }
           },
           State {
-            name: "bottom"
-            when: !widgetsWindow.effectiveWidgetsAtTop
+            when: !widgetsWindow.atTop
             AnchorChanges {
               target: batteryWidget
-              anchors.bottom: batteryWidget.parent.bottom
+              anchors.bottom: parent.bottom
               anchors.top: undefined
             }
           }
@@ -295,33 +267,30 @@ Scope {
         id: quickSettingsWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
-        forceShow: widgetsWindow.useBarLayout
+        forceShow: widgetsWindow.barMode
         swapHidden: WidgetsService.positionSwapping
         barRevealProgress: widgetsWindow.barRevealProgress
         backdropColor: WidgetsService.barBackdropColor
         anchors {
           right: parent.right
-          rightMargin: widgetsWindow.quickRightMargin
-          topMargin: widgetsWindow.effectiveWidgetsAtTop ? widgetsWindow.sideWidgetsVerticalMargin : 0
-          bottomMargin: widgetsWindow.effectiveWidgetsAtTop ? 0 : widgetsWindow.sideWidgetsVerticalMargin
+          rightMargin: widgetsWindow.verticalMargin
+          topMargin: widgetsWindow.atTop ? widgetsWindow.verticalMargin : 0
+          bottomMargin: widgetsWindow.atTop ? 0 : widgetsWindow.verticalMargin
         }
-
         states: [
           State {
-            name: "top"
-            when: widgetsWindow.effectiveWidgetsAtTop
+            when: widgetsWindow.atTop
             AnchorChanges {
               target: quickSettingsWidget
-              anchors.top: quickSettingsWidget.parent.top
+              anchors.top: parent.top
               anchors.bottom: undefined
             }
           },
           State {
-            name: "bottom"
-            when: !widgetsWindow.effectiveWidgetsAtTop
+            when: !widgetsWindow.atTop
             AnchorChanges {
               target: quickSettingsWidget
-              anchors.bottom: quickSettingsWidget.parent.bottom
+              anchors.bottom: parent.bottom
               anchors.top: undefined
             }
           }
@@ -347,26 +316,23 @@ Scope {
         anchors {
           right: parent.right
           rightMargin: widgetsWindow.cornerOffset
-          topMargin: widgetsWindow.effectiveWidgetsAtTop ? 0 : widgetsWindow.cornerOffset
-          bottomMargin: widgetsWindow.effectiveWidgetsAtTop ? widgetsWindow.cornerOffset : 0
+          topMargin: widgetsWindow.atTop ? 0 : widgetsWindow.cornerOffset
+          bottomMargin: widgetsWindow.atTop ? widgetsWindow.cornerOffset : 0
         }
-
         states: [
           State {
-            name: "bottom"
-            when: widgetsWindow.effectiveWidgetsAtTop
+            when: widgetsWindow.atTop
             AnchorChanges {
               target: notificationWidget
-              anchors.bottom: notificationWidget.parent.bottom
+              anchors.bottom: parent.bottom
               anchors.top: undefined
             }
           },
           State {
-            name: "top"
-            when: !widgetsWindow.effectiveWidgetsAtTop
+            when: !widgetsWindow.atTop
             AnchorChanges {
               target: notificationWidget
-              anchors.top: notificationWidget.parent.top
+              anchors.top: parent.top
               anchors.bottom: undefined
             }
           }
@@ -383,12 +349,12 @@ Scope {
       id: bottomBarWindow
       required property var modelData
       screen: modelData
+      color: "transparent"
 
-      readonly property int barIconPx: UserInterface.size(bottomBarWindow.width, bottomBarWindow.height, "bodyLarge")
-      readonly property int barSectionSpace: UserInterface.space(bottomBarWindow.width, bottomBarWindow.height, "section")
-      readonly property int barHeight: barIconPx + (barSectionSpace * 4)
+      readonly property int barHeight: WidgetsService.barHeightFor(width, height)
 
       visible: WidgetsService.zoneActive
+      implicitHeight: barHeight
 
       WlrLayershell.layer: WlrLayer.Top
       WlrLayershell.namespace: "wisp-bar"
@@ -402,9 +368,6 @@ Scope {
         left: true
         right: true
       }
-
-      implicitHeight: barHeight
-      color: "transparent"
     }
   }
 }

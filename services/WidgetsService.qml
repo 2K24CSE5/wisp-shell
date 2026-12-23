@@ -11,6 +11,7 @@ Singleton {
   readonly property bool desiredAtTop: Config.widgetsPosition === "top"
   readonly property bool overviewOpen: Boolean(NiriService.overviewOpen)
 
+  property bool pointerOverWidget: false
   property bool positionSwapping: false
   property bool barAtTop: desiredAtTop
   property bool barLayoutActive: alwaysShowWidgets
@@ -83,5 +84,45 @@ Singleton {
       if (!root.alwaysShowWidgets)
         root.zoneActive = false;
     }
+  }
+
+  function frameInset(w, h) {
+    return UserInterface.overviewInset(w, h, "target", 0);
+  }
+
+  function frameMargin(w, h, widgetSize) {
+    return Math.max(0, Math.round((frameInset(w, h) - widgetSize) / 2));
+  }
+
+  function cornerOffsetFor(w, h, widgetSize) {
+    return UserInterface.overviewInset(w, h, "margin", widgetSize);
+  }
+
+  function widgetGapFor(w, h, insetA, insetB) {
+    return UserInterface.space(w, h, "section") + insetA + insetB;
+  }
+
+  function verticalMarginFor(w, h, quickH, quickCornerOffset) {
+    return root.useBarLayout ? frameMargin(w, h, quickH) : Math.round(quickCornerOffset);
+  }
+
+  function clockLeftMarginFor(w, h, settingsSize, cornerOffset) {
+    return root.useBarLayout ? frameMargin(w, h, settingsSize) : Math.round(cornerOffset);
+  }
+
+  function batteryRightMarginFor(verticalMargin, quickW, gap) {
+    return Math.round(verticalMargin + quickW + gap);
+  }
+
+  function trayRightMarginFor(batteryRightMargin, batteryW, gap) {
+    return Math.round(batteryRightMargin + batteryW + gap);
+  }
+
+  function barHeightFor(w, h) {
+    return UserInterface.size(w, h, "bodyLarge") + (UserInterface.space(w, h, "section") * 4);
+  }
+
+  function setPointerOverWidget(hovered) {
+    root.pointerOverWidget = hovered;
   }
 }

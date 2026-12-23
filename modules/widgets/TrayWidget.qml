@@ -44,9 +44,9 @@ Widget {
 
   Modal {
     id: trayMenuModal
-    open: TrayService.menuOpen && menuOpener.children.values.length > 0
+    open: TrayService.menuOpen
     namespace: "wisp-tray-menu"
-    scrimOpacity: 0.0
+    needsKeyboard: false
     closeOnBackdropClick: true
     closeOnEscape: true
     anchoredToRect: true
