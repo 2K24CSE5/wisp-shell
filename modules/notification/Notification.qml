@@ -51,9 +51,20 @@ Scope {
           cachedHeight = liveHeight;
       }
 
-      visible: NotificationService.hasPopups || popupCard.opacity > 0.01
+      visible: NotificationService.hasPopups || toastView.implicitHeight > 0
       color: "transparent"
       exclusionMode: ExclusionMode.Ignore
+
+      mask: NotificationService.hasPopups ? toastRegion : emptyRegion
+
+      Region {
+        id: emptyRegion
+      }
+
+      Region {
+        id: toastRegion
+        item: popupCard
+      }
 
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.namespace: "wisp-notifications"
