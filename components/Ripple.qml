@@ -8,10 +8,14 @@ Item {
   property color rippleColor: Theme.primary
   property real maxOpacity: 0.14
   property int cornerRadius: UserInterface.baseRadius
+  property real topLeftRadius: root.cornerRadius
+  property real topRightRadius: root.cornerRadius
+  property real bottomLeftRadius: root.cornerRadius
+  property real bottomRightRadius: root.cornerRadius
   property bool clipped: true
 
   readonly property bool running: rippleAnim.running
-  readonly property bool useMask: root.clipped && root.cornerRadius > 0
+  readonly property bool useMask: root.clipped && (root.topLeftRadius > 0 || root.topRightRadius > 0 || root.bottomLeftRadius > 0 || root.bottomRightRadius > 0)
 
   anchors.fill: parent
   visible: rippleAnim.running
@@ -64,7 +68,10 @@ Item {
 
     Rectangle {
       anchors.fill: parent
-      radius: root.cornerRadius
+      topLeftRadius: root.topLeftRadius
+      topRightRadius: root.topRightRadius
+      bottomLeftRadius: root.bottomLeftRadius
+      bottomRightRadius: root.bottomRightRadius
       color: "white"
     }
   }

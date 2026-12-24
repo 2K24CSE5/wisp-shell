@@ -21,9 +21,15 @@ Scope {
   property var cardWidthFor: (w, h) => 520
   property var cardHeightFor: (w, h) => 0
 
+  // Reusable inset popup overlay
+  property bool popupOpen: false
+  property Component popupComponent: null
+  property real popupMarginScale: 2.0
+
   default property Component contentComponent
 
   signal dismissed
+  signal popupDismissed
   signal openedOnPrimary(var item)
 
   readonly property bool isActive: open && ModalService.activeModal === root
@@ -222,6 +228,11 @@ Scope {
           opacity: root.cardOpacity
 
           Keys.onEscapePressed: event => {
+            if (root.popupOpen) {
+              root.popupDismissed();
+              event.accepted = true;
+              return;
+            }
             if (root.closeOnEscape) {
               ModalService.dismissActive();
               event.accepted = true;
@@ -261,6 +272,88 @@ Scope {
               if (typeof item.winH !== "undefined")
                 item.winH = Qt.binding(() => window.height);
               Qt.callLater(window.focusContent);
+            }
+          }
+
+          // Shared soft translucent backdrop covering the modal card behind popups
+          Rectangle {
+            id: popupBackdrop
+            anchors.fill: parent
+            z: 9
+            radius: UserInterface.baseRadius
+            color: Theme.background
+            visible: opacity > 0
+            opacity: root.popupOpen ? 0.65 : 0.0
+
+            Behavior on opacity {
+              NumberAnimation {
+                duration: Motion.durationShort
+                easing.type: Easing.Bezier
+                easing.bezierCurve: Motion.expressiveEffects
+              }
+            }
+
+            MouseArea {
+              anchors.fill: parent
+              hoverEnabled: true
+              onClicked: root.popupDismissed()
+            }
+          }
+
+          // Reusable inset overlay popup card
+          Rectangle {
+            id: popupCard
+            anchors {
+              fill: parent
+              margins: window.outerPad * root.popupMarginScale
+            }
+            z: 10
+            radius: UserInterface.baseRadius
+            color: Theme.background
+            border.width: 1
+            border.color: Theme.overlay
+            clip: true
+            visible: opacity > 0
+            opacity: root.popupOpen ? 1.0 : 0.0
+            scale: root.popupOpen ? 1.0 : 0.96
+
+            Behavior on opacity {
+              NumberAnimation {
+                duration: Motion.durationShort
+                easing.type: Easing.Bezier
+                easing.bezierCurve: Motion.expressiveEffects
+              }
+            }
+
+            Behavior on scale {
+              NumberAnimation {
+                duration: Motion.durationShort
+                easing.type: Easing.Bezier
+                easing.bezierCurve: Motion.expressiveSpatial
+              }
+            }
+
+            MouseArea {
+              anchors.fill: parent
+              hoverEnabled: true
+              onPressed: mouse => mouse.accepted = true
+              onClicked: mouse => mouse.accepted = true
+            }
+
+            Loader {
+              id: popupLoader
+              anchors.fill: parent
+              active: window.isPrimaryScreen && root.presented && popupCard.visible && root.popupComponent !== null
+              sourceComponent: root.popupComponent
+
+              onLoaded: {
+                if (!item)
+                  return;
+                if (typeof item.winW !== "undefined")
+                  item.winW = Qt.binding(() => window.width);
+                if (typeof item.winH !== "undefined")
+                  item.winH = Qt.binding(() => window.height);
+              }
             }
           }
         }

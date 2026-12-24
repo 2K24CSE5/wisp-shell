@@ -225,6 +225,14 @@ Singleton {
       notificationCenterHeight: {
         pct: portrait ? 80 : 70,
         min: 400
+      },
+      quickSettingsWidth: {
+        pct: 48,
+        min: 320
+      },
+      quickSettingsHeight: {
+        pct: portrait ? 68 : 56,
+        min: 340
       }
     };
 
