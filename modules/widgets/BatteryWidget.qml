@@ -36,10 +36,12 @@ Widget {
   readonly property int size: widgetWidth
 
   available: hasBattery
+  active: Boolean(BatteryService.isOpen)
   width: widgetWidth
   height: widgetHeight
   implicitWidth: widgetWidth
   implicitHeight: widgetHeight
+  onClicked: BatteryService.toggle()
 
   ColumnLayout {
     id: batCol

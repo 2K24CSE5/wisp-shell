@@ -233,6 +233,10 @@ Singleton {
       quickSettingsHeight: {
         pct: portrait ? 68 : 56,
         min: 340
+      },
+      batteryWidth: {
+        pct: 48,
+        min: 350
       }
     };
 

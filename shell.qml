@@ -5,6 +5,7 @@ import qs.modules.settings
 import qs.modules.widgets
 import qs.modules.notification
 import qs.modules.quicksettings
+import qs.modules.battery
 import qs.configs
 
 ShellRoot {
@@ -14,6 +15,7 @@ ShellRoot {
   Widgets {}
   Notification {}
   QuickSettings {}
-
+  Battery {}
+  
   readonly property var _niriConfig: NiriConfig
 }

@@ -129,6 +129,7 @@ binds {
   Mod+S { spawn-sh "qs -c wisp-shell ipc call settings toggle"; }
   Mod+N { spawn-sh "qs -c wisp-shell ipc call notification toggle"; }
   Mod+Comma { spawn-sh "qs -c wisp-shell ipc call quickSettings toggle"; }
+  Mod+B { spawn-sh "qs -c wisp-shell ipc call battery toggle"; }
 }
 `
 
