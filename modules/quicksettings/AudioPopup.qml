@@ -30,42 +30,15 @@ Item {
       Layout.fillWidth: true
       spacing: audioRoot.sectionSpace
 
-      Rectangle {
+      IconButton {
         Layout.preferredWidth: audioRoot.actionSize
         Layout.preferredHeight: audioRoot.actionSize
-        radius: UserInterface.baseRadius
-        color: Theme.surface
-
-        HoverPlate {
-          radius: parent.radius
-          surfaceColor: Theme.overlay
-          hovered: audioBackMouse.containsMouse
-          pressed: audioBackMouse.pressed
-          pressedScale: 0.94
-        }
-
-        Text {
-          anchors.centerIn: parent
-          text: "arrow_back"
-          font.family: UserInterface.iconFont
-          font.pixelSize: audioRoot.iconSize
-          color: Theme.text
-        }
-
-        Ripple {
-          id: audioBackRipple
-          cornerRadius: parent.radius
-          rippleColor: Theme.primary
-        }
-
-        MouseArea {
-          id: audioBackMouse
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onPressed: mouse => audioBackRipple.trigger(mouse.x, mouse.y)
-          onClicked: QuickSettingsService.closePopups()
-        }
+        winW: audioRoot.winW
+        winH: audioRoot.winH
+        icon: "arrow_back"
+        buttonSize: audioRoot.actionSize
+        iconSize: audioRoot.iconSize
+        onClicked: QuickSettingsService.closePopups()
       }
 
       Text {

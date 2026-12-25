@@ -41,42 +41,15 @@ Item {
       Layout.fillWidth: true
       spacing: wifiRoot.sectionSpace
 
-      Rectangle {
+      IconButton {
         Layout.preferredWidth: wifiRoot.actionSize
         Layout.preferredHeight: wifiRoot.actionSize
-        radius: UserInterface.baseRadius
-        color: Theme.surface
-
-        HoverPlate {
-          radius: parent.radius
-          surfaceColor: Theme.overlay
-          hovered: wifiBackMouse.containsMouse
-          pressed: wifiBackMouse.pressed
-          pressedScale: 0.94
-        }
-
-        Text {
-          anchors.centerIn: parent
-          text: "arrow_back"
-          font.family: UserInterface.iconFont
-          font.pixelSize: wifiRoot.iconSize
-          color: Theme.text
-        }
-
-        Ripple {
-          id: wifiBackRipple
-          cornerRadius: parent.radius
-          rippleColor: Theme.primary
-        }
-
-        MouseArea {
-          id: wifiBackMouse
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onPressed: mouse => wifiBackRipple.trigger(mouse.x, mouse.y)
-          onClicked: QuickSettingsService.closePopups()
-        }
+        winW: wifiRoot.winW
+        winH: wifiRoot.winH
+        icon: "arrow_back"
+        buttonSize: wifiRoot.actionSize
+        iconSize: wifiRoot.iconSize
+        onClicked: QuickSettingsService.closePopups()
       }
 
       Text {
@@ -89,42 +62,16 @@ Item {
         verticalAlignment: Text.AlignVCenter
       }
 
-      Rectangle {
+      IconButton {
         Layout.preferredWidth: wifiRoot.actionSize
         Layout.preferredHeight: wifiRoot.actionSize
-        radius: UserInterface.baseRadius
-        color: Theme.surface
-
-        HoverPlate {
-          radius: parent.radius
-          surfaceColor: Theme.overlay
-          hovered: rescanMouse.containsMouse
-          pressed: rescanMouse.pressed
-          pressedScale: 0.94
-        }
-
-        Text {
-          anchors.centerIn: parent
-          text: "refresh"
-          font.family: UserInterface.iconFont
-          font.pixelSize: wifiRoot.iconSize
-          color: NetworkService.scanning ? Theme.primary : Theme.text
-        }
-
-        Ripple {
-          id: rescanRipple
-          cornerRadius: parent.radius
-          rippleColor: Theme.primary
-        }
-
-        MouseArea {
-          id: rescanMouse
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onPressed: mouse => rescanRipple.trigger(mouse.x, mouse.y)
-          onClicked: NetworkService.rescanWifi()
-        }
+        winW: wifiRoot.winW
+        winH: wifiRoot.winH
+        icon: "refresh"
+        buttonSize: wifiRoot.actionSize
+        iconSize: wifiRoot.iconSize
+        iconColor: NetworkService.scanning ? Theme.primary : Theme.text
+        onClicked: NetworkService.rescanWifi()
       }
     }
 

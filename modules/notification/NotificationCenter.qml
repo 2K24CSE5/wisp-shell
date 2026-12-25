@@ -49,52 +49,18 @@ ColumnLayout {
       Layout.alignment: Qt.AlignVCenter
     }
 
-    Rectangle {
+    IconButton {
       Layout.preferredWidth: root.actionSize
       Layout.preferredHeight: root.actionSize
       Layout.alignment: Qt.AlignVCenter
-      radius: UserInterface.baseRadius
-      color: NotificationService.doNotDisturb ? Theme.primary : Theme.surface
-      scale: dndMouse.pressed ? 0.92 : 1.0
-
-      Behavior on scale {
-        NumberAnimation {
-          duration: Motion.durationMicro
-          easing.type: Easing.Bezier
-          easing.bezierCurve: Motion.expressiveSpatial
-        }
-      }
-
-      HoverPlate {
-        radius: parent.radius
-        surfaceColor: Theme.overlay
-        hovered: dndMouse.containsMouse && !NotificationService.doNotDisturb
-        pressed: dndMouse.pressed && !NotificationService.doNotDisturb
-        pressedScale: 1.0
-      }
-
-      Text {
-        anchors.centerIn: parent
-        text: NotificationService.doNotDisturb ? "notifications_off" : "notifications_active"
-        font.family: UserInterface.iconFont
-        font.pixelSize: root.iconSize
-        color: NotificationService.doNotDisturb ? Theme.background : Theme.text
-      }
-
-      Ripple {
-        id: dndRipple
-        cornerRadius: parent.radius
-        rippleColor: NotificationService.doNotDisturb ? Theme.background : Theme.primary
-      }
-
-      MouseArea {
-        id: dndMouse
-        anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onPressed: mouse => dndRipple.trigger(mouse.x, mouse.y)
-        onClicked: NotificationService.toggleDoNotDisturb()
-      }
+      winW: root.winW
+      winH: root.winH
+      icon: NotificationService.doNotDisturb ? "notifications_off" : "notifications_active"
+      buttonSize: root.actionSize
+      iconSize: root.iconSize
+      active: NotificationService.doNotDisturb
+      pressedScale: 0.92
+      onClicked: NotificationService.toggleDoNotDisturb()
     }
 
     Rectangle {
@@ -506,42 +472,19 @@ ColumnLayout {
                     }
                   }
 
-                  Rectangle {
+                  IconButton {
                     Layout.preferredWidth: centerGroupCard.actionHeight
                     Layout.preferredHeight: centerGroupCard.actionHeight
                     Layout.alignment: Qt.AlignTop
-                    radius: UserInterface.baseRadius
-                    color: "transparent"
-
-                    HoverPlate {
-                      radius: parent.radius
-                      surfaceColor: Theme.overlay
-                      hovered: rowCloseMouse.containsMouse
-                      pressed: rowCloseMouse.pressed
-                    }
-
-                    Text {
-                      anchors.centerIn: parent
-                      text: "close"
-                      font.family: UserInterface.iconFont
-                      font.pixelSize: centerGroupCard.iconBoxSize
-                      color: rowCloseMouse.containsMouse ? Theme.text : Theme.muted
-                    }
-
-                    Ripple {
-                      id: rowCloseRipple
-                      cornerRadius: parent.radius
-                      rippleColor: Theme.primary
-                    }
-
-                    MouseArea {
-                      id: rowCloseMouse
-                      anchors.fill: parent
-                      hoverEnabled: true
-                      cursorShape: Qt.PointingHandCursor
-                      onPressed: mouse => rowCloseRipple.trigger(mouse.x, mouse.y)
-                      onClicked: NotificationService.requestCenterDismiss(notifRow.modelData, Motion.durationShort)
-                    }
+                    winW: root.winW
+                    winH: root.winH
+                    icon: "close"
+                    buttonSize: centerGroupCard.actionHeight
+                    iconSize: centerGroupCard.iconBoxSize
+                    backgroundColor: "transparent"
+                    iconColor: Theme.muted
+                    hoverIconColor: Theme.text
+                    onClicked: NotificationService.requestCenterDismiss(notifRow.modelData, Motion.durationShort)
                   }
                 }
 

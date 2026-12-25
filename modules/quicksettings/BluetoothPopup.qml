@@ -30,42 +30,15 @@ Item {
       Layout.fillWidth: true
       spacing: btRoot.sectionSpace
 
-      Rectangle {
+      IconButton {
         Layout.preferredWidth: btRoot.actionSize
         Layout.preferredHeight: btRoot.actionSize
-        radius: UserInterface.baseRadius
-        color: Theme.surface
-
-        HoverPlate {
-          radius: parent.radius
-          surfaceColor: Theme.overlay
-          hovered: btBackMouse.containsMouse
-          pressed: btBackMouse.pressed
-          pressedScale: 0.94
-        }
-
-        Text {
-          anchors.centerIn: parent
-          text: "arrow_back"
-          font.family: UserInterface.iconFont
-          font.pixelSize: btRoot.iconSize
-          color: Theme.text
-        }
-
-        Ripple {
-          id: btBackRipple
-          cornerRadius: parent.radius
-          rippleColor: Theme.primary
-        }
-
-        MouseArea {
-          id: btBackMouse
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onPressed: mouse => btBackRipple.trigger(mouse.x, mouse.y)
-          onClicked: QuickSettingsService.closePopups()
-        }
+        winW: btRoot.winW
+        winH: btRoot.winH
+        icon: "arrow_back"
+        buttonSize: btRoot.actionSize
+        iconSize: btRoot.iconSize
+        onClicked: QuickSettingsService.closePopups()
       }
 
       Text {
@@ -78,42 +51,16 @@ Item {
         verticalAlignment: Text.AlignVCenter
       }
 
-      Rectangle {
+      IconButton {
         Layout.preferredWidth: btRoot.actionSize
         Layout.preferredHeight: btRoot.actionSize
-        radius: UserInterface.baseRadius
-        color: Theme.surface
-
-        HoverPlate {
-          radius: parent.radius
-          surfaceColor: Theme.overlay
-          hovered: btScanMouse.containsMouse
-          pressed: btScanMouse.pressed
-          pressedScale: 0.94
-        }
-
-        Text {
-          anchors.centerIn: parent
-          text: "refresh"
-          font.family: UserInterface.iconFont
-          font.pixelSize: btRoot.iconSize
-          color: BluetoothService.scanning ? Theme.primary : Theme.text
-        }
-
-        Ripple {
-          id: btScanRipple
-          cornerRadius: parent.radius
-          rippleColor: Theme.primary
-        }
-
-        MouseArea {
-          id: btScanMouse
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onPressed: mouse => btScanRipple.trigger(mouse.x, mouse.y)
-          onClicked: BluetoothService.toggleScan()
-        }
+        winW: btRoot.winW
+        winH: btRoot.winH
+        icon: "refresh"
+        buttonSize: btRoot.actionSize
+        iconSize: btRoot.iconSize
+        iconColor: BluetoothService.scanning ? Theme.primary : Theme.text
+        onClicked: BluetoothService.toggleScan()
       }
     }
 

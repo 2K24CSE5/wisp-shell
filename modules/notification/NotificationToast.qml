@@ -247,41 +247,19 @@ ColumnLayout {
                     Layout.alignment: Qt.AlignTop
                     spacing: root.gutterSpace
 
-                    Rectangle {
+                    IconButton {
                       Layout.preferredWidth: root.actionHeight
                       Layout.preferredHeight: root.actionHeight
                       Layout.alignment: Qt.AlignTop
-                      radius: UserInterface.baseRadius
-                      color: "transparent"
-
-                      HoverPlate {
-                        surfaceColor: Theme.overlay
-                        hovered: toastCloseMouse.containsMouse
-                        pressed: toastCloseMouse.pressed
-                      }
-
-                      Text {
-                        anchors.centerIn: parent
-                        text: "close"
-                        font.family: UserInterface.iconFont
-                        font.pixelSize: root.iconFontSize
-                        color: toastCloseMouse.containsMouse ? Theme.text : Theme.muted
-                      }
-
-                      Ripple {
-                        id: toastCloseRipple
-                        cornerRadius: parent.radius
-                        rippleColor: Theme.primary
-                      }
-
-                      MouseArea {
-                        id: toastCloseMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onPressed: mouse => toastCloseRipple.trigger(mouse.x, mouse.y)
-                        onClicked: NotificationService.requestToastClose(toastGroupItem.appName, toastGroupItem.items, toastItem.modelData, Motion.durationShort)
-                      }
+                      winW: root.winW
+                      winH: root.winH
+                      icon: "close"
+                      buttonSize: root.actionHeight
+                      iconSize: root.iconFontSize
+                      backgroundColor: "transparent"
+                      iconColor: Theme.muted
+                      hoverIconColor: Theme.text
+                      onClicked: NotificationService.requestToastClose(toastGroupItem.appName, toastGroupItem.items, toastItem.modelData, Motion.durationShort)
                     }
 
                     Rectangle {

@@ -260,80 +260,28 @@ Modal {
               verticalAlignment: Text.AlignVCenter
             }
 
-            Rectangle {
+            IconButton {
               Layout.preferredWidth: root.navButtonSize
               Layout.preferredHeight: root.navButtonSize
-              radius: UserInterface.baseRadius
-              color: "transparent"
-              clip: true
-
-              HoverPlate {
-                radius: parent.radius
-                surfaceColor: Theme.overlay
-                hovered: prevMouse.containsMouse
-                pressed: prevMouse.pressed
-              }
-
-              Ripple {
-                id: prevRipple
-                cornerRadius: parent.radius
-                rippleColor: Theme.primary
-              }
-
-              Text {
-                anchors.centerIn: parent
-                text: "chevron_left"
-                font.family: UserInterface.iconFont
-                font.pixelSize: root.iconSize
-                color: Theme.text
-              }
-
-              MouseArea {
-                id: prevMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onPressed: mouse => prevRipple.trigger(mouse.x, mouse.y)
-                onClicked: root.stepMonth(-1)
-              }
+              winW: root.winW
+              winH: root.winH
+              icon: "chevron_left"
+              buttonSize: root.navButtonSize
+              iconSize: root.iconSize
+              backgroundColor: "transparent"
+              onClicked: root.stepMonth(-1)
             }
 
-            Rectangle {
+            IconButton {
               Layout.preferredWidth: root.navButtonSize
               Layout.preferredHeight: root.navButtonSize
-              radius: UserInterface.baseRadius
-              color: "transparent"
-              clip: true
-
-              HoverPlate {
-                radius: parent.radius
-                surfaceColor: Theme.overlay
-                hovered: nextMouse.containsMouse
-                pressed: nextMouse.pressed
-              }
-
-              Ripple {
-                id: nextRipple
-                cornerRadius: parent.radius
-                rippleColor: Theme.primary
-              }
-
-              Text {
-                anchors.centerIn: parent
-                text: "chevron_right"
-                font.family: UserInterface.iconFont
-                font.pixelSize: root.iconSize
-                color: Theme.text
-              }
-
-              MouseArea {
-                id: nextMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onPressed: mouse => nextRipple.trigger(mouse.x, mouse.y)
-                onClicked: root.stepMonth(1)
-              }
+              winW: root.winW
+              winH: root.winH
+              icon: "chevron_right"
+              buttonSize: root.navButtonSize
+              iconSize: root.iconSize
+              backgroundColor: "transparent"
+              onClicked: root.stepMonth(1)
             }
           }
 
