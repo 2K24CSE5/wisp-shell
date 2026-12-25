@@ -122,6 +122,7 @@ Item {
           Layout.fillWidth: true
           winW: root.winW
           winH: root.winH
+          interactive: !QuickSettingsService.popupOpen
           icon: AudioService.iconName
           value: AudioService.volume
           muted: AudioService.muted
@@ -139,6 +140,7 @@ Item {
           Layout.fillWidth: true
           winW: root.winW
           winH: root.winH
+          interactive: !QuickSettingsService.popupOpen
           icon: BrightnessService.iconName
           value: BrightnessService.brightness
           iconInteractive: false
