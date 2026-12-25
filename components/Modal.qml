@@ -33,6 +33,7 @@ Scope {
   signal openedOnPrimary(var item)
 
   readonly property bool isActive: open && ModalService.activeModal === root
+  readonly property bool wantsKeyboard: root.needsKeyboard || root.closeOnEscape
   readonly property bool presented: isActive || cardOpacity > 0
 
   property real cardOpacity: 0
@@ -169,13 +170,13 @@ Scope {
         }
 
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: (root.isActive && isPrimaryScreen && root.needsKeyboard && !WidgetsService.pointerOverWidget) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+        WlrLayershell.keyboardFocus: (root.isActive && isPrimaryScreen && root.wantsKeyboard && !WidgetsService.pointerOverWidget) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         WlrLayershell.namespace: root.namespace
 
         function focusContent() {
           if (!root.isActive || !isPrimaryScreen || !contentLoader.item)
             return;
-          if (root.needsKeyboard)
+          if (root.wantsKeyboard)
             card.forceActiveFocus();
           root.openedOnPrimary(contentLoader.item);
         }
@@ -190,7 +191,7 @@ Scope {
         Rectangle {
           id: card
           visible: window.isPrimaryScreen
-          focus: window.isPrimaryScreen && root.needsKeyboard
+          focus: window.isPrimaryScreen && root.wantsKeyboard
           anchors.centerIn: root.anchoredToRect ? undefined : parent
 
           property real contentImplicitHeight: 0
@@ -242,7 +243,7 @@ Scope {
           MouseArea {
             anchors.fill: parent
             onClicked: {
-              if (root.needsKeyboard)
+              if (root.wantsKeyboard)
                 card.forceActiveFocus();
             }
           }
