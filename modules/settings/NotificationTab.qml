@@ -101,7 +101,7 @@ Item {
             title: "Toast Timeout"
             subtitle: "How long toasts stay on screen"
 
-            Stepper {
+            NumberStepper {
               winW: root.winW
               winH: root.winH
               value: Config.toastTimeout
@@ -119,7 +119,7 @@ Item {
             title: "Max Visible Toasts"
             subtitle: "Maximum toasts stacked on screen"
 
-            Stepper {
+            NumberStepper {
               winW: root.winW
               winH: root.winH
               value: Config.maxVisibleToasts

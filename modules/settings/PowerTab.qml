@@ -107,7 +107,7 @@ Item {
             title: "Low Battery Threshold"
             subtitle: "Percentage where battery shows as low"
 
-            Stepper {
+            NumberStepper {
               winW: root.winW
               winH: root.winH
               value: Config.batteryLowThreshold
@@ -125,7 +125,7 @@ Item {
             title: "Warning Threshold"
             subtitle: "Percentage where battery shows as warning"
 
-            Stepper {
+            NumberStepper {
               winW: root.winW
               winH: root.winH
               value: Config.batteryWarningThreshold

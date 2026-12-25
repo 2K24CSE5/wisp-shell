@@ -13,6 +13,8 @@ RowLayout {
   property int minValue: 0
   property int maxValue: 100
   property int step: 1
+  property color segmentColor: Theme.overlay
+  property color hoverColor: Theme.subtle
 
   signal decrement
   signal increment
@@ -21,9 +23,12 @@ RowLayout {
   readonly property bool canDecrement: root.value > root.minValue
   readonly property bool canIncrement: root.value < root.maxValue
 
-  readonly property int gapSpacing: UserInterface.space(root.winW, root.winH, "section")
   readonly property int sectionSpace: UserInterface.space(root.winW, root.winH, "section")
+  readonly property int gutterSpace: UserInterface.space(root.winW, root.winH, "gutter")
 
+  readonly property int segmentGap: Math.max(2, root.gutterSpace)
+  readonly property int outerRadius: UserInterface.baseRadius
+  readonly property int innerRadius: UserInterface.innerRadius
   readonly property int actionSize: UserInterface.size(root.winW, root.winH, "titleMedium")
   readonly property int actionIconSize: UserInterface.size(root.winW, root.winH, "bodySmall")
   readonly property int valueFontSize: UserInterface.size(root.winW, root.winH, "labelLarge")
@@ -31,7 +36,7 @@ RowLayout {
   property int liveValue: value
   property bool heldStepping: false
 
-  spacing: root.gapSpacing
+  spacing: root.segmentGap
 
   onValueChanged: {
     if (!repeatTimer.running)
@@ -108,10 +113,14 @@ RowLayout {
     id: minusBtn
     Layout.preferredWidth: root.actionSize
     Layout.preferredHeight: root.actionSize
-    radius: UserInterface.baseRadius
-    color: "transparent"
+    topLeftRadius: root.outerRadius
+    bottomLeftRadius: root.outerRadius
+    topRightRadius: root.innerRadius
+    bottomRightRadius: root.innerRadius
+    color: root.segmentColor
+    clip: true
     opacity: root.canDecrement ? 1.0 : 0.45
-    scale: (minusMouse.pressed && root.canDecrement) ? 0.94 : ((minusMouse.containsMouse && root.canDecrement) ? 1.03 : 1.0)
+    scale: (minusMouse.pressed && root.canDecrement) ? 0.96 : 1.0
 
     Behavior on scale {
       NumberAnimation {
@@ -122,8 +131,11 @@ RowLayout {
     }
 
     HoverPlate {
-      id: minusHover
-      surfaceColor: Theme.overlay
+      plateTopLeftRadius: minusBtn.topLeftRadius
+      plateBottomLeftRadius: minusBtn.bottomLeftRadius
+      plateTopRightRadius: minusBtn.topRightRadius
+      plateBottomRightRadius: minusBtn.bottomRightRadius
+      surfaceColor: root.hoverColor
       hovered: minusMouse.containsMouse && root.canDecrement
       pressed: minusMouse.pressed && root.canDecrement
       pressedScale: 1.0
@@ -139,8 +151,11 @@ RowLayout {
 
     Ripple {
       id: minusRipple
-      cornerRadius: parent.radius
-      rippleColor: Theme.text
+      topLeftRadius: minusBtn.topLeftRadius
+      bottomLeftRadius: minusBtn.bottomLeftRadius
+      topRightRadius: minusBtn.topRightRadius
+      bottomRightRadius: minusBtn.bottomRightRadius
+      rippleColor: Theme.primary
     }
 
     MouseArea {
@@ -168,8 +183,8 @@ RowLayout {
     id: valueBox
     Layout.preferredWidth: Math.max(root.actionSize * 1.4, valueMetrics.advanceWidth + root.sectionSpace * 2)
     Layout.preferredHeight: root.actionSize
-    radius: UserInterface.baseRadius
-    color: Theme.overlay
+    radius: root.innerRadius
+    color: root.segmentColor
 
     Text {
       anchors.centerIn: parent
@@ -185,10 +200,14 @@ RowLayout {
     id: plusBtn
     Layout.preferredWidth: root.actionSize
     Layout.preferredHeight: root.actionSize
-    radius: UserInterface.baseRadius
-    color: "transparent"
+    topLeftRadius: root.innerRadius
+    bottomLeftRadius: root.innerRadius
+    topRightRadius: root.outerRadius
+    bottomRightRadius: root.outerRadius
+    color: root.segmentColor
+    clip: true
     opacity: root.canIncrement ? 1.0 : 0.45
-    scale: (plusMouse.pressed && root.canIncrement) ? 0.94 : ((plusMouse.containsMouse && root.canIncrement) ? 1.03 : 1.0)
+    scale: (plusMouse.pressed && root.canIncrement) ? 0.96 : 1.0
 
     Behavior on scale {
       NumberAnimation {
@@ -199,8 +218,11 @@ RowLayout {
     }
 
     HoverPlate {
-      id: plusHover
-      surfaceColor: Theme.overlay
+      plateTopLeftRadius: plusBtn.topLeftRadius
+      plateBottomLeftRadius: plusBtn.bottomLeftRadius
+      plateTopRightRadius: plusBtn.topRightRadius
+      plateBottomRightRadius: plusBtn.bottomRightRadius
+      surfaceColor: root.hoverColor
       hovered: plusMouse.containsMouse && root.canIncrement
       pressed: plusMouse.pressed && root.canIncrement
       pressedScale: 1.0
@@ -216,8 +238,11 @@ RowLayout {
 
     Ripple {
       id: plusRipple
-      cornerRadius: parent.radius
-      rippleColor: Theme.text
+      topLeftRadius: plusBtn.topLeftRadius
+      bottomLeftRadius: plusBtn.bottomLeftRadius
+      topRightRadius: plusBtn.topRightRadius
+      bottomRightRadius: plusBtn.bottomRightRadius
+      rippleColor: Theme.primary
     }
 
     MouseArea {
