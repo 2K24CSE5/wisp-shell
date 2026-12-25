@@ -338,6 +338,41 @@ Singleton {
     });
   }
 
+  function setKeybind(actionId, combo) {
+    if (!Keybinds.isValidId(actionId) || typeof combo !== "string")
+      return;
+    const trimmed = combo.trim();
+    if (!Keybinds.isValidCombo(trimmed))
+      return;
+    const item = Keybinds.findItem(actionId);
+    const existing = (Config.keybinds && typeof Config.keybinds === "object") ? Config.keybinds : {};
+    const next = Object.assign({}, existing);
+    if (item && trimmed === item.defaultKeys)
+      delete next[actionId];
+    else
+      next[actionId] = trimmed;
+    Config.saveSettings({
+      keybinds: next
+    });
+  }
+
+  function resetKeybind(actionId) {
+    if (!Keybinds.isValidId(actionId))
+      return;
+    const existing = (Config.keybinds && typeof Config.keybinds === "object") ? Config.keybinds : {};
+    const next = Object.assign({}, existing);
+    delete next[actionId];
+    Config.saveSettings({
+      keybinds: next
+    });
+  }
+
+  function resetAllKeybinds() {
+    Config.saveSettings({
+      keybinds: {}
+    });
+  }
+
   function toggleAlwaysShowWidgets() {
     Config.saveSettings({
       alwaysShowWidgets: !Config.alwaysShowWidgets

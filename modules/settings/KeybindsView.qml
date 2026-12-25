@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.configs
+import qs.services
 import qs.components
 
 Item {
@@ -21,105 +22,42 @@ Item {
 
   readonly property int keyHeight: UserInterface.size(winW, winH, "titleMedium")
   readonly property int keyFontSize: UserInterface.size(winW, winH, "labelLarge")
+  readonly property int resetIconSize: UserInterface.size(winW, winH, "bodySmall")
 
-  readonly property var keybindGroups: [
-    {
-      title: "Shell",
-      icon: "dashboard",
-      items: [
-        {
-          icon: "search",
-          title: "Launcher",
-          subtitle: "Toggle application launcher",
-          keys: "Mod + L"
-        },
-        {
-          icon: "settings",
-          title: "Settings",
-          subtitle: "Toggle settings window",
-          keys: "Mod + S"
-        },
-        {
-          icon: "notifications",
-          title: "Notification",
-          subtitle: "Toggle notification center",
-          keys: "Mod + N"
-        },
-        {
-          icon: "tune",
-          title: "Quick Settings",
-          subtitle: "Toggle quick settings panel",
-          keys: "Mod + ,"
-        },
-        {
-          icon: "battery_full",
-          title: "Battery",
-          subtitle: "Toggle battery panel",
-          keys: "Mod + B"
-        },
-        {
-          icon: "calendar_month",
-          title: "Calendar",
-          subtitle: "Toggle calendar panel",
-          keys: "Mod + C"
-        }
-      ]
-    },
-    {
-      title: "Windows & Workspaces",
-      icon: "space_dashboard",
-      items: [
-        {
-          icon: "terminal",
-          title: "Terminal",
-          subtitle: "Open Ghostty terminal",
-          keys: "Mod + T"
-        },
-        {
-          icon: "close",
-          title: "Close Window",
-          subtitle: "Close the focused window",
-          keys: "Mod + Q"
-        },
-        {
-          icon: "grid_view",
-          title: "Overview",
-          subtitle: "Toggle workspace overview",
-          keys: "Mod + O"
-        },
-        {
-          icon: "arrow_back",
-          title: "Focus Left",
-          subtitle: "Focus previous column",
-          keys: "Mod + Left"
-        },
-        {
-          icon: "arrow_forward",
-          title: "Focus Right",
-          subtitle: "Focus next column",
-          keys: "Mod + Right"
-        },
-        {
-          icon: "arrow_upward",
-          title: "Workspace Up",
-          subtitle: "Switch to previous workspace",
-          keys: "Mod + PgUp"
-        },
-        {
-          icon: "arrow_downward",
-          title: "Workspace Down",
-          subtitle: "Switch to next workspace",
-          keys: "Mod + PgDn"
-        },
-        {
-          icon: "screenshot_monitor",
-          title: "Screenshot",
-          subtitle: "Capture a screenshot",
-          keys: "Print"
-        }
-      ]
+  property string recordingId: ""
+
+  function startRecording(actionId) {
+    if (recordingId === actionId) {
+      recordingId = "";
+      return;
     }
-  ]
+    recordingId = actionId;
+    keyCaptureItem.forceActiveFocus();
+  }
+
+  function stopRecording() {
+    recordingId = "";
+  }
+
+  Item {
+    id: keyCaptureItem
+    focus: root.recordingId.length > 0
+
+    Keys.onPressed: event => {
+      if (root.recordingId.length === 0)
+        return;
+      event.accepted = true;
+      if (event.key === Qt.Key_Escape) {
+        root.stopRecording();
+        return;
+      }
+      const combo = Keybinds.eventToCombo(event);
+      if (combo.length > 0) {
+        SettingsService.setKeybind(root.recordingId, combo);
+        root.stopRecording();
+      }
+    }
+  }
 
   ColumnLayout {
     anchors.fill: parent
@@ -137,7 +75,10 @@ Item {
         icon: "arrow_back"
         buttonSize: root.headerActionSize
         iconSize: root.headerIconSize
-        onClicked: root.backClicked()
+        onClicked: {
+          root.stopRecording();
+          root.backClicked();
+        }
       }
 
       Text {
@@ -148,6 +89,21 @@ Item {
         font.weight: Font.Bold
         color: Theme.text
         verticalAlignment: Text.AlignVCenter
+      }
+
+      IconButton {
+        visible: Keybinds.hasAnyOverride()
+        Layout.preferredWidth: root.headerActionSize
+        Layout.preferredHeight: root.headerActionSize
+        winW: root.winW
+        winH: root.winH
+        icon: "restart_alt"
+        buttonSize: root.headerActionSize
+        iconSize: root.headerIconSize
+        onClicked: {
+          root.stopRecording();
+          SettingsService.resetAllKeybinds();
+        }
       }
     }
 
@@ -166,7 +122,7 @@ Item {
         spacing: root.layoutSpace
 
         Repeater {
-          model: root.keybindGroups
+          model: Keybinds.groups
 
           SettingsSection {
             id: groupSection
@@ -181,7 +137,13 @@ Item {
               model: groupSection.modelData.items
 
               SettingsRow {
+                id: keybindRow
                 required property var modelData
+
+                readonly property string actionId: modelData.id
+                readonly property bool isRecording: root.recordingId === actionId
+                readonly property bool isModified: Keybinds.isModified(actionId)
+                readonly property string activeCombo: Keybinds.keysFor(actionId)
 
                 winW: root.winW
                 winH: root.winH
@@ -189,20 +151,68 @@ Item {
                 title: modelData.title
                 subtitle: modelData.subtitle
 
+                IconButton {
+                  visible: keybindRow.isModified && !keybindRow.isRecording
+                  Layout.preferredWidth: root.keyHeight
+                  Layout.preferredHeight: root.keyHeight
+                  winW: root.winW
+                  winH: root.winH
+                  icon: "restart_alt"
+                  buttonSize: root.keyHeight
+                  iconSize: root.resetIconSize
+                  backgroundColor: Theme.overlay
+                  hoverColor: Theme.subtle
+                  iconColor: Theme.muted
+                  hoverIconColor: Theme.text
+                  onClicked: SettingsService.resetKeybind(keybindRow.actionId)
+                }
+
                 Rectangle {
                   implicitWidth: keyLabel.implicitWidth + root.sectionSpace * 2
                   Layout.preferredHeight: root.keyHeight
                   radius: UserInterface.baseRadius
-                  color: Theme.overlay
+                  color: keybindRow.isRecording ? Theme.primary : Theme.overlay
+                  clip: true
+                  scale: keyMouse.pressed ? 0.96 : 1.0
+
+                  Behavior on scale {
+                    NumberAnimation {
+                      duration: Motion.durationMicro
+                      easing.type: Easing.OutCubic
+                    }
+                  }
+
+                  HoverPlate {
+                    radius: parent.radius
+                    surfaceColor: keybindRow.isRecording ? Qt.lighter(Theme.primary, 1.12) : Theme.subtle
+                    hovered: keyMouse.containsMouse
+                    pressed: keyMouse.pressed
+                    pressedScale: 1.0
+                  }
 
                   Text {
                     id: keyLabel
                     anchors.centerIn: parent
-                    text: modelData.keys
+                    text: keybindRow.isRecording ? "Press keys..." : Keybinds.displayKeys(keybindRow.activeCombo)
                     font.family: UserInterface.textFont
                     font.pixelSize: root.keyFontSize
                     font.weight: Font.DemiBold
-                    color: Theme.text
+                    color: keybindRow.isRecording ? Theme.background : Theme.text
+                  }
+
+                  Ripple {
+                    id: keyRipple
+                    cornerRadius: parent.radius
+                    rippleColor: keybindRow.isRecording ? Theme.background : Theme.primary
+                  }
+
+                  MouseArea {
+                    id: keyMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onPressed: mouse => keyRipple.trigger(mouse.x, mouse.y)
+                    onClicked: root.startRecording(keybindRow.actionId)
                   }
                 }
               }

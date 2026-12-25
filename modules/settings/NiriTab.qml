@@ -179,8 +179,8 @@ Item {
                   winW: root.winW
                   winH: root.winH
                   icon: "keyboard"
-                  title: "Keybinds"
-                  subtitle: "View keyboard shortcuts"
+                  title: "Configure Keybinds"
+                  subtitle: "Customize keyboard shortcuts"
 
                   Text {
                     text: "chevron_right"

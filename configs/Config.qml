@@ -27,6 +27,7 @@ Singleton {
       openWindowMaximized: true,
       focusRingEnabled: false,
       focusRingWidth: 2,
+      keybinds: ({}),
       alwaysShowWidgets: false,
       widgetsPosition: "bottom",
       doNotDisturb: false,
@@ -64,6 +65,7 @@ Singleton {
   property bool openWindowMaximized: defaultSettings.openWindowMaximized
   property bool focusRingEnabled: defaultSettings.focusRingEnabled
   property int focusRingWidth: defaultSettings.focusRingWidth
+  property var keybinds: defaultSettings.keybinds
   property bool alwaysShowWidgets: defaultSettings.alwaysShowWidgets
   property string widgetsPosition: defaultSettings.widgetsPosition
   property bool doNotDisturb: defaultSettings.doNotDisturb

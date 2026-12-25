@@ -117,20 +117,7 @@ recent-windows {
 }
 
 binds {
-  Mod+T { spawn-sh "ghostty"; }
-  Mod+Q { close-window; }
-  Mod+O { toggle-overview; }
-  Mod+Left { focus-column-left; }
-  Mod+Right { focus-column-right; }
-  Mod+Page_Up { focus-workspace-up; }
-  Mod+Page_Down { focus-workspace-down; }
-  Print { screenshot; }
-  Mod+L { spawn-sh "qs -c wisp-shell ipc call launcher toggle"; }
-  Mod+S { spawn-sh "qs -c wisp-shell ipc call settings toggle"; }
-  Mod+N { spawn-sh "qs -c wisp-shell ipc call notification toggle"; }
-  Mod+Comma { spawn-sh "qs -c wisp-shell ipc call quickSettings toggle"; }
-  Mod+B { spawn-sh "qs -c wisp-shell ipc call battery toggle"; }
-  Mod+C { spawn-sh "qs -c wisp-shell ipc call calendar toggle"; }
+${Keybinds.kdlLines()}
 }
 `
 
