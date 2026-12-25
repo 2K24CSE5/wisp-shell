@@ -10,6 +10,7 @@ Singleton {
   readonly property string iconFont: Config.iconFont
   readonly property string textFont: Config.textFont
   readonly property int baseRadius: Config.baseRadius
+  readonly property int innerRadius: baseRadius > 0 ? Math.max(1, Math.round(baseRadius / 3)) : 0
 
   function percentValue(dimension, percent) {
     if (dimension <= 0 || percent <= 0)
