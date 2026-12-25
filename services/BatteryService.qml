@@ -50,7 +50,7 @@ Singleton {
     return Math.max(0, Math.min(100, Math.round(pct)));
   }
 
-  readonly property bool isLow: available && !charging && percentage <= Config.batteryLowThreshold
+  readonly property bool isLow: available && discharging && percentage > 0 && percentage <= Config.batteryLowThreshold
   readonly property bool isWarning: available && !charging && percentage > Config.batteryLowThreshold && percentage <= Config.batteryWarningThreshold
   property bool lowNotified: false
 
