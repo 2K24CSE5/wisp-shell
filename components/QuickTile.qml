@@ -13,6 +13,7 @@ RowLayout {
   property string icon: ""
   property string title: ""
   property string subtitle: ""
+  property bool subtitleVisible: false
   property bool active: false
   property bool expandable: false
   property bool expanded: false
@@ -22,19 +23,19 @@ RowLayout {
 
   readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
   readonly property int gutterSpace: UserInterface.space(winW, winH, "gutter")
-  readonly property int tileHeight: UserInterface.size(winW, winH, "displayMedium")
-  readonly property int iconPx: UserInterface.size(winW, winH, "bodyWide")
+  readonly property int tileHeight: UserInterface.size(winW, winH, "displaySmall")
+  readonly property int iconPx: UserInterface.size(winW, winH, "bodyLarge")
   readonly property int expandIconPx: UserInterface.size(winW, winH, "bodyWide")
   readonly property int labelFontPx: UserInterface.size(winW, winH, "bodyCompact")
   readonly property int subLabelFontPx: Math.max(9, UserInterface.size(winW, winH, "labelSmall"))
 
   readonly property real outerRadius: UserInterface.baseRadius
-  readonly property real innerRadius: Math.min(4, outerRadius)
+  readonly property real innerRadius: Math.min(5, Math.max(3, Math.round(outerRadius * 0.25)))
   readonly property int pillGap: 2
 
   readonly property color activeFg: Theme.background
   readonly property color inactiveFg: Theme.text
-  readonly property color activeSubFg: Qt.darker(Theme.background, 1.18)
+  readonly property color activeSubFg: Qt.darker(Theme.background, 1.22)
   readonly property color inactiveSubFg: Theme.muted
 
   Layout.fillWidth: true
@@ -42,7 +43,6 @@ RowLayout {
   implicitHeight: tileHeight
   spacing: pillGap
 
-  // Main tile pill
   Rectangle {
     id: mainPill
     Layout.fillWidth: true
@@ -66,10 +66,11 @@ RowLayout {
     }
 
     HoverPlate {
-      topLeftRadius: mainPill.topLeftRadius
-      bottomLeftRadius: mainPill.bottomLeftRadius
-      topRightRadius: mainPill.topRightRadius
-      bottomRightRadius: mainPill.bottomRightRadius
+      radius: mainPill.topLeftRadius
+      plateTopLeftRadius: mainPill.topLeftRadius
+      plateBottomLeftRadius: mainPill.bottomLeftRadius
+      plateTopRightRadius: mainPill.topRightRadius
+      plateBottomRightRadius: mainPill.bottomRightRadius
       surfaceColor: root.active ? Qt.lighter(Theme.primary, 1.12) : Theme.overlay
       hovered: tileMouse.containsMouse
       pressed: tileMouse.pressed
@@ -80,14 +81,13 @@ RowLayout {
       anchors {
         fill: parent
         leftMargin: Math.round(root.sectionSpace * 1.15)
-        rightMargin: root.expandable ? Math.round(root.gutterSpace * 1.1) : Math.round(root.sectionSpace * 1.15)
+        rightMargin: Math.round(root.sectionSpace * 1.0)
       }
       spacing: Math.round(root.gutterSpace * 1.25)
 
-      // Icon with fixed box so titles align vertically across all tiles
       Item {
-        Layout.preferredWidth: root.iconPx + 4
-        Layout.preferredHeight: root.iconPx + 4
+        Layout.preferredWidth: root.iconPx + 6
+        Layout.preferredHeight: root.iconPx + 6
         Layout.alignment: Qt.AlignVCenter
 
         Text {
@@ -101,7 +101,6 @@ RowLayout {
         }
       }
 
-      // Title + uppercase micro status text
       ColumnLayout {
         Layout.fillWidth: true
         Layout.alignment: Qt.AlignVCenter
@@ -115,27 +114,27 @@ RowLayout {
           font.pixelSize: root.labelFontPx
           font.weight: Font.DemiBold
           color: root.active ? root.activeFg : root.inactiveFg
-          lineHeight: 1.05
+          lineHeight: 1.08
         }
 
         Text {
-          visible: root.subtitle.length > 0
+          visible: root.subtitleVisible && root.subtitle.length > 0
           Layout.fillWidth: true
-          text: root.subtitle.toUpperCase()
+          text: root.subtitle
           elide: Text.ElideRight
           font.family: UserInterface.textFont
           font.pixelSize: root.subLabelFontPx
-          font.weight: Font.Bold
-          font.letterSpacing: 0.4
+          font.weight: Font.Medium
           color: root.active ? root.activeSubFg : root.inactiveSubFg
-          opacity: root.active ? 0.9 : 0.85
-          lineHeight: 1.0
+          opacity: root.active ? 0.92 : 0.85
+          lineHeight: 1.05
         }
       }
     }
 
     Ripple {
       id: tileRipple
+      cornerRadius: mainPill.topLeftRadius
       topLeftRadius: mainPill.topLeftRadius
       bottomLeftRadius: mainPill.bottomLeftRadius
       topRightRadius: mainPill.topRightRadius
@@ -156,14 +155,14 @@ RowLayout {
   Rectangle {
     id: expandPill
     visible: root.expandable
-    Layout.preferredWidth: Math.round(root.tileHeight * 0.62)
+    Layout.preferredWidth: Math.round(root.tileHeight * 0.72)
     Layout.fillHeight: true
     clip: true
 
-    topRightRadius: root.outerRadius
-    bottomRightRadius: root.outerRadius
     topLeftRadius: root.innerRadius
     bottomLeftRadius: root.innerRadius
+    topRightRadius: root.outerRadius
+    bottomRightRadius: root.outerRadius
 
     color: root.active ? Theme.primary : Theme.surface
     scale: expandMouse.pressed ? 0.95 : 1.0
@@ -177,10 +176,11 @@ RowLayout {
     }
 
     HoverPlate {
-      topLeftRadius: expandPill.topLeftRadius
-      bottomLeftRadius: expandPill.bottomLeftRadius
-      topRightRadius: expandPill.topRightRadius
-      bottomRightRadius: expandPill.bottomRightRadius
+      radius: expandPill.topRightRadius
+      plateTopLeftRadius: expandPill.topLeftRadius
+      plateBottomLeftRadius: expandPill.bottomLeftRadius
+      plateTopRightRadius: expandPill.topRightRadius
+      plateBottomRightRadius: expandPill.bottomRightRadius
       surfaceColor: root.active ? Qt.lighter(Theme.primary, 1.12) : Theme.overlay
       hovered: expandMouse.containsMouse
       pressed: expandMouse.pressed
@@ -206,6 +206,7 @@ RowLayout {
 
     Ripple {
       id: expandRipple
+      cornerRadius: expandPill.topRightRadius
       topLeftRadius: expandPill.topLeftRadius
       bottomLeftRadius: expandPill.bottomLeftRadius
       topRightRadius: expandPill.topRightRadius
