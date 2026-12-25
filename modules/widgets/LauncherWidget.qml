@@ -11,6 +11,7 @@ Widget {
   readonly property int size: iconPx + sectionSpace
   readonly property bool launcherOpen: Boolean(LauncherService.isOpen)
 
+  available: Config.showLauncherWidget
   active: root.launcherOpen
   width: size
   height: size

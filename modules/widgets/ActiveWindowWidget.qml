@@ -39,11 +39,11 @@ Widget {
 
   readonly property bool hasWindows: NiriService.hasWindows
 
-  readonly property bool canShow: hasWindows && !root.overviewOpen
+  readonly property bool canShow: hasWindows && !root.overviewOpen && Config.showActiveWindowWidget
 
   interactive: false
   insetMultiplier: 0
-  available: hasWindows
+  available: hasWindows && Config.showActiveWindowWidget
   visible: canShow || root.opacity > 0.01
   opacity: canShow ? 0.92 : 0.0
   scale: canShow ? 1.0 : 0.85

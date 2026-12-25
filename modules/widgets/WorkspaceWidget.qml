@@ -54,7 +54,7 @@ Widget {
   readonly property int widgetHeight: root.overviewOpen ? expandedHeight : collapsedHeight
   readonly property int size: widgetWidth
 
-  readonly property bool canShow: NiriService.available && workspaces.length > 0
+  readonly property bool canShow: NiriService.available && workspaces.length > 0 && Config.showWorkspaceWidget
   interactive: false
   insetMultiplier: 0
   available: canShow

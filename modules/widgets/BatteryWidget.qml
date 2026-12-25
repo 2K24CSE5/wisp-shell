@@ -35,7 +35,7 @@ Widget {
   readonly property int widgetHeight: root.iconPx + root.sectionSpace
   readonly property int size: widgetWidth
 
-  available: hasBattery
+  available: hasBattery && Config.showBatteryWidget
   active: Boolean(BatteryService.isOpen)
   width: widgetWidth
   height: widgetHeight

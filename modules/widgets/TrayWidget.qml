@@ -25,8 +25,8 @@ Widget {
   readonly property int size: widgetWidth
 
   interactive: false
-  available: hasItems
-  visible: hasItems && (root.revealed || root.opacity > 0.01)
+  available: hasItems && Config.showTrayWidget
+  visible: available && (root.revealed || root.opacity > 0.01)
   width: widgetWidth
   height: widgetHeight
   implicitWidth: widgetWidth

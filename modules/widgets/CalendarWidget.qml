@@ -23,6 +23,7 @@ Widget {
   readonly property int widgetHeight: root.iconPx + root.sectionSpace
   readonly property int size: widgetWidth
 
+  available: Config.showCalendarWidget
   active: Boolean(CalendarService.isOpen)
   width: widgetWidth
   height: widgetHeight

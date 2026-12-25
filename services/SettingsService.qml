@@ -281,6 +281,25 @@ Singleton {
     });
   }
 
+  function toggleWidget(key) {
+    const validKeys = [
+      "showSettingsWidget",
+      "showLauncherWidget",
+      "showNotificationWidget",
+      "showCalendarWidget",
+      "showBatteryWidget",
+      "showQuickSettingsWidget",
+      "showTrayWidget",
+      "showWorkspaceWidget",
+      "showActiveWindowWidget"
+    ];
+    if (validKeys.indexOf(key) === -1)
+      return;
+    const update = {};
+    update[key] = !Config[key];
+    Config.saveSettings(update);
+  }
+
   function resetSettings() {
     Config.saveSettings(Config.defaultSettings);
   }
@@ -378,6 +397,10 @@ Singleton {
 
     function toggleLowBatteryNotification(): void {
       root.toggleLowBatteryNotification();
+    }
+
+    function toggleWidget(key: string): void {
+      root.toggleWidget(key);
     }
 
     function reset(): void {
