@@ -54,22 +54,20 @@ Item {
     return "Presets & Accents";
   }
 
-  readonly property string activePaletteSummary: {
-    if (Config.paletteSource === "matugen") {
-      for (let i = 0; i < Palettes.matugenSchemeOptions.length; i++) {
-        if (Palettes.matugenSchemeOptions[i].value === Config.paletteScheme)
-          return Palettes.matugenSchemeOptions[i].label;
-      }
-      return "Tonal Spot";
+  function findOptionLabel(options, value, fallback) {
+    for (let i = 0; i < options.length; i++) {
+      if (options[i].value === value)
+        return options[i].label;
     }
+    return fallback;
+  }
+
+  readonly property string activePaletteSummary: {
+    if (Config.paletteSource === "matugen")
+      return findOptionLabel(Palettes.matugenSchemeOptions, Config.paletteScheme, "Tonal Spot");
     if (Config.paletteSource === "custom")
       return "Edit theme color tokens";
-    const presetId = Config.palettePreset;
-    for (let i = 0; i < Palettes.presetOptions.length; i++) {
-      if (Palettes.presetOptions[i].value === presetId)
-        return Palettes.presetOptions[i].label + (Config.paletteAccent ? " · Custom accent" : "");
-    }
-    return "Choose a built-in preset";
+    return findOptionLabel(Palettes.presetOptions, Config.palettePreset, "Default") + (Config.paletteAccent ? " · Custom accent" : "");
   }
 
   SettingsViewStack {

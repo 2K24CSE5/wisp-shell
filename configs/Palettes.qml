@@ -85,19 +85,6 @@ Singleton {
     }
   ]
 
-  readonly property var matugenSchemes: [
-    "scheme-tonal-spot",
-    "scheme-content",
-    "scheme-expressive",
-    "scheme-fidelity",
-    "scheme-fruit-salad",
-    "scheme-monochrome",
-    "scheme-neutral",
-    "scheme-rainbow",
-    "scheme-vibrant",
-    "scheme-smart"
-  ]
-
   readonly property var defaultPalette: schemes.default
 
   readonly property var schemes: ({
@@ -331,6 +318,6 @@ Singleton {
   }
 
   function isValidMatugenScheme(id) {
-    return typeof id === "string" && root.matugenSchemes.indexOf(id) !== -1;
+    return typeof id === "string" && root.matugenSchemeOptions.some(item => item.value === id);
   }
 }

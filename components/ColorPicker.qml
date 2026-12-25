@@ -13,7 +13,6 @@ ColumnLayout {
   signal colorPicked(string hexColor)
 
   readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
-  readonly property int gutterSpace: UserInterface.space(winW, winH, "gutter")
   readonly property int padHeight: UserInterface.size(winW, winH, "displayLarge")
   readonly property int hueHeight: UserInterface.size(winW, winH, "bodySmall")
   readonly property int knobSize: UserInterface.size(winW, winH, "bodySmall")

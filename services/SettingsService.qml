@@ -242,8 +242,8 @@ Singleton {
       return;
     const mode = Config.paletteMode === "light" ? "light" : "dark";
     const existing = (Config.paletteCustom && typeof Config.paletteCustom === "object") ? Config.paletteCustom : {};
-    const nextDark = Object.assign({}, existing.dark || {});
-    const nextLight = Object.assign({}, existing.light || {});
+    let nextDark = Object.assign({}, existing.dark || {});
+    let nextLight = Object.assign({}, existing.light || {});
     const sourceScheme = Palettes.schemes[presetId][mode];
     const copied = {};
     for (let i = 0; i < Theme.paletteKeys.length; i++) {
@@ -251,21 +251,16 @@ Singleton {
       copied[key] = String(sourceScheme[key]).toLowerCase();
     }
     if (mode === "light")
-      Config.saveSettings({
-        paletteSource: "custom",
-        paletteCustom: {
-          dark: nextDark,
-          light: copied
-        }
-      });
+      nextLight = copied;
     else
-      Config.saveSettings({
-        paletteSource: "custom",
-        paletteCustom: {
-          dark: copied,
-          light: nextLight
-        }
-      });
+      nextDark = copied;
+    Config.saveSettings({
+      paletteSource: "custom",
+      paletteCustom: {
+        dark: nextDark,
+        light: nextLight
+      }
+    });
   }
 
   function resetCustomPalette() {
