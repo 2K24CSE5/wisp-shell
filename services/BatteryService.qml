@@ -87,7 +87,18 @@ Singleton {
   }
 
   readonly property real powerWatts: primaryBattery ? Math.abs(Number(primaryBattery.changeRate) || 0) : 0
-  readonly property string powerText: powerWatts > 0.05 ? (powerWatts.toFixed(1) + " W") : ""
+  readonly property string powerText: {
+    if (powerWatts <= 0.05)
+      return "";
+    const prefix = root.discharging ? "-" : (root.charging ? "+" : "");
+    return prefix + powerWatts.toFixed(1) + " W";
+  }
+
+  readonly property real capacityWh: {
+    const dev = root.physicalBattery || root.primaryBattery;
+    return dev ? Math.max(0, Number(dev.energyCapacity) || 0) : 0;
+  }
+  readonly property string capacityText: capacityWh > 0 ? (capacityWh.toFixed(1) + " Wh") : ""
 
   property int sysfsHealthPercentage: 0
 

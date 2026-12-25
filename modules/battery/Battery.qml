@@ -42,6 +42,32 @@ Modal {
         return Theme.primary;
       }
 
+      readonly property var statItems: {
+        const list = [];
+        if (BatteryService.healthAvailable) {
+          list.push({
+            icon: "monitor_heart",
+            label: "Health",
+            value: BatteryService.healthPercentage + "%"
+          });
+        }
+        if (BatteryService.capacityText.length > 0) {
+          list.push({
+            icon: "battery_full",
+            label: "Capacity",
+            value: BatteryService.capacityText
+          });
+        }
+        if (BatteryService.powerText.length > 0) {
+          list.push({
+            icon: "power",
+            label: "Power",
+            value: BatteryService.powerText
+          });
+        }
+        return list;
+      }
+
       readonly property var profileItems: {
         const list = [
           {
@@ -91,21 +117,15 @@ Modal {
             verticalAlignment: Text.AlignVCenter
           }
 
-          Rectangle {
-            radius: height / 2
-            color: Theme.surface
-            implicitWidth: statusBadgeText.implicitWidth + (root.sectionSpace * 2)
-            implicitHeight: statusBadgeText.implicitHeight + (root.gutterSpace * 4)
-
-            Text {
-              id: statusBadgeText
-              anchors.centerIn: parent
-              text: BatteryService.statusText
-              font.family: UserInterface.textFont
-              font.pixelSize: root.subLabelFontSize
-              font.weight: Font.DemiBold
-              color: root.accentColor
-            }
+          Text {
+            id: statusBadgeText
+            text: BatteryService.statusText
+            font.family: UserInterface.textFont
+            font.pixelSize: root.labelFontSize
+            font.weight: Font.DemiBold
+            color: Theme.text
+            verticalAlignment: Text.AlignVCenter
+            Layout.alignment: Qt.AlignVCenter
           }
         }
 
@@ -191,103 +211,64 @@ Modal {
           }
         }
 
-        RowLayout {
-          visible: BatteryService.powerText.length > 0 || BatteryService.healthAvailable
+        Rectangle {
+          visible: root.statItems.length > 0
           Layout.fillWidth: true
-          spacing: root.sectionSpace
+          radius: UserInterface.baseRadius
+          color: Theme.surface
+          implicitHeight: statsRow.implicitHeight + (root.layoutSpace * 2)
 
-          Rectangle {
-            visible: BatteryService.powerText.length > 0
-            Layout.fillWidth: true
-            radius: UserInterface.baseRadius
-            color: Theme.surface
-            implicitHeight: powerStatCol.implicitHeight + (root.sectionSpace * 2)
-
-            ColumnLayout {
-              id: powerStatCol
-              anchors {
-                left: parent.left
-                right: parent.right
-                top: parent.top
-                margins: root.sectionSpace
-              }
-              spacing: root.gutterSpace
-
-              RowLayout {
-                spacing: root.gutterSpace * 2
-
-                Text {
-                  text: BatteryService.charging ? "bolt" : "electric_meter"
-                  font.family: UserInterface.iconFont
-                  font.pixelSize: root.smallIconSize
-                  color: Theme.muted
-                }
-
-                Text {
-                  text: BatteryService.charging ? "Charge Rate" : "Power Draw"
-                  font.family: UserInterface.textFont
-                  font.pixelSize: root.subLabelFontSize
-                  color: Theme.muted
-                  elide: Text.ElideRight
-                  Layout.fillWidth: true
-                }
-              }
-
-              Text {
-                text: BatteryService.powerText
-                font.family: UserInterface.textFont
-                font.pixelSize: root.labelFontSize
-                font.weight: Font.DemiBold
-                color: Theme.text
-              }
+          RowLayout {
+            id: statsRow
+            anchors {
+              left: parent.left
+              right: parent.right
+              top: parent.top
+              margins: root.layoutSpace
             }
-          }
+            spacing: root.sectionSpace
 
-          Rectangle {
-            visible: BatteryService.healthAvailable
-            Layout.fillWidth: true
-            radius: UserInterface.baseRadius
-            color: Theme.surface
-            implicitHeight: healthStatCol.implicitHeight + (root.sectionSpace * 2)
+            Repeater {
+              model: root.statItems
 
-            ColumnLayout {
-              id: healthStatCol
-              anchors {
-                left: parent.left
-                right: parent.right
-                top: parent.top
-                margins: root.sectionSpace
-              }
-              spacing: root.gutterSpace
-
-              RowLayout {
-                spacing: root.gutterSpace * 2
-
-                Text {
-                  text: "favorite"
-                  font.family: UserInterface.iconFont
-                  font.pixelSize: root.smallIconSize
-                  color: Theme.muted
-                }
-
-                Text {
-                  text: "Battery Health"
-                  font.family: UserInterface.textFont
-                  font.pixelSize: root.subLabelFontSize
-                  color: Theme.muted
-                  elide: Text.ElideRight
-                  Layout.fillWidth: true
-                }
-              }
-
-              Text {
-                text: BatteryService.healthPercentage + "%"
-                font.family: UserInterface.textFont
-                font.pixelSize: root.labelFontSize
-                font.weight: Font.DemiBold
-                color: Theme.text
-                elide: Text.ElideRight
+              delegate: RowLayout {
+                id: statItem
+                required property var modelData
                 Layout.fillWidth: true
+                spacing: root.sectionSpace
+
+                Text {
+                  text: statItem.modelData.icon
+                  font.family: UserInterface.iconFont
+                  font.pixelSize: UserInterface.size(root.winW, root.winH, "bodyWide")
+                  color: root.accentColor
+                  verticalAlignment: Text.AlignVCenter
+                  Layout.alignment: Qt.AlignVCenter
+                }
+
+                ColumnLayout {
+                  Layout.fillWidth: true
+                  spacing: 0
+
+                  Text {
+                    text: statItem.modelData.label
+                    font.family: UserInterface.textFont
+                    font.pixelSize: root.subLabelFontSize
+                    color: Theme.muted
+                    elide: Text.ElideRight
+                    Layout.fillWidth: true
+                  }
+
+                  Text {
+                    text: statItem.modelData.value
+                    font.family: UserInterface.textFont
+                    font.pixelSize: root.labelFontSize
+                    font.weight: Font.DemiBold
+                    color: Theme.text
+                    elide: Text.ElideRight
+                    Layout.fillWidth: true
+                  }
+                }
               }
             }
           }
