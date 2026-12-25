@@ -25,8 +25,9 @@ RowLayout {
   readonly property real clampedValue: Math.max(0.0, Math.min(1.0, value))
   readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
   readonly property int gutterSpace: UserInterface.space(winW, winH, "gutter")
-  readonly property int slotHeight: UserInterface.size(winW, winH, "titleWide")
+  readonly property int slotHeight: UserInterface.size(winW, winH, "titleLarge")
   readonly property int iconSlotWidth: slotHeight
+  readonly property int expandSlotWidth: root.expandable ? Math.round(slotHeight * 0.78) : 0
   readonly property int iconPx: UserInterface.size(winW, winH, "bodyLarge")
   readonly property int expandIconPx: UserInterface.size(winW, winH, "bodyWide")
   readonly property int valueFontPx: UserInterface.size(winW, winH, "labelMedium")
@@ -36,7 +37,6 @@ RowLayout {
   Layout.fillWidth: true
   Layout.preferredHeight: slotHeight
   implicitHeight: slotHeight
-  spacing: gutterSpace
 
   Rectangle {
     id: mainPill
@@ -47,7 +47,9 @@ RowLayout {
     color: Theme.surface
 
     readonly property real sliderLeft: root.iconInteractive ? root.iconSlotWidth : 0
+    readonly property real sliderRight: root.expandable ? root.expandSlotWidth : 0
     readonly property real fillRadius: Math.min(root.outerRadius, mainPill.height * 0.42)
+    readonly property bool fillCoversExpand: root.expandable && (activeFill.x + activeFill.width >= expandSlot.x + expandSlot.width * 0.5)
 
     readonly property real fillWidth: {
       const minW = mainPill.height;
@@ -56,7 +58,7 @@ RowLayout {
 
     function emitFromX(xPos: real): void {
       const trackStart = root.iconSlotWidth;
-      const trackWidth = Math.max(1, mainPill.width - trackStart - root.sectionSpace);
+      const trackWidth = Math.max(1, mainPill.width - trackStart - mainPill.sliderRight - root.sectionSpace);
       const ratio = Math.max(0.0, Math.min(1.0, (xPos - trackStart) / trackWidth));
       root.moved(ratio);
     }
@@ -93,6 +95,7 @@ RowLayout {
         bottom: parent.bottom
         right: parent.right
         leftMargin: mainPill.sliderLeft
+        rightMargin: mainPill.sliderRight
       }
       hoverEnabled: true
       cursorShape: Qt.PointingHandCursor
@@ -121,6 +124,7 @@ RowLayout {
         readonly property real iconPlateRadius: Math.max(4, root.outerRadius - root.gutterSpace)
 
         HoverPlate {
+          id: iconHover
           visible: root.iconInteractive
           anchors.fill: parent
           anchors.margins: root.gutterSpace
@@ -149,6 +153,7 @@ RowLayout {
         Ripple {
           id: iconRipple
           visible: root.iconInteractive
+          anchors.fill: iconHover
           cornerRadius: parent.iconPlateRadius
           topLeftRadius: parent.iconPlateRadius
           topRightRadius: parent.iconPlateRadius
@@ -175,12 +180,84 @@ RowLayout {
 
       Text {
         id: valueLabel
-        Layout.rightMargin: Math.round(root.sectionSpace * 1.15)
+        Layout.rightMargin: root.expandable ? root.gutterSpace : Math.round(root.sectionSpace * 1.15)
         text: root.valueText
         font.family: UserInterface.textFont
         font.pixelSize: root.valueFontPx
         font.weight: Font.DemiBold
         color: Theme.text
+      }
+
+      Item {
+        id: expandSlot
+        visible: root.expandable
+        Layout.preferredWidth: root.expandSlotWidth
+        Layout.fillHeight: true
+
+        readonly property real expandPlateRadius: Math.max(4, root.outerRadius - root.gutterSpace)
+
+        HoverPlate {
+          id: expandHover
+          visible: !mainPill.fillCoversExpand
+          anchors.fill: parent
+          anchors.margins: root.gutterSpace
+          radius: parent.expandPlateRadius
+          plateTopLeftRadius: parent.expandPlateRadius
+          plateTopRightRadius: parent.expandPlateRadius
+          plateBottomLeftRadius: parent.expandPlateRadius
+          plateBottomRightRadius: parent.expandPlateRadius
+          surfaceColor: Theme.overlay
+          hovered: expandMouse.containsMouse
+          pressed: expandMouse.pressed
+          pressedScale: 0.94
+        }
+
+        Rectangle {
+          id: expandFillHover
+          visible: mainPill.fillCoversExpand && (expandMouse.containsMouse || expandMouse.pressed)
+          anchors.fill: parent
+          anchors.margins: root.gutterSpace
+          radius: parent.expandPlateRadius
+          color: expandMouse.pressed ? Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b, 0.22) : Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b, 0.12)
+        }
+
+        Text {
+          id: expandIconBase
+          anchors.centerIn: parent
+          text: "chevron_right"
+          font.family: UserInterface.iconFont
+          font.pixelSize: root.expandIconPx
+          color: expandMouse.containsMouse ? Theme.text : Theme.muted
+          rotation: root.expanded ? 90 : 0
+
+          Behavior on rotation {
+            NumberAnimation {
+              duration: Motion.durationShort
+              easing.type: Easing.Bezier
+              easing.bezierCurve: Motion.expressiveSpatial
+            }
+          }
+        }
+
+        Ripple {
+          id: expandRipple
+          anchors.fill: mainPill.fillCoversExpand ? expandFillHover : expandHover
+          cornerRadius: parent.expandPlateRadius
+          topLeftRadius: parent.expandPlateRadius
+          topRightRadius: parent.expandPlateRadius
+          bottomLeftRadius: parent.expandPlateRadius
+          bottomRightRadius: parent.expandPlateRadius
+          rippleColor: Theme.primary
+        }
+
+        MouseArea {
+          id: expandMouse
+          anchors.fill: parent
+          hoverEnabled: true
+          cursorShape: Qt.PointingHandCursor
+          onPressed: mouse => expandRipple.trigger(mouse.x, mouse.y)
+          onClicked: root.expandClicked()
+        }
       }
     }
 
@@ -216,74 +293,20 @@ RowLayout {
         font: valueLabel.font
         color: Theme.background
       }
-    }
-  }
 
-  Rectangle {
-    id: expandPill
-    visible: root.expandable
-    Layout.preferredWidth: root.slotHeight
-    Layout.fillHeight: true
-    clip: true
-    radius: root.outerRadius
-
-    color: root.expanded ? Theme.primary : Theme.surface
-    scale: expandMouse.pressed ? 0.95 : 1.0
-
-    Behavior on scale {
-      NumberAnimation {
-        duration: Motion.durationMicro
-        easing.type: Easing.Bezier
-        easing.bezierCurve: Motion.expressiveSpatial
+      Text {
+        visible: expandSlot.visible
+        x: expandSlot.x + expandIconBase.x
+        y: expandSlot.y + expandIconBase.y
+        width: expandIconBase.width
+        height: expandIconBase.height
+        text: expandIconBase.text
+        font: expandIconBase.font
+        color: Theme.background
+        rotation: expandIconBase.rotation
+        horizontalAlignment: Text.AlignHCenter
+        verticalAlignment: Text.AlignVCenter
       }
-    }
-
-    HoverPlate {
-      radius: expandPill.radius
-      plateTopLeftRadius: expandPill.radius
-      plateBottomLeftRadius: expandPill.radius
-      plateTopRightRadius: expandPill.radius
-      plateBottomRightRadius: expandPill.radius
-      surfaceColor: root.expanded ? Qt.lighter(Theme.primary, 1.12) : Theme.overlay
-      hovered: expandMouse.containsMouse
-      pressed: expandMouse.pressed
-      pressedScale: 1.0
-    }
-
-    Text {
-      anchors.centerIn: parent
-      text: "chevron_right"
-      font.family: UserInterface.iconFont
-      font.pixelSize: root.expandIconPx
-      color: root.expanded ? Theme.background : (expandMouse.containsMouse ? Theme.text : Theme.muted)
-      rotation: root.expanded ? 90 : 0
-
-      Behavior on rotation {
-        NumberAnimation {
-          duration: Motion.durationShort
-          easing.type: Easing.Bezier
-          easing.bezierCurve: Motion.expressiveSpatial
-        }
-      }
-    }
-
-    Ripple {
-      id: expandRipple
-      cornerRadius: expandPill.radius
-      topLeftRadius: expandPill.radius
-      bottomLeftRadius: expandPill.radius
-      topRightRadius: expandPill.radius
-      bottomRightRadius: expandPill.radius
-      rippleColor: root.expanded ? Theme.background : Theme.primary
-    }
-
-    MouseArea {
-      id: expandMouse
-      anchors.fill: parent
-      hoverEnabled: true
-      cursorShape: Qt.PointingHandCursor
-      onPressed: mouse => expandRipple.trigger(mouse.x, mouse.y)
-      onClicked: root.expandClicked()
     }
   }
 }
