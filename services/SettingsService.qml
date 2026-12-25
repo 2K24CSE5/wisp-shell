@@ -213,6 +213,42 @@ Singleton {
     setDoNotDisturb(!Config.doNotDisturb);
   }
 
+  function toggleDndOnFullscreen() {
+    Config.saveSettings({
+      dndOnFullscreen: !Config.dndOnFullscreen
+    });
+  }
+
+  function setToastTimeout(seconds) {
+    const parsed = Math.round(Number(seconds));
+    if (!Number.isFinite(parsed))
+      return;
+    Config.saveSettings({
+      toastTimeout: Math.max(2, Math.min(30, parsed))
+    });
+  }
+
+  function setMaxVisibleToasts(count) {
+    const parsed = Math.round(Number(count));
+    if (!Number.isFinite(parsed))
+      return;
+    Config.saveSettings({
+      maxVisibleToasts: Math.max(1, Math.min(8, parsed))
+    });
+  }
+
+  function setToastPosition(position) {
+    if (typeof position !== "string")
+      return;
+    const normalized = position.trim().toLowerCase();
+    const validPositions = ["top-left", "top-right", "bottom-left", "bottom-right"];
+    if (validPositions.indexOf(normalized) === -1)
+      return;
+    Config.saveSettings({
+      toastPosition: normalized
+    });
+  }
+
   function setBatteryLowThreshold(value) {
     const parsed = Math.round(Number(value));
     if (!Number.isFinite(parsed))
@@ -237,6 +273,12 @@ Singleton {
     if (Config.batteryLowThreshold > clamped)
       update.batteryLowThreshold = clamped;
     Config.saveSettings(update);
+  }
+
+  function toggleLowBatteryNotification() {
+    Config.saveSettings({
+      lowBatteryNotification: !Config.lowBatteryNotification
+    });
   }
 
   function resetSettings() {
@@ -310,12 +352,32 @@ Singleton {
       root.toggleDoNotDisturb();
     }
 
+    function toggleDndOnFullscreen(): void {
+      root.toggleDndOnFullscreen();
+    }
+
+    function setToastTimeout(seconds: int): void {
+      root.setToastTimeout(seconds);
+    }
+
+    function setMaxVisibleToasts(count: int): void {
+      root.setMaxVisibleToasts(count);
+    }
+
+    function setToastPosition(position: string): void {
+      root.setToastPosition(position);
+    }
+
     function setBatteryLowThreshold(value: int): void {
       root.setBatteryLowThreshold(value);
     }
 
     function setBatteryWarningThreshold(value: int): void {
       root.setBatteryWarningThreshold(value);
+    }
+
+    function toggleLowBatteryNotification(): void {
+      root.toggleLowBatteryNotification();
     }
 
     function reset(): void {

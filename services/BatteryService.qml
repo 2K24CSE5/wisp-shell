@@ -52,6 +52,35 @@ Singleton {
 
   readonly property bool isLow: available && !charging && percentage <= Config.batteryLowThreshold
   readonly property bool isWarning: available && !charging && percentage > Config.batteryLowThreshold && percentage <= Config.batteryWarningThreshold
+  property bool lowNotified: false
+
+  onIsLowChanged: {
+    if (isLow) {
+      if (Config.lowBatteryNotification && !lowNotified) {
+        lowNotified = true;
+        sendLowBatteryNotification();
+      }
+    } else {
+      lowNotified = false;
+    }
+  }
+
+  onChargingChanged: {
+    if (charging)
+      lowNotified = false;
+  }
+
+  function sendLowBatteryNotification(): void {
+    if (lowBatteryNotifyProc.running)
+      return;
+    lowBatteryNotifyProc.command = ["notify-send", "-u", "critical", "-a", "Wisp Shell", "-i", "battery-caution-symbolic", "Low Battery", root.percentage + "% remaining. Connect a charger soon."];
+    lowBatteryNotifyProc.running = true;
+  }
+
+  Process {
+    id: lowBatteryNotifyProc
+    running: false
+  }
 
   readonly property string statusText: {
     if (!available)

@@ -4,12 +4,26 @@ import Quickshell.Io
 import Quickshell.Services.Notifications
 import QtQuick
 import qs.configs
+import qs.services
 
 Singleton {
   id: root
 
   property bool centerOpen: false
   readonly property bool doNotDisturb: Boolean(Config.doNotDisturb)
+  readonly property bool activeWindowFullscreen: {
+    const win = NiriService.activeWindow;
+    if (!win)
+      return false;
+    if (win.is_fullscreen === true)
+      return true;
+    const size = win.layout && win.layout.window_size;
+    if (!size || size.length < 2 || Quickshell.screens.length === 0)
+      return false;
+    const screen = Quickshell.screens[0];
+    return screen.width > 0 && screen.height > 0 && size[0] >= screen.width && size[1] >= screen.height;
+  }
+  readonly property bool effectiveDnd: doNotDisturb || (Boolean(Config.dndOnFullscreen) && activeWindowFullscreen)
   property var activePopups: []
   property var activePopupIds: []
   property var collapsedApps: ({})
@@ -31,7 +45,7 @@ Singleton {
   readonly property alias notifications: server.trackedNotifications
   readonly property int unreadCount: trackedCount
   readonly property bool isEmpty: trackedCount === 0
-  readonly property bool hasPopups: !centerOpen && activePopupIds.length > 0
+  readonly property bool hasPopups: !centerOpen && !effectiveDnd && activePopupIds.length > 0
   readonly property int activeDismissingCount: Object.keys(centerDismissingIds).length
 
   function clearDismissed(notifId): void {
@@ -217,7 +231,8 @@ Singleton {
   readonly property var toastGroups: {
     if (!root.hasPopups)
       return [];
-    return root.groupNotifications(root.activePopups, root.activePopupIds).groups;
+    const maxToasts = Math.max(1, Number(Config.maxVisibleToasts) || 3);
+    return root.groupNotifications(root.activePopups, root.activePopupIds.slice(0, maxToasts)).groups;
   }
 
   function rebuildNotificationGroups(pendingNotif = null): void {
@@ -284,13 +299,14 @@ Singleton {
   }
 
   function popupTimeoutMs(notif): int {
+    const defaultMs = Math.max(1500, Math.min(30000, Math.round((Number(Config.toastTimeout) || 5) * 1000)));
     try {
       if (!notif || notif.expireTimeout <= 0)
-        return 5000;
+        return defaultMs;
       const ms = notif.expireTimeout > 120 ? notif.expireTimeout : notif.expireTimeout * 1000;
       return Math.max(1500, Math.min(30000, Math.round(ms)));
     } catch (e) {
-      return 5000;
+      return defaultMs;
     }
   }
 
@@ -602,7 +618,7 @@ Singleton {
         }
       ];
 
-      if (!root.doNotDisturb && !root.centerOpen && (!notif.transient || root.isNiri(notif.appName))) {
+      if (!root.effectiveDnd && !root.centerOpen && (!notif.transient || root.isNiri(notif.appName))) {
         root.activePopupIds = [notifId, ...root.activePopupIds.filter(id => id !== notifId)];
         root.activePopups = [notif, ...root.activePopups.filter(n => {
             try {

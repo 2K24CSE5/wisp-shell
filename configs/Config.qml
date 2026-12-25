@@ -20,8 +20,13 @@ Singleton {
       alwaysShowWidgets: false,
       widgetsPosition: "bottom",
       doNotDisturb: false,
+      dndOnFullscreen: false,
+      toastTimeout: 5,
+      maxVisibleToasts: 3,
+      toastPosition: "top-right",
       batteryLowThreshold: 15,
-      batteryWarningThreshold: 30
+      batteryWarningThreshold: 30,
+      lowBatteryNotification: true
     })
 
   property string wallpaper: defaultSettings.wallpaper
@@ -36,8 +41,13 @@ Singleton {
   property bool alwaysShowWidgets: defaultSettings.alwaysShowWidgets
   property string widgetsPosition: defaultSettings.widgetsPosition
   property bool doNotDisturb: defaultSettings.doNotDisturb
+  property bool dndOnFullscreen: defaultSettings.dndOnFullscreen
+  property int toastTimeout: defaultSettings.toastTimeout
+  property int maxVisibleToasts: defaultSettings.maxVisibleToasts
+  property string toastPosition: defaultSettings.toastPosition
   property int batteryLowThreshold: defaultSettings.batteryLowThreshold
   property int batteryWarningThreshold: defaultSettings.batteryWarningThreshold
+  property bool lowBatteryNotification: defaultSettings.lowBatteryNotification
 
   readonly property string settingsFileUrl: Directory.ready ? Directory.toFileUrl(Directory.settingsFile) : ""
 

@@ -82,6 +82,24 @@ Item {
           title: "Battery"
 
           SettingsRow {
+            id: lowBatteryNotificationRow
+            winW: root.winW
+            winH: root.winH
+            icon: "notifications_active"
+            title: "Low Battery Notification"
+            subtitle: "Notify when battery drops below the low threshold"
+
+            Toggle {
+              winW: root.winW
+              winH: root.winH
+              leftText: "Off"
+              rightText: "On"
+              checked: Config.lowBatteryNotification
+              onToggled: SettingsService.toggleLowBatteryNotification()
+            }
+          }
+
+          SettingsRow {
             id: lowThresholdRow
             winW: root.winW
             winH: root.winH
