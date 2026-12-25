@@ -2,6 +2,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import qs.services
 
 Singleton {
   id: root
@@ -23,24 +24,27 @@ Singleton {
   }
 
   function toggle(): void {
-    if (isOpen)
-      close();
-    else
-      open();
+    isOpen ? close() : open();
   }
 
-  function openPopup(name: string): void {
+  function resetPasswordState(): void {
     NetworkService.clearConnectError();
     passwordTargetSsid = "";
     showPassword = false;
+  }
+
+  function openPopup(name: string): void {
+    resetPasswordState();
 
     if (activePopup === "bluetooth" && name !== "bluetooth")
       BluetoothService.stopScan();
+    if (activePopup === "wifi" && name !== "wifi")
+      NetworkService.stopScan();
 
     activePopup = name;
 
     if (name === "wifi")
-      NetworkService.scanWifi();
+      NetworkService.startScan();
     else if (name === "bluetooth")
       BluetoothService.startScan();
     else if (name === "audio")
@@ -48,11 +52,11 @@ Singleton {
   }
 
   function closePopups(): void {
-    NetworkService.clearConnectError();
-    passwordTargetSsid = "";
-    showPassword = false;
+    resetPasswordState();
     if (activePopup === "bluetooth")
       BluetoothService.stopScan();
+    if (activePopup === "wifi")
+      NetworkService.stopScan();
     activePopup = "";
   }
 
@@ -76,6 +80,7 @@ Singleton {
     if (password.length < 8) {
       NetworkService.errorSsid = ssid;
       NetworkService.connectError = "Password must be at least 8 characters";
+      passwordTargetSsid = ssid;
       return;
     }
     NetworkService.connectWifi(ssid, password);
@@ -83,7 +88,7 @@ Singleton {
 
   function handleNetworkTileClick(): void {
     if (NetworkService.isEthernet)
-      NetworkService.refresh();
+      NetworkService.scanWifi();
     else
       NetworkService.toggleWifi();
   }
@@ -91,17 +96,31 @@ Singleton {
   function handleWifiNetworkClick(networkData: var): void {
     if (!networkData || networkData.inUse)
       return;
-    if (networkData.secure)
-      togglePasswordRow(networkData.ssid);
-    else
+
+    const isKnown = Boolean(networkData.known);
+    const hasFailedBefore = NetworkService.errorSsid === networkData.ssid && NetworkService.connectError.length > 0;
+
+    if (!networkData.secure || (isKnown && !hasFailedBefore)) {
+      passwordTargetSsid = "";
       NetworkService.connectWifi(networkData.ssid, "");
+    } else {
+      togglePasswordRow(networkData.ssid);
+    }
   }
 
   Connections {
     target: NetworkService
-    function onConnectingSsidChanged() {
+
+    function onConnectingSsidChanged(): void {
       if (NetworkService.connectingSsid === "" && NetworkService.errorSsid === "" && root.passwordTargetSsid !== "")
         root.passwordTargetSsid = "";
+    }
+
+    function onErrorSsidChanged(): void {
+      if (NetworkService.errorSsid.length > 0 && NetworkService.connectError.length > 0) {
+        root.passwordTargetSsid = NetworkService.errorSsid;
+        root.showPassword = false;
+      }
     }
   }
 
@@ -111,11 +130,9 @@ Singleton {
     function open(): void {
       root.open();
     }
-
     function close(): void {
       root.close();
     }
-
     function toggle(): void {
       root.toggle();
     }
