@@ -25,6 +25,8 @@ Singleton {
       layoutGap: 12,
       windowRadius: 12,
       openWindowMaximized: true,
+      focusRingEnabled: false,
+      focusRingWidth: 2,
       alwaysShowWidgets: false,
       widgetsPosition: "bottom",
       doNotDisturb: false,
@@ -60,6 +62,8 @@ Singleton {
   property int layoutGap: defaultSettings.layoutGap
   property int windowRadius: defaultSettings.windowRadius
   property bool openWindowMaximized: defaultSettings.openWindowMaximized
+  property bool focusRingEnabled: defaultSettings.focusRingEnabled
+  property int focusRingWidth: defaultSettings.focusRingWidth
   property bool alwaysShowWidgets: defaultSettings.alwaysShowWidgets
   property string widgetsPosition: defaultSettings.widgetsPosition
   property bool doNotDisturb: defaultSettings.doNotDisturb

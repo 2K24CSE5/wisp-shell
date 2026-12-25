@@ -323,6 +323,21 @@ Singleton {
     });
   }
 
+  function toggleFocusRing() {
+    Config.saveSettings({
+      focusRingEnabled: !Config.focusRingEnabled
+    });
+  }
+
+  function setFocusRingWidth(width) {
+    const parsed = Math.round(Number(width));
+    if (!Number.isFinite(parsed))
+      return;
+    Config.saveSettings({
+      focusRingWidth: Math.max(1, Math.min(10, parsed))
+    });
+  }
+
   function toggleAlwaysShowWidgets() {
     Config.saveSettings({
       alwaysShowWidgets: !Config.alwaysShowWidgets
@@ -498,6 +513,14 @@ Singleton {
 
     function toggleOpenWindowMaximized(): void {
       root.toggleOpenWindowMaximized();
+    }
+
+    function toggleFocusRing(): void {
+      root.toggleFocusRing();
+    }
+
+    function setFocusRingWidth(width: int): void {
+      root.setFocusRingWidth(width);
     }
 
     function toggleAlwaysShowWidgets(): void {

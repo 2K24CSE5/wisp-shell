@@ -42,7 +42,7 @@ layout {
   gaps ${Config.layoutGap}
   background-color "transparent"
   focus-ring {
-    off
+    ${Config.focusRingEnabled ? `width ${Config.focusRingWidth}\n    active-color "${Theme.primary}"\n    inactive-color "${Theme.subtle}"` : "off"}
   }
 }
 
