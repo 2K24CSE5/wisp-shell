@@ -310,8 +310,6 @@ Scope {
             z: 10
             radius: UserInterface.baseRadius
             color: Theme.background
-            border.width: 1
-            border.color: Theme.overlay
             clip: true
             visible: opacity > 0
             opacity: root.popupOpen ? 1.0 : 0.0
