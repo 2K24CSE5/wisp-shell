@@ -169,6 +169,23 @@ Singleton {
     return Object.keys(overrides).length > 0;
   }
 
+  function findConflict(combo, excludeId) {
+    if (typeof combo !== "string" || combo.trim().length === 0)
+      return null;
+    const target = combo.trim();
+    for (let g = 0; g < groups.length; g++) {
+      const items = groups[g].items;
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        if (item.id === excludeId)
+          continue;
+        if (keysFor(item.id) === target)
+          return item;
+      }
+    }
+    return null;
+  }
+
   function displayKeys(combo) {
     const raw = String(combo || "");
     const replacements = {
