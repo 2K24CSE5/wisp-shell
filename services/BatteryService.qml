@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
+import qs.configs
 
 Singleton {
   id: root
@@ -49,8 +50,8 @@ Singleton {
     return Math.max(0, Math.min(100, Math.round(pct)));
   }
 
-  readonly property bool isLow: available && !charging && percentage <= 15
-  readonly property bool isWarning: available && !charging && percentage > 15 && percentage <= 30
+  readonly property bool isLow: available && !charging && percentage <= Config.batteryLowThreshold
+  readonly property bool isWarning: available && !charging && percentage > Config.batteryLowThreshold && percentage <= Config.batteryWarningThreshold
 
   readonly property string statusText: {
     if (!available)

@@ -19,7 +19,9 @@ Singleton {
       openWindowMaximized: true,
       alwaysShowWidgets: false,
       widgetsPosition: "bottom",
-      doNotDisturb: false
+      doNotDisturb: false,
+      batteryLowThreshold: 15,
+      batteryWarningThreshold: 30
     })
 
   property string wallpaper: defaultSettings.wallpaper
@@ -34,6 +36,8 @@ Singleton {
   property bool alwaysShowWidgets: defaultSettings.alwaysShowWidgets
   property string widgetsPosition: defaultSettings.widgetsPosition
   property bool doNotDisturb: defaultSettings.doNotDisturb
+  property int batteryLowThreshold: defaultSettings.batteryLowThreshold
+  property int batteryWarningThreshold: defaultSettings.batteryWarningThreshold
 
   readonly property string settingsFileUrl: Directory.ready ? Directory.toFileUrl(Directory.settingsFile) : ""
 

@@ -37,6 +37,12 @@ Singleton {
       title: "Notification",
       icon: "notifications",
       source: Qt.resolvedUrl("../modules/settings/NotificationTab.qml")
+    },
+    {
+      id: "power",
+      title: "Power",
+      icon: "bolt",
+      source: Qt.resolvedUrl("../modules/settings/PowerTab.qml")
     }
   ]
 
@@ -207,6 +213,32 @@ Singleton {
     setDoNotDisturb(!Config.doNotDisturb);
   }
 
+  function setBatteryLowThreshold(value) {
+    const parsed = Math.round(Number(value));
+    if (!Number.isFinite(parsed))
+      return;
+    const clamped = Math.max(5, Math.min(50, parsed));
+    const update = {
+      batteryLowThreshold: clamped
+    };
+    if (Config.batteryWarningThreshold < clamped)
+      update.batteryWarningThreshold = clamped;
+    Config.saveSettings(update);
+  }
+
+  function setBatteryWarningThreshold(value) {
+    const parsed = Math.round(Number(value));
+    if (!Number.isFinite(parsed))
+      return;
+    const clamped = Math.max(10, Math.min(80, parsed));
+    const update = {
+      batteryWarningThreshold: clamped
+    };
+    if (Config.batteryLowThreshold > clamped)
+      update.batteryLowThreshold = clamped;
+    Config.saveSettings(update);
+  }
+
   function resetSettings() {
     Config.saveSettings(Config.defaultSettings);
   }
@@ -276,6 +308,14 @@ Singleton {
 
     function toggleDoNotDisturb(): void {
       root.toggleDoNotDisturb();
+    }
+
+    function setBatteryLowThreshold(value: int): void {
+      root.setBatteryLowThreshold(value);
+    }
+
+    function setBatteryWarningThreshold(value: int): void {
+      root.setBatteryWarningThreshold(value);
     }
 
     function reset(): void {
