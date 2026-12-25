@@ -73,7 +73,8 @@ Item {
             winH: root.winH
             icon: NetworkService.iconName
             title: NetworkService.isEthernet ? "Ethernet" : "Wi-Fi"
-            subtitle: NetworkService.isEthernet ? "Connected" : (NetworkService.isWifi ? (NetworkService.ssid || "Connected") : (NetworkService.wifiEnabled ? "On" : "Off"))
+            subtitle: NetworkService.isEthernet ? "Connected" : (NetworkService.isWifi ? (NetworkService.ssid || "Connected") : "")
+            subtitleVisible: NetworkService.isEthernet || NetworkService.isWifi
             active: NetworkService.isEthernet || NetworkService.wifiEnabled
             expandable: !NetworkService.isEthernet
             expanded: QuickSettingsService.activePopup === "wifi"
@@ -87,7 +88,8 @@ Item {
             winH: root.winH
             icon: BluetoothService.iconName
             title: "Bluetooth"
-            subtitle: BluetoothService.connected ? (BluetoothService.connectedDeviceName || "Connected") : (BluetoothService.powered ? "On" : "Off")
+            subtitle: BluetoothService.connected ? (BluetoothService.connectedDeviceName || "Connected") : ""
+            subtitleVisible: BluetoothService.connected
             active: BluetoothService.powered
             expandable: true
             expanded: QuickSettingsService.activePopup === "bluetooth"
@@ -100,7 +102,6 @@ Item {
             winH: root.winH
             icon: NotificationService.doNotDisturb ? "notifications_off" : "notifications_active"
             title: "Do Not Disturb"
-            subtitle: NotificationService.doNotDisturb ? "On" : "Off"
             active: Boolean(NotificationService.doNotDisturb)
             onClicked: NotificationService.toggleDoNotDisturb()
           }
@@ -110,7 +111,6 @@ Item {
             winH: root.winH
             icon: Config.paletteMode === "light" ? "light_mode" : "dark_mode"
             title: "Theme"
-            subtitle: Config.paletteMode === "light" ? "Light" : "Dark"
             active: Config.paletteMode === "light"
             onClicked: Config.saveSettings({
               paletteMode: Config.paletteMode === "light" ? "dark" : "light"
