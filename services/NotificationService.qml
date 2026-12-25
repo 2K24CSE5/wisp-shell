@@ -3,12 +3,13 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Notifications
 import QtQuick
+import qs.configs
 
 Singleton {
   id: root
 
   property bool centerOpen: false
-  property bool doNotDisturb: false
+  readonly property bool doNotDisturb: Boolean(Config.doNotDisturb)
   property var activePopups: []
   property var activePopupIds: []
   property var collapsedApps: ({})
@@ -294,7 +295,9 @@ Singleton {
   }
 
   function toggleDoNotDisturb(): void {
-    root.doNotDisturb = !root.doNotDisturb;
+    Config.saveSettings({
+      doNotDisturb: !Config.doNotDisturb
+    });
   }
 
   function toggleApp(appName: string): void {

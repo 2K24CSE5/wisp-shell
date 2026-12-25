@@ -18,7 +18,8 @@ Singleton {
       windowRadius: 12,
       openWindowMaximized: true,
       alwaysShowWidgets: false,
-      widgetsPosition: "bottom"
+      widgetsPosition: "bottom",
+      doNotDisturb: false
     })
 
   property string wallpaper: defaultSettings.wallpaper
@@ -32,6 +33,7 @@ Singleton {
   property bool openWindowMaximized: defaultSettings.openWindowMaximized
   property bool alwaysShowWidgets: defaultSettings.alwaysShowWidgets
   property string widgetsPosition: defaultSettings.widgetsPosition
+  property bool doNotDisturb: defaultSettings.doNotDisturb
 
   readonly property string settingsFileUrl: Directory.ready ? Directory.toFileUrl(Directory.settingsFile) : ""
 

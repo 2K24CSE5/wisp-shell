@@ -31,6 +31,12 @@ Singleton {
       title: "Widgets",
       icon: "widgets",
       source: Qt.resolvedUrl("../modules/settings/WidgetsTab.qml")
+    },
+    {
+      id: "notifications",
+      title: "Notifications",
+      icon: "notifications",
+      source: Qt.resolvedUrl("../modules/settings/NotificationsTab.qml")
     }
   ]
 
@@ -191,6 +197,16 @@ Singleton {
     setWidgetsPosition(Config.widgetsPosition === "top" ? "bottom" : "top");
   }
 
+  function setDoNotDisturb(enabled) {
+    Config.saveSettings({
+      doNotDisturb: Boolean(enabled)
+    });
+  }
+
+  function toggleDoNotDisturb() {
+    setDoNotDisturb(!Config.doNotDisturb);
+  }
+
   function resetSettings() {
     Config.saveSettings(Config.defaultSettings);
   }
@@ -256,6 +272,10 @@ Singleton {
 
     function toggleWidgetsPosition(): void {
       root.toggleWidgetsPosition();
+    }
+
+    function toggleDoNotDisturb(): void {
+      root.toggleDoNotDisturb();
     }
 
     function reset(): void {
