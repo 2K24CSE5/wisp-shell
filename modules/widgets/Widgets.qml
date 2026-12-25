@@ -18,7 +18,7 @@ Scope {
       screen: modelData
       color: "transparent"
 
-      visible: WidgetsService.overviewOpen || WidgetsService.alwaysShowWidgets || WidgetsService.barHiding || barRevealAnim.running || barRevealProgress > 0.001 || settingsWidget.visible || notificationWidget.visible || workspaceWidget.visible || activeWindowWidget.visible || quickSettingsWidget.visible || batteryWidget.visible || trayWidget.visible || dateTimeWidget.visible || launcherWidget.visible
+      visible: WidgetsService.overviewOpen || WidgetsService.alwaysShowWidgets || WidgetsService.barHiding || barRevealAnim.running || barRevealProgress > 0.001 || settingsWidget.visible || notificationWidget.visible || workspaceWidget.visible || activeWindowWidget.visible || quickSettingsWidget.visible || batteryWidget.visible || trayWidget.visible || calendarWidget.visible || launcherWidget.visible
 
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.namespace: "wisp-widgets"
@@ -99,7 +99,7 @@ Scope {
           item: trayWidget.visible && trayWidget.opacity > 0.05 ? trayWidget : null
         }
         Region {
-          item: dateTimeWidget.visible && dateTimeWidget.opacity > 0.05 ? dateTimeWidget : null
+          item: calendarWidget.visible && calendarWidget.opacity > 0.05 ? calendarWidget : null
         }
         Region {
           item: launcherWidget.visible && launcherWidget.opacity > 0.05 ? launcherWidget : null
@@ -151,8 +151,8 @@ Scope {
         }
       }
 
-      DateTimeWidget {
-        id: dateTimeWidget
+      CalendarWidget {
+        id: calendarWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
         forceShow: widgetsWindow.barMode
@@ -169,7 +169,7 @@ Scope {
           State {
             when: widgetsWindow.atTop
             AnchorChanges {
-              target: dateTimeWidget
+              target: calendarWidget
               anchors.top: parent.top
               anchors.bottom: undefined
             }
@@ -177,7 +177,7 @@ Scope {
           State {
             when: !widgetsWindow.atTop
             AnchorChanges {
-              target: dateTimeWidget
+              target: calendarWidget
               anchors.bottom: parent.bottom
               anchors.top: undefined
             }

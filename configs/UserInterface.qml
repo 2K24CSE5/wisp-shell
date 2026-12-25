@@ -237,6 +237,10 @@ Singleton {
       batteryWidth: {
         pct: 48,
         min: 350
+      },
+      calendarWidth: {
+        pct: 48,
+        min: 340
       }
     };
 

@@ -23,10 +23,12 @@ Widget {
   readonly property int widgetHeight: root.iconPx + root.sectionSpace
   readonly property int size: widgetWidth
 
+  active: Boolean(CalendarService.isOpen)
   width: widgetWidth
   height: widgetHeight
   implicitWidth: widgetWidth
   implicitHeight: widgetHeight
+  onClicked: CalendarService.toggle()
 
   RowLayout {
     id: clockRow
@@ -38,7 +40,7 @@ Widget {
       Layout.alignment: Qt.AlignVCenter
 
       Text {
-        text: DateTimeService.weekdayText
+        text: CalendarService.weekdayText
         font.family: UserInterface.textFont
         font.pixelSize: root.dayPx
         font.bold: true
@@ -47,7 +49,7 @@ Widget {
       }
 
       Text {
-        text: DateTimeService.dayMonthText
+        text: CalendarService.dayMonthText
         font.family: UserInterface.textFont
         font.pixelSize: root.datePx
         font.weight: Font.Medium
@@ -65,7 +67,7 @@ Widget {
     }
 
     Text {
-      text: DateTimeService.clockText
+      text: CalendarService.clockText
       font.family: UserInterface.textFont
       font.pixelSize: root.timePx
       font.bold: true
