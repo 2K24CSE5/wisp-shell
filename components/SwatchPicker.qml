@@ -66,7 +66,11 @@ RowLayout {
         text: "check"
         font.family: UserInterface.iconFont
         font.pixelSize: root.checkIconSize
-        color: Theme.background
+        color: {
+          const c = swatch.color;
+          const lum = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
+          return lum > 0.55 ? "#111111" : "#ffffff";
+        }
       }
 
       MouseArea {

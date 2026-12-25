@@ -23,7 +23,7 @@ Item {
 
   readonly property int keyHeight: UserInterface.size(winW, winH, "titleMedium")
   readonly property int keyFontSize: UserInterface.size(winW, winH, "labelLarge")
-  readonly property int resetIconSize: UserInterface.size(winW, winH, "bodySmall")
+  readonly property int actionIconSize: UserInterface.size(winW, winH, "bodySmall")
 
   readonly property var modifierNames: ["Mod", "Ctrl", "Alt", "Shift"]
 
@@ -55,8 +55,6 @@ Item {
 
   function closeEditor() {
     editingId = "";
-    draftMods = [];
-    draftKey = "";
     feedbackText = "";
   }
 
@@ -89,16 +87,20 @@ Item {
       return;
     const combo = buildDraftCombo();
     if (!Keybinds.isValidCombo(combo)) {
-      feedbackText = "Select Mod, Ctrl, or Alt with a key (or Print / F1-F12)";
+      feedbackText = "Use Mod, Ctrl, or Alt with a key";
       return;
     }
     const conflict = Keybinds.findConflict(combo, editingId);
     if (conflict) {
-      feedbackText = Keybinds.displayKeys(combo) + " is already used by " + conflict.title;
+      feedbackText = Keybinds.displayKeys(combo) + " used by " + conflict.title;
       return;
     }
     SettingsService.setKeybind(editingId, combo);
     closeEditor();
+  }
+
+  function keycapParts(combo): var {
+    return Keybinds.displayKeys(combo).split(" + ").filter(p => p.length > 0);
   }
 
   ColumnLayout {
@@ -178,48 +180,67 @@ Item {
             Repeater {
               model: groupSection.modelData.items
 
-              ColumnLayout {
-                id: keybindEntry
+              SettingsRow {
+                id: keybindRow
                 required property var modelData
 
                 readonly property string actionId: modelData.id
                 readonly property bool isEditing: root.editingId === actionId
                 readonly property bool isModified: Keybinds.isModified(actionId)
-                readonly property string activeCombo: Keybinds.keysFor(actionId)
+                readonly property var parts: root.keycapParts(Keybinds.keysFor(actionId))
 
-                Layout.fillWidth: true
-                spacing: root.sectionSpace
+                winW: root.winW
+                winH: root.winH
+                icon: modelData.icon
+                title: modelData.title
+                subtitle: isEditing && root.feedbackText.length > 0 ? root.feedbackText : modelData.subtitle
+                subtitleColor: isEditing && root.feedbackText.length > 0 ? Theme.error : Theme.muted
 
-                SettingsRow {
+                IconButton {
+                  visible: !keybindRow.isEditing && keybindRow.isModified
+                  Layout.preferredWidth: root.keyHeight
+                  Layout.preferredHeight: root.keyHeight
                   winW: root.winW
                   winH: root.winH
-                  icon: keybindEntry.modelData.icon
-                  title: keybindEntry.modelData.title
-                  subtitle: keybindEntry.modelData.subtitle
+                  icon: "restart_alt"
+                  buttonSize: root.keyHeight
+                  iconSize: root.actionIconSize
+                  backgroundColor: Theme.overlay
+                  hoverColor: Theme.subtle
+                  iconColor: Theme.muted
+                  hoverIconColor: Theme.text
+                  onClicked: SettingsService.resetKeybind(keybindRow.actionId)
+                }
 
-                  IconButton {
-                    visible: keybindEntry.isModified && !keybindEntry.isEditing
-                    Layout.preferredWidth: root.keyHeight
-                    Layout.preferredHeight: root.keyHeight
-                    winW: root.winW
-                    winH: root.winH
-                    icon: "restart_alt"
-                    buttonSize: root.keyHeight
-                    iconSize: root.resetIconSize
-                    backgroundColor: Theme.overlay
-                    hoverColor: Theme.subtle
-                    iconColor: Theme.muted
-                    hoverIconColor: Theme.text
-                    onClicked: SettingsService.resetKeybind(keybindEntry.actionId)
+                Item {
+                  id: keyControlContainer
+                  readonly property real targetWidth: keybindRow.isEditing ? editRow.implicitWidth : capsRow.implicitWidth
+
+                  Layout.preferredWidth: targetWidth
+                  Layout.preferredHeight: root.keyHeight
+                  clip: true
+
+                  Behavior on Layout.preferredWidth {
+                    NumberAnimation {
+                      duration: Motion.durationShort
+                      easing.type: Easing.OutCubic
+                    }
                   }
 
-                  Rectangle {
-                    implicitWidth: keyLabel.implicitWidth + root.sectionSpace * 2
-                    Layout.preferredHeight: root.keyHeight
-                    radius: UserInterface.baseRadius
-                    color: keybindEntry.isEditing ? Theme.primary : Theme.overlay
-                    clip: true
-                    scale: keyMouse.pressed ? 0.96 : 1.0
+                  Item {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: capsRow.implicitWidth
+                    height: root.keyHeight
+                    opacity: keybindRow.isEditing ? 0.0 : 1.0
+                    scale: capsMouse.pressed ? 0.95 : 1.0
+
+                    Behavior on opacity {
+                      NumberAnimation {
+                        duration: Motion.durationShort
+                        easing.type: Easing.OutCubic
+                      }
+                    }
 
                     Behavior on scale {
                       NumberAnimation {
@@ -228,321 +249,258 @@ Item {
                       }
                     }
 
-                    HoverPlate {
-                      radius: parent.radius
-                      surfaceColor: keybindEntry.isEditing ? Qt.lighter(Theme.primary, 1.12) : Theme.subtle
-                      hovered: keyMouse.containsMouse
-                      pressed: keyMouse.pressed
-                      pressedScale: 1.0
-                    }
-
-                    Text {
-                      id: keyLabel
-                      anchors.centerIn: parent
-                      text: Keybinds.displayKeys(keybindEntry.activeCombo)
-                      font.family: UserInterface.textFont
-                      font.pixelSize: root.keyFontSize
-                      font.weight: Font.DemiBold
-                      color: keybindEntry.isEditing ? Theme.background : Theme.text
-                    }
-
-                    Ripple {
-                      id: keyRipple
-                      cornerRadius: parent.radius
-                      rippleColor: keybindEntry.isEditing ? Theme.background : Theme.primary
-                    }
-
-                    MouseArea {
-                      id: keyMouse
-                      anchors.fill: parent
-                      hoverEnabled: true
-                      cursorShape: Qt.PointingHandCursor
-                      onPressed: mouse => keyRipple.trigger(mouse.x, mouse.y)
-                      onClicked: root.openEditor(keybindEntry.actionId)
-                    }
-                  }
-                }
-
-                Rectangle {
-                  visible: keybindEntry.isEditing
-                  Layout.fillWidth: true
-                  implicitHeight: editorColumn.implicitHeight + root.sectionSpace * 2
-                  radius: UserInterface.baseRadius
-                  color: Theme.overlay
-
-                  ColumnLayout {
-                    id: editorColumn
-                    anchors {
-                      fill: parent
-                      margins: root.sectionSpace
-                    }
-                    spacing: root.sectionSpace
-
                     RowLayout {
-                      Layout.fillWidth: true
+                      id: capsRow
+                      anchors.fill: parent
                       spacing: Math.max(2, root.gutterSpace)
 
                       Repeater {
-                        model: root.modifierNames
+                        model: keybindRow.parts
 
                         Rectangle {
-                          id: modPill
                           required property string modelData
                           required property int index
 
-                          readonly property bool active: root.draftMods.indexOf(modelData) !== -1
                           readonly property bool isFirst: index === 0
-                          readonly property bool isLast: index === root.modifierNames.length - 1
+                          readonly property bool isLast: index === keybindRow.parts.length - 1
 
-                          Layout.fillWidth: true
+                          implicitWidth: capLabel.implicitWidth + root.sectionSpace * 2
                           Layout.preferredHeight: root.keyHeight
-                          topLeftRadius: active || isFirst ? UserInterface.baseRadius : UserInterface.innerRadius
-                          bottomLeftRadius: active || isFirst ? UserInterface.baseRadius : UserInterface.innerRadius
-                          topRightRadius: active || isLast ? UserInterface.baseRadius : UserInterface.innerRadius
-                          bottomRightRadius: active || isLast ? UserInterface.baseRadius : UserInterface.innerRadius
-                          color: active ? Theme.primary : Theme.subtle
-                          clip: true
-                          scale: modMouse.pressed ? 0.96 : 1.0
-
-                          Behavior on topLeftRadius {
-                            NumberAnimation {
-                              duration: Motion.durationShort
-                              easing.type: Easing.OutCubic
-                            }
-                          }
-
-                          Behavior on bottomLeftRadius {
-                            NumberAnimation {
-                              duration: Motion.durationShort
-                              easing.type: Easing.OutCubic
-                            }
-                          }
-
-                          Behavior on topRightRadius {
-                            NumberAnimation {
-                              duration: Motion.durationShort
-                              easing.type: Easing.OutCubic
-                            }
-                          }
-
-                          Behavior on bottomRightRadius {
-                            NumberAnimation {
-                              duration: Motion.durationShort
-                              easing.type: Easing.OutCubic
-                            }
-                          }
-
-                          Behavior on scale {
-                            NumberAnimation {
-                              duration: Motion.durationMicro
-                              easing.type: Easing.OutCubic
-                            }
-                          }
-
-                          HoverPlate {
-                            plateTopLeftRadius: modPill.topLeftRadius
-                            plateBottomLeftRadius: modPill.bottomLeftRadius
-                            plateTopRightRadius: modPill.topRightRadius
-                            plateBottomRightRadius: modPill.bottomRightRadius
-                            surfaceColor: modPill.active ? Qt.lighter(Theme.primary, 1.12) : Qt.rgba(Theme.muted.r, Theme.muted.g, Theme.muted.b, 0.35)
-                            hovered: modMouse.containsMouse
-                            pressed: modMouse.pressed
-                            pressedScale: 1.0
-                          }
+                          topLeftRadius: isFirst ? UserInterface.baseRadius : UserInterface.innerRadius
+                          bottomLeftRadius: isFirst ? UserInterface.baseRadius : UserInterface.innerRadius
+                          topRightRadius: isLast ? UserInterface.baseRadius : UserInterface.innerRadius
+                          bottomRightRadius: isLast ? UserInterface.baseRadius : UserInterface.innerRadius
+                          color: capsMouse.containsMouse ? Theme.subtle : Theme.overlay
 
                           Text {
+                            id: capLabel
                             anchors.centerIn: parent
-                            text: modPill.modelData
+                            text: modelData
                             font.family: UserInterface.textFont
                             font.pixelSize: root.keyFontSize
-                            font.weight: modPill.active ? Font.Bold : Font.Medium
-                            color: modPill.active ? Theme.background : Theme.text
-                          }
-
-                          MouseArea {
-                            id: modMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.toggleModifier(modPill.modelData)
-                          }
-                        }
-                      }
-                    }
-
-                    RowLayout {
-                      Layout.fillWidth: true
-                      spacing: root.sectionSpace
-
-                      Rectangle {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: root.keyHeight
-                        radius: UserInterface.baseRadius
-                        color: keyInput.activeFocus ? Qt.rgba(Theme.muted.r, Theme.muted.g, Theme.muted.b, 0.35) : Theme.subtle
-
-                        TextInput {
-                          id: keyInput
-                          anchors {
-                            fill: parent
-                            leftMargin: root.sectionSpace
-                            rightMargin: root.sectionSpace
-                          }
-                          verticalAlignment: TextInput.AlignVCenter
-                          font.family: UserInterface.textFont
-                          font.pixelSize: root.keyFontSize
-                          font.weight: Font.DemiBold
-                          color: Theme.text
-                          selectionColor: Theme.primary
-                          selectedTextColor: Theme.background
-                          selectByMouse: true
-                          clip: true
-                          text: root.draftKey
-
-                          Text {
-                            anchors.fill: parent
-                            verticalAlignment: TextInput.AlignVCenter
-                            text: "Press a key (e.g. L, F5, Print)..."
-                            font: keyInput.font
+                            font.weight: Font.DemiBold
                             color: Theme.text
-                            opacity: 0.65
-                            visible: keyInput.text.length === 0
                           }
-
-                          Keys.onPressed: event => {
-                            if (event.key === Qt.Key_Escape) {
-                              root.closeEditor();
-                              event.accepted = true;
-                              return;
-                            }
-                            if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                              root.saveDraft();
-                              event.accepted = true;
-                              return;
-                            }
-                            const mapped = Keybinds.keyName(event.key);
-                            if (mapped.length > 0 && !(event.modifiers & (Qt.MetaModifier | Qt.ControlModifier | Qt.AltModifier))) {
-                              root.draftKey = mapped;
-                              root.feedbackText = "";
-                              event.accepted = true;
-                            }
-                          }
-                        }
-                      }
-
-                      Rectangle {
-                        implicitWidth: cancelLabel.implicitWidth + root.sectionSpace * 2.5
-                        Layout.preferredHeight: root.keyHeight
-                        radius: UserInterface.baseRadius
-                        color: Theme.subtle
-                        scale: cancelMouse.pressed ? 0.96 : 1.0
-
-                        Behavior on scale {
-                          NumberAnimation {
-                            duration: Motion.durationMicro
-                            easing.type: Easing.OutCubic
-                          }
-                        }
-
-                        HoverPlate {
-                          radius: parent.radius
-                          surfaceColor: Qt.rgba(Theme.muted.r, Theme.muted.g, Theme.muted.b, 0.35)
-                          hovered: cancelMouse.containsMouse
-                          pressed: cancelMouse.pressed
-                          pressedScale: 1.0
-                        }
-
-                        Text {
-                          id: cancelLabel
-                          anchors.centerIn: parent
-                          text: "Cancel"
-                          font.family: UserInterface.textFont
-                          font.pixelSize: root.keyFontSize
-                          font.weight: Font.Medium
-                          color: Theme.text
-                        }
-
-                        MouseArea {
-                          id: cancelMouse
-                          anchors.fill: parent
-                          hoverEnabled: true
-                          cursorShape: Qt.PointingHandCursor
-                          onClicked: root.closeEditor()
-                        }
-                      }
-
-                      Rectangle {
-                        implicitWidth: saveLabel.implicitWidth + root.sectionSpace * 2.5
-                        Layout.preferredHeight: root.keyHeight
-                        radius: UserInterface.baseRadius
-                        color: Theme.primary
-                        scale: saveMouse.pressed ? 0.96 : 1.0
-
-                        Behavior on scale {
-                          NumberAnimation {
-                            duration: Motion.durationMicro
-                            easing.type: Easing.OutCubic
-                          }
-                        }
-
-                        HoverPlate {
-                          radius: parent.radius
-                          surfaceColor: Qt.lighter(Theme.primary, 1.12)
-                          hovered: saveMouse.containsMouse
-                          pressed: saveMouse.pressed
-                          pressedScale: 1.0
-                        }
-
-                        Text {
-                          id: saveLabel
-                          anchors.centerIn: parent
-                          text: "Save"
-                          font.family: UserInterface.textFont
-                          font.pixelSize: root.keyFontSize
-                          font.weight: Font.Bold
-                          color: Theme.background
-                        }
-
-                        MouseArea {
-                          id: saveMouse
-                          anchors.fill: parent
-                          hoverEnabled: true
-                          cursorShape: Qt.PointingHandCursor
-                          onClicked: root.saveDraft()
                         }
                       }
                     }
 
-                    RowLayout {
-                      Layout.fillWidth: true
-                      visible: opacity > 0.01
-                      opacity: root.feedbackText.length > 0 ? 1.0 : 0.0
-                      spacing: root.gutterSpace * 2
+                    MouseArea {
+                      id: capsMouse
+                      anchors.fill: parent
+                      enabled: !keybindRow.isEditing
+                      hoverEnabled: true
+                      cursorShape: Qt.PointingHandCursor
+                      onClicked: root.openEditor(keybindRow.actionId)
+                    }
+                  }
 
-                      Behavior on opacity {
-                        NumberAnimation {
-                          duration: Motion.durationShort
-                          easing.type: Easing.OutCubic
+                  RowLayout {
+                    id: editRow
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    opacity: keybindRow.isEditing ? 1.0 : 0.0
+                    enabled: keybindRow.isEditing
+                    spacing: Math.max(2, root.gutterSpace)
+
+                    Behavior on opacity {
+                      NumberAnimation {
+                        duration: Motion.durationShort
+                        easing.type: Easing.OutCubic
+                      }
+                    }
+
+                    Repeater {
+                      model: root.modifierNames
+
+                      Rectangle {
+                        id: modPill
+                        required property string modelData
+                        required property int index
+
+                        readonly property bool active: root.draftMods.indexOf(modelData) !== -1
+                        readonly property bool isFirst: index === 0
+                        readonly property bool isLast: index === root.modifierNames.length - 1
+
+                        implicitWidth: modLabel.implicitWidth + root.sectionSpace * 1.5
+                        Layout.preferredHeight: root.keyHeight
+                        topLeftRadius: active || isFirst ? UserInterface.baseRadius : UserInterface.innerRadius
+                        bottomLeftRadius: active || isFirst ? UserInterface.baseRadius : UserInterface.innerRadius
+                        topRightRadius: active || isLast ? UserInterface.baseRadius : UserInterface.innerRadius
+                        bottomRightRadius: active || isLast ? UserInterface.baseRadius : UserInterface.innerRadius
+                        color: active ? Theme.primary : Theme.overlay
+                        scale: modMouse.pressed ? 0.94 : 1.0
+
+                        Behavior on topLeftRadius {
+                          NumberAnimation {
+                            duration: Motion.durationShort
+                            easing.type: Easing.OutCubic
+                          }
+                        }
+
+                        Behavior on bottomLeftRadius {
+                          NumberAnimation {
+                            duration: Motion.durationShort
+                            easing.type: Easing.OutCubic
+                          }
+                        }
+
+                        Behavior on topRightRadius {
+                          NumberAnimation {
+                            duration: Motion.durationShort
+                            easing.type: Easing.OutCubic
+                          }
+                        }
+
+                        Behavior on bottomRightRadius {
+                          NumberAnimation {
+                            duration: Motion.durationShort
+                            easing.type: Easing.OutCubic
+                          }
+                        }
+
+                        Behavior on scale {
+                          NumberAnimation {
+                            duration: Motion.durationMicro
+                            easing.type: Easing.OutCubic
+                          }
+                        }
+
+                        HoverPlate {
+                          plateTopLeftRadius: modPill.topLeftRadius
+                          plateBottomLeftRadius: modPill.bottomLeftRadius
+                          plateTopRightRadius: modPill.topRightRadius
+                          plateBottomRightRadius: modPill.bottomRightRadius
+                          surfaceColor: modPill.active ? Qt.lighter(Theme.primary, 1.12) : Theme.subtle
+                          hovered: modMouse.containsMouse
+                          pressed: modMouse.pressed
+                          pressedScale: 1.0
+                        }
+
+                        Text {
+                          id: modLabel
+                          anchors.centerIn: parent
+                          text: modPill.modelData
+                          font.family: UserInterface.textFont
+                          font.pixelSize: root.keyFontSize
+                          font.weight: modPill.active ? Font.Bold : Font.Medium
+                          color: modPill.active ? Theme.background : Theme.text
+                        }
+
+                        MouseArea {
+                          id: modMouse
+                          anchors.fill: parent
+                          enabled: keybindRow.isEditing
+                          hoverEnabled: true
+                          cursorShape: Qt.PointingHandCursor
+                          onClicked: root.toggleModifier(modPill.modelData)
                         }
                       }
+                    }
 
-                      Text {
-                        text: "warning"
-                        font.family: UserInterface.iconFont
-                        font.pixelSize: root.keyFontSize + 2
-                        color: Theme.error
-                        verticalAlignment: Text.AlignVCenter
-                      }
+                    Text {
+                      text: "+"
+                      font.family: UserInterface.textFont
+                      font.pixelSize: root.keyFontSize
+                      font.weight: Font.Bold
+                      color: Theme.muted
+                      verticalAlignment: Text.AlignVCenter
+                      Layout.leftMargin: root.gutterSpace
+                      Layout.rightMargin: root.gutterSpace
+                    }
 
-                      Text {
-                        Layout.fillWidth: true
-                        text: root.feedbackText
+                    Rectangle {
+                      Layout.preferredWidth: Math.max(root.keyHeight * 1.7, keyInputMetrics.advanceWidth + root.sectionSpace * 2)
+                      Layout.preferredHeight: root.keyHeight
+                      radius: UserInterface.baseRadius
+                      color: keyInput.activeFocus ? Theme.subtle : Theme.overlay
+
+                      TextMetrics {
+                        id: keyInputMetrics
                         font.family: UserInterface.textFont
                         font.pixelSize: root.keyFontSize
-                        font.weight: Font.Medium
-                        color: Theme.error
-                        elide: Text.ElideRight
-                        verticalAlignment: Text.AlignVCenter
+                        font.weight: Font.DemiBold
+                        text: root.draftKey
                       }
+
+                      TextInput {
+                        id: keyInput
+                        anchors.fill: parent
+                        enabled: keybindRow.isEditing
+                        horizontalAlignment: TextInput.AlignHCenter
+                        verticalAlignment: TextInput.AlignVCenter
+                        font.family: UserInterface.textFont
+                        font.pixelSize: root.keyFontSize
+                        font.weight: Font.DemiBold
+                        color: Theme.text
+                        selectionColor: Theme.primary
+                        selectedTextColor: Theme.background
+                        selectByMouse: true
+                        clip: true
+                        text: root.draftKey
+
+                        onEnabledChanged: {
+                          if (enabled)
+                            Qt.callLater(() => keyInput.forceActiveFocus());
+                        }
+
+                        Text {
+                          anchors.fill: parent
+                          horizontalAlignment: Text.AlignHCenter
+                          verticalAlignment: Text.AlignVCenter
+                          text: "Key"
+                          font: keyInput.font
+                          color: Theme.muted
+                          visible: keyInput.text.length === 0
+                        }
+
+                        Keys.onPressed: event => {
+                          if (event.key === Qt.Key_Escape) {
+                            root.closeEditor();
+                            event.accepted = true;
+                            return;
+                          }
+                          if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                            root.saveDraft();
+                            event.accepted = true;
+                            return;
+                          }
+                          const mapped = Keybinds.keyName(event.key);
+                          if (mapped.length > 0 && !(event.modifiers & (Qt.MetaModifier | Qt.ControlModifier | Qt.AltModifier))) {
+                            root.draftKey = mapped;
+                            root.feedbackText = "";
+                            event.accepted = true;
+                          }
+                        }
+                      }
+                    }
+
+                    IconButton {
+                      Layout.preferredWidth: root.keyHeight
+                      Layout.preferredHeight: root.keyHeight
+                      Layout.leftMargin: root.gutterSpace
+                      winW: root.winW
+                      winH: root.winH
+                      icon: "check"
+                      buttonSize: root.keyHeight
+                      iconSize: root.actionIconSize
+                      active: true
+                      onClicked: root.saveDraft()
+                    }
+
+                    IconButton {
+                      Layout.preferredWidth: root.keyHeight
+                      Layout.preferredHeight: root.keyHeight
+                      winW: root.winW
+                      winH: root.winH
+                      icon: "close"
+                      buttonSize: root.keyHeight
+                      iconSize: root.actionIconSize
+                      backgroundColor: Theme.overlay
+                      hoverColor: Theme.subtle
+                      iconColor: Theme.muted
+                      hoverIconColor: Theme.text
+                      onClicked: root.closeEditor()
                     }
                   }
                 }

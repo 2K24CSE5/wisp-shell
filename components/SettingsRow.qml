@@ -11,6 +11,7 @@ RowLayout {
   property string icon: ""
   property string title: ""
   property string subtitle: ""
+  property color subtitleColor: Theme.muted
 
   default property alias control: controlSlot.data
 
@@ -55,7 +56,7 @@ RowLayout {
       elide: Text.ElideRight
       font.family: UserInterface.textFont
       font.pixelSize: root.rowSubtitleFontSize
-      color: Theme.muted
+      color: root.subtitleColor
     }
   }
 
