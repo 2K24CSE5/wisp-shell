@@ -22,7 +22,12 @@ Item {
   readonly property int headerFontSize: UserInterface.size(winW, winH, "bodyMedium")
 
   readonly property int controlHeight: UserInterface.size(winW, winH, "titleMedium")
+  readonly property int resetIconSize: UserInterface.size(winW, winH, "bodySmall")
   readonly property int hexFontSize: UserInterface.size(winW, winH, "labelLarge")
+
+  property string expandedToken: ""
+
+  readonly property string activeMode: Config.paletteMode === "light" ? "light" : "dark"
 
   readonly property string pageTitle: {
     if (Config.paletteSource === "matugen")
@@ -34,66 +39,84 @@ Item {
 
   readonly property var accentColors: Palettes.accentsForPreset(Config.palettePreset)
 
-  readonly property var tokenItems: [
+  readonly property var tokenGroups: [
     {
-      key: "background",
-      title: "Background",
-      subtitle: "For the main backgrounds",
-      icon: "format_color_fill"
+      title: "Surfaces",
+      icon: "layers",
+      tokens: [
+        {
+          key: "background",
+          title: "Background",
+          subtitle: "For the main backgrounds",
+          icon: "format_color_fill"
+        },
+        {
+          key: "surface",
+          title: "Surface",
+          subtitle: "For cards and secondary backgrounds",
+          icon: "layers"
+        },
+        {
+          key: "overlay",
+          title: "Overlay",
+          subtitle: "For hover states and elevated surfaces",
+          icon: "texture"
+        },
+        {
+          key: "subtle",
+          title: "Subtle",
+          subtitle: "For borders and dividers",
+          icon: "border_style"
+        }
+      ]
     },
     {
-      key: "surface",
-      title: "Surface",
-      subtitle: "For cards and secondary backgrounds",
-      icon: "layers"
-    },
-    {
-      key: "overlay",
-      title: "Overlay",
-      subtitle: "For hover states and elevated surfaces",
-      icon: "texture"
-    },
-    {
-      key: "muted",
-      title: "Muted",
-      subtitle: "For secondary text and hints",
-      icon: "opacity"
-    },
-    {
-      key: "subtle",
-      title: "Subtle",
-      subtitle: "For borders and dividers",
-      icon: "border_style"
-    },
-    {
-      key: "text",
       title: "Text",
-      subtitle: "For primary text and icons",
-      icon: "format_color_text"
+      icon: "format_color_text",
+      tokens: [
+        {
+          key: "text",
+          title: "Text",
+          subtitle: "For primary text and icons",
+          icon: "format_color_text"
+        },
+        {
+          key: "muted",
+          title: "Muted",
+          subtitle: "For secondary text and hints",
+          icon: "opacity"
+        }
+      ]
     },
     {
-      key: "primary",
-      title: "Primary",
-      subtitle: "For accents and active states",
-      icon: "palette"
-    },
-    {
-      key: "warning",
-      title: "Warning",
-      subtitle: "For warning indicators",
-      icon: "warning"
-    },
-    {
-      key: "info",
-      title: "Info",
-      subtitle: "For informational accents",
-      icon: "info"
-    },
-    {
-      key: "error",
-      title: "Error",
-      subtitle: "For errors and critical states",
-      icon: "error"
+      title: "Accents",
+      icon: "palette",
+      tokens: [
+        {
+          key: "primary",
+          title: "Primary",
+          subtitle: "For accents and active states",
+          icon: "palette"
+        },
+        {
+          key: "info",
+          title: "Info",
+          subtitle: "For informational accents",
+          icon: "info"
+        },
+        {
+          key: "warning",
+          title: "Warning",
+          subtitle: "For warning indicators",
+          icon: "warning"
+        },
+        {
+          key: "error",
+          title: "Error",
+          subtitle: "For errors and critical states",
+          icon: "error"
+        }
+      ]
     }
   ]
 
@@ -102,6 +125,21 @@ Item {
     if (!scheme || !(key in scheme))
       return "000000";
     return String(scheme[key]).replace("#", "").toLowerCase();
+  }
+
+  function hasCustomOverride(key): bool {
+    const overrides = (Config.paletteCustom && typeof Config.paletteCustom === "object") ? Config.paletteCustom[root.activeMode] : null;
+    if (!overrides || !(key in overrides))
+      return false;
+    const baseHex = String(Palettes.defaultPalette[root.activeMode][key]).toLowerCase();
+    return String(overrides[key]).toLowerCase() !== baseHex;
+  }
+
+  function hasAnyCustomOverride(): bool {
+    const overrides = (Config.paletteCustom && typeof Config.paletteCustom === "object") ? Config.paletteCustom[root.activeMode] : null;
+    if (!overrides)
+      return false;
+    return Object.keys(overrides).length > 0;
   }
 
   ColumnLayout {
@@ -143,6 +181,21 @@ Item {
         buttonSize: root.headerActionSize
         iconSize: root.headerIconSize
         onClicked: SettingsService.setPaletteAccent("")
+      }
+
+      IconButton {
+        visible: Config.paletteSource === "custom" && root.hasAnyCustomOverride()
+        Layout.preferredWidth: root.headerActionSize
+        Layout.preferredHeight: root.headerActionSize
+        winW: root.winW
+        winH: root.winH
+        icon: "restart_alt"
+        buttonSize: root.headerActionSize
+        iconSize: root.headerIconSize
+        onClicked: {
+          root.expandedToken = "";
+          SettingsService.resetCustomPalette();
+        }
       }
     }
 
@@ -262,91 +315,218 @@ Item {
           visible: Config.paletteSource === "custom"
           winW: root.winW
           winH: root.winH
-          icon: "tune"
-          title: "Custom Scheme"
+          icon: "content_copy"
+          title: "Quick Start"
 
-          Repeater {
-            model: root.tokenItems
+          SettingsRow {
+            winW: root.winW
+            winH: root.winH
+            icon: "brightness_medium"
+            title: "Editing Mode"
+            subtitle: "Switch between dark and light custom colors"
 
-            SettingsRow {
-              id: tokenRow
-              required property var modelData
-
-              readonly property string tokenHex: root.colorHex(modelData.key)
-
+            Toggle {
               winW: root.winW
               winH: root.winH
-              icon: modelData.icon
-              title: modelData.title
-              subtitle: modelData.subtitle
+              leftText: "Light"
+              rightText: "Dark"
+              checked: Config.paletteMode === "dark"
+              onToggled: SettingsService.togglePaletteMode()
+            }
+          }
 
-              Rectangle {
-                Layout.preferredWidth: Math.round(root.controlHeight * 1.15)
-                Layout.preferredHeight: root.controlHeight
-                radius: UserInterface.baseRadius
-                color: Theme.activeScheme[tokenRow.modelData.key] || "#000000"
-                border.width: 1
-                border.color: Theme.subtle
-              }
+          SegmentedControl {
+            Layout.fillWidth: true
+            winW: root.winW
+            winH: root.winH
+            fillWidth: true
+            segmentColor: Theme.overlay
+            hoverColor: Theme.subtle
+            options: Palettes.presetOptions.slice(0, 4)
+            value: ""
+            onSelected: nextValue => SettingsService.copyPresetToCustom(nextValue)
+          }
 
-              Rectangle {
-                Layout.preferredWidth: root.controlHeight * 3.1
-                Layout.preferredHeight: root.controlHeight
-                radius: UserInterface.baseRadius
-                color: Theme.overlay
-                border.width: hexInput.activeFocus ? 1 : 0
-                border.color: Theme.primary
+          SegmentedControl {
+            Layout.fillWidth: true
+            winW: root.winW
+            winH: root.winH
+            fillWidth: true
+            segmentColor: Theme.overlay
+            hoverColor: Theme.subtle
+            options: Palettes.presetOptions.slice(4, 8)
+            value: ""
+            onSelected: nextValue => SettingsService.copyPresetToCustom(nextValue)
+          }
+        }
 
-                RowLayout {
-                  anchors {
-                    fill: parent
-                    leftMargin: root.sectionSpace
-                    rightMargin: root.sectionSpace
+        Repeater {
+          model: Config.paletteSource === "custom" ? root.tokenGroups : []
+
+          SettingsSection {
+            id: tokenGroupSection
+            required property var modelData
+
+            winW: root.winW
+            winH: root.winH
+            icon: modelData.icon
+            title: modelData.title
+
+            Repeater {
+              model: tokenGroupSection.modelData.tokens
+
+              ColumnLayout {
+                id: tokenEntry
+                required property var modelData
+
+                readonly property string tokenKey: modelData.key
+                readonly property string tokenHex: root.colorHex(tokenKey)
+                readonly property bool isModified: root.hasCustomOverride(tokenKey)
+                readonly property bool isPickerOpen: root.expandedToken === tokenKey
+
+                Layout.fillWidth: true
+                spacing: root.sectionSpace
+
+                SettingsRow {
+                  winW: root.winW
+                  winH: root.winH
+                  icon: tokenEntry.modelData.icon
+                  title: tokenEntry.modelData.title
+                  subtitle: tokenEntry.modelData.subtitle
+
+                  IconButton {
+                    visible: tokenEntry.isModified
+                    Layout.preferredWidth: root.controlHeight
+                    Layout.preferredHeight: root.controlHeight
+                    winW: root.winW
+                    winH: root.winH
+                    icon: "restart_alt"
+                    buttonSize: root.controlHeight
+                    iconSize: root.resetIconSize
+                    backgroundColor: Theme.overlay
+                    hoverColor: Theme.subtle
+                    iconColor: Theme.muted
+                    hoverIconColor: Theme.text
+                    onClicked: SettingsService.resetCustomColor(tokenEntry.tokenKey)
                   }
-                  spacing: root.gutterSpace
 
-                  Text {
-                    text: "#"
-                    font.family: UserInterface.textFont
-                    font.pixelSize: root.hexFontSize
-                    font.weight: Font.Medium
-                    color: Theme.muted
-                    verticalAlignment: Text.AlignVCenter
+                  RowLayout {
+                    spacing: Math.max(2, root.gutterSpace)
+
+                    Rectangle {
+                      Layout.preferredWidth: Math.round(root.controlHeight * 1.15)
+                      Layout.preferredHeight: root.controlHeight
+                      topLeftRadius: UserInterface.baseRadius
+                      bottomLeftRadius: UserInterface.baseRadius
+                      topRightRadius: UserInterface.innerRadius
+                      bottomRightRadius: UserInterface.innerRadius
+                      color: Theme.activeScheme[tokenEntry.tokenKey] || "#000000"
+                      opacity: tokenEntry.isPickerOpen || swatchBtnMouse.containsMouse ? 1.0 : 0.92
+                      scale: swatchBtnMouse.pressed ? 0.94 : 1.0
+
+                      Behavior on scale {
+                        NumberAnimation {
+                          duration: Motion.durationMicro
+                          easing.type: Easing.OutCubic
+                        }
+                      }
+
+                      MouseArea {
+                        id: swatchBtnMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                          root.expandedToken = tokenEntry.isPickerOpen ? "" : tokenEntry.tokenKey;
+                        }
+                      }
+                    }
+
+                    Rectangle {
+                      id: hexBox
+                      readonly property bool isInvalid: hexInput.activeFocus && hexInput.text.length > 0 && hexInput.text.length < 6
+
+                      Layout.preferredWidth: root.controlHeight * 3.1
+                      Layout.preferredHeight: root.controlHeight
+                      topLeftRadius: UserInterface.innerRadius
+                      bottomLeftRadius: UserInterface.innerRadius
+                      topRightRadius: UserInterface.baseRadius
+                      bottomRightRadius: UserInterface.baseRadius
+                      color: hexInput.activeFocus ? Theme.subtle : Theme.overlay
+
+                      RowLayout {
+                        anchors {
+                          fill: parent
+                          leftMargin: root.sectionSpace
+                          rightMargin: root.sectionSpace
+                        }
+                        spacing: root.gutterSpace
+
+                        Text {
+                          text: "#"
+                          font.family: UserInterface.textFont
+                          font.pixelSize: root.hexFontSize
+                          font.weight: Font.Medium
+                          color: hexBox.isInvalid ? Theme.error : (hexInput.activeFocus ? Theme.primary : Theme.muted)
+                          verticalAlignment: Text.AlignVCenter
+                        }
+
+                        TextInput {
+                          id: hexInput
+                          Layout.fillWidth: true
+                          verticalAlignment: TextInput.AlignVCenter
+                          font.family: UserInterface.textFont
+                          font.pixelSize: root.hexFontSize
+                          font.weight: Font.Medium
+                          color: Theme.text
+                          selectionColor: Theme.primary
+                          selectedTextColor: Theme.background
+                          selectByMouse: true
+                          maximumLength: 6
+                          clip: true
+                          validator: RegularExpressionValidator {
+                            regularExpression: /^[0-9a-fA-F]{0,6}$/
+                          }
+
+                          onTextEdited: {
+                            if (text.length === 6)
+                              SettingsService.setCustomColor(tokenEntry.tokenKey, "#" + text.toLowerCase());
+                          }
+
+                          onEditingFinished: {
+                            if (text.length === 6)
+                              SettingsService.setCustomColor(tokenEntry.tokenKey, "#" + text.toLowerCase());
+                          }
+
+                          Binding {
+                            target: hexInput
+                            property: "text"
+                            value: tokenEntry.tokenHex
+                            when: !hexInput.activeFocus
+                          }
+                        }
+                      }
+                    }
                   }
+                }
 
-                  TextInput {
-                    id: hexInput
-                    Layout.fillWidth: true
-                    verticalAlignment: TextInput.AlignVCenter
-                    font.family: UserInterface.textFont
-                    font.pixelSize: root.hexFontSize
-                    font.weight: Font.Medium
-                    color: Theme.text
-                    selectionColor: Theme.primary
-                    selectedTextColor: Theme.background
-                    selectByMouse: true
-                    maximumLength: 6
-                    clip: true
-                    validator: RegularExpressionValidator {
-                      regularExpression: /^[0-9a-fA-F]{0,6}$/
-                    }
+                Rectangle {
+                  visible: tokenEntry.isPickerOpen
+                  Layout.fillWidth: true
+                  implicitHeight: pickerControl.implicitHeight + root.sectionSpace * 2
+                  radius: UserInterface.baseRadius
+                  color: Theme.overlay
 
-                    onTextEdited: {
-                      if (text.length === 6)
-                        SettingsService.setCustomColor(tokenRow.modelData.key, "#" + text.toLowerCase());
+                  ColorPicker {
+                    id: pickerControl
+                    anchors {
+                      fill: parent
+                      margins: root.sectionSpace
                     }
-
-                    onEditingFinished: {
-                      if (text.length === 6)
-                        SettingsService.setCustomColor(tokenRow.modelData.key, "#" + text.toLowerCase());
-                    }
-
-                    Binding {
-                      target: hexInput
-                      property: "text"
-                      value: tokenRow.tokenHex
-                      when: !hexInput.activeFocus
-                    }
+                    winW: root.winW
+                    winH: root.winH
+                    value: Theme.activeScheme[tokenEntry.tokenKey] || "#000000"
+                    onColorPicked: hexColor => SettingsService.setCustomColor(tokenEntry.tokenKey, hexColor)
                   }
                 }
               }

@@ -218,6 +218,70 @@ Singleton {
     });
   }
 
+  function resetCustomColor(tokenKey) {
+    if (typeof tokenKey !== "string" || Theme.paletteKeys.indexOf(tokenKey) === -1)
+      return;
+    const mode = Config.paletteMode === "light" ? "light" : "dark";
+    const existing = (Config.paletteCustom && typeof Config.paletteCustom === "object") ? Config.paletteCustom : {};
+    const nextDark = Object.assign({}, existing.dark || {});
+    const nextLight = Object.assign({}, existing.light || {});
+    if (mode === "light")
+      delete nextLight[tokenKey];
+    else
+      delete nextDark[tokenKey];
+    Config.saveSettings({
+      paletteCustom: {
+        dark: nextDark,
+        light: nextLight
+      }
+    });
+  }
+
+  function copyPresetToCustom(presetId) {
+    if (!Palettes.isValidPreset(presetId))
+      return;
+    const mode = Config.paletteMode === "light" ? "light" : "dark";
+    const existing = (Config.paletteCustom && typeof Config.paletteCustom === "object") ? Config.paletteCustom : {};
+    const nextDark = Object.assign({}, existing.dark || {});
+    const nextLight = Object.assign({}, existing.light || {});
+    const sourceScheme = Palettes.schemes[presetId][mode];
+    const copied = {};
+    for (let i = 0; i < Theme.paletteKeys.length; i++) {
+      const key = Theme.paletteKeys[i];
+      copied[key] = String(sourceScheme[key]).toLowerCase();
+    }
+    if (mode === "light")
+      Config.saveSettings({
+        paletteSource: "custom",
+        paletteCustom: {
+          dark: nextDark,
+          light: copied
+        }
+      });
+    else
+      Config.saveSettings({
+        paletteSource: "custom",
+        paletteCustom: {
+          dark: copied,
+          light: nextLight
+        }
+      });
+  }
+
+  function resetCustomPalette() {
+    const mode = Config.paletteMode === "light" ? "light" : "dark";
+    const existing = (Config.paletteCustom && typeof Config.paletteCustom === "object") ? Config.paletteCustom : {};
+    const nextDark = mode === "dark" ? {} : Object.assign({}, existing.dark || {});
+    const nextLight = mode === "light" ? {} : Object.assign({}, existing.light || {});
+    Config.saveSettings({
+      paletteSource: "custom",
+      paletteCustom: {
+        dark: nextDark,
+        light: nextLight
+      }
+    });
+  }
+
   function setTrimmedString(key, value) {
     if (typeof value !== "string")
       return;
