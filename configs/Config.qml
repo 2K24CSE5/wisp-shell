@@ -12,7 +12,15 @@ Singleton {
       iconFont: "Material Symbols Rounded",
       textFont: "Inter",
       paletteMode: "dark",
-      paletteSource: "dynamic",
+      paletteSource: "matugen",
+      palettePreset: "default",
+      paletteScheme: "scheme-tonal-spot",
+      paletteSourceColorIndex: 0,
+      paletteAccent: "",
+      paletteCustom: ({
+          dark: {},
+          light: {}
+        }),
       baseRadius: 12,
       layoutGap: 12,
       windowRadius: 12,
@@ -43,6 +51,11 @@ Singleton {
   property string textFont: defaultSettings.textFont
   property string paletteMode: defaultSettings.paletteMode
   property string paletteSource: defaultSettings.paletteSource
+  property string palettePreset: defaultSettings.palettePreset
+  property string paletteScheme: defaultSettings.paletteScheme
+  property int paletteSourceColorIndex: defaultSettings.paletteSourceColorIndex
+  property string paletteAccent: defaultSettings.paletteAccent
+  property var paletteCustom: defaultSettings.paletteCustom
   property int baseRadius: defaultSettings.baseRadius
   property int layoutGap: defaultSettings.layoutGap
   property int windowRadius: defaultSettings.windowRadius

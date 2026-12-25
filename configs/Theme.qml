@@ -7,47 +7,34 @@ import qs.configs
 Singleton {
   id: root
 
-  readonly property var paletteKeys: ["background", "surface", "overlay", "muted", "subtle", "text", "primary", "warning", "info", "error"]
-
-  readonly property var defaultPalette: ({
-      dark: {
-        background: "#0e1513",
-        surface: "#1b211f",
-        overlay: "#252b29",
-        muted: "#89938f",
-        subtle: "#3f4946",
-        text: "#dee4e0",
-        primary: "#84d6c2",
-        warning: "#aacbe4",
-        info: "#b1ccc4",
-        error: "#ffb4ab"
-      },
-      light: {
-        background: "#f5fbf7",
-        surface: "#e9efec",
-        overlay: "#e3eae6",
-        muted: "#6f7976",
-        subtle: "#bfc9c4",
-        text: "#171d1b",
-        primary: "#066b5b",
-        warning: "#436278",
-        info: "#4a635d",
-        error: "#ba1a1a"
-      }
-    })
+  readonly property var paletteKeys: Palettes.keys
+  readonly property var defaultPalette: Palettes.defaultPalette
 
   property var colorsData: defaultPalette
   property string queuedScheme: ""
   property bool hasInitializedColors: false
 
   readonly property bool isDarkMode: Config.paletteMode !== "light"
-  readonly property bool useDynamicColors: Config.paletteSource === "dynamic"
+  readonly property bool useDynamicColors: Config.paletteSource === "matugen"
 
   readonly property var activeScheme: {
-    const source = useDynamicColors ? colorsData : defaultPalette;
-    const scheme = isDarkMode ? source.dark : source.light;
-    const fallback = isDarkMode ? defaultPalette.dark : defaultPalette.light;
-    return scheme || fallback;
+    const mode = isDarkMode ? "dark" : "light";
+    const fallback = defaultPalette[mode];
+    if (Config.paletteSource === "matugen") {
+      return colorsData[mode] || fallback;
+    }
+    if (Config.paletteSource === "custom") {
+      const overrides = (Config.paletteCustom && typeof Config.paletteCustom === "object" && Config.paletteCustom[mode]) ? Config.paletteCustom[mode] : {};
+      return Object.assign({}, fallback, overrides);
+    }
+    const preset = Palettes.schemes[Config.palettePreset] || defaultPalette;
+    const base = preset[mode] || fallback;
+    if (Config.paletteAccent && /^#[0-9a-fA-F]{6}$/.test(Config.paletteAccent)) {
+      return Object.assign({}, base, {
+        primary: Config.paletteAccent.toLowerCase()
+      });
+    }
+    return base;
   }
 
   property color background: activeScheme.background

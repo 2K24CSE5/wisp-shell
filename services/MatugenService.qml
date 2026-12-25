@@ -10,10 +10,38 @@ Singleton {
   property string queuedPath: ""
   property string stdoutBuf: ""
   property string stderrBuf: ""
+  property string sourceColorsBuf: ""
+  property var sourceColors: []
   property bool running: false
 
   function isMatugenActive() {
-    return Config.paletteSource === "dynamic";
+    return Config.paletteSource === "matugen";
+  }
+
+  function fetchSourceColors(imagePath) {
+    if (!isMatugenActive())
+      return;
+    const cleanPath = Directory.expand(imagePath || Config.wallpaper);
+    if (!cleanPath || !Directory.ready || sourceColorsProcess.running)
+      return;
+    sourceColorsBuf = "";
+    sourceColorsProcess.command = ["matugen", "image", cleanPath, "--show-source-colors"];
+    sourceColorsProcess.running = true;
+  }
+
+  function parseSourceColors(raw) {
+    const cleaned = String(raw || "").replace(/\x1b\[[0-9;]*m/g, "");
+    const matches = cleaned.match(/#[0-9a-fA-F]{6}/g);
+    if (!matches || matches.length === 0)
+      return;
+    const unique = [];
+    for (let i = 0; i < matches.length && unique.length < 5; i++) {
+      const hex = matches[i].toLowerCase();
+      if (unique.indexOf(hex) === -1)
+        unique.push(hex);
+    }
+    if (unique.length > 0)
+      sourceColors = unique;
   }
 
   function generateColors(imagePath) {
@@ -27,10 +55,11 @@ Singleton {
       return;
     }
 
+    fetchSourceColors(cleanPath);
     stdoutBuf = "";
     stderrBuf = "";
     running = true;
-    matugenProcess.command = ["matugen", "image", cleanPath, "--source-color-index", "0", "--json", "hex"];
+    matugenProcess.command = ["matugen", "image", cleanPath, "--source-color-index", String(Config.paletteSourceColorIndex), "--type", Config.paletteScheme, "--json", "hex"];
     matugenProcess.running = true;
   }
 
@@ -124,9 +153,53 @@ Singleton {
       }
     }
 
+    function onPaletteSchemeChanged() {
+      if (root.isMatugenActive() && Config.wallpaper) {
+        root.generateColors(Config.wallpaper);
+      }
+    }
+
+    function onPaletteSourceColorIndexChanged() {
+      if (root.isMatugenActive() && Config.wallpaper) {
+        root.generateColors(Config.wallpaper);
+      }
+    }
+
     function onWallpaperChanged() {
       if (root.isMatugenActive() && Config.wallpaper) {
         root.generateColors(Config.wallpaper);
+      }
+    }
+  }
+
+  Component.onCompleted: {
+    if (Directory.ready && root.isMatugenActive() && Config.wallpaper)
+      root.fetchSourceColors(Config.wallpaper);
+  }
+
+  Connections {
+    target: Directory
+    function onReadyChanged() {
+      if (Directory.ready && root.isMatugenActive() && Config.wallpaper)
+        root.fetchSourceColors(Config.wallpaper);
+    }
+  }
+
+  Process {
+    id: sourceColorsProcess
+    running: false
+
+    stdout: SplitParser {
+      splitMarker: ""
+      onRead: data => {
+        root.sourceColorsBuf += data;
+      }
+    }
+
+    onRunningChanged: {
+      if (!running) {
+        root.parseSourceColors(root.sourceColorsBuf);
+        root.sourceColorsBuf = "";
       }
     }
   }

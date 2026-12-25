@@ -124,7 +124,7 @@ Singleton {
     if (typeof source !== "string")
       return;
     const normalized = source.trim().toLowerCase();
-    const validSources = ["default", "dynamic"];
+    const validSources = ["builtin", "matugen", "custom"];
     if (validSources.indexOf(normalized) === -1)
       return;
     Config.saveSettings({
@@ -133,7 +133,89 @@ Singleton {
   }
 
   function togglePaletteSource() {
-    setPaletteSource(Config.paletteSource === "dynamic" ? "default" : "dynamic");
+    setPaletteSource(Config.paletteSource === "matugen" ? "builtin" : "matugen");
+  }
+
+  function setPalettePreset(preset) {
+    if (typeof preset !== "string")
+      return;
+    const normalized = preset.trim().toLowerCase();
+    if (!Palettes.isValidPreset(normalized))
+      return;
+    Config.saveSettings({
+      paletteSource: "builtin",
+      palettePreset: normalized,
+      paletteAccent: ""
+    });
+  }
+
+  function setPaletteScheme(scheme) {
+    if (typeof scheme !== "string")
+      return;
+    const normalized = scheme.trim().toLowerCase();
+    if (!Palettes.isValidMatugenScheme(normalized))
+      return;
+    Config.saveSettings({
+      paletteScheme: normalized
+    });
+  }
+
+  function setPaletteSourceColorIndex(index) {
+    const parsed = Math.round(Number(index));
+    if (!Number.isFinite(parsed))
+      return;
+    Config.saveSettings({
+      paletteSourceColorIndex: Math.max(0, Math.min(4, parsed))
+    });
+  }
+
+  function setPaletteAccent(hexValue) {
+    if (typeof hexValue !== "string")
+      return;
+    const normalized = hexValue.trim().toLowerCase();
+    if (normalized.length > 0 && !/^#[0-9a-f]{6}$/.test(normalized))
+      return;
+    Config.saveSettings({
+      paletteSource: "builtin",
+      paletteAccent: normalized
+    });
+  }
+
+  function setCustomColor(tokenKey, hexValue) {
+    if (typeof tokenKey !== "string" || typeof hexValue !== "string")
+      return;
+    if (Theme.paletteKeys.indexOf(tokenKey) === -1)
+      return;
+    const normalizedHex = hexValue.trim().toLowerCase();
+    if (!/^#[0-9a-f]{6}$/.test(normalizedHex))
+      return;
+
+    const mode = Config.paletteMode === "light" ? "light" : "dark";
+    const existing = (Config.paletteCustom && typeof Config.paletteCustom === "object") ? Config.paletteCustom : {};
+    const nextDark = Object.assign({}, existing.dark || {});
+    const nextLight = Object.assign({}, existing.light || {});
+    const baseScheme = Theme.activeScheme;
+
+    if (Config.paletteSource !== "custom") {
+      const target = mode === "light" ? nextLight : nextDark;
+      for (let i = 0; i < Theme.paletteKeys.length; i++) {
+        const key = Theme.paletteKeys[i];
+        target[key] = String(baseScheme[key]).toLowerCase();
+      }
+    }
+
+    if (mode === "light")
+      nextLight[tokenKey] = normalizedHex;
+    else
+      nextDark[tokenKey] = normalizedHex;
+
+    Config.saveSettings({
+      paletteSource: "custom",
+      paletteCustom: {
+        dark: nextDark,
+        light: nextLight
+      }
+    });
   }
 
   function setTrimmedString(key, value) {

@@ -323,12 +323,6 @@ Item {
                 color: passwordBox.canSubmit ? (connectBtnMouse.pressed ? Qt.darker(Theme.primary, 1.15) : (connectBtnMouse.containsMouse ? Qt.lighter(Theme.primary, 1.12) : Theme.primary)) : Theme.surface
                 opacity: passwordBox.canSubmit ? 1.0 : 0.65
 
-                Behavior on color {
-                  ColorAnimation {
-                    duration: Motion.durationMicro
-                  }
-                }
-
                 Ripple {
                   id: connectRipple
                   cornerRadius: parent.radius

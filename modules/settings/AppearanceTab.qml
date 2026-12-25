@@ -23,10 +23,65 @@ Item {
   readonly property int rowSubtitleFontSize: UserInterface.size(root.winW, root.winH, "labelMedium")
   readonly property int emptyStateFontSize: UserInterface.size(root.winW, root.winH, "bodyCompact")
 
-  ColumnLayout {
-    id: layout
+  readonly property var sourceOptions: [
+    {
+      value: "matugen",
+      label: "Dynamic"
+    },
+    {
+      value: "builtin",
+      label: "Preset"
+    },
+    {
+      value: "custom",
+      label: "Custom"
+    }
+  ]
+
+  readonly property string paletteRowIcon: {
+    if (Config.paletteSource === "matugen")
+      return "tonality";
+    if (Config.paletteSource === "custom")
+      return "tune";
+    return "palette";
+  }
+
+  readonly property string paletteRowTitle: {
+    if (Config.paletteSource === "matugen")
+      return "Tonal Scheme";
+    if (Config.paletteSource === "custom")
+      return "Custom Colors";
+    return "Presets & Accents";
+  }
+
+  readonly property string activePaletteSummary: {
+    if (Config.paletteSource === "matugen") {
+      for (let i = 0; i < Palettes.matugenSchemeOptions.length; i++) {
+        if (Palettes.matugenSchemeOptions[i].value === Config.paletteScheme)
+          return Palettes.matugenSchemeOptions[i].label;
+      }
+      return "Tonal Spot";
+    }
+    if (Config.paletteSource === "custom")
+      return "Edit theme color tokens";
+    const presetId = Config.palettePreset;
+    for (let i = 0; i < Palettes.presetOptions.length; i++) {
+      if (Palettes.presetOptions[i].value === presetId)
+        return Palettes.presetOptions[i].label + (Config.paletteAccent ? " · Custom accent" : "");
+    }
+    return "Choose a built-in preset";
+  }
+
+  SettingsViewStack {
+    id: viewStack
     anchors.fill: parent
-    spacing: root.layoutSpace
+    winW: root.winW
+    winH: root.winH
+
+    ColumnLayout {
+      id: layout
+      anchors.fill: parent
+      spacing: root.layoutSpace
 
     Item {
       id: appearanceBody
@@ -175,15 +230,121 @@ Item {
             winH: root.winH
             icon: "colors"
             title: "Palette Source"
-            subtitle: "Switch between default and dynamic palette"
+            subtitle: "Choose where colors come from"
 
-            Toggle {
+            SegmentedControl {
               winW: root.winW
               winH: root.winH
-              leftText: "Default"
-              rightText: "Dynamic"
-              checked: Config.paletteSource === "dynamic"
-              onToggled: SettingsService.togglePaletteSource()
+              segmentColor: Theme.overlay
+              hoverColor: Theme.subtle
+              options: root.sourceOptions
+              value: Config.paletteSource
+              onSelected: nextValue => SettingsService.setPaletteSource(nextValue)
+            }
+          }
+
+          Item {
+            id: paletteDetailRow
+            Layout.fillWidth: true
+            Layout.preferredHeight: root.rowHeight
+
+            Rectangle {
+              anchors {
+                fill: parent
+                leftMargin: -root.sectionSpace
+                rightMargin: -root.sectionSpace
+              }
+              radius: UserInterface.baseRadius
+              color: "transparent"
+              scale: paletteDetailMouse.pressed ? 0.99 : 1.0
+
+              Behavior on scale {
+                NumberAnimation {
+                  duration: Motion.durationMicro
+                  easing.type: Easing.OutCubic
+                }
+              }
+
+              HoverPlate {
+                surfaceColor: Theme.overlay
+                hovered: paletteDetailMouse.containsMouse
+                pressed: paletteDetailMouse.pressed
+                pressedScale: 1.0
+              }
+
+              SettingsRow {
+                id: paletteDetailContent
+                anchors {
+                  top: parent.top
+                  bottom: parent.bottom
+                  left: parent.left
+                  right: parent.right
+                  leftMargin: root.sectionSpace
+                  rightMargin: root.sectionSpace
+                }
+                winW: root.winW
+                winH: root.winH
+                icon: root.paletteRowIcon
+                title: root.paletteRowTitle
+                subtitle: root.activePaletteSummary
+
+                transform: Translate {
+                  id: paletteDetailShift
+                  x: 0
+                }
+
+                Text {
+                  text: "chevron_right"
+                  font.family: UserInterface.iconFont
+                  font.pixelSize: root.rowIconSize
+                  color: Theme.text
+                }
+              }
+
+              Connections {
+                target: Config
+                function onPaletteSourceChanged() {
+                  paletteDetailSwapAnim.restart();
+                }
+              }
+
+              ParallelAnimation {
+                id: paletteDetailSwapAnim
+
+                NumberAnimation {
+                  target: paletteDetailContent
+                  property: "opacity"
+                  from: 0.0
+                  to: 1.0
+                  duration: Motion.durationShort
+                  easing.type: Easing.OutCubic
+                }
+
+                NumberAnimation {
+                  target: paletteDetailShift
+                  property: "x"
+                  from: Math.max(4, Math.round(root.sectionSpace * 0.6))
+                  to: 0
+                  duration: Motion.durationShort
+                  easing.type: Easing.OutCubic
+                }
+              }
+
+              Ripple {
+                id: paletteDetailRipple
+                cornerRadius: parent.radius
+                rippleColor: Theme.primary
+              }
+
+              MouseArea {
+                id: paletteDetailMouse
+                anchors.fill: parent
+                enabled: !viewStack.showingSubView
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onPressed: mouse => paletteDetailRipple.trigger(mouse.x, mouse.y)
+                onClicked: viewStack.push(Qt.resolvedUrl("PaletteView.qml"))
+              }
             }
           }
 
@@ -224,6 +385,7 @@ Item {
           }
         }
       }
+    }
     }
   }
 }

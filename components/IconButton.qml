@@ -34,14 +34,6 @@ Rectangle {
   clip: true
   scale: buttonMouse.pressed ? root.pressedScale : 1.0
 
-  Behavior on color {
-    ColorAnimation {
-      duration: Motion.durationShort
-      easing.type: Easing.Bezier
-      easing.bezierCurve: Motion.expressiveEffects
-    }
-  }
-
   Behavior on scale {
     NumberAnimation {
       duration: Motion.durationMicro

@@ -91,14 +91,6 @@ Item {
         clip: true
         scale: segmentMouse.pressed ? 0.96 : 1.0
 
-        Behavior on color {
-          ColorAnimation {
-            duration: Motion.durationShort
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveEffects
-          }
-        }
-
         Behavior on topLeftRadius {
           NumberAnimation {
             duration: Motion.durationMedium
