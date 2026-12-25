@@ -33,10 +33,10 @@ Singleton {
       source: Qt.resolvedUrl("../modules/settings/WidgetsTab.qml")
     },
     {
-      id: "notifications",
-      title: "Notifications",
+      id: "notification",
+      title: "Notification",
       icon: "notifications",
-      source: Qt.resolvedUrl("../modules/settings/NotificationsTab.qml")
+      source: Qt.resolvedUrl("../modules/settings/NotificationTab.qml")
     }
   ]
 
