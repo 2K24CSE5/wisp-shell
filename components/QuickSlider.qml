@@ -16,6 +16,7 @@ RowLayout {
   property bool iconInteractive: false
   property bool expandable: false
   property bool expanded: false
+  property bool interactive: true
   property string valueText: Math.round(clampedValue * 100) + "%"
 
   signal moved(real newValue)
@@ -99,15 +100,36 @@ RowLayout {
       }
       hoverEnabled: true
       cursorShape: Qt.PointingHandCursor
+      enabled: root.interactive && mainPill.visible
 
       onPressed: mouse => mainPill.emitFromX(mainPill.sliderLeft + mouse.x)
       onPositionChanged: mouse => {
         if (pressed)
           mainPill.emitFromX(mainPill.sliderLeft + mouse.x);
       }
+      property real wheelAccum: 0
+
       onWheel: wheel => {
-        const step = wheel.angleDelta.y > 0 ? 0.05 : -0.05;
-        root.moved(Math.max(0.0, Math.min(1.0, root.clampedValue + step)));
+        if (!root.interactive)
+          return;
+        wheel.accepted = true;
+
+        const dy = wheel.angleDelta.y;
+        if (dy === 0)
+          return;
+
+        if (wheelAccum * dy < 0)
+          wheelAccum = 0;
+        wheelAccum += dy;
+
+        const notches = Math.trunc(wheelAccum / 120);
+        if (notches === 0)
+          return;
+        wheelAccum -= notches * 120;
+
+        const next = Math.max(0.0, Math.min(1.0, Math.round((root.clampedValue + notches * 0.05) * 20) / 20));
+        if (next !== root.clampedValue)
+          root.moved(next);
       }
     }
 
