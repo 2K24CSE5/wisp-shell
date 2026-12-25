@@ -304,6 +304,34 @@ Item {
                           clip: true
                           scale: modMouse.pressed ? 0.96 : 1.0
 
+                          Behavior on topLeftRadius {
+                            NumberAnimation {
+                              duration: Motion.durationShort
+                              easing.type: Easing.OutCubic
+                            }
+                          }
+
+                          Behavior on bottomLeftRadius {
+                            NumberAnimation {
+                              duration: Motion.durationShort
+                              easing.type: Easing.OutCubic
+                            }
+                          }
+
+                          Behavior on topRightRadius {
+                            NumberAnimation {
+                              duration: Motion.durationShort
+                              easing.type: Easing.OutCubic
+                            }
+                          }
+
+                          Behavior on bottomRightRadius {
+                            NumberAnimation {
+                              duration: Motion.durationShort
+                              easing.type: Easing.OutCubic
+                            }
+                          }
+
                           Behavior on scale {
                             NumberAnimation {
                               duration: Motion.durationMicro
@@ -408,6 +436,13 @@ Item {
                         color: Theme.subtle
                         scale: cancelMouse.pressed ? 0.96 : 1.0
 
+                        Behavior on scale {
+                          NumberAnimation {
+                            duration: Motion.durationMicro
+                            easing.type: Easing.OutCubic
+                          }
+                        }
+
                         HoverPlate {
                           radius: parent.radius
                           surfaceColor: Qt.rgba(Theme.muted.r, Theme.muted.g, Theme.muted.b, 0.35)
@@ -441,6 +476,13 @@ Item {
                         radius: UserInterface.baseRadius
                         color: Theme.primary
                         scale: saveMouse.pressed ? 0.96 : 1.0
+
+                        Behavior on scale {
+                          NumberAnimation {
+                            duration: Motion.durationMicro
+                            easing.type: Easing.OutCubic
+                          }
+                        }
 
                         HoverPlate {
                           radius: parent.radius
