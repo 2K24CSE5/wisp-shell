@@ -59,13 +59,13 @@ Singleton {
   onSinkNodesChanged: refreshAvailability()
   onSourceNodesChanged: refreshAvailability()
 
-  readonly property var sinks: {
+  function formatDevices(nodes, defaultNode) {
     const out = [];
-    const defId = defaultSink ? defaultSink.id : -1;
+    const defId = defaultNode ? defaultNode.id : -1;
     const unavail = root.unavailableNodeNames;
 
-    for (let i = 0; i < sinkNodes.length; i++) {
-      const n = sinkNodes[i];
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
       const isDefault = n.id === defId;
       if (!isDefault && n.name && unavail[n.name] === true)
         continue;
@@ -81,27 +81,8 @@ Singleton {
     return out;
   }
 
-  readonly property var sources: {
-    const out = [];
-    const defId = defaultSource ? defaultSource.id : -1;
-    const unavail = root.unavailableNodeNames;
-
-    for (let i = 0; i < sourceNodes.length; i++) {
-      const n = sourceNodes[i];
-      const isDefault = n.id === defId;
-      if (!isDefault && n.name && unavail[n.name] === true)
-        continue;
-
-      const displayName = (n.nickname && n.nickname.length > 0) ? n.nickname : ((n.description && n.description.length > 0) ? n.description : (n.name || "Unknown device"));
-
-      out.push({
-        id: n.id,
-        name: displayName,
-        isDefault: isDefault
-      });
-    }
-    return out;
-  }
+  readonly property var sinks: formatDevices(sinkNodes, defaultSink)
+  readonly property var sources: formatDevices(sourceNodes, defaultSource)
 
   PwObjectTracker {
     objects: root.sinkNodes.concat(root.sourceNodes)
@@ -156,53 +137,53 @@ Singleton {
       availProc.running = true;
   }
 
-  function refresh(): void {
-  }
   function refreshSinks(): void {
     refreshAvailability();
   }
 
-  function setVolume(value: real): void {
-    if (!defaultSink || !defaultSink.audio)
+  function setNodeVolume(node, value: real): void {
+    if (!node || !node.audio)
       return;
     const clamped = Math.max(0.0, Math.min(1.0, value));
-    defaultSink.audio.volume = clamped;
-    if (defaultSink.audio.muted && clamped > 0)
-      defaultSink.audio.muted = false;
+    node.audio.volume = clamped;
+    if (node.audio.muted && clamped > 0)
+      node.audio.muted = false;
+  }
+
+  function toggleNodeMute(node): void {
+    if (!node || !node.audio)
+      return;
+    node.audio.muted = !node.audio.muted;
+  }
+
+  function setDefaultNode(nodeId: int): void {
+    if (switchProc.running)
+      return;
+    switchProc.command = ["wpctl", "set-default", String(nodeId)];
+    switchProc.running = true;
+  }
+
+  function setVolume(value: real): void {
+    setNodeVolume(defaultSink, value);
   }
 
   function toggleMute(): void {
-    if (!defaultSink || !defaultSink.audio)
-      return;
-    defaultSink.audio.muted = !defaultSink.audio.muted;
+    toggleNodeMute(defaultSink);
   }
 
   function setDefaultSink(sinkId: int): void {
-    if (switchProc.running)
-      return;
-    switchProc.command = ["wpctl", "set-default", String(sinkId)];
-    switchProc.running = true;
+    setDefaultNode(sinkId);
   }
 
   function setSourceVolume(value: real): void {
-    if (!defaultSource || !defaultSource.audio)
-      return;
-    const clamped = Math.max(0.0, Math.min(1.0, value));
-    defaultSource.audio.volume = clamped;
-    if (defaultSource.audio.muted && clamped > 0)
-      defaultSource.audio.muted = false;
+    setNodeVolume(defaultSource, value);
   }
 
   function toggleSourceMute(): void {
-    if (!defaultSource || !defaultSource.audio)
-      return;
-    defaultSource.audio.muted = !defaultSource.audio.muted;
+    toggleNodeMute(defaultSource);
   }
 
   function setDefaultSource(sourceId: int): void {
-    if (switchProc.running)
-      return;
-    switchProc.command = ["wpctl", "set-default", String(sourceId)];
-    switchProc.running = true;
+    setDefaultNode(sourceId);
   }
 }

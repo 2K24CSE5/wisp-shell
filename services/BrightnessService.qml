@@ -8,7 +8,7 @@ Singleton {
 
   property bool available: false
   property real brightness: 0.0
-  property int _pendingPercent: -1
+  property int pendingPercent: -1
 
   readonly property int brightnessPercent: Math.round(brightness * 100)
   readonly property string iconName: {
@@ -33,7 +33,7 @@ Singleton {
     root.brightness = pct / 100.0;
 
     if (setProc.running) {
-      root._pendingPercent = pct;
+      root.pendingPercent = pct;
       return;
     }
     setProc.command = ["brightnessctl", "set", pct + "%"];
@@ -75,7 +75,6 @@ Singleton {
         const line = lines[i].trim();
         if (!line)
           continue;
-        // Format: device,class,current,percent%,max
         const parts = line.split(",");
         if (parts.length >= 4 && parts[1] === "backlight") {
           const pctStr = parts[3].replace("%", "");
@@ -97,9 +96,9 @@ Singleton {
     running: false
 
     onExited: (exitCode, exitStatus) => {
-      if (root._pendingPercent >= 0) {
-        const nextPct = root._pendingPercent;
-        root._pendingPercent = -1;
+      if (root.pendingPercent >= 0) {
+        const nextPct = root.pendingPercent;
+        root.pendingPercent = -1;
         setProc.command = ["brightnessctl", "set", nextPct + "%"];
         setProc.running = true;
       } else {

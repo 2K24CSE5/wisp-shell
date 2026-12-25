@@ -8,7 +8,7 @@ Singleton {
   id: root
 
   property bool isOpen: false
-  property string activePopup: "" // "", "wifi", "bluetooth", or "audio"
+  property string activePopup: ""
   property string passwordTargetSsid: ""
   property bool showPassword: false
 

@@ -37,19 +37,19 @@ Widget {
       TrayService.closeMenu();
   }
 
-  property var _displayMenu: null
+  property var displayMenu: null
 
   Connections {
     target: TrayService
     function onActiveMenuItemChanged() {
       if (TrayService.activeMenuItem && TrayService.activeMenuItem.menu)
-        root._displayMenu = TrayService.activeMenuItem.menu;
+        root.displayMenu = TrayService.activeMenuItem.menu;
     }
   }
 
   QsMenuOpener {
     id: menuOpener
-    menu: trayMenuModal.presented ? root._displayMenu : null
+    menu: trayMenuModal.presented ? root.displayMenu : null
   }
 
   Modal {
@@ -68,7 +68,7 @@ Widget {
     onDismissed: TrayService.closeMenu()
     onPresentedChanged: {
       if (!presented && !TrayService.menuOpen)
-        root._displayMenu = null;
+        root.displayMenu = null;
     }
 
     contentComponent: ColumnLayout {

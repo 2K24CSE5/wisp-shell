@@ -13,18 +13,20 @@ Singleton {
 
   readonly property var dispDev: UPower.displayDevice
 
-  readonly property var primaryBattery: {
-    if (dispDev && dispDev.isLaptopBattery && dispDev.isPresent) {
-      return dispDev;
-    }
+  readonly property var physicalBattery: {
     const devs = UPower.devices ? UPower.devices.values : [];
     for (let i = 0; i < devs.length; ++i) {
       const d = devs[i];
-      if (d && d.isLaptopBattery && d.isPresent) {
+      if (d && d.isLaptopBattery && d.isPresent)
         return d;
-      }
     }
     return null;
+  }
+
+  readonly property var primaryBattery: {
+    if (dispDev && dispDev.isLaptopBattery && dispDev.isPresent)
+      return dispDev;
+    return physicalBattery;
   }
 
   readonly property bool available: primaryBattery !== null
@@ -88,18 +90,8 @@ Singleton {
 
   property int sysfsHealthPercentage: 0
 
-  readonly property var physicalBattery: {
-    const devs = UPower.devices ? UPower.devices.values : [];
-    for (let i = 0; i < devs.length; ++i) {
-      const d = devs[i];
-      if (d && d.isLaptopBattery && d.isPresent)
-        return d;
-    }
-    return primaryBattery;
-  }
-
   readonly property int upowerHealthPercentage: {
-    const dev = root.physicalBattery;
+    const dev = root.physicalBattery || root.primaryBattery;
     if (dev && dev.healthSupported && Number(dev.healthPercentage) > 0) {
       const raw = Number(dev.healthPercentage);
       return Math.max(0, Math.min(100, Math.round(raw <= 1.0 ? raw * 100.0 : raw)));

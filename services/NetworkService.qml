@@ -39,7 +39,6 @@ Singleton {
   readonly property bool isEthernet: Boolean(wiredDevice && wiredDevice.connected)
   readonly property bool isWifi: Boolean(wifiDevice && wifiDevice.connected)
   readonly property bool connected: isEthernet || isWifi
-  // The wifi list is only filled while the device's scanner is enabled
   readonly property bool scanning: Boolean(wifiDevice && wifiDevice.scannerEnabled)
   readonly property string activeType: isEthernet ? "ethernet" : (isWifi ? "wifi" : "none")
   readonly property string iconName: isEthernet ? "settings_ethernet" : (isWifi ? "wifi" : "wifi_off")
@@ -50,7 +49,6 @@ Singleton {
   property string connectingSsid: ""
   property string connectError: ""
   property string errorSsid: ""
-  // Scanner requests: the wifi popup is open, or a one-off scan was asked for
   property bool scanWanted: false
   property bool scanBurst: false
 
@@ -88,7 +86,6 @@ Singleton {
     Networking.wifiEnabled = !Networking.wifiEnabled;
   }
 
-  // Turns the device scanner on or off to match what is currently wanted
   function applyScanner(): void {
     if (!wifiDevice)
       return;
@@ -97,7 +94,6 @@ Singleton {
       wifiDevice.scannerEnabled = want;
   }
 
-  // Keep scanning while the wifi popup is open
   function startScan(): void {
     scanWanted = true;
     applyScanner();
@@ -108,7 +104,6 @@ Singleton {
     applyScanner();
   }
 
-  // One-off scan that stops by itself
   function scanWifi(): void {
     if (!wifiDevice || !wifiEnabled)
       return;
@@ -117,7 +112,6 @@ Singleton {
     applyScanner();
   }
 
-  // Restart the scanner to get fresh results
   function rescanWifi(): void {
     if (!wifiDevice || !wifiEnabled)
       return;

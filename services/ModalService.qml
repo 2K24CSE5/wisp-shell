@@ -80,8 +80,6 @@ Singleton {
     if (indexOfModal(modal) === -1)
       modals.push(modal);
 
-    // Release hover-guard so the newly opened modal gets Wayland keyboard focus
-    // immediately, even if the cursor is still sitting on the widget that opened it.
     WidgetsService.setPointerOverWidget(false);
 
     prepareEnter(modal);

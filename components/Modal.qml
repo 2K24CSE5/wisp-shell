@@ -21,7 +21,6 @@ Scope {
   property var cardWidthFor: (w, h) => 520
   property var cardHeightFor: (w, h) => 0
 
-  // Reusable inset popup overlay
   property bool popupOpen: false
   property Component popupComponent: null
   property real popupMarginScale: 2.0
@@ -276,7 +275,6 @@ Scope {
             }
           }
 
-          // Shared soft translucent backdrop covering the modal card behind popups
           Rectangle {
             id: popupBackdrop
             anchors.fill: parent
@@ -301,7 +299,6 @@ Scope {
             }
           }
 
-          // Reusable inset overlay popup card
           Rectangle {
             id: popupCard
             anchors {

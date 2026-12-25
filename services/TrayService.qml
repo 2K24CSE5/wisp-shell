@@ -29,9 +29,9 @@ Singleton {
   property var activeMenuItem: null
   property var menuAnchorItem: null
   property rect menuAnchorRect: Qt.rect(0, 0, 0, 0)
-  property var _pendingMenuItem: null
-  property var _pendingAnchorItem: null
-  property rect _pendingAnchorRect: Qt.rect(0, 0, 0, 0)
+  property var pendingMenuItem: null
+  property var pendingAnchorItem: null
+  property rect pendingAnchorRect: Qt.rect(0, 0, 0, 0)
   readonly property bool menuOpen: activeMenuItem !== null && activeMenuItem.hasMenu && menuAnchorItem !== null
 
   Timer {
@@ -39,11 +39,11 @@ Singleton {
     interval: Motion.durationShort + 30
     repeat: false
     onTriggered: {
-      const nextItem = root._pendingMenuItem;
-      const nextAnchor = root._pendingAnchorItem;
-      const nextRect = root._pendingAnchorRect;
-      root._pendingMenuItem = null;
-      root._pendingAnchorItem = null;
+      const nextItem = root.pendingMenuItem;
+      const nextAnchor = root.pendingAnchorItem;
+      const nextRect = root.pendingAnchorRect;
+      root.pendingMenuItem = null;
+      root.pendingAnchorItem = null;
       if (nextItem && nextItem.hasMenu && nextAnchor) {
         root.menuAnchorRect = nextRect;
         root.menuAnchorItem = nextAnchor;
@@ -128,9 +128,9 @@ Singleton {
     const nextRect = Qt.rect(pos.x, pos.y, anchorItem.width, anchorItem.height);
 
     if (root.menuOpen) {
-      root._pendingMenuItem = item;
-      root._pendingAnchorItem = anchorItem;
-      root._pendingAnchorRect = nextRect;
+      root.pendingMenuItem = item;
+      root.pendingAnchorItem = anchorItem;
+      root.pendingAnchorRect = nextRect;
       root.activeMenuItem = null;
       root.menuAnchorItem = null;
       menuSwitchTimer.restart();
@@ -138,8 +138,8 @@ Singleton {
     }
 
     menuSwitchTimer.stop();
-    root._pendingMenuItem = null;
-    root._pendingAnchorItem = null;
+    root.pendingMenuItem = null;
+    root.pendingAnchorItem = null;
     root.menuAnchorRect = nextRect;
     root.menuAnchorItem = anchorItem;
     root.activeMenuItem = item;
@@ -147,8 +147,8 @@ Singleton {
 
   function closeMenu(): void {
     menuSwitchTimer.stop();
-    root._pendingMenuItem = null;
-    root._pendingAnchorItem = null;
+    root.pendingMenuItem = null;
+    root.pendingAnchorItem = null;
     root.activeMenuItem = null;
     root.menuAnchorItem = null;
   }

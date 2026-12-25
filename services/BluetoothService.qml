@@ -28,6 +28,10 @@ Singleton {
     return out;
   }
 
+  function deviceLabel(dev): string {
+    return dev ? (dev.name || dev.deviceName || "") : "";
+  }
+
   readonly property var devices: {
     const byAddr = {};
     const unnamed = [];
@@ -39,14 +43,13 @@ Singleton {
         unnamed.push(dev);
     }
 
-    // 2. Deduplicate dual-mode (Classic + BLE) entries sharing the same name
     const all = Object.values(byAddr).concat(unnamed);
     const byName = {};
     const list = [];
 
     for (let i = 0; i < all.length; i++) {
       const dev = all[i];
-      const key = (dev.name || dev.deviceName || "").trim().toLowerCase();
+      const key = deviceLabel(dev).trim().toLowerCase();
       if (!key) {
         list.push(dev);
         continue;
@@ -79,9 +82,7 @@ Singleton {
         return a.connected ? -1 : 1;
       if (Boolean(a.paired) !== Boolean(b.paired))
         return a.paired ? -1 : 1;
-      const nameA = (a.name || a.deviceName || "").toLowerCase();
-      const nameB = (b.name || b.deviceName || "").toLowerCase();
-      return nameA.localeCompare(nameB);
+      return deviceLabel(a).toLowerCase().localeCompare(deviceLabel(b).toLowerCase());
     });
     return deduped;
   }
@@ -96,7 +97,7 @@ Singleton {
   }
 
   readonly property bool connected: powered && connectedDevices.length > 0
-  readonly property string connectedDeviceName: connectedDevices.length > 0 ? (connectedDevices[0].name || connectedDevices[0].deviceName || "") : ""
+  readonly property string connectedDeviceName: connectedDevices.length > 0 ? deviceLabel(connectedDevices[0]) : ""
 
   readonly property string iconName: {
     if (!available)
@@ -115,7 +116,7 @@ Singleton {
     const targetAddr = connectingAddress.toLowerCase();
     if (addr.length > 0 && targetAddr.length > 0 && addr === targetAddr)
       return true;
-    const name = (dev.name || dev.deviceName || "").trim().toLowerCase();
+    const name = deviceLabel(dev).trim().toLowerCase();
     return name.length > 0 && connectingName.length > 0 && name === connectingName;
   }
 

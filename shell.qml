@@ -17,5 +17,5 @@ ShellRoot {
   QuickSettings {}
   Battery {}
   
-  readonly property var _niriConfig: NiriConfig
+  readonly property var niriConfig: NiriConfig
 }

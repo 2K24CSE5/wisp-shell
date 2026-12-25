@@ -20,7 +20,6 @@ Singleton {
   property var notificationGroups: []
   property int trackedCount: 0
 
-  // UI state moved out of NotificationCenter and NotificationToast
   property bool clearingAll: false
   property var centerDismissingIds: ({})
   property var seenNotifIds: ({})
@@ -34,7 +33,7 @@ Singleton {
   readonly property bool hasPopups: !centerOpen && activePopupIds.length > 0
   readonly property int activeDismissingCount: Object.keys(centerDismissingIds).length
 
-  function _clearDismissed(notifId): void {
+  function clearDismissed(notifId): void {
     if (!root.dismissedIds[notifId])
       return;
     const cleaned = Object.assign({}, root.dismissedIds);
@@ -165,7 +164,7 @@ Singleton {
     return notifId >= 0 && Boolean(root.toastDismissingRowIds[notifId]);
   }
 
-  function _groupNotifications(list, filterIds): var {
+  function groupNotifications(list, filterIds): var {
     const byApp = new Map();
     const appOrder = [];
     const seenIds = new Set();
@@ -217,14 +216,14 @@ Singleton {
   readonly property var toastGroups: {
     if (!root.hasPopups)
       return [];
-    return root._groupNotifications(root.activePopups, root.activePopupIds).groups;
+    return root.groupNotifications(root.activePopups, root.activePopupIds).groups;
   }
 
   function rebuildNotificationGroups(pendingNotif = null): void {
     const list = [...server.trackedNotifications.values];
     if (pendingNotif && pendingNotif.tracked)
       list.unshift(pendingNotif);
-    const result = root._groupNotifications(list, null);
+    const result = root.groupNotifications(list, null);
     root.trackedCount = result.count;
     root.notificationGroups = result.groups;
     if (result.count === 0) {
@@ -345,7 +344,6 @@ Singleton {
       root.openCenter();
   }
 
-  // Animated dismiss for Center rows
   function requestCenterDismiss(notif, durationMs: int): void {
     if (!notif || root.clearingAll || root.centerDismissingIds[notif.id])
       return;
@@ -372,7 +370,6 @@ Singleton {
     clearAllTimer.restart();
   }
 
-  // Animated dismiss for Toasts
   function requestToastClose(appName: string, items, notif, durationMs: int): void {
     if (items && items.length <= 1) {
       if (!root.toastDismissingGroupApps[appName] && appName.length > 0) {
@@ -592,7 +589,7 @@ Singleton {
 
     onNotification: notif => {
       const notifId = notif.id;
-      root._clearDismissed(notifId);
+      root.clearDismissed(notifId);
 
       notif.tracked = true;
       root.notificationTimes = [...root.notificationTimes.filter(item => item.id !== notifId),
@@ -614,7 +611,7 @@ Singleton {
       }
 
       notif.closed.connect(() => {
-        root._clearDismissed(notifId);
+        root.clearDismissed(notifId);
         root.dismissPopupById(notifId);
         root.clearSeen(notifId);
         root.notificationTimes = root.notificationTimes.filter(item => item.id !== notifId);
