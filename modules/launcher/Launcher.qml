@@ -250,10 +250,12 @@ Modal {
         Layout.fillWidth: true
         Layout.fillHeight: true
 
-        SmoothListView {
+        ListView {
           id: appList
           anchors.fill: parent
           spacing: root.sectionSpace
+
+          SmoothScroll {}
 
           model: ScriptModel {
             id: filteredAppsModel

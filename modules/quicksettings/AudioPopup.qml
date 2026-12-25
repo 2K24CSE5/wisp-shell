@@ -82,10 +82,10 @@ Item {
     Flickable {
       Layout.fillWidth: true
       Layout.fillHeight: true
-      clip: true
       contentWidth: width
       contentHeight: audioContent.implicitHeight
-      boundsBehavior: Flickable.StopAtBounds
+
+      SmoothScroll {}
 
       ColumnLayout {
         id: audioContent

@@ -75,12 +75,14 @@ Item {
     anchors.fill: parent
     spacing: root.layoutSpace
 
-    SmoothFlickable {
+    Flickable {
       id: widgetsBody
       Layout.fillWidth: true
       Layout.fillHeight: true
       contentWidth: width
       contentHeight: sectionsColumn.implicitHeight
+
+      SmoothScroll {}
 
       ColumnLayout {
         id: sectionsColumn

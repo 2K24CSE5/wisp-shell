@@ -106,8 +106,8 @@ Scope {
           anchors.fill: parent
           contentWidth: width
           contentHeight: toastView.implicitHeight
-          interactive: contentHeight > height
-          clip: true
+
+          SmoothScroll {}
 
           NotificationToast {
             id: toastView

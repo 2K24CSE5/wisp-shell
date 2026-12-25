@@ -26,7 +26,7 @@ ColumnLayout {
     target: NotificationService
     function onUnreadCountChanged(): void {
       if (NotificationService.isEmpty)
-        groupList.stopMomentum();
+        groupScroll.stopMomentum();
     }
   }
 
@@ -206,7 +206,7 @@ ColumnLayout {
     }
   }
 
-  SmoothListView {
+  ListView {
     id: groupList
     visible: !NotificationService.isEmpty
     Layout.fillWidth: true
@@ -217,6 +217,10 @@ ColumnLayout {
 
     model: NotificationService.notificationGroups
     spacing: root.sectionSpace
+
+    SmoothScroll {
+      id: groupScroll
+    }
 
     opacity: NotificationService.clearingAll ? 0.0 : 1.0
     layer.enabled: opacity > 0.0 && opacity < 1.0

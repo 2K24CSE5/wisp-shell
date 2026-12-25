@@ -157,9 +157,10 @@ Item {
       visible: NetworkService.wifiEnabled && NetworkService.wifiNetworks.length > 0
       Layout.fillWidth: true
       Layout.fillHeight: true
-      clip: true
       spacing: wifiRoot.gutterSpace
       model: NetworkService.wifiNetworks
+
+      SmoothScroll {}
 
       delegate: Rectangle {
         id: netRow

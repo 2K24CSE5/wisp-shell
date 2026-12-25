@@ -146,9 +146,10 @@ Item {
       visible: BluetoothService.powered && BluetoothService.devices.length > 0
       Layout.fillWidth: true
       Layout.fillHeight: true
-      clip: true
       spacing: btRoot.gutterSpace
       model: BluetoothService.devices
+
+      SmoothScroll {}
 
       delegate: Rectangle {
         id: btRow
