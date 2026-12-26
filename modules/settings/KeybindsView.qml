@@ -25,84 +25,6 @@ Item {
   readonly property int keyFontSize: UserInterface.size(winW, winH, "labelLarge")
   readonly property int actionIconSize: UserInterface.size(winW, winH, "bodySmall")
 
-  readonly property var modifierNames: ["Mod", "Ctrl", "Alt", "Shift"]
-
-  property string editingId: ""
-  property var draftMods: []
-  property string draftKey: ""
-  property string feedbackText: ""
-
-  function openEditor(actionId) {
-    if (editingId === actionId) {
-      closeEditor();
-      return;
-    }
-    const combo = Keybinds.keysFor(actionId);
-    const parts = combo.split("+").filter(p => p.length > 0);
-    const mods = [];
-    let key = "";
-    for (let i = 0; i < parts.length; i++) {
-      if (modifierNames.indexOf(parts[i]) !== -1)
-        mods.push(parts[i]);
-      else
-        key = parts[i];
-    }
-    editingId = actionId;
-    draftMods = mods;
-    draftKey = key;
-    feedbackText = "";
-  }
-
-  function closeEditor() {
-    editingId = "";
-    feedbackText = "";
-  }
-
-  function toggleModifier(modName) {
-    const next = draftMods.slice();
-    const idx = next.indexOf(modName);
-    if (idx === -1)
-      next.push(modName);
-    else
-      next.splice(idx, 1);
-    draftMods = next;
-    feedbackText = "";
-  }
-
-  function buildDraftCombo() {
-    const key = draftKey.trim();
-    if (key.length === 0)
-      return "";
-    const ordered = [];
-    for (let i = 0; i < modifierNames.length; i++) {
-      if (draftMods.indexOf(modifierNames[i]) !== -1)
-        ordered.push(modifierNames[i]);
-    }
-    ordered.push(key);
-    return ordered.join("+");
-  }
-
-  function saveDraft() {
-    if (editingId.length === 0)
-      return;
-    const combo = buildDraftCombo();
-    if (!Keybinds.isValidCombo(combo)) {
-      feedbackText = "Use Mod, Ctrl, or Alt with a key";
-      return;
-    }
-    const conflict = Keybinds.findConflict(combo, editingId);
-    if (conflict) {
-      feedbackText = Keybinds.displayKeys(combo) + " used by " + conflict.title;
-      return;
-    }
-    SettingsService.setKeybind(editingId, combo);
-    closeEditor();
-  }
-
-  function keycapParts(combo): var {
-    return Keybinds.displayKeys(combo).split(" + ").filter(p => p.length > 0);
-  }
-
   ColumnLayout {
     anchors.fill: parent
     spacing: root.layoutSpace
@@ -120,7 +42,7 @@ Item {
         buttonSize: root.headerActionSize
         iconSize: root.headerIconSize
         onClicked: {
-          root.closeEditor();
+          SettingsService.closeKeybindEditor();
           root.backClicked();
         }
       }
@@ -145,7 +67,7 @@ Item {
         buttonSize: root.headerActionSize
         iconSize: root.headerIconSize
         onClicked: {
-          root.closeEditor();
+          SettingsService.closeKeybindEditor();
           SettingsService.resetAllKeybinds();
         }
       }
@@ -185,9 +107,9 @@ Item {
                 required property var modelData
 
                 readonly property string actionId: modelData.id
-                readonly property bool isEditing: root.editingId === actionId
+                readonly property bool isEditing: SettingsService.keybindEditingId === actionId
                 readonly property bool isModified: Keybinds.isModified(actionId)
-                readonly property var parts: root.keycapParts(Keybinds.keysFor(actionId))
+                readonly property var parts: Keybinds.keycapParts(Keybinds.keysFor(actionId))
 
                 Layout.fillWidth: true
                 spacing: 0
@@ -197,8 +119,8 @@ Item {
                   winH: root.winH
                   icon: keybindEntry.modelData.icon
                   title: keybindEntry.modelData.title
-                  subtitle: keybindEntry.isEditing && root.feedbackText.length > 0 ? root.feedbackText : keybindEntry.modelData.subtitle
-                  subtitleColor: keybindEntry.isEditing && root.feedbackText.length > 0 ? Theme.error : Theme.muted
+                  subtitle: keybindEntry.isEditing && SettingsService.keybindFeedbackText.length > 0 ? SettingsService.keybindFeedbackText : keybindEntry.modelData.subtitle
+                  subtitleColor: keybindEntry.isEditing && SettingsService.keybindFeedbackText.length > 0 ? Theme.error : Theme.muted
 
                   IconButton {
                     visible: keybindEntry.isModified
@@ -276,7 +198,7 @@ Item {
                       hoverEnabled: true
                       cursorShape: Qt.PointingHandCursor
                       onPressed: mouse => capsRipple.trigger(mouse.x, mouse.y)
-                      onClicked: root.openEditor(keybindEntry.actionId)
+                      onClicked: SettingsService.openKeybindEditor(keybindEntry.actionId)
                     }
                   }
                 }
@@ -309,16 +231,16 @@ Item {
                     spacing: Math.max(2, root.gutterSpace)
 
                     Repeater {
-                      model: root.modifierNames
+                      model: SettingsService.keybindModifierNames
 
                       InteractiveSurface {
                         id: modPill
                         required property string modelData
                         required property int index
 
-                        readonly property bool active: root.draftMods.indexOf(modelData) !== -1
+                        readonly property bool active: SettingsService.keybindDraftMods.indexOf(modelData) !== -1
                         readonly property bool isFirst: index === 0
-                        readonly property bool isLast: index === root.modifierNames.length - 1
+                        readonly property bool isLast: index === SettingsService.keybindModifierNames.length - 1
 
                         Layout.fillWidth: true
                         Layout.preferredHeight: root.keyHeight
@@ -331,7 +253,7 @@ Item {
                         rippleColor: modPill.active ? Theme.background : Theme.primary
                         pressedScale: 0.94
                         interactive: keybindEntry.isEditing
-                        onClicked: root.toggleModifier(modPill.modelData)
+                        onClicked: SettingsService.toggleKeybindModifier(modPill.modelData)
 
                         Behavior on topLeftRadius {
                           NumberAnimation {
@@ -394,7 +316,7 @@ Item {
                         font.family: UserInterface.textFont
                         font.pixelSize: root.keyFontSize
                         font.weight: Font.DemiBold
-                        text: root.draftKey
+                        text: SettingsService.keybindDraftKey
                       }
 
                       TextInput {
@@ -411,7 +333,7 @@ Item {
                         selectedTextColor: Theme.background
                         selectByMouse: true
                         clip: true
-                        text: root.draftKey
+                        text: SettingsService.keybindDraftKey
 
                         onEnabledChanged: {
                           if (enabled)
@@ -430,19 +352,18 @@ Item {
 
                         Keys.onPressed: event => {
                           if (event.key === Qt.Key_Escape) {
-                            root.closeEditor();
+                            SettingsService.closeKeybindEditor();
                             event.accepted = true;
                             return;
                           }
                           if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                            root.saveDraft();
+                            SettingsService.saveKeybindDraft();
                             event.accepted = true;
                             return;
                           }
                           const mapped = Keybinds.keyName(event.key);
                           if (mapped.length > 0 && !(event.modifiers & (Qt.MetaModifier | Qt.ControlModifier | Qt.AltModifier))) {
-                            root.draftKey = mapped;
-                            root.feedbackText = "";
+                            SettingsService.setKeybindDraftKey(mapped);
                             event.accepted = true;
                           }
                         }
@@ -459,7 +380,7 @@ Item {
                       buttonSize: root.keyHeight
                       iconSize: root.actionIconSize
                       active: true
-                      onClicked: root.saveDraft()
+                      onClicked: SettingsService.saveKeybindDraft()
                     }
 
                     IconButton {
@@ -474,7 +395,7 @@ Item {
                       hoverColor: Theme.subtle
                       iconColor: Theme.muted
                       hoverIconColor: Theme.text
-                      onClicked: root.closeEditor()
+                      onClicked: SettingsService.closeKeybindEditor()
                     }
                   }
                 }

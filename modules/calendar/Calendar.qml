@@ -20,9 +20,6 @@ Modal {
     property real winW: 0
     property real winH: 0
 
-    property int viewYear: CalendarService.currentYear
-    property int viewMonth: CalendarService.currentMonth
-
     readonly property int layoutSpace: UserInterface.space(winW, winH, "layout")
     readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
     readonly property int gutterSpace: UserInterface.space(winW, winH, "gutter")
@@ -36,63 +33,7 @@ Modal {
     readonly property int navButtonSize: UserInterface.size(winW, winH, "titleMedium")
     readonly property int dayCellSize: UserInterface.size(winW, winH, "titleMedium")
 
-    readonly property bool viewingCurrentMonth: viewYear === CalendarService.currentYear && viewMonth === CalendarService.currentMonth
-    readonly property string monthYearText: Qt.formatDate(new Date(viewYear, viewMonth, 1), "MMMM yyyy")
     readonly property var weekdayLabels: ["S", "M", "T", "W", "T", "F", "S"]
-
-    readonly property var calendarDays: {
-      const firstDay = new Date(viewYear, viewMonth, 1);
-      const startWeekday = firstDay.getDay();
-      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-      const daysInPrevMonth = new Date(viewYear, viewMonth, 0).getDate();
-      const cells = [];
-
-      for (let i = startWeekday - 1; i >= 0; i--) {
-        cells.push({
-          day: daysInPrevMonth - i,
-          inMonth: false,
-          isToday: false
-        });
-      }
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        cells.push({
-          day: d,
-          inMonth: true,
-          isToday: viewingCurrentMonth && d === CalendarService.currentDay
-        });
-      }
-
-      const trailing = (7 - (cells.length % 7)) % 7;
-      for (let t = 1; t <= trailing; t++) {
-        cells.push({
-          day: t,
-          inMonth: false,
-          isToday: false
-        });
-      }
-
-      return cells;
-    }
-
-    function stepMonth(delta: int): void {
-      const next = new Date(viewYear, viewMonth + delta, 1);
-      viewYear = next.getFullYear();
-      viewMonth = next.getMonth();
-    }
-
-    function goToToday(): void {
-      viewYear = CalendarService.currentYear;
-      viewMonth = CalendarService.currentMonth;
-    }
-
-    Connections {
-      target: CalendarService
-      function onIsOpenChanged(): void {
-        if (CalendarService.isOpen)
-          root.goToToday();
-      }
-    }
 
     implicitHeight: bodyLayout.implicitHeight + (layoutSpace * 2)
 
@@ -121,7 +62,7 @@ Modal {
         }
 
         Rectangle {
-          visible: !root.viewingCurrentMonth
+          visible: !CalendarService.viewingCurrentMonth
           radius: height / 2
           color: Theme.surface
           clip: true
@@ -157,7 +98,7 @@ Modal {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onPressed: mouse => todayRipple.trigger(mouse.x, mouse.y)
-            onClicked: root.goToToday()
+            onClicked: CalendarService.goToToday()
           }
         }
       }
@@ -252,7 +193,7 @@ Modal {
 
             Text {
               Layout.fillWidth: true
-              text: root.monthYearText
+              text: CalendarService.monthYearText
               font.family: UserInterface.textFont
               font.pixelSize: root.labelFontSize
               font.weight: Font.DemiBold
@@ -269,7 +210,7 @@ Modal {
               buttonSize: root.navButtonSize
               iconSize: root.iconSize
               backgroundColor: "transparent"
-              onClicked: root.stepMonth(-1)
+              onClicked: CalendarService.stepMonth(-1)
             }
 
             IconButton {
@@ -281,7 +222,7 @@ Modal {
               buttonSize: root.navButtonSize
               iconSize: root.iconSize
               backgroundColor: "transparent"
-              onClicked: root.stepMonth(1)
+              onClicked: CalendarService.stepMonth(1)
             }
           }
 
@@ -309,7 +250,7 @@ Modal {
             }
 
             Repeater {
-              model: root.calendarDays
+              model: CalendarService.calendarDays
 
               delegate: Item {
                 id: dayCell

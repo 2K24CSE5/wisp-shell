@@ -31,7 +31,60 @@ Singleton {
   readonly property int currentMonth: now.getMonth()
   readonly property int currentDay: now.getDate()
 
+  property int viewYear: new Date().getFullYear()
+  property int viewMonth: new Date().getMonth()
+
+  readonly property bool viewingCurrentMonth: viewYear === currentYear && viewMonth === currentMonth
+  readonly property string monthYearText: Qt.formatDate(new Date(viewYear, viewMonth, 1), "MMMM yyyy")
+
+  readonly property var calendarDays: {
+    const firstDay = new Date(viewYear, viewMonth, 1);
+    const startWeekday = firstDay.getDay();
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    const daysInPrevMonth = new Date(viewYear, viewMonth, 0).getDate();
+    const cells = [];
+
+    for (let i = startWeekday - 1; i >= 0; i--) {
+      cells.push({
+        day: daysInPrevMonth - i,
+        inMonth: false,
+        isToday: false
+      });
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      cells.push({
+        day: d,
+        inMonth: true,
+        isToday: viewingCurrentMonth && d === currentDay
+      });
+    }
+
+    const trailing = (7 - (cells.length % 7)) % 7;
+    for (let t = 1; t <= trailing; t++) {
+      cells.push({
+        day: t,
+        inMonth: false,
+        isToday: false
+      });
+    }
+
+    return cells;
+  }
+
+  function stepMonth(delta: int): void {
+    const next = new Date(viewYear, viewMonth + delta, 1);
+    viewYear = next.getFullYear();
+    viewMonth = next.getMonth();
+  }
+
+  function goToToday(): void {
+    viewYear = currentYear;
+    viewMonth = currentMonth;
+  }
+
   function open(): void {
+    goToToday();
     isOpen = true;
   }
 

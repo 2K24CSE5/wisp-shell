@@ -120,28 +120,6 @@ Item {
     }
   ]
 
-  function colorHex(key): string {
-    const scheme = Theme.activeScheme;
-    if (!scheme || !(key in scheme))
-      return "000000";
-    return String(scheme[key]).replace("#", "").toLowerCase();
-  }
-
-  function hasCustomOverride(key): bool {
-    const overrides = (Config.paletteCustom && typeof Config.paletteCustom === "object") ? Config.paletteCustom[root.activeMode] : null;
-    if (!overrides || !(key in overrides))
-      return false;
-    const baseHex = String(Palettes.defaultPalette[root.activeMode][key]).toLowerCase();
-    return String(overrides[key]).toLowerCase() !== baseHex;
-  }
-
-  function hasAnyCustomOverride(): bool {
-    const overrides = (Config.paletteCustom && typeof Config.paletteCustom === "object") ? Config.paletteCustom[root.activeMode] : null;
-    if (!overrides)
-      return false;
-    return Object.keys(overrides).length > 0;
-  }
-
   ColumnLayout {
     anchors.fill: parent
     spacing: root.layoutSpace
@@ -184,7 +162,7 @@ Item {
       }
 
       IconButton {
-        visible: Config.paletteSource === "custom" && root.hasAnyCustomOverride()
+        visible: Config.paletteSource === "custom" && SettingsService.hasAnyCustomOverride()
         Layout.preferredWidth: root.headerActionSize
         Layout.preferredHeight: root.headerActionSize
         winW: root.winW
@@ -306,7 +284,7 @@ Item {
             winW: root.winW
             winH: root.winH
             colors: root.accentColors
-            selectedColor: "#" + root.colorHex("primary")
+            selectedColor: "#" + SettingsService.colorHex("primary")
             onSelected: colorHex => SettingsService.setPaletteAccent(colorHex)
           }
         }
@@ -380,8 +358,8 @@ Item {
                 required property var modelData
 
                 readonly property string tokenKey: modelData.key
-                readonly property string tokenHex: root.colorHex(tokenKey)
-                readonly property bool isModified: root.hasCustomOverride(tokenKey)
+                readonly property string tokenHex: SettingsService.colorHex(tokenKey)
+                readonly property bool isModified: SettingsService.hasCustomOverride(tokenKey)
                 readonly property bool isPickerOpen: root.expandedToken === tokenKey
 
                 Layout.fillWidth: true

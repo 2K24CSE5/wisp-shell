@@ -269,6 +269,40 @@ Singleton {
     });
   }
 
+  function findOptionLabel(options, value, fallback) {
+    if (!Array.isArray(options))
+      return fallback;
+    for (let i = 0; i < options.length; i++) {
+      if (options[i].value === value)
+        return options[i].label;
+    }
+    return fallback;
+  }
+
+  function colorHex(key) {
+    const scheme = Theme.activeScheme;
+    if (!scheme || !(key in scheme))
+      return "000000";
+    return String(scheme[key]).replace("#", "").toLowerCase();
+  }
+
+  function hasCustomOverride(key) {
+    const mode = Config.paletteMode === "light" ? "light" : "dark";
+    const overrides = (Config.paletteCustom && typeof Config.paletteCustom === "object") ? Config.paletteCustom[mode] : null;
+    if (!overrides || !(key in overrides))
+      return false;
+    const baseHex = String(Palettes.defaultPalette[mode][key]).toLowerCase();
+    return String(overrides[key]).toLowerCase() !== baseHex;
+  }
+
+  function hasAnyCustomOverride() {
+    const mode = Config.paletteMode === "light" ? "light" : "dark";
+    const overrides = (Config.paletteCustom && typeof Config.paletteCustom === "object") ? Config.paletteCustom[mode] : null;
+    if (!overrides)
+      return false;
+    return Object.keys(overrides).length > 0;
+  }
+
   function resetCustomPalette() {
     const mode = Config.paletteMode === "light" ? "light" : "dark";
     const existing = (Config.paletteCustom && typeof Config.paletteCustom === "object") ? Config.paletteCustom : {};
@@ -371,6 +405,79 @@ Singleton {
     Config.saveSettings({
       keybinds: next
     });
+  }
+
+  readonly property var keybindModifierNames: ["Mod", "Ctrl", "Alt", "Shift"]
+  property string keybindEditingId: ""
+  property var keybindDraftMods: []
+  property string keybindDraftKey: ""
+  property string keybindFeedbackText: ""
+
+  function openKeybindEditor(actionId) {
+    if (keybindEditingId === actionId) {
+      closeKeybindEditor();
+      return;
+    }
+    const combo = Keybinds.keysFor(actionId);
+    const parts = combo.split("+").filter(p => p.length > 0);
+    const mods = [];
+    let key = "";
+    for (let i = 0; i < parts.length; i++) {
+      if (keybindModifierNames.indexOf(parts[i]) !== -1)
+        mods.push(parts[i]);
+      else
+        key = parts[i];
+    }
+    keybindEditingId = actionId;
+    keybindDraftMods = mods;
+    keybindDraftKey = key;
+    keybindFeedbackText = "";
+  }
+
+  function closeKeybindEditor() {
+    keybindEditingId = "";
+    keybindFeedbackText = "";
+  }
+
+  function toggleKeybindModifier(modName) {
+    const next = keybindDraftMods.slice();
+    const idx = next.indexOf(modName);
+    if (idx === -1)
+      next.push(modName);
+    else
+      next.splice(idx, 1);
+    keybindDraftMods = next;
+    keybindFeedbackText = "";
+  }
+
+  function setKeybindDraftKey(keyName) {
+    keybindDraftKey = keyName;
+    keybindFeedbackText = "";
+  }
+
+  function saveKeybindDraft() {
+    if (keybindEditingId.length === 0)
+      return;
+    const key = keybindDraftKey.trim();
+    const ordered = [];
+    for (let i = 0; i < keybindModifierNames.length; i++) {
+      if (keybindDraftMods.indexOf(keybindModifierNames[i]) !== -1)
+        ordered.push(keybindModifierNames[i]);
+    }
+    if (key.length > 0)
+      ordered.push(key);
+    const combo = key.length > 0 ? ordered.join("+") : "";
+    if (!Keybinds.isValidCombo(combo)) {
+      keybindFeedbackText = "Use Mod, Ctrl, or Alt with a key";
+      return;
+    }
+    const conflict = Keybinds.findConflict(combo, keybindEditingId);
+    if (conflict) {
+      keybindFeedbackText = Keybinds.displayKeys(combo) + " used by " + conflict.title;
+      return;
+    }
+    setKeybind(keybindEditingId, combo);
+    closeKeybindEditor();
   }
 
   function resetAllKeybinds() {

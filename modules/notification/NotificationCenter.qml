@@ -441,17 +441,7 @@ ColumnLayout {
                 }
 
                 RowLayout {
-                  readonly property var visibleActions: {
-                    if (!notifRow.modelData || !notifRow.modelData.actions)
-                      return [];
-                    const out = [];
-                    for (let i = 0; i < notifRow.modelData.actions.length; i++) {
-                      const act = notifRow.modelData.actions[i];
-                      if (act && typeof act.text === "string" && act.text.trim().length > 0)
-                        out.push(act);
-                    }
-                    return out;
-                  }
+                  readonly property var visibleActions: NotificationService.visibleActions(notifRow.modelData)
                   visible: visibleActions.length > 0
                   Layout.topMargin: root.sectionSpace
                   spacing: root.sectionSpace

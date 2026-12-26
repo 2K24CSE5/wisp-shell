@@ -110,6 +110,18 @@ Singleton {
     return isTruncated || isNotifExpanded(notifId) || bodyText.length > 64 || msg.length > 72;
   }
 
+  function visibleActions(notif): var {
+    if (!notif || !notif.actions)
+      return [];
+    const out = [];
+    for (let i = 0; i < notif.actions.length; i++) {
+      const act = notif.actions[i];
+      if (act && typeof act.text === "string" && act.text.trim().length > 0)
+        out.push(act);
+    }
+    return out;
+  }
+
   function markSeen(notifId): void {
     if (notifId < 0 || root.seenNotifIds[notifId])
       return;

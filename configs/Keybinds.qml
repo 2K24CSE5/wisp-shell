@@ -207,6 +207,10 @@ Singleton {
     return raw.split("+").map(part => replacements[part] || part).join(" + ");
   }
 
+  function keycapParts(combo) {
+    return displayKeys(combo).split(" + ").filter(p => p.length > 0);
+  }
+
   function keyName(key) {
     const map = {};
     map[Qt.Key_Return] = "Return";
