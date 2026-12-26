@@ -37,30 +37,12 @@ Item {
     }
     spacing: wifiRoot.sectionSpace
 
-    RowLayout {
-      Layout.fillWidth: true
-      spacing: wifiRoot.sectionSpace
-
-      IconButton {
-        Layout.preferredWidth: wifiRoot.actionSize
-        Layout.preferredHeight: wifiRoot.actionSize
-        winW: wifiRoot.winW
-        winH: wifiRoot.winH
-        icon: "arrow_back"
-        buttonSize: wifiRoot.actionSize
-        iconSize: wifiRoot.iconSize
-        onClicked: QuickSettingsService.closePopups()
-      }
-
-      Text {
-        Layout.fillWidth: true
-        text: "Wi-Fi Networks"
-        font.family: UserInterface.textFont
-        font.pixelSize: wifiRoot.headerFontSize
-        font.weight: Font.Bold
-        color: Theme.text
-        verticalAlignment: Text.AlignVCenter
-      }
+    ViewHeader {
+      winW: wifiRoot.winW
+      winH: wifiRoot.winH
+      title: "Wi-Fi Networks"
+      titleRole: "bodyLarge"
+      onBackClicked: QuickSettingsService.closePopups()
 
       IconButton {
         Layout.preferredWidth: wifiRoot.actionSize

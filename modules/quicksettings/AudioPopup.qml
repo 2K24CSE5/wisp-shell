@@ -26,30 +26,12 @@ Item {
     }
     spacing: audioRoot.sectionSpace
 
-    RowLayout {
-      Layout.fillWidth: true
-      spacing: audioRoot.sectionSpace
-
-      IconButton {
-        Layout.preferredWidth: audioRoot.actionSize
-        Layout.preferredHeight: audioRoot.actionSize
-        winW: audioRoot.winW
-        winH: audioRoot.winH
-        icon: "arrow_back"
-        buttonSize: audioRoot.actionSize
-        iconSize: audioRoot.iconSize
-        onClicked: QuickSettingsService.closePopups()
-      }
-
-      Text {
-        Layout.fillWidth: true
-        text: "Audio"
-        font.family: UserInterface.textFont
-        font.pixelSize: audioRoot.headerFontSize
-        font.weight: Font.Bold
-        color: Theme.text
-        verticalAlignment: Text.AlignVCenter
-      }
+    ViewHeader {
+      winW: audioRoot.winW
+      winH: audioRoot.winH
+      title: "Audio"
+      titleRole: "bodyLarge"
+      onBackClicked: QuickSettingsService.closePopups()
     }
 
     Flickable {

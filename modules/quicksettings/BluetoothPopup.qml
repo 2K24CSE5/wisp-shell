@@ -26,30 +26,12 @@ Item {
     }
     spacing: btRoot.sectionSpace
 
-    RowLayout {
-      Layout.fillWidth: true
-      spacing: btRoot.sectionSpace
-
-      IconButton {
-        Layout.preferredWidth: btRoot.actionSize
-        Layout.preferredHeight: btRoot.actionSize
-        winW: btRoot.winW
-        winH: btRoot.winH
-        icon: "arrow_back"
-        buttonSize: btRoot.actionSize
-        iconSize: btRoot.iconSize
-        onClicked: QuickSettingsService.closePopups()
-      }
-
-      Text {
-        Layout.fillWidth: true
-        text: "Bluetooth Devices"
-        font.family: UserInterface.textFont
-        font.pixelSize: btRoot.headerFontSize
-        font.weight: Font.Bold
-        color: Theme.text
-        verticalAlignment: Text.AlignVCenter
-      }
+    ViewHeader {
+      winW: btRoot.winW
+      winH: btRoot.winH
+      title: "Bluetooth Devices"
+      titleRole: "bodyLarge"
+      onBackClicked: QuickSettingsService.closePopups()
 
       IconButton {
         Layout.preferredWidth: btRoot.actionSize

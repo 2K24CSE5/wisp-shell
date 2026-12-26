@@ -124,30 +124,11 @@ Item {
     anchors.fill: parent
     spacing: root.layoutSpace
 
-    RowLayout {
-      Layout.fillWidth: true
-      spacing: root.sectionSpace
-
-      IconButton {
-        Layout.preferredWidth: root.headerActionSize
-        Layout.preferredHeight: root.headerActionSize
-        winW: root.winW
-        winH: root.winH
-        icon: "arrow_back"
-        buttonSize: root.headerActionSize
-        iconSize: root.headerIconSize
-        onClicked: root.backClicked()
-      }
-
-      Text {
-        Layout.fillWidth: true
-        text: root.pageTitle
-        font.family: UserInterface.textFont
-        font.pixelSize: root.headerFontSize
-        font.weight: Font.Bold
-        color: Theme.text
-        verticalAlignment: Text.AlignVCenter
-      }
+    ViewHeader {
+      winW: root.winW
+      winH: root.winH
+      title: root.pageTitle
+      onBackClicked: root.backClicked()
 
       IconButton {
         visible: Config.paletteSource === "builtin" && Config.paletteAccent.length > 0

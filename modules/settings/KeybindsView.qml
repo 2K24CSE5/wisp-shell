@@ -29,32 +29,13 @@ Item {
     anchors.fill: parent
     spacing: root.layoutSpace
 
-    RowLayout {
-      Layout.fillWidth: true
-      spacing: root.sectionSpace
-
-      IconButton {
-        Layout.preferredWidth: root.headerActionSize
-        Layout.preferredHeight: root.headerActionSize
-        winW: root.winW
-        winH: root.winH
-        icon: "arrow_back"
-        buttonSize: root.headerActionSize
-        iconSize: root.headerIconSize
-        onClicked: {
-          SettingsService.closeKeybindEditor();
-          root.backClicked();
-        }
-      }
-
-      Text {
-        Layout.fillWidth: true
-        text: "Keybinds"
-        font.family: UserInterface.textFont
-        font.pixelSize: root.headerFontSize
-        font.weight: Font.Bold
-        color: Theme.text
-        verticalAlignment: Text.AlignVCenter
+    ViewHeader {
+      winW: root.winW
+      winH: root.winH
+      title: "Keybinds"
+      onBackClicked: {
+        SettingsService.closeKeybindEditor();
+        root.backClicked();
       }
 
       IconButton {
