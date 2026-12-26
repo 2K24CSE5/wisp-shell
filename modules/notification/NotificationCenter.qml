@@ -441,12 +441,23 @@ ColumnLayout {
                 }
 
                 RowLayout {
-                  visible: notifRow.modelData && notifRow.modelData.actions.length > 0
+                  readonly property var visibleActions: {
+                    if (!notifRow.modelData || !notifRow.modelData.actions)
+                      return [];
+                    const out = [];
+                    for (let i = 0; i < notifRow.modelData.actions.length; i++) {
+                      const act = notifRow.modelData.actions[i];
+                      if (act && typeof act.text === "string" && act.text.trim().length > 0)
+                        out.push(act);
+                    }
+                    return out;
+                  }
+                  visible: visibleActions.length > 0
                   Layout.topMargin: root.sectionSpace
                   spacing: root.sectionSpace
 
                   Repeater {
-                    model: notifRow.modelData ? notifRow.modelData.actions : []
+                    model: parent.visibleActions
 
                     InteractiveSurface {
                       required property var modelData

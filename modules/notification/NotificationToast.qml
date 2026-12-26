@@ -104,7 +104,17 @@ ColumnLayout {
               readonly property bool rowDismissing: NotificationService.isToastRowDismissing(notifId)
               readonly property bool rowCritical: NotificationService.isCritical(modelData)
               readonly property string inlineMsg: NotificationService.inlineMessage(modelData)
-              readonly property var actionsList: (modelData && modelData.actions) ? modelData.actions : []
+              readonly property var actionsList: {
+                if (!modelData || !modelData.actions)
+                  return [];
+                const out = [];
+                for (let i = 0; i < modelData.actions.length; i++) {
+                  const act = modelData.actions[i];
+                  if (act && typeof act.text === "string" && act.text.trim().length > 0)
+                    out.push(act);
+                }
+                return out;
+              }
               readonly property bool messageExpanded: NotificationService.isNotifExpanded(notifId)
               readonly property bool hasExpandableMessage: NotificationService.hasExpandableMessage(modelData, messageText.truncated)
               readonly property bool shouldHide: !entered || rowDismissing || toastGroupItem.cardDismissing
