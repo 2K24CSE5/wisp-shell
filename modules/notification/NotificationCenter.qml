@@ -395,6 +395,8 @@ ColumnLayout {
         readonly property int iconSize: UserInterface.size(root.winW, root.winH, "bodyLarge")
         readonly property int btnSize: UserInterface.size(root.winW, root.winH, "titleMedium")
         readonly property int titleSize: UserInterface.size(root.winW, root.winH, "bodyCompact")
+        property bool expanded: false
+        readonly property bool hasExpandableBody: body.length > 0 && historyBodyMeasure.truncated
 
         width: historyList.width
         implicitHeight: historyCol.implicitHeight + root.sectionSpace * 2
@@ -481,19 +483,71 @@ ColumnLayout {
             }
           }
 
-          Text {
+          Item {
+            id: historyBodyClip
             visible: historyCard.body.length > 0
-            text: historyCard.body
-            textFormat: Text.PlainText
-            font.family: UserInterface.textFont
-            font.pixelSize: root.labelFontSize
-            color: Theme.muted
-            wrapMode: Text.WordWrap
-            maximumLineCount: 3
-            elide: Text.ElideRight
             Layout.fillWidth: true
             Layout.rightMargin: historyCard.btnSize + root.gutterSpace
             Layout.topMargin: -Math.max(0, Math.round((historyCard.btnSize - historyCard.titleSize) / 2) - root.gutterSpace)
+            Layout.preferredHeight: historyCard.expanded ? historyBodyLabel.implicitHeight : Math.min(historyBodyLabel.implicitHeight, historyBodyMeasure.implicitHeight)
+            clip: true
+
+            Behavior on Layout.preferredHeight {
+              NumberAnimation {
+                duration: Motion.durationMedium
+                easing.type: Easing.Bezier
+                easing.bezierCurve: Motion.expressiveSpatial
+              }
+            }
+
+            Text {
+              id: historyBodyMeasure
+              visible: false
+              width: parent.width
+              text: historyCard.body
+              textFormat: Text.PlainText
+              font.family: UserInterface.textFont
+              font.pixelSize: root.labelFontSize
+              wrapMode: Text.WordWrap
+              maximumLineCount: 3
+              elide: Text.ElideRight
+            }
+
+            Text {
+              id: historyBodyLabel
+              width: parent.width
+              text: historyCard.body
+              textFormat: Text.PlainText
+              font.family: UserInterface.textFont
+              font.pixelSize: root.labelFontSize
+              color: Theme.muted
+              wrapMode: Text.WordWrap
+            }
+
+            MouseArea {
+              anchors.fill: parent
+              enabled: historyCard.hasExpandableBody
+              cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+              onClicked: historyCard.expanded = !historyCard.expanded
+            }
+          }
+
+          Text {
+            visible: historyCard.hasExpandableBody
+            Layout.topMargin: Math.max(2, Math.round(root.gutterSpace * 0.5))
+            text: historyCard.expanded ? "Show less" : "Show more"
+            font.family: UserInterface.textFont
+            font.pixelSize: root.labelFontSize
+            font.weight: Font.Medium
+            color: historyShowMoreMouse.containsMouse ? Theme.text : Theme.primary
+
+            MouseArea {
+              id: historyShowMoreMouse
+              anchors.fill: parent
+              hoverEnabled: true
+              cursorShape: Qt.PointingHandCursor
+              onClicked: historyCard.expanded = !historyCard.expanded
+            }
           }
         }
       }
@@ -639,12 +693,15 @@ ColumnLayout {
         anchors.top: parent.top
         spacing: 0
 
-        InteractiveSurface {
-          id: headerSurface
+        Item {
           Layout.fillWidth: true
           Layout.preferredHeight: centerGroupCard.headerHeight
-          radius: UserInterface.baseRadius
-          color: "transparent"
+
+          InteractiveSurface {
+            id: headerSurface
+            anchors.fill: parent
+            radius: UserInterface.baseRadius
+            color: "transparent"
           hoverColor: Theme.overlay
           rippleColor: Theme.primary
           pressedScale: 1.0
@@ -720,6 +777,47 @@ ColumnLayout {
                 color: centerGroupCard.hasCritical ? Theme.error : Theme.info
               }
             }
+
+              Item {
+                Layout.preferredWidth: centerGroupCard.actionHeight
+                Layout.preferredHeight: centerGroupCard.actionHeight
+              }
+
+              Text {
+                id: groupExpandChevron
+                text: "expand_more"
+                font.family: UserInterface.iconFont
+                font.pixelSize: centerGroupCard.iconBoxSize
+                color: Theme.muted
+                rotation: centerGroupCard.collapsed ? 0 : 180
+                Layout.alignment: Qt.AlignVCenter
+
+                Behavior on rotation {
+                  NumberAnimation {
+                    duration: Motion.durationShort
+                    easing.type: Easing.Bezier
+                    easing.bezierCurve: Motion.expressiveSpatial
+                  }
+                }
+              }
+            }
+          }
+
+          IconButton {
+            z: 2
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.right: parent.right
+            anchors.rightMargin: root.sectionSpace + groupExpandChevron.implicitWidth + root.sectionSpace
+            enabled: !centerGroupCard.cardDismissing
+            winW: root.winW
+            winH: root.winH
+            icon: "clear_all"
+            buttonSize: centerGroupCard.actionHeight
+            iconSize: centerGroupCard.iconBoxSize
+            backgroundColor: "transparent"
+            iconColor: Theme.muted
+            hoverIconColor: Theme.text
+            onClicked: NotificationService.requestCenterGroupDismiss(centerGroupCard.items, Motion.durationShort)
           }
         }
 
