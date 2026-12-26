@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.configs
 
 Singleton {
   id: root
@@ -18,6 +19,7 @@ Singleton {
   property int launchDelay: 0
   property int activationSeq: 0
   property int activatedIndex: -1
+  readonly property int columns: Config.launcherLayout === "grid" ? Config.launcherColumns : 1
 
   readonly property int resultCount: filteredApps.length
   readonly property bool hasQuery: searchQuery.length > 0
@@ -26,7 +28,6 @@ Singleton {
 
   signal scrollToSelected(int index)
   signal focusRequested
-  signal activated(int index)
 
   Component.onCompleted: {
     refreshApps();
@@ -47,9 +48,9 @@ Singleton {
     id: launchTimer
     interval: root.launchDelay
     onTriggered: {
-      const app = root.pendingApp;
+      const entry = root.pendingApp;
       root.pendingApp = null;
-      root.launchApp(app);
+      root.launchItem(entry);
     }
   }
 
@@ -57,7 +58,6 @@ Singleton {
     cancelPendingLaunch();
     isLaunching = false;
     activatedIndex = -1;
-    refreshApps();
     searchQuery = "";
     lastPointerX = -1;
     lastPointerY = -1;
@@ -115,13 +115,13 @@ Singleton {
 
   function buildAppRow(entry) {
     const title = typeof entry.name === "string" && entry.name.length > 0 ? entry.name : "Unknown";
-    const subtitle = typeof entry.comment === "string" && entry.comment.length > 0 ? entry.comment : (typeof entry.genericName === "string" && entry.genericName.length > 0 ? entry.genericName : "");
-    const searchExtra = ((entry.genericName || "") + "\n" + (entry.comment || "")).toLowerCase();
+    const keywords = Array.isArray(entry.keywords) ? entry.keywords.join(" ") : "";
+    const execText = typeof entry.execString === "string" ? entry.execString : (Array.isArray(entry.command) ? entry.command.join(" ") : "");
+    const searchExtra = ((entry.id || "") + " " + execText + " " + (entry.genericName || "") + " " + (entry.comment || "") + " " + keywords).toLowerCase();
 
     return {
       app: entry,
       title: title,
-      subtitle: subtitle,
       iconSource: formatIconSource(entry.icon),
       nameLower: title.toLowerCase(),
       extraLower: searchExtra
@@ -143,29 +143,162 @@ Singleton {
     allApps = rows;
   }
 
+  function fuzzyScore(text, query) {
+    const tLen = text.length;
+    const qLen = query.length;
+    if (qLen === 0)
+      return 0;
+    if (qLen > tLen)
+      return -1;
+    if (text === query)
+      return 10000;
+    if (text.startsWith(query))
+      return 5000 - (tLen - qLen);
+
+    const subIdx = text.indexOf(query);
+    if (subIdx !== -1) {
+      const prev = subIdx > 0 ? text[subIdx - 1] : " ";
+      const wordBonus = (prev === " " || prev === "-" || prev === "_") ? 1200 : 0;
+      return 2500 + wordBonus - subIdx * 2 - (tLen - qLen);
+    }
+
+    let score = 0;
+    let tIdx = 0;
+    let qIdx = 0;
+    let consecutive = 0;
+    let firstMatch = -1;
+
+    while (tIdx < tLen && qIdx < qLen) {
+      if (text[tIdx] === query[qIdx]) {
+        if (firstMatch === -1)
+          firstMatch = tIdx;
+        const prev = tIdx > 0 ? text[tIdx - 1] : " ";
+        const isBoundary = tIdx === 0 || prev === " " || prev === "-" || prev === "_";
+        score += 10 + (isBoundary ? 30 : 0) + consecutive * 15;
+        consecutive += 1;
+        qIdx += 1;
+      } else {
+        consecutive = 0;
+      }
+      tIdx += 1;
+    }
+
+    if (qIdx !== qLen)
+      return -1;
+
+    return score - firstMatch * 2 - (tLen - qLen);
+  }
+
+  function usageCount(appId) {
+    const usage = (Config.launcherUsage && typeof Config.launcherUsage === "object") ? Config.launcherUsage : {};
+    return (typeof usage[appId] === "number" && usage[appId] > 0) ? usage[appId] : 0;
+  }
+
+  function recordLaunch(app) {
+    if (!app || !app.id)
+      return;
+    const existing = (Config.launcherUsage && typeof Config.launcherUsage === "object") ? Config.launcherUsage : {};
+    const next = Object.assign({}, existing);
+    next[app.id] = usageCount(app.id) + 1;
+    Config.saveSettings({
+      launcherUsage: next
+    });
+  }
+
+  function evaluateMath(raw) {
+    if (!Config.launcherCalculator)
+      return null;
+    const expr = raw.trim();
+    if (expr.length === 0 || !/^[0-9+\-*/().%\s]+$/.test(expr) || !/[+\-*/%]/.test(expr))
+      return null;
+    try {
+      const value = Function("return (" + expr + ")")();
+      if (typeof value !== "number" || !Number.isFinite(value))
+        return null;
+      return String(Math.round(value * 1e10) / 1e10);
+    } catch (e) {
+      return null;
+    }
+  }
+
   function filterApps() {
-    const query = searchQuery.trim().toLowerCase();
+    const rawQuery = searchQuery.trim();
+    const query = rawQuery.toLowerCase();
+
+    if (Config.launcherShellCommands && rawQuery.startsWith(">")) {
+      const cmd = rawQuery.slice(1).trim();
+      if (cmd.length > 0) {
+        filteredApps = [
+          {
+            app: null,
+            kind: "shell",
+            commandText: cmd,
+            title: cmd,
+            iconSource: "",
+            fallbackIcon: "terminal"
+          }
+        ];
+        selectedIndex = 0;
+        return;
+      }
+      filteredApps = [];
+      selectedIndex = -1;
+      return;
+    }
+
+    const extraResults = [];
+    const calcResult = evaluateMath(rawQuery);
+    if (calcResult !== null) {
+      extraResults.push({
+        app: null,
+        kind: "calc",
+        copyText: calcResult,
+        title: "= " + calcResult,
+        iconSource: "",
+        fallbackIcon: "calculate"
+      });
+    }
+
     if (!query) {
-      filteredApps = allApps;
+      const sorted = allApps.slice();
+      sorted.sort((a, b) => {
+        if (Config.launcherSortByRecent) {
+          const ua = usageCount(a.app ? a.app.id : "");
+          const ub = usageCount(b.app ? b.app.id : "");
+          if (ub !== ua)
+            return ub - ua;
+        }
+        return a.title.localeCompare(b.title);
+      });
+      filteredApps = extraResults.concat(sorted);
       selectedIndex = filteredApps.length > 0 ? 0 : -1;
       return;
     }
 
-    const prefixMatches = [];
-    const nameMatches = [];
-    const metadataMatches = [];
-
+    const scored = [];
     for (let i = 0; i < allApps.length; i++) {
       const item = allApps[i];
-      if (item.nameLower.startsWith(query))
-        prefixMatches.push(item);
-      else if (item.nameLower.includes(query))
-        nameMatches.push(item);
-      else if (item.extraLower.includes(query))
-        metadataMatches.push(item);
+      let score = fuzzyScore(item.nameLower, query);
+      if (score < 0 && item.extraLower.length > 0) {
+        const extraScore = fuzzyScore(item.extraLower, query);
+        if (extraScore >= 0)
+          score = Math.round(extraScore * 0.25);
+      }
+      if (score >= 0) {
+        const boost = Config.launcherSortByRecent ? Math.min(200, usageCount(item.app ? item.app.id : "") * 10) : 0;
+        scored.push({
+          item: item,
+          score: score + boost
+        });
+      }
     }
 
-    filteredApps = prefixMatches.concat(nameMatches, metadataMatches);
+    scored.sort((a, b) => (b.score !== a.score) ? (b.score - a.score) : a.item.title.localeCompare(b.item.title));
+    const results = extraResults.slice();
+    for (let i = 0; i < scored.length; i++)
+      results.push(scored[i].item);
+
+    filteredApps = results;
     selectedIndex = filteredApps.length > 0 ? 0 : -1;
   }
 
@@ -174,11 +307,17 @@ Singleton {
       return;
 
     switch (event.key) {
-    case Qt.Key_Down:
+    case Qt.Key_Right:
       moveSelection(1);
       break;
-    case Qt.Key_Up:
+    case Qt.Key_Left:
       moveSelection(-1);
+      break;
+    case Qt.Key_Down:
+      moveSelection(columns);
+      break;
+    case Qt.Key_Up:
+      moveSelection(-columns);
       break;
     case Qt.Key_Return:
     case Qt.Key_Enter:
@@ -219,10 +358,9 @@ Singleton {
   function activateSelected() {
     if (isLaunching || launchTimer.running || !hasSelection)
       return;
-    pendingApp = filteredApps[selectedIndex].app;
+    pendingApp = filteredApps[selectedIndex];
     activatedIndex = selectedIndex;
     activationSeq += 1;
-    activated(selectedIndex);
     launchTimer.restart();
   }
 
@@ -231,10 +369,33 @@ Singleton {
     pendingApp = null;
   }
 
+  function launchItem(entry) {
+    if (!entry || isLaunching)
+      return;
+    if (entry.kind === "shell" && entry.commandText) {
+      isLaunching = true;
+      const wrapped = entry.commandText + '; status=$?; echo; printf "Exited (%s). Press Enter to close..." "$status"; read -r ans';
+      Quickshell.execDetached(["sh", "-c", 'for t in "$TERMINAL" ghostty kitty alacritty foot wezterm ptyxis gnome-terminal konsole xterm; do [ -n "$t" ] && command -v "$t" >/dev/null 2>&1 && exec "$t" -e sh -c "$1"; done; exec sh -c "$1"', "sh", wrapped]);
+      isOpen = false;
+      return;
+    }
+    if (entry.kind === "calc" && entry.copyText !== undefined) {
+      isLaunching = true;
+      Quickshell.execDetached(["wl-copy", entry.copyText]);
+      isOpen = false;
+      return;
+    }
+    if (entry.app)
+      launchApp(entry.app);
+    else
+      launchApp(entry);
+  }
+
   function launchApp(app) {
     if (!app || isLaunching)
       return;
     isLaunching = true;
+    recordLaunch(app);
     app.execute();
     isOpen = false;
   }

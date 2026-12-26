@@ -28,6 +28,13 @@ Singleton {
       focusRingEnabled: false,
       focusRingWidth: 2,
       keybinds: ({}),
+      launcherUsage: ({}),
+      launcherLayout: "grid",
+      launcherColumns: 4,
+      launcherSortByRecent: true,
+      launcherShowTooltips: true,
+      launcherCalculator: true,
+      launcherShellCommands: true,
       alwaysShowWidgets: false,
       widgetsPosition: "bottom",
       doNotDisturb: false,
@@ -57,6 +64,13 @@ Singleton {
   property bool focusRingEnabled: defaultSettings.focusRingEnabled
   property int focusRingWidth: defaultSettings.focusRingWidth
   property var keybinds: defaultSettings.keybinds
+  property var launcherUsage: defaultSettings.launcherUsage
+  property string launcherLayout: defaultSettings.launcherLayout
+  property int launcherColumns: defaultSettings.launcherColumns
+  property bool launcherSortByRecent: defaultSettings.launcherSortByRecent
+  property bool launcherShowTooltips: defaultSettings.launcherShowTooltips
+  property bool launcherCalculator: defaultSettings.launcherCalculator
+  property bool launcherShellCommands: defaultSettings.launcherShellCommands
   property bool alwaysShowWidgets: defaultSettings.alwaysShowWidgets
   property string widgetsPosition: defaultSettings.widgetsPosition
   property bool doNotDisturb: defaultSettings.doNotDisturb

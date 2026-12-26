@@ -29,6 +29,7 @@ gestures {
 
 environment {
   QT_QPA_PLATFORMTHEME "qt6ct"
+  TERMINAL "ghostty"
 }
 
 input {

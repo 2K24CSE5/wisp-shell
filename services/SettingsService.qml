@@ -33,6 +33,12 @@ Singleton {
       source: Qt.resolvedUrl("../modules/settings/WidgetsTab.qml")
     },
     {
+      id: "launcher",
+      title: "Launcher",
+      icon: "apps",
+      source: Qt.resolvedUrl("../modules/settings/LauncherTab.qml")
+    },
+    {
       id: "notification",
       title: "Notification",
       icon: "notifications",
@@ -370,6 +376,56 @@ Singleton {
   function resetAllKeybinds() {
     Config.saveSettings({
       keybinds: {}
+    });
+  }
+
+  function setLauncherLayout(layout) {
+    if (typeof layout !== "string")
+      return;
+    const normalized = layout.trim().toLowerCase();
+    if (normalized !== "grid" && normalized !== "list")
+      return;
+    Config.saveSettings({
+      launcherLayout: normalized
+    });
+  }
+
+  function setLauncherColumns(count) {
+    const parsed = Math.round(Number(count));
+    if (!Number.isFinite(parsed))
+      return;
+    Config.saveSettings({
+      launcherColumns: Math.max(2, Math.min(6, parsed))
+    });
+  }
+
+  function toggleLauncherSortByRecent() {
+    Config.saveSettings({
+      launcherSortByRecent: !Config.launcherSortByRecent
+    });
+  }
+
+  function toggleLauncherShowTooltips() {
+    Config.saveSettings({
+      launcherShowTooltips: !Config.launcherShowTooltips
+    });
+  }
+
+  function toggleLauncherCalculator() {
+    Config.saveSettings({
+      launcherCalculator: !Config.launcherCalculator
+    });
+  }
+
+  function toggleLauncherShellCommands() {
+    Config.saveSettings({
+      launcherShellCommands: !Config.launcherShellCommands
+    });
+  }
+
+  function resetLauncherUsage() {
+    Config.saveSettings({
+      launcherUsage: {}
     });
   }
 
