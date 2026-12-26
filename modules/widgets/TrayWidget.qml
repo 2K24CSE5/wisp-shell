@@ -13,7 +13,7 @@ Widget {
   readonly property int sectionSpace: UserInterface.space(root.winW, root.winH, "section")
   readonly property int gutterSpace: UserInterface.space(root.winW, root.winH, "gutter")
 
-  readonly property int iconPx: UserInterface.size(root.winW, root.winH, "bodyLarge")
+  readonly property int iconPx: UserInterface.size(root.winW, root.winH, "bodyMedium")
   readonly property int slotSize: root.iconPx + Math.max(4, root.gutterSpace)
   readonly property int rowSpacing: Math.max(root.gutterSpace, root.surfaceInset * 2)
 

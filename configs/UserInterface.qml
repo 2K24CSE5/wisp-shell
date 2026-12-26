@@ -123,7 +123,7 @@ Singleton {
         min: 14
       },
       bodyMedium: {
-        pct: 2.10,
+        pct: 2.20,
         min: 16
       },
       bodyLarge: {

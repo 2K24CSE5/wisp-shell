@@ -26,7 +26,7 @@ Widget {
 
   readonly property int labelPx: UserInterface.size(root.winW, root.winH, "labelSmall")
   readonly property int pctPx: UserInterface.size(root.winW, root.winH, "bodyCompact")
-  readonly property int iconPx: UserInterface.size(root.winW, root.winH, "bodyLarge")
+  readonly property int iconPx: UserInterface.size(root.winW, root.winH, "bodyMedium")
   readonly property int boltPx: UserInterface.size(root.winW, root.winH, "labelMedium")
   readonly property int rowSpacing: Math.max(1, root.gutterSpace)
   readonly property int colSpacing: Math.round(-2 * (root.pctPx / 11))

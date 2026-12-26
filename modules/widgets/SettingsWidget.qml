@@ -7,7 +7,7 @@ Widget {
   id: root
 
   readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
-  readonly property int iconPx: UserInterface.size(winW, winH, "bodyLarge")
+  readonly property int iconPx: UserInterface.size(winW, winH, "bodyMedium")
   readonly property int size: iconPx + sectionSpace
 
   available: true

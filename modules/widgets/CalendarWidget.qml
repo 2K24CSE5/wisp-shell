@@ -11,7 +11,7 @@ Widget {
   readonly property int sectionSpace: UserInterface.space(root.winW, root.winH, "section")
   readonly property int gutterSpace: UserInterface.space(root.winW, root.winH, "gutter")
 
-  readonly property int iconPx: UserInterface.size(root.winW, root.winH, "bodyLarge")
+  readonly property int iconPx: UserInterface.size(root.winW, root.winH, "bodyMedium")
   readonly property int dayPx: UserInterface.size(root.winW, root.winH, "labelSmall")
   readonly property int datePx: UserInterface.size(root.winW, root.winH, "labelMedium")
   readonly property int timePx: UserInterface.size(root.winW, root.winH, "bodyCompact")
