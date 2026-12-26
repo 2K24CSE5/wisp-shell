@@ -118,12 +118,20 @@ Item {
 
             SettingsRow {
               id: focusRingWidthRow
-              visible: Boolean(Config.focusRingEnabled)
+              enabled: Boolean(Config.focusRingEnabled)
+              opacity: Boolean(Config.focusRingEnabled) ? 1.0 : 0.45
               winW: root.winW
               winH: root.winH
               icon: "line_weight"
               title: "Focus Ring Width"
               subtitle: "Adjust the thickness of the focus ring"
+
+              Behavior on opacity {
+                NumberAnimation {
+                  duration: Motion.durationShort
+                  easing.type: Easing.OutCubic
+                }
+              }
 
               NumberStepper {
                 winW: root.winW

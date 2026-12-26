@@ -136,8 +136,8 @@ RowLayout {
       plateTopRightRadius: minusBtn.topRightRadius
       plateBottomRightRadius: minusBtn.bottomRightRadius
       surfaceColor: root.hoverColor
-      hovered: minusMouse.containsMouse && root.canDecrement
-      pressed: minusMouse.pressed && root.canDecrement
+      hovered: root.enabled && minusMouse.containsMouse && root.canDecrement
+      pressed: root.enabled && minusMouse.pressed && root.canDecrement
       pressedScale: 1.0
     }
 
@@ -161,10 +161,10 @@ RowLayout {
     MouseArea {
       id: minusMouse
       anchors.fill: parent
-      enabled: root.canDecrement
-      hoverEnabled: true
+      enabled: root.enabled && root.canDecrement
+      hoverEnabled: root.enabled && root.canDecrement
       pressAndHoldInterval: Motion.durationMedium
-      cursorShape: root.canDecrement ? Qt.PointingHandCursor : Qt.ArrowCursor
+      cursorShape: (root.enabled && root.canDecrement) ? Qt.PointingHandCursor : Qt.ArrowCursor
       onPressed: mouse => {
         minusRipple.trigger(mouse.x, mouse.y);
         root.startPress(-root.step);
@@ -223,8 +223,8 @@ RowLayout {
       plateTopRightRadius: plusBtn.topRightRadius
       plateBottomRightRadius: plusBtn.bottomRightRadius
       surfaceColor: root.hoverColor
-      hovered: plusMouse.containsMouse && root.canIncrement
-      pressed: plusMouse.pressed && root.canIncrement
+      hovered: root.enabled && plusMouse.containsMouse && root.canIncrement
+      pressed: root.enabled && plusMouse.pressed && root.canIncrement
       pressedScale: 1.0
     }
 
@@ -248,10 +248,10 @@ RowLayout {
     MouseArea {
       id: plusMouse
       anchors.fill: parent
-      enabled: root.canIncrement
-      hoverEnabled: true
+      enabled: root.enabled && root.canIncrement
+      hoverEnabled: root.enabled && root.canIncrement
       pressAndHoldInterval: Motion.durationMedium
-      cursorShape: root.canIncrement ? Qt.PointingHandCursor : Qt.ArrowCursor
+      cursorShape: (root.enabled && root.canIncrement) ? Qt.PointingHandCursor : Qt.ArrowCursor
       onPressed: mouse => {
         plusRipple.trigger(mouse.x, mouse.y);
         root.startPress(root.step);
