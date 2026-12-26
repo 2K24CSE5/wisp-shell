@@ -12,6 +12,14 @@ Item {
   property real winH: 0
 
   readonly property int layoutSpace: UserInterface.space(winW, winH, "layout")
+  readonly property int historyCount: NotificationService.historyItems.length
+  property bool confirmingClear: false
+
+  Timer {
+    id: confirmTimer
+    interval: 4000
+    onTriggered: root.confirmingClear = false
+  }
 
   readonly property var positionOptions: [
     {
@@ -37,19 +45,40 @@ Item {
     anchors.fill: parent
     spacing: root.layoutSpace
 
-    Item {
+    Flickable {
       id: notificationsBody
       Layout.fillWidth: true
       Layout.fillHeight: true
+      clip: true
+      contentWidth: width
+      contentHeight: sectionsColumn.implicitHeight
+      boundsBehavior: Flickable.StopAtBounds
+
+      SmoothScroll {}
 
       ColumnLayout {
         id: sectionsColumn
-        anchors {
-          top: parent.top
-          left: parent.left
-          right: parent.right
-        }
+        width: notificationsBody.width
         spacing: root.layoutSpace
+
+        SettingsSection {
+          winW: root.winW
+          winH: root.winH
+          icon: "place"
+          title: "Toast Position"
+
+          SegmentedControl {
+            Layout.fillWidth: true
+            winW: root.winW
+            winH: root.winH
+            fillWidth: true
+            segmentColor: Theme.overlay
+            hoverColor: Theme.subtle
+            options: root.positionOptions
+            value: Config.toastPosition
+            onSelected: nextValue => SettingsService.setToastPosition(nextValue)
+          }
+        }
 
         SettingsSection {
           winW: root.winW
@@ -128,24 +157,192 @@ Item {
               onChanged: nextValue => SettingsService.setMaxVisibleToasts(nextValue)
             }
           }
+
+          SettingsRow {
+            id: pauseOnHoverRow
+            winW: root.winW
+            winH: root.winH
+            icon: "pause_circle"
+            title: "Pause on Hover"
+            subtitle: "Keep toasts open while hovering over them"
+
+            Toggle {
+              winW: root.winW
+              winH: root.winH
+              leftText: "Off"
+              rightText: "On"
+              checked: Config.toastPauseOnHover
+              onToggled: SettingsService.toggleToastPauseOnHover()
+            }
+          }
+
+          SettingsRow {
+            id: criticalAutoDismissRow
+            winW: root.winW
+            winH: root.winH
+            icon: "priority_high"
+            title: "Critical Auto-Dismiss"
+            subtitle: "Allow urgent notifications to time out"
+
+            Toggle {
+              winW: root.winW
+              winH: root.winH
+              leftText: "Off"
+              rightText: "On"
+              checked: Config.criticalAutoDismiss
+              onToggled: SettingsService.toggleCriticalAutoDismiss()
+            }
+          }
+
+          SettingsRow {
+            id: soundRow
+            winW: root.winW
+            winH: root.winH
+            icon: Config.notificationSound ? "volume_up" : "volume_off"
+            title: "Notification Sound"
+            subtitle: "Play a chime on incoming notifications"
+
+            Toggle {
+              winW: root.winW
+              winH: root.winH
+              leftText: "Off"
+              rightText: "On"
+              checked: Config.notificationSound
+              onToggled: SettingsService.toggleNotificationSound()
+            }
+          }
         }
 
         SettingsSection {
           winW: root.winW
           winH: root.winH
-          icon: "place"
-          title: "Toast Position"
+          icon: "history"
+          title: "History"
 
-          SegmentedControl {
-            Layout.fillWidth: true
+          SettingsRow {
+            id: saveHistoryRow
             winW: root.winW
             winH: root.winH
-            fillWidth: true
-            segmentColor: Theme.overlay
-            hoverColor: Theme.subtle
-            options: root.positionOptions
-            value: Config.toastPosition
-            onSelected: nextValue => SettingsService.setToastPosition(nextValue)
+            icon: "save"
+            title: "Save History"
+            subtitle: "Keep dismissed notifications on disk"
+
+            Toggle {
+              winW: root.winW
+              winH: root.winH
+              leftText: "Off"
+              rightText: "On"
+              checked: Config.saveNotificationHistory
+              onToggled: SettingsService.toggleSaveNotificationHistory()
+            }
+          }
+
+          SettingsRow {
+            id: historyLimitRow
+            enabled: Config.saveNotificationHistory
+            opacity: Config.saveNotificationHistory ? 1.0 : 0.45
+            winW: root.winW
+            winH: root.winH
+            icon: "format_list_numbered"
+            title: "History Limit"
+            subtitle: "Maximum dismissed notifications to keep"
+
+            NumberStepper {
+              winW: root.winW
+              winH: root.winH
+              value: Config.notificationHistoryLimit
+              minValue: 10
+              maxValue: 100
+              onChanged: nextValue => SettingsService.setNotificationHistoryLimit(nextValue)
+            }
+          }
+
+          SettingsRow {
+            enabled: root.historyCount > 0
+            opacity: root.historyCount > 0 ? 1.0 : 0.45
+            winW: root.winW
+            winH: root.winH
+            icon: "delete_sweep"
+            title: "Clear History"
+            subtitle: root.confirmingClear ? "Confirm clearing saved notifications?" : (root.historyCount > 0 ? (root.historyCount + " saved notification" + (root.historyCount === 1 ? "" : "s")) : "No notification history yet")
+            subtitleColor: root.confirmingClear ? Theme.error : Theme.muted
+
+            RowLayout {
+              readonly property int btnSize: UserInterface.size(root.winW, root.winH, "titleMedium")
+              readonly property int iconPx: UserInterface.size(root.winW, root.winH, "bodySmall")
+              readonly property int gap: Math.max(2, UserInterface.space(root.winW, root.winH, "gutter"))
+
+              spacing: root.confirmingClear ? gap : 0
+
+              Behavior on spacing {
+                NumberAnimation {
+                  duration: Motion.durationShort
+                  easing.type: Easing.OutCubic
+                }
+              }
+
+              IconButton {
+                Layout.preferredWidth: root.confirmingClear ? parent.btnSize : 0
+                Layout.preferredHeight: parent.btnSize
+                opacity: root.confirmingClear ? 1.0 : 0.0
+                interactive: root.confirmingClear
+                winW: root.winW
+                winH: root.winH
+                icon: "check"
+                buttonSize: parent.btnSize
+                iconSize: parent.iconPx
+                topLeftRadius: UserInterface.baseRadius
+                bottomLeftRadius: UserInterface.baseRadius
+                topRightRadius: UserInterface.innerRadius
+                bottomRightRadius: UserInterface.innerRadius
+                active: true
+                activeColor: Theme.error
+                activeHoverColor: Qt.lighter(Theme.error, 1.12)
+                activeIconColor: Theme.background
+                onClicked: {
+                  confirmTimer.stop();
+                  root.confirmingClear = false;
+                  NotificationService.clearHistory();
+                }
+
+                Behavior on Layout.preferredWidth {
+                  NumberAnimation {
+                    duration: Motion.durationShort
+                    easing.type: Easing.OutCubic
+                  }
+                }
+
+                Behavior on opacity {
+                  NumberAnimation {
+                    duration: Motion.durationShort
+                    easing.type: Easing.OutCubic
+                  }
+                }
+              }
+
+              IconButton {
+                Layout.preferredWidth: parent.btnSize
+                Layout.preferredHeight: parent.btnSize
+                winW: root.winW
+                winH: root.winH
+                icon: root.confirmingClear ? "close" : "delete"
+                buttonSize: parent.btnSize
+                iconSize: parent.iconPx
+                topLeftRadius: root.confirmingClear ? UserInterface.innerRadius : UserInterface.baseRadius
+                bottomLeftRadius: root.confirmingClear ? UserInterface.innerRadius : UserInterface.baseRadius
+                topRightRadius: UserInterface.baseRadius
+                bottomRightRadius: UserInterface.baseRadius
+                onClicked: {
+                  if (root.confirmingClear) {
+                    confirmTimer.stop();
+                    root.confirmingClear = false;
+                  } else {
+                    root.confirmingClear = true;
+                    confirmTimer.restart();
+                  }
+                }
+              }
+            }
           }
         }
       }

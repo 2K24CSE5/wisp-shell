@@ -13,6 +13,7 @@ Scope {
   Modal {
     id: centerModal
     open: NotificationService.centerOpen
+    needsKeyboard: true
     namespace: "wisp-notification-center"
     anchoredToRect: NotificationService.anchorRect.width > 0
     anchorRect: NotificationService.anchorRect
@@ -41,18 +42,11 @@ Scope {
 
       readonly property bool anchorTop: Config.toastPosition.startsWith("top")
       readonly property bool anchorRight: Config.toastPosition.endsWith("right")
+      readonly property real maxToastHeight: Math.round(screenH * 0.68)
       readonly property real topOffset: sectionPad
       readonly property real bottomOffset: sectionPad
       readonly property real cardMarginSide: sectionPad
       readonly property real bodyWidth: Math.min(screenW - cardMarginSide * 2, Math.max(320, Math.round(screenW * 0.29)))
-      readonly property real liveHeight: Math.min(screenH * 0.68, Math.max(80, toastView.implicitHeight + sectionPad * 2))
-
-      property real cachedHeight: Math.round(screenH * 0.14)
-
-      onLiveHeightChanged: {
-        if (NotificationService.hasPopups)
-          cachedHeight = liveHeight;
-      }
 
       visible: NotificationService.hasPopups || toastView.implicitHeight > 0
       color: "transparent"
@@ -66,7 +60,7 @@ Scope {
 
       Region {
         id: toastRegion
-        item: popupCard
+        item: toastView
       }
 
       WlrLayershell.layer: WlrLayer.Overlay
@@ -88,7 +82,7 @@ Scope {
       }
 
       implicitWidth: bodyWidth
-      implicitHeight: cachedHeight
+      implicitHeight: maxToastHeight
 
       ClippingRectangle {
         id: popupCard
@@ -97,7 +91,7 @@ Scope {
         anchors.left: !toastWindow.anchorRight ? parent.left : undefined
         anchors.right: toastWindow.anchorRight ? parent.right : undefined
         width: toastWindow.bodyWidth
-        height: NotificationService.hasPopups ? toastWindow.cachedHeight : UserInterface.size(toastWindow.screenW, toastWindow.screenH, "displaySmall")
+        height: Math.min(toastWindow.maxToastHeight, Math.max(0, toastView.implicitHeight))
         radius: UserInterface.baseRadius
         color: "transparent"
 

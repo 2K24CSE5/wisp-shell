@@ -43,6 +43,11 @@ Singleton {
       toastTimeout: 5,
       maxVisibleToasts: 3,
       toastPosition: "top-right",
+      toastPauseOnHover: true,
+      criticalAutoDismiss: false,
+      saveNotificationHistory: true,
+      notificationHistoryLimit: 50,
+      notificationSound: true,
       batteryLowThreshold: 15,
       batteryWarningThreshold: 30,
       lowBatteryNotification: true
@@ -80,6 +85,11 @@ Singleton {
   property int toastTimeout: defaultSettings.toastTimeout
   property int maxVisibleToasts: defaultSettings.maxVisibleToasts
   property string toastPosition: defaultSettings.toastPosition
+  property bool toastPauseOnHover: defaultSettings.toastPauseOnHover
+  property bool criticalAutoDismiss: defaultSettings.criticalAutoDismiss
+  property bool saveNotificationHistory: defaultSettings.saveNotificationHistory
+  property int notificationHistoryLimit: defaultSettings.notificationHistoryLimit
+  property bool notificationSound: defaultSettings.notificationSound
   property int batteryLowThreshold: defaultSettings.batteryLowThreshold
   property int batteryWarningThreshold: defaultSettings.batteryWarningThreshold
   property bool lowBatteryNotification: defaultSettings.lowBatteryNotification

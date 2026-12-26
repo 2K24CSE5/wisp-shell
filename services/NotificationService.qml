@@ -10,6 +10,7 @@ Singleton {
   id: root
 
   property bool centerOpen: false
+  property bool readyForPopups: false
   property rect anchorRect: Qt.rect(0, 0, 0, 0)
 
   Connections {
@@ -37,7 +38,20 @@ Singleton {
   property var activePopupIds: []
   property var collapsedApps: ({})
   property var notificationTimes: []
+  property var historyItems: []
+  property string historySearchQuery: ""
   property int timeRevision: 0
+  readonly property bool isHistoryEmpty: historyItems.length === 0
+  readonly property var filteredHistoryItems: {
+    const q = (root.historySearchQuery || "").trim().toLowerCase();
+    if (q.length === 0)
+      return root.historyItems;
+    return root.historyItems.filter(item => {
+      if (!item)
+        return false;
+      return (item.appName || "").toLowerCase().includes(q) || (item.summary || "").toLowerCase().includes(q) || (item.body || "").toLowerCase().includes(q);
+    });
+  }
 
   property var dismissedIds: ({})
   property var popupExpiries: []
@@ -65,8 +79,63 @@ Singleton {
     root.dismissedIds = cleaned;
   }
 
+  function resolveAppName(notif): string {
+    if (!notif)
+      return "System";
+    try {
+      if (notif.appName && notif.appName.trim().length > 0)
+        return notif.appName.trim();
+      const entry = notif.desktopEntry ? notif.desktopEntry.trim() : "";
+      if (entry.length > 0) {
+        const de = DesktopEntries.byId(entry);
+        if (de && de.name && de.name.trim().length > 0)
+          return de.name.trim();
+        const parts = entry.split(".");
+        const tail = parts[parts.length - 1];
+        if (tail && tail.length > 0)
+          return tail.charAt(0).toUpperCase() + tail.slice(1);
+      }
+      return "System";
+    } catch (e) {
+      return "System";
+    }
+  }
+
   function isNiri(appName): bool {
     return (appName || "").toLowerCase() === "niri";
+  }
+
+  function iconSourceFor(appIcon): string {
+    if (!appIcon || typeof appIcon !== "string")
+      return "";
+    const trimmed = appIcon.trim();
+    if (trimmed.length === 0)
+      return "";
+    if (trimmed.startsWith("file://") || trimmed.startsWith("image://"))
+      return trimmed;
+    if (trimmed.startsWith("/"))
+      return "file://" + trimmed;
+    return "image://icon/" + trimmed;
+  }
+
+  function avatarImageSource(notif): string {
+    if (!notif)
+      return "";
+    try {
+      const img = notif.image;
+      if (!img || typeof img !== "string")
+        return "";
+      const trimmed = img.trim();
+      if (trimmed.length === 0)
+        return "";
+      if (trimmed.startsWith("file://") || trimmed.startsWith("image://"))
+        return trimmed;
+      if (trimmed.startsWith("/"))
+        return "file://" + trimmed;
+      return "";
+    } catch (e) {
+      return "";
+    }
   }
 
   function fallbackIconForApp(appName, isCriticalRow = false): string {
@@ -109,6 +178,75 @@ Singleton {
     const bodyText = notif && notif.body ? notif.body : "";
     const notifId = notif ? notif.id : -1;
     return isTruncated || isNotifExpanded(notifId) || bodyText.length > 64 || msg.length > 72;
+  }
+
+  function defaultAction(notif): var {
+    if (!notif || !notif.actions)
+      return null;
+    for (let i = 0; i < notif.actions.length; i++) {
+      const act = notif.actions[i];
+      if (act && act.identifier === "default")
+        return act;
+    }
+    return null;
+  }
+
+  function setToastHovered(notifId: int, hovered: bool): void {
+    if (notifId < 0 || (hovered && !Config.toastPauseOnHover))
+      return;
+    const now = Date.now();
+    let changed = false;
+    const updated = root.popupExpiries.map(item => {
+      if (item.id !== notifId || (item.critical && !Config.criticalAutoDismiss))
+        return item;
+      if (hovered && !item.paused) {
+        changed = true;
+        return {
+          id: item.id,
+          critical: item.critical,
+          durationMs: item.durationMs,
+          expiresAt: item.expiresAt,
+          paused: true,
+          remainingMs: Math.max(250, item.expiresAt - now)
+        };
+      }
+      if (!hovered && item.paused) {
+        changed = true;
+        return {
+          id: item.id,
+          critical: item.critical,
+          durationMs: item.durationMs,
+          expiresAt: now + Math.max(250, item.remainingMs),
+          paused: false,
+          remainingMs: item.remainingMs
+        };
+      }
+      return item;
+    });
+    if (changed)
+      root.popupExpiries = updated;
+  }
+
+  function setToastGroupHovered(items, hovered: bool): void {
+    if (!items)
+      return;
+    for (let i = 0; i < items.length; i++) {
+      const n = items[i];
+      if (n && typeof n.id === "number")
+        setToastHovered(n.id, hovered);
+    }
+  }
+
+  function requestToastGroupClose(appName: string, items, durationMs: int): void {
+    if (!items || items.length === 0 || root.isToastGroupDismissing(appName, items))
+      return;
+    const nextGroup = Object.assign({}, root.toastDismissingGroupApps);
+    nextGroup[appName] = true;
+    root.toastDismissingGroupApps = nextGroup;
+    toastGroupDismissTimer.targetAppName = appName;
+    toastGroupDismissTimer.targetItems = [...items];
+    toastGroupDismissTimer.interval = durationMs;
+    toastGroupDismissTimer.restart();
   }
 
   function visibleActions(notif): var {
@@ -206,7 +344,7 @@ Singleton {
         if (!notif)
           continue;
         notifId = notif.id;
-        appName = (notif.appName && notif.appName.length > 0) ? notif.appName : "System";
+        appName = root.resolveAppName(notif);
         appIcon = notif.appIcon || "";
       } catch (e) {
         continue;
@@ -285,13 +423,20 @@ Singleton {
         updated.push({
           id: notifId,
           critical: existing.critical,
-          expiresAt: existing.expiresAt
+          durationMs: existing.durationMs,
+          expiresAt: existing.expiresAt,
+          paused: Boolean(existing.paused),
+          remainingMs: existing.remainingMs || 0
         });
       } else {
+        const timeoutMs = popupTimeoutMs(n);
         updated.push({
           id: notifId,
           critical: root.isCritical(n),
-          expiresAt: now + popupTimeoutMs(n)
+          durationMs: timeoutMs,
+          expiresAt: now + timeoutMs,
+          paused: false,
+          remainingMs: timeoutMs
         });
       }
     }
@@ -369,6 +514,11 @@ Singleton {
 
   function closeCenter(): void {
     root.centerOpen = false;
+    root.historySearchQuery = "";
+  }
+
+  function clearHistorySearch(): void {
+    root.historySearchQuery = "";
   }
 
   function toggleCenter(): void {
@@ -405,6 +555,34 @@ Singleton {
     centerRowDismissTimer.pendingNotif = notif;
     centerRowDismissTimer.interval = durationMs;
     centerRowDismissTimer.restart();
+  }
+
+  function requestCenterGroupDismiss(items, durationMs: int): void {
+    if (!items || items.length === 0 || root.clearingAll)
+      return;
+
+    const toDismiss = [];
+    for (let i = 0; i < items.length; i++) {
+      const n = items[i];
+      if (n && !root.centerDismissingIds[n.id])
+        toDismiss.push(n);
+    }
+    if (toDismiss.length === 0)
+      return;
+
+    if (root.unreadCount - root.activeDismissingCount <= toDismiss.length) {
+      requestClearAll(durationMs);
+      return;
+    }
+
+    const next = Object.assign({}, root.centerDismissingIds);
+    for (let i = 0; i < toDismiss.length; i++)
+      next[toDismiss[i].id] = true;
+    root.centerDismissingIds = next;
+
+    centerGroupDismissTimer.pendingNotifs = toDismiss;
+    centerGroupDismissTimer.interval = durationMs;
+    centerGroupDismissTimer.restart();
   }
 
   function requestClearAll(durationMs: int): void {
@@ -497,7 +675,7 @@ Singleton {
       try {
         if (!n)
           continue;
-        const name = (n.appName && n.appName.length > 0) ? n.appName : "System";
+        const name = root.resolveAppName(n);
         if (name !== appName) {
           keepIds.push(n.id);
           keepNotifs.push(n);
@@ -519,6 +697,110 @@ Singleton {
       root.dismissPopup(notif);
   }
 
+  function saveHistory(): void {
+    if (!Directory.hasValidFileViewPath(historyFile))
+      return;
+    try {
+      historyFile.setText(JSON.stringify(root.historyItems));
+    } catch (e) {}
+  }
+
+  function loadHistory(): void {
+    if (!Directory.hasValidFileViewPath(historyFile))
+      return;
+    const raw = historyFile.text().trim();
+    if (!raw)
+      return;
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed))
+        return;
+      const limit = Math.max(10, Math.min(100, Config.notificationHistoryLimit || 50));
+      root.historyItems = parsed.slice(0, limit);
+      const merged = new Map();
+      for (let i = 0; i < root.historyItems.length; i++) {
+        const item = root.historyItems[i];
+        if (item && typeof item.id === "number" && typeof item.receivedAt === "number")
+          merged.set(item.id, item.receivedAt);
+      }
+      for (let i = 0; i < root.notificationTimes.length; i++) {
+        const item = root.notificationTimes[i];
+        if (item && typeof item.id === "number" && typeof item.receivedAt === "number" && !merged.has(item.id))
+          merged.set(item.id, item.receivedAt);
+      }
+      const out = [];
+      merged.forEach((receivedAt, id) => out.push({ id: id, receivedAt: receivedAt }));
+      root.notificationTimes = out;
+      root.timeRevision++;
+    } catch (e) {}
+  }
+
+  function recordHistory(notif): void {
+    if (!notif || !Config.saveNotificationHistory)
+      return;
+    try {
+      const notifId = notif.id;
+      const appName = root.resolveAppName(notif);
+      const summary = notif.summary ? String(notif.summary) : "";
+      const body = notif.body ? String(notif.body) : "";
+      if (summary.length === 0 && body.length === 0)
+        return;
+      const entryTime = root.notificationTimes.find(t => t.id === notifId);
+      const entry = {
+        id: notifId,
+        appName: appName,
+        appIcon: notif.appIcon ? String(notif.appIcon) : "",
+        summary: summary,
+        body: body,
+        receivedAt: entryTime ? entryTime.receivedAt : Date.now(),
+        critical: root.isCritical(notif)
+      };
+      const limit = Math.max(10, Math.min(100, Config.notificationHistoryLimit || 50));
+      root.historyItems = [entry, ...root.historyItems.filter(h => !(h.id === notifId && h.summary === summary && h.body === body))].slice(0, limit);
+      root.saveHistory();
+    } catch (e) {}
+  }
+
+  function removeHistoryItem(index: int): void {
+    if (index < 0 || index >= root.historyItems.length)
+      return;
+    const next = [...root.historyItems];
+    next.splice(index, 1);
+    root.historyItems = next;
+    root.saveHistory();
+  }
+
+  function clearHistory(): void {
+    root.historyItems = [];
+    root.historySearchQuery = "";
+    root.saveHistory();
+  }
+
+  function relativeTimeFromMs(receivedAt): string {
+    const rev = root.timeRevision;
+    void rev;
+    if (typeof receivedAt !== "number" || receivedAt <= 0)
+      return "";
+    const diffSec = Math.max(0, Math.floor((Date.now() - receivedAt) / 1000));
+    if (diffSec < 60)
+      return "now";
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60)
+      return diffMin + "m";
+    const diffHr = Math.floor(diffMin / 60);
+    if (diffHr < 24)
+      return diffHr + "h";
+    const diffDay = Math.floor(diffHr / 24);
+    return diffDay + "d";
+  }
+
+  function playNotificationSound(isCritical: bool): void {
+    if (!Config.notificationSound || root.effectiveDnd || !root.readyForPopups)
+      return;
+    const file = isCritical ? "notification-critical.wav" : "notification.wav";
+    Quickshell.execDetached(["pw-play", Directory.shellDir + "/assets/sounds/" + file]);
+  }
+
   function dismissAll(): void {
     const list = [...server.trackedNotifications.values];
     const nextDismissed = Object.assign({}, root.dismissedIds);
@@ -532,6 +814,10 @@ Singleton {
     root.activePopupIds = [];
     root.activePopups = [];
     root.notificationTimes = [];
+    for (let i = 0; i < list.length; i++) {
+      if (list[i])
+        root.recordHistory(list[i]);
+    }
     root.trackedCount = 0;
     root.notificationGroups = [];
     root.centerDismissingIds = ({});
@@ -565,6 +851,27 @@ Singleton {
         root.centerDismissingIds = next;
         root.dismissNotification(target);
       }
+    }
+  }
+
+  Timer {
+    id: centerGroupDismissTimer
+    property var pendingNotifs: []
+    interval: 150
+    onTriggered: {
+      const targets = pendingNotifs;
+      pendingNotifs = [];
+      if (!targets || targets.length === 0)
+        return;
+      const next = Object.assign({}, root.centerDismissingIds);
+      for (let i = 0; i < targets.length; i++) {
+        const target = targets[i];
+        if (!target)
+          continue;
+        delete next[target.id];
+        root.dismissNotification(target);
+      }
+      root.centerDismissingIds = next;
     }
   }
 
@@ -615,7 +922,7 @@ Singleton {
       const expiredIds = [];
       for (let i = 0; i < root.popupExpiries.length; i++) {
         const item = root.popupExpiries[i];
-        if (!item.critical && now >= item.expiresAt)
+        if ((!item.critical || Config.criticalAutoDismiss) && !item.paused && now >= item.expiresAt)
           expiredIds.push(item.id);
       }
       for (let i = 0; i < expiredIds.length; i++)
@@ -637,14 +944,18 @@ Singleton {
       root.clearDismissed(notifId);
 
       notif.tracked = true;
-      root.notificationTimes = [...root.notificationTimes.filter(item => item.id !== notifId),
-        {
-          id: notifId,
-          receivedAt: Date.now()
-        }
-      ];
+      const existingTime = root.notificationTimes.find(item => item.id === notifId);
+      if (!existingTime || root.readyForPopups) {
+        root.notificationTimes = [...root.notificationTimes.filter(item => item.id !== notifId),
+          {
+            id: notifId,
+            receivedAt: (!root.readyForPopups && existingTime) ? existingTime.receivedAt : Date.now()
+          }
+        ];
+      }
 
-      if (!root.effectiveDnd && !root.centerOpen && (!notif.transient || root.isNiri(notif.appName))) {
+      if (root.readyForPopups && !root.effectiveDnd && !root.centerOpen && (!notif.transient || root.isNiri(notif.appName))) {
+        root.playNotificationSound(root.isCritical(notif));
         root.activePopupIds = [notifId, ...root.activePopupIds.filter(id => id !== notifId)];
         root.activePopups = [notif, ...root.activePopups.filter(n => {
             try {
@@ -656,6 +967,7 @@ Singleton {
       }
 
       notif.closed.connect(() => {
+        root.recordHistory(notif);
         root.clearDismissed(notifId);
         root.dismissPopupById(notifId);
         root.clearSeen(notifId);
@@ -668,6 +980,19 @@ Singleton {
   }
 
   Component.onCompleted: rebuildNotificationGroups()
+
+  FileView {
+    id: historyFile
+    path: Directory.ready ? Directory.toFileUrl(Directory.notificationHistoryFile) : ""
+    onLoaded: root.loadHistory()
+  }
+
+  Timer {
+    id: startupPopupGuard
+    interval: 400
+    running: true
+    onTriggered: root.readyForPopups = true
+  }
 
   Timer {
     interval: 60000

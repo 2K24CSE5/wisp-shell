@@ -220,12 +220,12 @@ Singleton {
         min: 420
       },
       notificationCenterWidth: {
-        pct: 60,
-        min: 360
+        pct: 52,
+        min: 340
       },
       notificationCenterHeight: {
-        pct: portrait ? 80 : 70,
-        min: 400
+        pct: portrait ? 72 : 62,
+        min: 360
       },
       quickSettingsWidth: {
         pct: 48,

@@ -637,6 +637,39 @@ Singleton {
     });
   }
 
+  function toggleToastPauseOnHover() {
+    Config.saveSettings({
+      toastPauseOnHover: !Config.toastPauseOnHover
+    });
+  }
+
+  function toggleCriticalAutoDismiss() {
+    Config.saveSettings({
+      criticalAutoDismiss: !Config.criticalAutoDismiss
+    });
+  }
+
+  function toggleSaveNotificationHistory() {
+    Config.saveSettings({
+      saveNotificationHistory: !Config.saveNotificationHistory
+    });
+  }
+
+  function setNotificationHistoryLimit(limit) {
+    const parsed = Math.round(Number(limit));
+    if (!Number.isFinite(parsed))
+      return;
+    Config.saveSettings({
+      notificationHistoryLimit: Math.max(10, Math.min(100, parsed))
+    });
+  }
+
+  function toggleNotificationSound() {
+    Config.saveSettings({
+      notificationSound: !Config.notificationSound
+    });
+  }
+
   function setBatteryLowThreshold(value) {
     const parsed = Math.round(Number(value));
     if (!Number.isFinite(parsed))
@@ -766,6 +799,26 @@ Singleton {
 
     function setToastPosition(position: string): void {
       root.setToastPosition(position);
+    }
+
+    function toggleToastPauseOnHover(): void {
+      root.toggleToastPauseOnHover();
+    }
+
+    function toggleCriticalAutoDismiss(): void {
+      root.toggleCriticalAutoDismiss();
+    }
+
+    function toggleSaveNotificationHistory(): void {
+      root.toggleSaveNotificationHistory();
+    }
+
+    function setNotificationHistoryLimit(limit: int): void {
+      root.setNotificationHistoryLimit(limit);
+    }
+
+    function toggleNotificationSound(): void {
+      root.toggleNotificationSound();
     }
 
     function setBatteryLowThreshold(value: int): void {

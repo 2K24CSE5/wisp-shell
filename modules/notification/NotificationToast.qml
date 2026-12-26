@@ -14,11 +14,11 @@ ColumnLayout {
   readonly property int layoutSpace: UserInterface.space(winW, winH, "layout")
   readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
   readonly property int gutterSpace: UserInterface.space(winW, winH, "gutter")
-  readonly property int iconBoxSize: UserInterface.size(winW, winH, "bodyWide")
+  readonly property int iconBoxSize: UserInterface.size(winW, winH, "bodyLarge")
   readonly property int actionHeight: UserInterface.size(winW, winH, "titleMedium")
   readonly property int iconFontSize: UserInterface.size(winW, winH, "bodyLarge")
   readonly property int titleFontSize: UserInterface.size(winW, winH, "bodyCompact")
-  readonly property int bodyFontSize: UserInterface.size(winW, winH, "labelLarge")
+  readonly property int bodyFontSize: UserInterface.size(winW, winH, "labelMedium")
   readonly property int metaFontSize: UserInterface.size(winW, winH, "labelMedium")
 
   spacing: sectionSpace
@@ -47,7 +47,7 @@ ColumnLayout {
       clip: cardDismissing
 
       Behavior on implicitHeight {
-        enabled: toastGroupItem.shellReady
+        enabled: toastGroupItem.shellReady && toastGroupItem.cardDismissing
         NumberAnimation {
           duration: Motion.durationShort
           easing.type: Easing.Bezier
@@ -65,21 +65,45 @@ ColumnLayout {
 
       Rectangle {
         id: toastShell
-        anchors.left: parent.left
-        anchors.right: parent.right
+        x: 0
+        width: parent.width
         anchors.top: parent.top
         implicitHeight: toastColumn.implicitHeight
         height: toastColumn.implicitHeight
         radius: UserInterface.baseRadius
         color: Theme.background
         clip: true
+        opacity: cardDragHandler.active ? Math.max(0.35, 1.0 - Math.abs(x) / Math.max(1, width * 0.65)) : 1.0
 
-        Behavior on height {
-          enabled: toastGroupItem.shellReady
+        readonly property bool isHovered: toastHoverHandler.hovered
+
+        Behavior on x {
+          enabled: !cardDragHandler.active
           NumberAnimation {
             duration: Motion.durationShort
             easing.type: Easing.Bezier
             easing.bezierCurve: Motion.expressiveSpatial
+          }
+        }
+
+        HoverHandler {
+          id: toastHoverHandler
+          onHoveredChanged: NotificationService.setToastGroupHovered(toastGroupItem.items, hovered)
+        }
+
+        DragHandler {
+          id: cardDragHandler
+          target: toastShell
+          yAxis.enabled: false
+          xAxis.enabled: !toastGroupItem.cardDismissing
+          onActiveChanged: {
+            if (!active) {
+              if (Math.abs(toastShell.x) > toastShell.width * 0.35) {
+                NotificationService.requestToastGroupClose(toastGroupItem.appName, toastGroupItem.items, Motion.durationShort);
+              } else {
+                toastShell.x = 0;
+              }
+            }
           }
         }
 
@@ -105,8 +129,9 @@ ColumnLayout {
               readonly property bool rowCritical: NotificationService.isCritical(modelData)
               readonly property string inlineMsg: NotificationService.inlineMessage(modelData)
               readonly property var actionsList: NotificationService.visibleActions(modelData)
+              readonly property var defaultAct: NotificationService.defaultAction(modelData)
               readonly property bool messageExpanded: NotificationService.isNotifExpanded(notifId)
-              readonly property bool hasExpandableMessage: NotificationService.hasExpandableMessage(modelData, messageText.truncated)
+              readonly property bool hasExpandableMessage: NotificationService.hasExpandableMessage(modelData, messageMeasure.truncated)
               readonly property bool shouldHide: !entered || rowDismissing || toastGroupItem.cardDismissing
 
               Component.onCompleted: {
@@ -155,11 +180,27 @@ ColumnLayout {
                 anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.right: parent.right
-                anchors.leftMargin: root.sectionSpace
-                anchors.rightMargin: root.sectionSpace
+                anchors.leftMargin: root.layoutSpace
+                anchors.rightMargin: root.layoutSpace
                 height: 1
                 color: Theme.overlay
                 opacity: 0.7
+              }
+
+              MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                cursorShape: toastItem.defaultAct ? Qt.PointingHandCursor : Qt.ArrowCursor
+                enabled: !toastItem.rowDismissing && !toastGroupItem.cardDismissing
+                onClicked: mouse => {
+                  if (mouse.button === Qt.RightButton) {
+                    NotificationService.requestToastClose(toastGroupItem.appName, toastGroupItem.items, toastItem.modelData, Motion.durationShort);
+                  } else if (mouse.button === Qt.MiddleButton) {
+                    NotificationService.requestToastGroupClose(toastGroupItem.appName, toastGroupItem.items, Motion.durationShort);
+                  } else if (mouse.button === Qt.LeftButton && toastItem.defaultAct) {
+                    NotificationService.invokeAction(toastItem.modelData, toastItem.defaultAct, true);
+                  }
+                }
               }
 
               ColumnLayout {
@@ -172,10 +213,10 @@ ColumnLayout {
                 RowLayout {
                   Layout.fillWidth: true
                   Layout.alignment: Qt.AlignTop
-                  Layout.leftMargin: root.sectionSpace
-                  Layout.rightMargin: root.sectionSpace
-                  Layout.topMargin: root.sectionSpace
-                  Layout.bottomMargin: toastItem.actionsList.length > 0 ? root.gutterSpace : root.sectionSpace
+                  Layout.leftMargin: root.layoutSpace
+                  Layout.rightMargin: root.layoutSpace
+                  Layout.topMargin: root.layoutSpace
+                  Layout.bottomMargin: toastItem.actionsList.length > 0 ? root.sectionSpace : root.layoutSpace
                   spacing: root.sectionSpace
 
                   Item {
@@ -188,9 +229,10 @@ ColumnLayout {
                       anchors.centerIn: parent
                       width: root.iconFontSize
                       height: root.iconFontSize
-                      source: toastGroupItem.appIcon ? ("image://icon/" + toastGroupItem.appIcon) : ""
-                      sourceSize: Qt.size(root.iconFontSize, root.iconFontSize)
+                      source: NotificationService.iconSourceFor(toastGroupItem.appIcon)
+                      sourceSize: Qt.size(root.iconFontSize * 2, root.iconFontSize * 2)
                       smooth: true
+                      mipmap: true
                       visible: !NotificationService.isNiri(toastGroupItem.appName) && status === Image.Ready && !toastItem.rowCritical
                     }
 
@@ -208,100 +250,129 @@ ColumnLayout {
                     Layout.preferredWidth: 0
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignTop
-                    Layout.topMargin: Math.max(0, Math.round((root.actionHeight - root.titleFontSize) / 2) - 3)
-                    spacing: root.gutterSpace
+                    spacing: Math.max(2, Math.round(root.gutterSpace * 0.5))
 
-                    Text {
-                      text: toastGroupItem.appName
-                      textFormat: Text.PlainText
-                      font.family: UserInterface.textFont
-                      font.pixelSize: root.titleFontSize
-                      font.weight: Font.Bold
-                      color: toastItem.rowCritical ? Theme.error : Theme.text
-                      maximumLineCount: 1
-                      elide: Text.ElideRight
+                    RowLayout {
                       Layout.fillWidth: true
-                      Layout.alignment: Qt.AlignTop
-                    }
-
-                    Text {
-                      id: messageText
-                      visible: toastItem.inlineMsg.length > 0
-                      text: toastItem.inlineMsg
-                      textFormat: Text.PlainText
-                      font.family: UserInterface.textFont
-                      font.pixelSize: root.bodyFontSize
-                      font.weight: Font.Normal
-                      color: Theme.muted
-                      wrapMode: Text.Wrap
-                      maximumLineCount: toastItem.messageExpanded ? 8 : 2
-                      elide: Text.ElideRight
-                      Layout.fillWidth: true
-                      Layout.alignment: Qt.AlignTop
-                    }
-                  }
-
-                  ColumnLayout {
-                    Layout.alignment: Qt.AlignTop
-                    spacing: root.gutterSpace
-
-                    IconButton {
-                      Layout.preferredWidth: root.actionHeight
                       Layout.preferredHeight: root.actionHeight
-                      Layout.alignment: Qt.AlignTop
-                      winW: root.winW
-                      winH: root.winH
-                      icon: "close"
-                      buttonSize: root.actionHeight
-                      iconSize: root.iconFontSize
-                      backgroundColor: "transparent"
-                      iconColor: Theme.muted
-                      hoverIconColor: Theme.text
-                      onClicked: NotificationService.requestToastClose(toastGroupItem.appName, toastGroupItem.items, toastItem.modelData, Motion.durationShort)
-                    }
-
-                    InteractiveSurface {
-                      id: toastExpandBtn
-                      visible: toastItem.hasExpandableMessage
-                      Layout.preferredWidth: root.actionHeight
-                      Layout.preferredHeight: root.actionHeight
-                      Layout.alignment: Qt.AlignTop
-                      radius: UserInterface.baseRadius
-                      color: "transparent"
-                      hoverColor: Theme.overlay
-                      rippleColor: Theme.primary
-                      onClicked: NotificationService.toggleNotifExpanded(toastItem.notifId)
+                      spacing: root.gutterSpace
 
                       Text {
-                        anchors.centerIn: parent
-                        text: "expand_more"
-                        font.family: UserInterface.iconFont
-                        font.pixelSize: root.iconFontSize
-                        color: toastExpandBtn.hovered ? Theme.text : Theme.muted
-                        rotation: toastItem.messageExpanded ? 180 : 0
+                        text: toastGroupItem.appName
+                        textFormat: Text.PlainText
+                        font.family: UserInterface.textFont
+                        font.pixelSize: root.titleFontSize
+                        font.weight: Font.Bold
+                        color: toastItem.rowCritical ? Theme.error : Theme.text
+                        verticalAlignment: Text.AlignVCenter
+                        maximumLineCount: 1
+                        elide: Text.ElideRight
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignVCenter
+                      }
 
-                        Behavior on rotation {
-                          NumberAnimation {
-                            duration: Motion.durationShort
-                            easing.type: Easing.Bezier
-                            easing.bezierCurve: Motion.expressiveSpatial
-                          }
+                      IconButton {
+                        Layout.preferredWidth: root.actionHeight
+                        Layout.preferredHeight: root.actionHeight
+                        Layout.alignment: Qt.AlignVCenter
+                        enabled: !toastItem.rowDismissing && !toastGroupItem.cardDismissing
+                        winW: root.winW
+                        winH: root.winH
+                        icon: "close"
+                        buttonSize: root.actionHeight
+                        iconSize: root.iconFontSize
+                        backgroundColor: "transparent"
+                        iconColor: Theme.muted
+                        hoverIconColor: Theme.text
+                        onClicked: NotificationService.requestToastClose(toastGroupItem.appName, toastGroupItem.items, toastItem.modelData, Motion.durationShort)
+                      }
+                    }
+
+                    Item {
+                      id: messageClip
+                      visible: toastItem.inlineMsg.length > 0
+                      Layout.fillWidth: true
+                      Layout.rightMargin: root.actionHeight + root.gutterSpace
+                      Layout.topMargin: -Math.max(0, Math.round((root.actionHeight - root.titleFontSize) / 2) - root.gutterSpace)
+                      Layout.alignment: Qt.AlignTop
+                      Layout.preferredHeight: toastItem.messageExpanded ? messageText.implicitHeight : Math.min(messageText.implicitHeight, messageMeasure.implicitHeight)
+                      clip: true
+
+                      Behavior on Layout.preferredHeight {
+                        enabled: toastItem.entered
+                        NumberAnimation {
+                          duration: Motion.durationMedium
+                          easing.type: Easing.Bezier
+                          easing.bezierCurve: Motion.expressiveSpatial
                         }
+                      }
+
+                      Text {
+                        id: messageMeasure
+                        visible: false
+                        width: parent.width
+                        text: toastItem.inlineMsg
+                        textFormat: Text.PlainText
+                        font.family: UserInterface.textFont
+                        font.pixelSize: root.bodyFontSize
+                        font.weight: Font.Normal
+                        wrapMode: Text.Wrap
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
+                      }
+
+                      Text {
+                        id: messageText
+                        width: parent.width
+                        text: toastItem.inlineMsg
+                        textFormat: Text.PlainText
+                        font.family: UserInterface.textFont
+                        font.pixelSize: root.bodyFontSize
+                        font.weight: Font.Normal
+                        color: Theme.muted
+                        wrapMode: Text.Wrap
+                        maximumLineCount: 8
+                        elide: Text.ElideRight
+                      }
+
+                      MouseArea {
+                        anchors.fill: parent
+                        enabled: toastItem.hasExpandableMessage && !toastItem.rowDismissing && !toastGroupItem.cardDismissing
+                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: NotificationService.toggleNotifExpanded(toastItem.notifId)
+                      }
+                    }
+
+                    Text {
+                      visible: toastItem.hasExpandableMessage
+                      Layout.topMargin: Math.max(2, Math.round(root.gutterSpace * 0.5))
+                      text: toastItem.messageExpanded ? "Show less" : "Show more"
+                      font.family: UserInterface.textFont
+                      font.pixelSize: root.metaFontSize
+                      font.weight: Font.Medium
+                      color: toastShowMoreMouse.containsMouse ? Theme.text : Theme.primary
+
+                      MouseArea {
+                        id: toastShowMoreMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        enabled: !toastItem.rowDismissing && !toastGroupItem.cardDismissing
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: NotificationService.toggleNotifExpanded(toastItem.notifId)
                       }
                     }
                   }
                 }
 
-                Flow {
+                RowLayout {
                   visible: toastItem.actionsList.length > 0
-                  Layout.preferredWidth: 0
                   Layout.fillWidth: true
                   Layout.alignment: Qt.AlignTop
-                  Layout.leftMargin: root.sectionSpace + root.iconBoxSize + root.sectionSpace
-                  Layout.rightMargin: root.sectionSpace
-                  Layout.topMargin: root.sectionSpace
-                  Layout.bottomMargin: root.sectionSpace
-                  spacing: root.sectionSpace
+                  Layout.leftMargin: root.layoutSpace + root.iconBoxSize + root.sectionSpace
+                  Layout.rightMargin: root.layoutSpace
+                  Layout.topMargin: 0
+                  Layout.bottomMargin: root.layoutSpace
+                  spacing: toastItem.actionsList.length >= 2 ? root.gutterSpace : root.sectionSpace
 
                   Repeater {
                     model: toastItem.actionsList
@@ -309,17 +380,29 @@ ColumnLayout {
                     InteractiveSurface {
                       id: toastActionBtn
                       required property var modelData
-                      width: toastActionLabel.implicitWidth + root.sectionSpace * 2
-                      height: root.actionHeight
-                      radius: UserInterface.baseRadius
+                      required property int index
+                      readonly property bool isGrouped: toastItem.actionsList.length >= 2
+                      readonly property bool isFirst: index === 0
+                      readonly property bool isLast: index === toastItem.actionsList.length - 1
+                      Layout.fillWidth: isGrouped
+                      Layout.preferredWidth: isGrouped ? 1 : (toastActionLabel.implicitWidth + root.sectionSpace * 2)
+                      Layout.preferredHeight: root.actionHeight
+                      topLeftRadius: isGrouped ? (isFirst ? UserInterface.baseRadius : UserInterface.innerRadius) : UserInterface.baseRadius
+                      bottomLeftRadius: isGrouped ? (isFirst ? UserInterface.baseRadius : UserInterface.innerRadius) : UserInterface.baseRadius
+                      topRightRadius: isGrouped ? (isLast ? UserInterface.baseRadius : UserInterface.innerRadius) : UserInterface.baseRadius
+                      bottomRightRadius: isGrouped ? (isLast ? UserInterface.baseRadius : UserInterface.innerRadius) : UserInterface.baseRadius
                       color: Theme.surface
                       hoverColor: Theme.overlay
                       rippleColor: toastActionBtn.hovered ? Theme.background : Theme.primary
+                      interactive: !toastItem.rowDismissing && !toastGroupItem.cardDismissing
                       onClicked: NotificationService.invokeAction(toastItem.modelData, modelData, true)
 
                       Text {
                         id: toastActionLabel
                         anchors.centerIn: parent
+                        width: toastActionBtn.isGrouped ? Math.max(0, parent.width - root.sectionSpace * 2) : implicitWidth
+                        horizontalAlignment: Text.AlignHCenter
+                        elide: Text.ElideRight
                         text: modelData.text
                         font.family: UserInterface.textFont
                         font.pixelSize: root.metaFontSize
@@ -327,6 +410,11 @@ ColumnLayout {
                         color: Theme.text
                       }
                     }
+                  }
+
+                  Item {
+                    visible: toastItem.actionsList.length === 1
+                    Layout.fillWidth: true
                   }
                 }
               }

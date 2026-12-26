@@ -87,6 +87,8 @@ RowLayout {
   function startHoldRepeat(delta) {
     heldStepping = true;
     repeatTimer.pendingDelta = delta;
+    repeatTimer.holdTicks = 0;
+    repeatTimer.interval = 120;
     repeatTimer.start();
   }
 
@@ -101,9 +103,17 @@ RowLayout {
   Timer {
     id: repeatTimer
     property int pendingDelta: 0
-    interval: Motion.durationMicro
+    property int holdTicks: 0
+    interval: 120
     repeat: true
     onTriggered: {
+      holdTicks++;
+      if (holdTicks >= 20)
+        interval = 28;
+      else if (holdTicks >= 10)
+        interval = 45;
+      else if (holdTicks >= 4)
+        interval = 80;
       if (!root.applyStep(pendingDelta))
         root.stopHold();
     }
