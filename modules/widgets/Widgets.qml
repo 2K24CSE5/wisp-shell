@@ -60,8 +60,8 @@ Scope {
       readonly property int widgetGap: WidgetsService.widgetGapFor(width, height, batteryWidget.surfaceInset, quickSettingsWidget.surfaceInset)
       readonly property int verticalMargin: WidgetsService.verticalMarginFor(width, height, quickSettingsWidget.widgetHeight, quickCornerOffset)
       readonly property int clockLeftMargin: WidgetsService.clockLeftMarginFor(width, height, settingsWidget.size, cornerOffset)
-      readonly property int batteryRightMargin: WidgetsService.batteryRightMarginFor(verticalMargin, Config.showQuickSettingsWidget ? quickSettingsWidget.widgetWidth : 0, Config.showQuickSettingsWidget ? widgetGap : 0)
-      readonly property int trayRightMargin: WidgetsService.trayRightMarginFor(batteryRightMargin, (Config.showBatteryWidget && batteryWidget.available) ? batteryWidget.widgetWidth : 0, (Config.showBatteryWidget && batteryWidget.available) ? widgetGap : 0)
+      readonly property int batteryRightMargin: WidgetsService.batteryRightMarginFor(verticalMargin, quickSettingsWidget.widgetWidth, widgetGap)
+      readonly property int trayRightMargin: WidgetsService.trayRightMarginFor(batteryRightMargin, batteryWidget.available ? batteryWidget.widgetWidth : 0, batteryWidget.available ? widgetGap : 0)
 
       Behavior on cornerOffset {
         NumberAnimation {

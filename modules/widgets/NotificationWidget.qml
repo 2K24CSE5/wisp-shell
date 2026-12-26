@@ -14,7 +14,7 @@ Widget {
   readonly property bool dndEnabled: Boolean(NotificationService.doNotDisturb)
   readonly property bool hasUnread: NotificationService.unreadCount > 0
 
-  available: Config.showNotificationWidget
+  available: true
   active: root.centerOpen
   width: size
   height: size

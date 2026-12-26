@@ -10,7 +10,7 @@ Widget {
   readonly property int iconPx: UserInterface.size(winW, winH, "bodyLarge")
   readonly property int size: iconPx + sectionSpace
 
-  available: Config.showSettingsWidget
+  available: true
   active: Boolean(SettingsService.isOpen)
   width: size
   height: size

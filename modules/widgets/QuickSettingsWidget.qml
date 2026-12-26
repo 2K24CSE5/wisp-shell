@@ -17,7 +17,7 @@ Widget {
   readonly property int widgetHeight: root.iconPx + root.sectionSpace
   readonly property int size: widgetWidth
 
-  available: Config.showQuickSettingsWidget
+  available: true
   active: Boolean(QuickSettingsService.isOpen)
   width: widgetWidth
   height: widgetHeight

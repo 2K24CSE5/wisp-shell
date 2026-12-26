@@ -37,16 +37,7 @@ Singleton {
       toastPosition: "top-right",
       batteryLowThreshold: 15,
       batteryWarningThreshold: 30,
-      lowBatteryNotification: true,
-      showSettingsWidget: true,
-      showLauncherWidget: true,
-      showNotificationWidget: true,
-      showCalendarWidget: true,
-      showBatteryWidget: true,
-      showQuickSettingsWidget: true,
-      showTrayWidget: true,
-      showWorkspaceWidget: true,
-      showActiveWindowWidget: true
+      lowBatteryNotification: true
     })
 
   property string wallpaper: defaultSettings.wallpaper
@@ -76,15 +67,6 @@ Singleton {
   property int batteryLowThreshold: defaultSettings.batteryLowThreshold
   property int batteryWarningThreshold: defaultSettings.batteryWarningThreshold
   property bool lowBatteryNotification: defaultSettings.lowBatteryNotification
-  property bool showSettingsWidget: defaultSettings.showSettingsWidget
-  property bool showLauncherWidget: defaultSettings.showLauncherWidget
-  property bool showNotificationWidget: defaultSettings.showNotificationWidget
-  property bool showCalendarWidget: defaultSettings.showCalendarWidget
-  property bool showBatteryWidget: defaultSettings.showBatteryWidget
-  property bool showQuickSettingsWidget: defaultSettings.showQuickSettingsWidget
-  property bool showTrayWidget: defaultSettings.showTrayWidget
-  property bool showWorkspaceWidget: defaultSettings.showWorkspaceWidget
-  property bool showActiveWindowWidget: defaultSettings.showActiveWindowWidget
 
   readonly property string settingsFileUrl: Directory.ready ? Directory.toFileUrl(Directory.settingsFile) : ""
 
