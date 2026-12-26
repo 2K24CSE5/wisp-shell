@@ -129,89 +129,42 @@ Item {
             }
           }
 
-          Rectangle {
+          Item {
             id: wallpaperActionRow
             Layout.fillWidth: true
             Layout.preferredHeight: root.rowHeight
-            radius: UserInterface.baseRadius
-            color: "transparent"
-            scale: actionRowMouse.pressed ? 0.99 : 1.0
 
-            Behavior on scale {
-              NumberAnimation {
-                duration: Motion.durationMicro
-                easing.type: Easing.Bezier
-                easing.bezierCurve: Motion.expressiveSpatial
-              }
-            }
-
-            HoverPlate {
-              id: actionRowHover
-              surfaceColor: Theme.overlay
-              hovered: actionRowMouse.containsMouse
-              pressed: actionRowMouse.pressed
-              pressedScale: 1.0
-            }
-
-            RowLayout {
+            InteractiveSurface {
               anchors {
                 fill: parent
-                leftMargin: root.sectionSpace
-                rightMargin: root.sectionSpace
+                leftMargin: -root.sectionSpace
+                rightMargin: -root.sectionSpace
               }
-              spacing: root.sectionSpace
+              radius: UserInterface.baseRadius
+              color: "transparent"
+              hoverColor: Theme.overlay
+              rippleColor: Theme.primary
+              pressedScale: 0.99
 
-              Text {
-                text: "wallpaper"
-                font.family: UserInterface.iconFont
-                font.pixelSize: root.rowIconSize
-                color: Theme.text
-              }
-
-              ColumnLayout {
-                Layout.fillWidth: true
-                spacing: root.gutterSpace
+              SettingsRow {
+                anchors {
+                  fill: parent
+                  leftMargin: root.sectionSpace
+                  rightMargin: root.sectionSpace
+                }
+                winW: root.winW
+                winH: root.winH
+                icon: "wallpaper"
+                title: "Wallpaper"
+                subtitle: "Choose a wallpaper"
 
                 Text {
-                  Layout.fillWidth: true
-                  text: "Wallpaper"
-                  elide: Text.ElideRight
-                  font.family: UserInterface.textFont
-                  font.pixelSize: root.rowTitleFontSize
-                  font.weight: Font.DemiBold
+                  text: "chevron_right"
+                  font.family: UserInterface.iconFont
+                  font.pixelSize: root.rowIconSize
                   color: Theme.text
                 }
-
-                Text {
-                  Layout.fillWidth: true
-                  text: "Choose a wallpaper"
-                  elide: Text.ElideRight
-                  font.family: UserInterface.textFont
-                  font.pixelSize: root.rowSubtitleFontSize
-                  color: Theme.muted
-                }
               }
-
-              Text {
-                text: "chevron_right"
-                font.family: UserInterface.iconFont
-                font.pixelSize: root.rowIconSize
-                color: Theme.text
-              }
-            }
-
-            Ripple {
-              id: actionRowRipple
-              cornerRadius: parent.radius
-              rippleColor: Theme.primary
-            }
-
-            MouseArea {
-              id: actionRowMouse
-              anchors.fill: parent
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
-              onPressed: mouse => actionRowRipple.trigger(mouse.x, mouse.y)
             }
           }
         }
@@ -246,7 +199,7 @@ Item {
             Layout.fillWidth: true
             Layout.preferredHeight: root.rowHeight
 
-            Rectangle {
+            InteractiveSurface {
               anchors {
                 fill: parent
                 leftMargin: -root.sectionSpace
@@ -254,21 +207,11 @@ Item {
               }
               radius: UserInterface.baseRadius
               color: "transparent"
-              scale: paletteDetailMouse.pressed ? 0.99 : 1.0
-
-              Behavior on scale {
-                NumberAnimation {
-                  duration: Motion.durationMicro
-                  easing.type: Easing.OutCubic
-                }
-              }
-
-              HoverPlate {
-                surfaceColor: Theme.overlay
-                hovered: paletteDetailMouse.containsMouse
-                pressed: paletteDetailMouse.pressed
-                pressedScale: 1.0
-              }
+              hoverColor: Theme.overlay
+              rippleColor: Theme.primary
+              pressedScale: 0.99
+              interactive: !viewStack.showingSubView
+              onClicked: viewStack.push(Qt.resolvedUrl("PaletteView.qml"))
 
               SettingsRow {
                 id: paletteDetailContent
@@ -326,22 +269,6 @@ Item {
                   duration: Motion.durationShort
                   easing.type: Easing.OutCubic
                 }
-              }
-
-              Ripple {
-                id: paletteDetailRipple
-                cornerRadius: parent.radius
-                rippleColor: Theme.primary
-              }
-
-              MouseArea {
-                id: paletteDetailMouse
-                anchors.fill: parent
-                enabled: !viewStack.showingSubView
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onPressed: mouse => paletteDetailRipple.trigger(mouse.x, mouse.y)
-                onClicked: viewStack.push(Qt.resolvedUrl("PaletteView.qml"))
               }
             }
           }

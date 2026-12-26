@@ -98,7 +98,7 @@ Item {
 
       SmoothScroll {}
 
-      delegate: Rectangle {
+      delegate: InteractiveSurface {
         id: btRow
         required property var modelData
 
@@ -106,18 +106,15 @@ Item {
         height: UserInterface.size(btRoot.winW, btRoot.winH, "headlineSmall")
         radius: UserInterface.baseRadius
         color: modelData.connected ? Theme.primary : Theme.surface
+        hoverColor: Theme.overlay
+        showHover: !btRow.modelData.connected
+        rippleColor: btRow.modelData.connected ? Theme.background : Theme.primary
+        pressedScale: 0.98
+        onClicked: BluetoothService.toggleDeviceConnection(btRow.modelData)
 
         readonly property color fgColor: modelData.connected ? Theme.background : Theme.text
         readonly property color subColor: modelData.connected ? Theme.background : Theme.muted
         readonly property string displayName: modelData.name || modelData.deviceName || modelData.address || "Unknown device"
-
-        HoverPlate {
-          radius: btRow.radius
-          surfaceColor: Theme.overlay
-          hovered: btMouse.containsMouse && !btRow.modelData.connected
-          pressed: btMouse.pressed && !btRow.modelData.connected
-          pressedScale: 0.98
-        }
 
         RowLayout {
           anchors {
@@ -160,21 +157,6 @@ Item {
               opacity: 0.85
             }
           }
-        }
-
-        Ripple {
-          id: btRipple
-          cornerRadius: btRow.radius
-          rippleColor: btRow.modelData.connected ? Theme.background : Theme.primary
-        }
-
-        MouseArea {
-          id: btMouse
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onPressed: mouse => btRipple.trigger(mouse.x, mouse.y)
-          onClicked: BluetoothService.toggleDeviceConnection(btRow.modelData)
         }
       }
     }

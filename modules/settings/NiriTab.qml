@@ -146,7 +146,7 @@ Item {
               Layout.fillWidth: true
               Layout.preferredHeight: root.rowHeight
 
-              Rectangle {
+              InteractiveSurface {
                 anchors {
                   fill: parent
                   leftMargin: -root.sectionSpace
@@ -154,21 +154,11 @@ Item {
                 }
                 radius: UserInterface.baseRadius
                 color: "transparent"
-                scale: keybindsMouse.pressed ? 0.99 : 1.0
-
-                Behavior on scale {
-                  NumberAnimation {
-                    duration: Motion.durationMicro
-                    easing.type: Easing.OutCubic
-                  }
-                }
-
-                HoverPlate {
-                  surfaceColor: Theme.overlay
-                  hovered: keybindsMouse.containsMouse
-                  pressed: keybindsMouse.pressed
-                  pressedScale: 1.0
-                }
+                hoverColor: Theme.overlay
+                rippleColor: Theme.primary
+                pressedScale: 0.99
+                interactive: !viewStack.showingSubView
+                onClicked: viewStack.push(Qt.resolvedUrl("KeybindsView.qml"))
 
                 SettingsRow {
                   anchors {
@@ -188,22 +178,6 @@ Item {
                     font.pixelSize: root.rowIconSize
                     color: Theme.text
                   }
-                }
-
-                Ripple {
-                  id: keybindsRipple
-                  cornerRadius: parent.radius
-                  rippleColor: Theme.primary
-                }
-
-                MouseArea {
-                  id: keybindsMouse
-                  anchors.fill: parent
-                  enabled: !viewStack.showingSubView
-                  hoverEnabled: true
-                  cursorShape: Qt.PointingHandCursor
-                  onPressed: mouse => keybindsRipple.trigger(mouse.x, mouse.y)
-                  onClicked: viewStack.push(Qt.resolvedUrl("KeybindsView.qml"))
                 }
               }
             }

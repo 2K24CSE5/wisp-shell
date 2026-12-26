@@ -63,7 +63,7 @@ Item {
     Repeater {
       model: root.options
 
-      delegate: Rectangle {
+      delegate: InteractiveSurface {
         id: segment
         required property var modelData
         required property int index
@@ -88,8 +88,10 @@ Item {
         bottomRightRadius: rightRadius
 
         color: isSelected ? Theme.primary : root.segmentColor
-        clip: true
-        scale: segmentMouse.pressed ? 0.96 : 1.0
+        hoverColor: segment.isSelected ? Qt.lighter(Theme.primary, 1.12) : root.hoverColor
+        rippleColor: segment.isSelected ? Theme.background : Theme.primary
+        pressedScale: 0.96
+        onClicked: root.selected(segment.itemValue, segment.index)
 
         Behavior on topLeftRadius {
           NumberAnimation {
@@ -123,34 +125,6 @@ Item {
           }
         }
 
-        Behavior on scale {
-          NumberAnimation {
-            duration: Motion.durationMicro
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveSpatial
-          }
-        }
-
-        HoverPlate {
-          plateTopLeftRadius: segment.leftRadius
-          plateBottomLeftRadius: segment.leftRadius
-          plateTopRightRadius: segment.rightRadius
-          plateBottomRightRadius: segment.rightRadius
-          surfaceColor: segment.isSelected ? Qt.lighter(Theme.primary, 1.12) : root.hoverColor
-          hovered: segmentMouse.containsMouse
-          pressed: segmentMouse.pressed
-          pressedScale: 1.0
-        }
-
-        Ripple {
-          id: segmentRipple
-          topLeftRadius: segment.leftRadius
-          bottomLeftRadius: segment.leftRadius
-          topRightRadius: segment.rightRadius
-          bottomRightRadius: segment.rightRadius
-          rippleColor: segment.isSelected ? Theme.background : Theme.primary
-        }
-
         RowLayout {
           id: contentRow
           anchors.centerIn: parent
@@ -174,15 +148,6 @@ Item {
             color: segment.isSelected ? Theme.background : Theme.text
             verticalAlignment: Text.AlignVCenter
           }
-        }
-
-        MouseArea {
-          id: segmentMouse
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onPressed: mouse => segmentRipple.trigger(mouse.x, mouse.y)
-          onClicked: root.selected(segment.itemValue, segment.index)
         }
       }
     }

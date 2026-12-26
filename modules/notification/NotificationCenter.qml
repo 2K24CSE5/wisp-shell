@@ -63,29 +63,16 @@ ColumnLayout {
       onClicked: NotificationService.toggleDoNotDisturb()
     }
 
-    Rectangle {
+    InteractiveSurface {
       visible: !NotificationService.isEmpty && !NotificationService.clearingAll
       implicitWidth: clearRow.implicitWidth + root.sectionSpace * 2
       Layout.preferredHeight: root.actionSize
       radius: UserInterface.baseRadius
       color: Theme.surface
-      scale: clearMouse.pressed ? 0.94 : 1.0
-
-      Behavior on scale {
-        NumberAnimation {
-          duration: Motion.durationMicro
-          easing.type: Easing.Bezier
-          easing.bezierCurve: Motion.expressiveSpatial
-        }
-      }
-
-      HoverPlate {
-        radius: parent.radius
-        surfaceColor: Theme.overlay
-        hovered: clearMouse.containsMouse
-        pressed: clearMouse.pressed
-        pressedScale: 1.0
-      }
+      hoverColor: Theme.overlay
+      rippleColor: Theme.primary
+      pressedScale: 0.94
+      onClicked: NotificationService.requestClearAll(Motion.durationShort)
 
       RowLayout {
         id: clearRow
@@ -106,21 +93,6 @@ ColumnLayout {
           font.weight: Font.DemiBold
           color: Theme.text
         }
-      }
-
-      Ripple {
-        id: clearRipple
-        cornerRadius: parent.radius
-        rippleColor: Theme.primary
-      }
-
-      MouseArea {
-        id: clearMouse
-        anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onPressed: mouse => clearRipple.trigger(mouse.x, mouse.y)
-        onClicked: NotificationService.requestClearAll(Motion.durationShort)
       }
     }
   }
@@ -252,16 +224,17 @@ ColumnLayout {
         anchors.top: parent.top
         spacing: 0
 
-        Item {
+        InteractiveSurface {
           Layout.fillWidth: true
           Layout.preferredHeight: centerGroupCard.headerHeight
-
-          HoverPlate {
-            radius: UserInterface.baseRadius
-            surfaceColor: Theme.overlay
-            hovered: groupHeaderMouse.containsMouse
-            pressed: groupHeaderMouse.pressed
-            pressedScale: 1.0
+          radius: UserInterface.baseRadius
+          color: "transparent"
+          hoverColor: Theme.overlay
+          rippleColor: Theme.primary
+          pressedScale: 1.0
+          onClicked: {
+            if (centerGroupCard.appName.length > 0)
+              NotificationService.toggleApp(centerGroupCard.appName);
           }
 
           RowLayout {
@@ -337,24 +310,6 @@ ColumnLayout {
                   easing.bezierCurve: Motion.expressiveSpatial
                 }
               }
-            }
-          }
-
-          Ripple {
-            id: groupHeaderRipple
-            cornerRadius: UserInterface.baseRadius
-            rippleColor: Theme.primary
-          }
-
-          MouseArea {
-            id: groupHeaderMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onPressed: mouse => groupHeaderRipple.trigger(mouse.x, mouse.y)
-            onClicked: {
-              if (centerGroupCard.appName.length > 0)
-                NotificationService.toggleApp(centerGroupCard.appName);
             }
           }
         }
@@ -496,19 +451,15 @@ ColumnLayout {
                   Repeater {
                     model: notifRow.modelData ? notifRow.modelData.actions : []
 
-                    Rectangle {
+                    InteractiveSurface {
                       required property var modelData
                       implicitWidth: actionLabel.implicitWidth + root.sectionSpace * 2
                       implicitHeight: centerGroupCard.actionHeight
                       radius: UserInterface.baseRadius
                       color: Theme.overlay
-
-                      HoverPlate {
-                        radius: parent.radius
-                        surfaceColor: Theme.subtle
-                        hovered: actionMouse.containsMouse
-                        pressed: actionMouse.pressed
-                      }
+                      hoverColor: Theme.subtle
+                      rippleColor: Theme.primary
+                      onClicked: NotificationService.invokeAction(notifRow.modelData, modelData, false)
 
                       Text {
                         id: actionLabel
@@ -518,21 +469,6 @@ ColumnLayout {
                         font.pixelSize: root.labelFontSize
                         font.weight: Font.Medium
                         color: Theme.text
-                      }
-
-                      Ripple {
-                        id: actionRipple
-                        cornerRadius: parent.radius
-                        rippleColor: Theme.primary
-                      }
-
-                      MouseArea {
-                        id: actionMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onPressed: mouse => actionRipple.trigger(mouse.x, mouse.y)
-                        onClicked: NotificationService.invokeAction(notifRow.modelData, modelData, false)
                       }
                     }
                   }

@@ -87,7 +87,7 @@ Item {
         Repeater {
           model: AudioService.sinks
 
-          delegate: Rectangle {
+          delegate: InteractiveSurface {
             id: sinkRow
             required property var modelData
 
@@ -95,17 +95,17 @@ Item {
             Layout.preferredHeight: UserInterface.size(audioRoot.winW, audioRoot.winH, "headlineSmall")
             radius: UserInterface.baseRadius
             color: modelData.isDefault ? Theme.primary : Theme.surface
+            hoverColor: Theme.overlay
+            showHover: !sinkRow.modelData.isDefault
+            rippleColor: sinkRow.modelData.isDefault ? Theme.background : Theme.primary
+            pressedScale: 0.98
+            onClicked: {
+              if (!sinkRow.modelData.isDefault)
+                AudioService.setDefaultSink(sinkRow.modelData.id);
+            }
 
             readonly property color fgColor: modelData.isDefault ? Theme.background : Theme.text
             readonly property color subColor: modelData.isDefault ? Theme.background : Theme.muted
-
-            HoverPlate {
-              radius: sinkRow.radius
-              surfaceColor: Theme.overlay
-              hovered: sinkMouse.containsMouse && !sinkRow.modelData.isDefault
-              pressed: sinkMouse.pressed && !sinkRow.modelData.isDefault
-              pressedScale: 0.98
-            }
 
             RowLayout {
               anchors {
@@ -145,24 +145,6 @@ Item {
                   color: sinkRow.subColor
                   opacity: 0.85
                 }
-              }
-            }
-
-            Ripple {
-              id: sinkRipple
-              cornerRadius: sinkRow.radius
-              rippleColor: sinkRow.modelData.isDefault ? Theme.background : Theme.primary
-            }
-
-            MouseArea {
-              id: sinkMouse
-              anchors.fill: parent
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
-              onPressed: mouse => sinkRipple.trigger(mouse.x, mouse.y)
-              onClicked: {
-                if (!sinkRow.modelData.isDefault)
-                  AudioService.setDefaultSink(sinkRow.modelData.id);
               }
             }
           }
@@ -205,7 +187,7 @@ Item {
         Repeater {
           model: AudioService.sources
 
-          delegate: Rectangle {
+          delegate: InteractiveSurface {
             id: sourceRow
             required property var modelData
 
@@ -213,17 +195,17 @@ Item {
             Layout.preferredHeight: UserInterface.size(audioRoot.winW, audioRoot.winH, "headlineSmall")
             radius: UserInterface.baseRadius
             color: modelData.isDefault ? Theme.primary : Theme.surface
+            hoverColor: Theme.overlay
+            showHover: !sourceRow.modelData.isDefault
+            rippleColor: sourceRow.modelData.isDefault ? Theme.background : Theme.primary
+            pressedScale: 0.98
+            onClicked: {
+              if (!sourceRow.modelData.isDefault)
+                AudioService.setDefaultSource(sourceRow.modelData.id);
+            }
 
             readonly property color fgColor: modelData.isDefault ? Theme.background : Theme.text
             readonly property color subColor: modelData.isDefault ? Theme.background : Theme.muted
-
-            HoverPlate {
-              radius: sourceRow.radius
-              surfaceColor: Theme.overlay
-              hovered: sourceMouse.containsMouse && !sourceRow.modelData.isDefault
-              pressed: sourceMouse.pressed && !sourceRow.modelData.isDefault
-              pressedScale: 0.98
-            }
 
             RowLayout {
               anchors {
@@ -263,24 +245,6 @@ Item {
                   color: sourceRow.subColor
                   opacity: 0.85
                 }
-              }
-            }
-
-            Ripple {
-              id: sourceRipple
-              cornerRadius: sourceRow.radius
-              rippleColor: sourceRow.modelData.isDefault ? Theme.background : Theme.primary
-            }
-
-            MouseArea {
-              id: sourceMouse
-              anchors.fill: parent
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
-              onPressed: mouse => sourceRipple.trigger(mouse.x, mouse.y)
-              onClicked: {
-                if (!sourceRow.modelData.isDefault)
-                  AudioService.setDefaultSource(sourceRow.modelData.id);
               }
             }
           }

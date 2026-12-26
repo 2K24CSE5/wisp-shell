@@ -311,7 +311,7 @@ Item {
                     Repeater {
                       model: root.modifierNames
 
-                      Rectangle {
+                      InteractiveSurface {
                         id: modPill
                         required property string modelData
                         required property int index
@@ -327,8 +327,11 @@ Item {
                         topRightRadius: active || isLast ? UserInterface.baseRadius : UserInterface.innerRadius
                         bottomRightRadius: active || isLast ? UserInterface.baseRadius : UserInterface.innerRadius
                         color: active ? Theme.primary : Theme.overlay
-                        clip: true
-                        scale: modMouse.pressed ? 0.94 : 1.0
+                        hoverColor: modPill.active ? Qt.lighter(Theme.primary, 1.12) : Theme.subtle
+                        rippleColor: modPill.active ? Theme.background : Theme.primary
+                        pressedScale: 0.94
+                        interactive: keybindEntry.isEditing
+                        onClicked: root.toggleModifier(modPill.modelData)
 
                         Behavior on topLeftRadius {
                           NumberAnimation {
@@ -358,24 +361,6 @@ Item {
                           }
                         }
 
-                        Behavior on scale {
-                          NumberAnimation {
-                            duration: Motion.durationMicro
-                            easing.type: Easing.OutCubic
-                          }
-                        }
-
-                        HoverPlate {
-                          plateTopLeftRadius: modPill.topLeftRadius
-                          plateBottomLeftRadius: modPill.bottomLeftRadius
-                          plateTopRightRadius: modPill.topRightRadius
-                          plateBottomRightRadius: modPill.bottomRightRadius
-                          surfaceColor: modPill.active ? Qt.lighter(Theme.primary, 1.12) : Theme.subtle
-                          hovered: modMouse.containsMouse
-                          pressed: modMouse.pressed
-                          pressedScale: 1.0
-                        }
-
                         Text {
                           anchors.centerIn: parent
                           text: modPill.modelData
@@ -383,25 +368,6 @@ Item {
                           font.pixelSize: root.keyFontSize
                           font.weight: modPill.active ? Font.Bold : Font.Medium
                           color: modPill.active ? Theme.background : Theme.text
-                        }
-
-                        Ripple {
-                          id: modRipple
-                          topLeftRadius: modPill.topLeftRadius
-                          bottomLeftRadius: modPill.bottomLeftRadius
-                          topRightRadius: modPill.topRightRadius
-                          bottomRightRadius: modPill.bottomRightRadius
-                          rippleColor: modPill.active ? Theme.background : Theme.primary
-                        }
-
-                        MouseArea {
-                          id: modMouse
-                          anchors.fill: parent
-                          enabled: keybindEntry.isEditing
-                          hoverEnabled: true
-                          cursorShape: Qt.PointingHandCursor
-                          onPressed: mouse => modRipple.trigger(mouse.x, mouse.y)
-                          onClicked: root.toggleModifier(modPill.modelData)
                         }
                       }
                     }

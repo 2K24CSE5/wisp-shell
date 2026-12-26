@@ -142,17 +142,16 @@ Item {
           }
           spacing: wifiRoot.sectionSpace
 
-          Item {
+          InteractiveSurface {
             Layout.fillWidth: true
             Layout.preferredHeight: wifiRoot.rowHeight
-
-            HoverPlate {
-              radius: netRow.radius
-              surfaceColor: Theme.overlay
-              hovered: netMouse.containsMouse && !netRow.modelData.inUse
-              pressed: netMouse.pressed && !netRow.modelData.inUse
-              pressedScale: 0.98
-            }
+            radius: netRow.radius
+            color: "transparent"
+            hoverColor: Theme.overlay
+            showHover: !netRow.modelData.inUse
+            rippleColor: netRow.modelData.inUse ? Theme.background : Theme.primary
+            pressedScale: 0.98
+            onClicked: QuickSettingsService.handleWifiNetworkClick(netRow.modelData)
 
             RowLayout {
               anchors {
@@ -201,21 +200,6 @@ Item {
                 font.pixelSize: wifiRoot.lockIconSize
                 color: netRow.subColor
               }
-            }
-
-            Ripple {
-              id: netRipple
-              cornerRadius: netRow.radius
-              rippleColor: netRow.modelData.inUse ? Theme.background : Theme.primary
-            }
-
-            MouseArea {
-              id: netMouse
-              anchors.fill: parent
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
-              onPressed: mouse => netRipple.trigger(mouse.x, mouse.y)
-              onClicked: QuickSettingsService.handleWifiNetworkClick(netRow.modelData)
             }
           }
 
@@ -282,52 +266,36 @@ Item {
                 }
               }
 
-              Rectangle {
+              IconButton {
                 Layout.preferredWidth: wifiRoot.eyeButtonSize
                 Layout.preferredHeight: wifiRoot.eyeButtonSize
+                winW: wifiRoot.winW
+                winH: wifiRoot.winH
                 radius: wifiRoot.inputRadius
-                color: "transparent"
-
-                HoverPlate {
-                  radius: parent.radius
-                  surfaceColor: Theme.surface
-                  hovered: eyeMouse.containsMouse
-                  pressed: eyeMouse.pressed
-                  pressedScale: 0.94
-                }
-
-                Text {
-                  anchors.centerIn: parent
-                  text: QuickSettingsService.showPassword ? "visibility_off" : "visibility"
-                  font.family: UserInterface.iconFont
-                  font.pixelSize: wifiRoot.eyeIconSize
-                  color: eyeMouse.containsMouse ? Theme.text : Theme.muted
-                }
-
-                MouseArea {
-                  id: eyeMouse
-                  anchors.fill: parent
-                  hoverEnabled: true
-                  cursorShape: Qt.PointingHandCursor
-                  onClicked: {
-                    QuickSettingsService.toggleShowPassword();
-                    rowPasswordInput.forceActiveFocus();
-                  }
+                icon: QuickSettingsService.showPassword ? "visibility_off" : "visibility"
+                buttonSize: wifiRoot.eyeButtonSize
+                iconSize: wifiRoot.eyeIconSize
+                backgroundColor: "transparent"
+                hoverColor: Theme.surface
+                iconColor: Theme.muted
+                hoverIconColor: Theme.text
+                onClicked: {
+                  QuickSettingsService.toggleShowPassword();
+                  rowPasswordInput.forceActiveFocus();
                 }
               }
 
-              Rectangle {
+              InteractiveSurface {
                 Layout.preferredWidth: wifiRoot.submitButtonSize
                 Layout.preferredHeight: wifiRoot.submitButtonSize
                 radius: wifiRoot.inputRadius
-                color: passwordBox.canSubmit ? (connectBtnMouse.pressed ? Qt.darker(Theme.primary, 1.15) : (connectBtnMouse.containsMouse ? Qt.lighter(Theme.primary, 1.12) : Theme.primary)) : Theme.surface
+                color: passwordBox.canSubmit ? Theme.primary : Theme.surface
+                hoverColor: Qt.lighter(Theme.primary, 1.12)
+                rippleColor: Theme.background
+                interactive: passwordBox.canSubmit
                 opacity: passwordBox.canSubmit ? 1.0 : 0.65
-
-                Ripple {
-                  id: connectRipple
-                  cornerRadius: parent.radius
-                  rippleColor: Theme.background
-                }
+                pressedScale: 0.94
+                onClicked: QuickSettingsService.submitPassword(netRow.modelData.ssid, rowPasswordInput.text)
 
                 Text {
                   anchors.centerIn: parent
@@ -335,16 +303,6 @@ Item {
                   font.family: UserInterface.iconFont
                   font.pixelSize: wifiRoot.submitIconSize
                   color: passwordBox.canSubmit ? Theme.background : Theme.muted
-                }
-
-                MouseArea {
-                  id: connectBtnMouse
-                  anchors.fill: parent
-                  enabled: passwordBox.canSubmit
-                  hoverEnabled: true
-                  cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                  onPressed: mouse => connectRipple.trigger(mouse.x, mouse.y)
-                  onClicked: QuickSettingsService.submitPassword(netRow.modelData.ssid, rowPasswordInput.text)
                 }
               }
             }

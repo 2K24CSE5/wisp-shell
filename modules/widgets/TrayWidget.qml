@@ -116,17 +116,17 @@ Widget {
               opacity: 0.8
             }
 
-            Item {
+            InteractiveSurface {
               visible: !menuEntry.isSep
               anchors.fill: parent
               opacity: menuEntry.isEnabled ? 1.0 : 0.45
-
-              HoverPlate {
-                radius: Math.max(4, UserInterface.baseRadius - menuContent.gutterPad)
-                surfaceColor: Theme.surface
-                hovered: menuEntry.isEnabled && entryMouse.containsMouse
-                pressed: menuEntry.isEnabled && entryMouse.pressed
-              }
+              radius: Math.max(4, UserInterface.baseRadius - menuContent.gutterPad)
+              color: "transparent"
+              hoverColor: Theme.surface
+              rippleColor: Theme.primary
+              interactive: menuEntry.isEnabled
+              pressedScale: 0.98
+              onClicked: TrayService.triggerMenuEntry(menuEntry.modelData)
 
               RowLayout {
                 anchors.fill: parent
@@ -155,22 +155,6 @@ Widget {
                   elide: Text.ElideRight
                   verticalAlignment: Text.AlignVCenter
                 }
-              }
-
-              Ripple {
-                id: entryRipple
-                cornerRadius: Math.max(4, UserInterface.baseRadius - menuContent.gutterPad)
-                rippleColor: Theme.primary
-              }
-
-              MouseArea {
-                id: entryMouse
-                anchors.fill: parent
-                enabled: menuEntry.isEnabled
-                hoverEnabled: true
-                cursorShape: menuEntry.isEnabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                onPressed: mouse => entryRipple.trigger(mouse.x, mouse.y)
-                onClicked: TrayService.triggerMenuEntry(menuEntry.modelData)
               }
             }
           }

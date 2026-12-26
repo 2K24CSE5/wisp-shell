@@ -126,42 +126,28 @@ Modal {
             id: tabRepeater
             model: SettingsService.tabs
 
-            delegate: Rectangle {
+            delegate: InteractiveSurface {
               id: tabItem
               required property var modelData
               required property int index
 
               readonly property bool selected: index === SettingsService.pendingTab
-              readonly property bool hovered: tabMouse.containsMouse
               readonly property color targetFg: selected ? Theme.background : Theme.text
 
               Layout.fillWidth: true
               Layout.preferredHeight: root.tabRowHeight
               radius: UserInterface.baseRadius
               color: "transparent"
-              scale: tabMouse.pressed ? 0.985 : 1.0
-
-              Behavior on scale {
-                NumberAnimation {
-                  id: tabScaleAnim
-                  duration: Motion.durationMicro
-                  easing.type: Easing.Bezier
-                  easing.bezierCurve: Motion.expressiveSpatial
-                }
-              }
-
-              HoverPlate {
-                id: tabHoverPlate
-                surfaceColor: Theme.surface
-                hovered: tabItem.hovered && !tabItem.selected
-                pressed: tabMouse.pressed && !tabItem.selected
-                pressedScale: 1.0
-              }
+              hoverColor: Theme.surface
+              showHover: !tabItem.selected
+              rippleColor: tabItem.selected ? Theme.background : Theme.primary
+              pressedScale: 0.985
+              onClicked: SettingsService.selectTab(tabItem.index, false)
 
               Rectangle {
                 id: activePill
                 anchors.fill: parent
-                radius: parent.radius
+                radius: tabItem.radius
                 color: Theme.primary
                 opacity: tabItem.selected ? 1.0 : 0.0
 
@@ -198,21 +184,6 @@ Modal {
                   font.weight: Font.DemiBold
                   color: tabItem.targetFg
                 }
-              }
-
-              Ripple {
-                id: tabRipple
-                cornerRadius: parent.radius
-                rippleColor: tabItem.selected ? Theme.background : Theme.primary
-              }
-
-              MouseArea {
-                id: tabMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onPressed: mouse => tabRipple.trigger(mouse.x, mouse.y)
-                onClicked: SettingsService.selectTab(tabItem.index, false)
               }
             }
           }

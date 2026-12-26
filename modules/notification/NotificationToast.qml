@@ -262,26 +262,24 @@ ColumnLayout {
                       onClicked: NotificationService.requestToastClose(toastGroupItem.appName, toastGroupItem.items, toastItem.modelData, Motion.durationShort)
                     }
 
-                    Rectangle {
+                    InteractiveSurface {
+                      id: toastExpandBtn
                       visible: toastItem.hasExpandableMessage
                       Layout.preferredWidth: root.actionHeight
                       Layout.preferredHeight: root.actionHeight
                       Layout.alignment: Qt.AlignTop
                       radius: UserInterface.baseRadius
                       color: "transparent"
-
-                      HoverPlate {
-                        surfaceColor: Theme.overlay
-                        hovered: toastExpandMouse.containsMouse
-                        pressed: toastExpandMouse.pressed
-                      }
+                      hoverColor: Theme.overlay
+                      rippleColor: Theme.primary
+                      onClicked: NotificationService.toggleNotifExpanded(toastItem.notifId)
 
                       Text {
                         anchors.centerIn: parent
                         text: "expand_more"
                         font.family: UserInterface.iconFont
                         font.pixelSize: root.iconFontSize
-                        color: toastExpandMouse.containsMouse ? Theme.text : Theme.muted
+                        color: toastExpandBtn.hovered ? Theme.text : Theme.muted
                         rotation: toastItem.messageExpanded ? 180 : 0
 
                         Behavior on rotation {
@@ -291,21 +289,6 @@ ColumnLayout {
                             easing.bezierCurve: Motion.expressiveSpatial
                           }
                         }
-                      }
-
-                      Ripple {
-                        id: toastExpandRipple
-                        cornerRadius: parent.radius
-                        rippleColor: Theme.primary
-                      }
-
-                      MouseArea {
-                        id: toastExpandMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onPressed: mouse => toastExpandRipple.trigger(mouse.x, mouse.y)
-                        onClicked: NotificationService.toggleNotifExpanded(toastItem.notifId)
                       }
                     }
                   }
@@ -325,19 +308,16 @@ ColumnLayout {
                   Repeater {
                     model: toastItem.actionsList
 
-                    Rectangle {
+                    InteractiveSurface {
+                      id: toastActionBtn
                       required property var modelData
                       width: toastActionLabel.implicitWidth + root.sectionSpace * 2
                       height: root.actionHeight
                       radius: UserInterface.baseRadius
                       color: Theme.surface
-
-                      HoverPlate {
-                        radius: parent.radius
-                        surfaceColor: Theme.overlay
-                        hovered: toastActionMouse.containsMouse
-                        pressed: toastActionMouse.pressed
-                      }
+                      hoverColor: Theme.overlay
+                      rippleColor: toastActionBtn.hovered ? Theme.background : Theme.primary
+                      onClicked: NotificationService.invokeAction(toastItem.modelData, modelData, true)
 
                       Text {
                         id: toastActionLabel
@@ -347,21 +327,6 @@ ColumnLayout {
                         font.pixelSize: root.metaFontSize
                         font.weight: Font.Medium
                         color: Theme.text
-                      }
-
-                      Ripple {
-                        id: toastActionRipple
-                        cornerRadius: parent.radius
-                        rippleColor: toastActionMouse.containsMouse ? Theme.background : Theme.primary
-                      }
-
-                      MouseArea {
-                        id: toastActionMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onPressed: mouse => toastActionRipple.trigger(mouse.x, mouse.y)
-                        onClicked: NotificationService.invokeAction(toastItem.modelData, modelData, true)
                       }
                     }
                   }
