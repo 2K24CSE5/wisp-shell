@@ -61,11 +61,6 @@ Singleton {
     isOpen = true;
   }
 
-  function openFromWidget(rect) {
-    anchorRect = rect;
-    isOpen = true;
-  }
-
   function toggleFromWidget(rect) {
     if (isOpen) {
       close();

@@ -116,12 +116,4 @@ Singleton {
     if (activeModal && activeModal.open)
       activeModal.dismissed();
   }
-
-  function closeAll() {
-    for (let i = 0; i < modals.length; i++) {
-      const m = modals[i];
-      if (m && m.open)
-        m.dismissed();
-    }
-  }
 }

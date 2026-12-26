@@ -2,13 +2,11 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Services.SystemTray
-import qs.configs
 import qs.services
 
 Singleton {
   id: root
 
-  readonly property var rawItems: SystemTray.items
   readonly property var items: {
     const out = [];
     const list = SystemTray.items ? SystemTray.items.values : [];
@@ -32,7 +30,6 @@ Singleton {
   property var pendingMenuItem: null
   property var pendingAnchorItem: null
   property rect pendingAnchorRect: Qt.rect(0, 0, 0, 0)
-  readonly property bool hasPendingMenu: pendingMenuItem !== null
   readonly property bool menuOpen: activeMenuItem !== null && activeMenuItem.hasMenu && menuAnchorItem !== null
 
   function commitPendingMenu(): bool {
@@ -65,16 +62,6 @@ Singleton {
   function isSymbolic(item): bool {
     const icon = iconSource(item).toLowerCase();
     return icon.includes("symbolic");
-  }
-
-  function tooltipText(item): string {
-    if (!item)
-      return "";
-    if (item.tooltipTitle && item.tooltipTitle.length > 0)
-      return item.tooltipTitle;
-    if (item.title && item.title.length > 0)
-      return item.title;
-    return item.id || "";
   }
 
   function closeOverviewIfNeeded(): void {

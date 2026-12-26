@@ -63,7 +63,7 @@ Item {
     id: rippleMask
     anchors.fill: parent
     visible: false
-    layer.enabled: root.useMask
+    layer.enabled: root.useMask && rippleAnim.running
     layer.smooth: true
 
     Rectangle {
@@ -78,7 +78,7 @@ Item {
 
   MultiEffect {
     anchors.fill: parent
-    visible: root.useMask
+    visible: root.useMask && rippleAnim.running
     source: waveCanvas
     maskEnabled: true
     maskSource: rippleMask

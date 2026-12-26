@@ -258,7 +258,7 @@ Singleton {
       id: networkDelegate
       required property var modelData
       readonly property string networkName: modelData ? (modelData.name || "") : ""
-      target: networkDelegate.modelData
+      target: networkDelegate.modelData || null
 
       function onConnectionFailed(reason: int): void {
         const targetName = networkDelegate.networkName;

@@ -69,14 +69,6 @@ Singleton {
     return (appName || "").toLowerCase() === "niri";
   }
 
-  function iconForApp(appName, appIcon, isCriticalRow = false): string {
-    if (isCriticalRow)
-      return "priority_high";
-    if (isNiri(appName))
-      return "local_fire_department";
-    return "";
-  }
-
   function fallbackIconForApp(appName, isCriticalRow = false): string {
     if (isCriticalRow)
       return "priority_high";
@@ -369,6 +361,7 @@ Singleton {
 
   function openCenter(): void {
     root.anchorRect = Qt.rect(0, 0, 0, 0);
+    root.timeRevision++;
     root.centerOpen = true;
     root.activePopupIds = [];
     root.activePopups = [];
@@ -679,7 +672,7 @@ Singleton {
   Timer {
     interval: 60000
     repeat: true
-    running: true
+    running: root.centerOpen || root.hasPopups
     onTriggered: root.timeRevision++
   }
 
