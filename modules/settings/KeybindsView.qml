@@ -180,8 +180,8 @@ Item {
             Repeater {
               model: groupSection.modelData.items
 
-              SettingsRow {
-                id: keybindRow
+              ColumnLayout {
+                id: keybindEntry
                 required property var modelData
 
                 readonly property string actionId: modelData.id
@@ -189,58 +189,37 @@ Item {
                 readonly property bool isModified: Keybinds.isModified(actionId)
                 readonly property var parts: root.keycapParts(Keybinds.keysFor(actionId))
 
-                winW: root.winW
-                winH: root.winH
-                icon: modelData.icon
-                title: modelData.title
-                subtitle: isEditing && root.feedbackText.length > 0 ? root.feedbackText : modelData.subtitle
-                subtitleColor: isEditing && root.feedbackText.length > 0 ? Theme.error : Theme.muted
+                Layout.fillWidth: true
+                spacing: 0
 
-                IconButton {
-                  visible: !keybindRow.isEditing && keybindRow.isModified
-                  Layout.preferredWidth: root.keyHeight
-                  Layout.preferredHeight: root.keyHeight
+                SettingsRow {
                   winW: root.winW
                   winH: root.winH
-                  icon: "restart_alt"
-                  buttonSize: root.keyHeight
-                  iconSize: root.actionIconSize
-                  backgroundColor: Theme.overlay
-                  hoverColor: Theme.subtle
-                  iconColor: Theme.muted
-                  hoverIconColor: Theme.text
-                  onClicked: SettingsService.resetKeybind(keybindRow.actionId)
-                }
+                  icon: keybindEntry.modelData.icon
+                  title: keybindEntry.modelData.title
+                  subtitle: keybindEntry.isEditing && root.feedbackText.length > 0 ? root.feedbackText : keybindEntry.modelData.subtitle
+                  subtitleColor: keybindEntry.isEditing && root.feedbackText.length > 0 ? Theme.error : Theme.muted
 
-                Item {
-                  id: keyControlContainer
-                  readonly property real targetWidth: keybindRow.isEditing ? editRow.implicitWidth : capsRow.implicitWidth
-
-                  Layout.preferredWidth: targetWidth
-                  Layout.preferredHeight: root.keyHeight
-                  clip: true
-
-                  Behavior on Layout.preferredWidth {
-                    NumberAnimation {
-                      duration: Motion.durationShort
-                      easing.type: Easing.OutCubic
-                    }
+                  IconButton {
+                    visible: keybindEntry.isModified
+                    Layout.preferredWidth: root.keyHeight
+                    Layout.preferredHeight: root.keyHeight
+                    winW: root.winW
+                    winH: root.winH
+                    icon: "restart_alt"
+                    buttonSize: root.keyHeight
+                    iconSize: root.actionIconSize
+                    backgroundColor: Theme.overlay
+                    hoverColor: Theme.subtle
+                    iconColor: Theme.muted
+                    hoverIconColor: Theme.text
+                    onClicked: SettingsService.resetKeybind(keybindEntry.actionId)
                   }
 
                   Item {
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: capsRow.implicitWidth
-                    height: root.keyHeight
-                    opacity: keybindRow.isEditing ? 0.0 : 1.0
+                    implicitWidth: capsRow.implicitWidth
+                    implicitHeight: root.keyHeight
                     scale: capsMouse.pressed ? 0.95 : 1.0
-
-                    Behavior on opacity {
-                      NumberAnimation {
-                        duration: Motion.durationShort
-                        easing.type: Easing.OutCubic
-                      }
-                    }
 
                     Behavior on scale {
                       NumberAnimation {
@@ -255,14 +234,14 @@ Item {
                       spacing: Math.max(2, root.gutterSpace)
 
                       Repeater {
-                        model: keybindRow.parts
+                        model: keybindEntry.parts
 
                         Rectangle {
                           required property string modelData
                           required property int index
 
                           readonly property bool isFirst: index === 0
-                          readonly property bool isLast: index === keybindRow.parts.length - 1
+                          readonly property bool isLast: index === keybindEntry.parts.length - 1
 
                           implicitWidth: capLabel.implicitWidth + root.sectionSpace * 2
                           Layout.preferredHeight: root.keyHeight
@@ -270,7 +249,7 @@ Item {
                           bottomLeftRadius: isFirst ? UserInterface.baseRadius : UserInterface.innerRadius
                           topRightRadius: isLast ? UserInterface.baseRadius : UserInterface.innerRadius
                           bottomRightRadius: isLast ? UserInterface.baseRadius : UserInterface.innerRadius
-                          color: capsMouse.containsMouse ? Theme.subtle : Theme.overlay
+                          color: keybindEntry.isEditing ? Theme.primary : (capsMouse.containsMouse ? Theme.subtle : Theme.overlay)
 
                           Text {
                             id: capLabel
@@ -279,36 +258,55 @@ Item {
                             font.family: UserInterface.textFont
                             font.pixelSize: root.keyFontSize
                             font.weight: Font.DemiBold
-                            color: Theme.text
+                            color: keybindEntry.isEditing ? Theme.background : Theme.text
                           }
                         }
                       }
                     }
 
+                    Ripple {
+                      id: capsRipple
+                      cornerRadius: UserInterface.baseRadius
+                      rippleColor: keybindEntry.isEditing ? Theme.background : Theme.primary
+                    }
+
                     MouseArea {
                       id: capsMouse
                       anchors.fill: parent
-                      enabled: !keybindRow.isEditing
                       hoverEnabled: true
                       cursorShape: Qt.PointingHandCursor
-                      onClicked: root.openEditor(keybindRow.actionId)
+                      onPressed: mouse => capsRipple.trigger(mouse.x, mouse.y)
+                      onClicked: root.openEditor(keybindEntry.actionId)
+                    }
+                  }
+                }
+
+                Item {
+                  id: accordionSlot
+                  property real reveal: keybindEntry.isEditing ? 1.0 : 0.0
+
+                  visible: reveal > 0.001
+                  Layout.fillWidth: true
+                  Layout.preferredHeight: accordionInner.implicitHeight * reveal
+                  Layout.topMargin: root.gutterSpace * reveal
+                  opacity: reveal
+                  clip: true
+
+                  Behavior on reveal {
+                    NumberAnimation {
+                      duration: Motion.durationShort
+                      easing.type: Easing.OutCubic
                     }
                   }
 
                   RowLayout {
-                    id: editRow
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    opacity: keybindRow.isEditing ? 1.0 : 0.0
-                    enabled: keybindRow.isEditing
-                    spacing: Math.max(2, root.gutterSpace)
-
-                    Behavior on opacity {
-                      NumberAnimation {
-                        duration: Motion.durationShort
-                        easing.type: Easing.OutCubic
-                      }
+                    id: accordionInner
+                    anchors {
+                      left: parent.left
+                      right: parent.right
+                      top: parent.top
                     }
+                    spacing: Math.max(2, root.gutterSpace)
 
                     Repeater {
                       model: root.modifierNames
@@ -322,13 +320,14 @@ Item {
                         readonly property bool isFirst: index === 0
                         readonly property bool isLast: index === root.modifierNames.length - 1
 
-                        implicitWidth: modLabel.implicitWidth + root.sectionSpace * 1.5
+                        Layout.fillWidth: true
                         Layout.preferredHeight: root.keyHeight
                         topLeftRadius: active || isFirst ? UserInterface.baseRadius : UserInterface.innerRadius
                         bottomLeftRadius: active || isFirst ? UserInterface.baseRadius : UserInterface.innerRadius
                         topRightRadius: active || isLast ? UserInterface.baseRadius : UserInterface.innerRadius
                         bottomRightRadius: active || isLast ? UserInterface.baseRadius : UserInterface.innerRadius
                         color: active ? Theme.primary : Theme.overlay
+                        clip: true
                         scale: modMouse.pressed ? 0.94 : 1.0
 
                         Behavior on topLeftRadius {
@@ -378,7 +377,6 @@ Item {
                         }
 
                         Text {
-                          id: modLabel
                           anchors.centerIn: parent
                           text: modPill.modelData
                           font.family: UserInterface.textFont
@@ -387,12 +385,22 @@ Item {
                           color: modPill.active ? Theme.background : Theme.text
                         }
 
+                        Ripple {
+                          id: modRipple
+                          topLeftRadius: modPill.topLeftRadius
+                          bottomLeftRadius: modPill.bottomLeftRadius
+                          topRightRadius: modPill.topRightRadius
+                          bottomRightRadius: modPill.bottomRightRadius
+                          rippleColor: modPill.active ? Theme.background : Theme.primary
+                        }
+
                         MouseArea {
                           id: modMouse
                           anchors.fill: parent
-                          enabled: keybindRow.isEditing
+                          enabled: keybindEntry.isEditing
                           hoverEnabled: true
                           cursorShape: Qt.PointingHandCursor
+                          onPressed: mouse => modRipple.trigger(mouse.x, mouse.y)
                           onClicked: root.toggleModifier(modPill.modelData)
                         }
                       }
@@ -410,7 +418,7 @@ Item {
                     }
 
                     Rectangle {
-                      Layout.preferredWidth: Math.max(root.keyHeight * 1.7, keyInputMetrics.advanceWidth + root.sectionSpace * 2)
+                      Layout.preferredWidth: Math.max(root.keyHeight * 1.9, keyInputMetrics.advanceWidth + root.sectionSpace * 2)
                       Layout.preferredHeight: root.keyHeight
                       radius: UserInterface.baseRadius
                       color: keyInput.activeFocus ? Theme.subtle : Theme.overlay
@@ -426,7 +434,7 @@ Item {
                       TextInput {
                         id: keyInput
                         anchors.fill: parent
-                        enabled: keybindRow.isEditing
+                        enabled: keybindEntry.isEditing
                         horizontalAlignment: TextInput.AlignHCenter
                         verticalAlignment: TextInput.AlignVCenter
                         font.family: UserInterface.textFont
