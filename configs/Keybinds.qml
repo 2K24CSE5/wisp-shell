@@ -9,7 +9,7 @@ Singleton {
   readonly property var groups: [
     {
       title: "Shell",
-      icon: "dashboard",
+      icon: "wisp",
       items: [
         {
           id: "launcher",

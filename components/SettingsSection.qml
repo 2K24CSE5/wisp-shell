@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.configs
+import qs.components
 
 ColumnLayout {
   id: root
@@ -26,8 +27,16 @@ ColumnLayout {
     visible: root.icon.length > 0 || root.title.length > 0
     spacing: root.sectionSpace
 
+    WispIcon {
+      visible: root.icon === "wisp"
+      screenWidth: root.winW
+      screenHeight: root.winH
+      iconSizePx: root.sectionIconSize
+      iconColor: Theme.text
+    }
+
     Text {
-      visible: root.icon.length > 0
+      visible: root.icon.length > 0 && root.icon !== "wisp"
       text: root.icon
       font.family: UserInterface.iconFont
       font.pixelSize: root.sectionIconSize
