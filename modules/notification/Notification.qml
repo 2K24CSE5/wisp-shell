@@ -14,6 +14,9 @@ Scope {
     id: centerModal
     open: NotificationService.centerOpen
     namespace: "wisp-notification-center"
+    anchoredToRect: NotificationService.anchorRect.width > 0
+    anchorRect: NotificationService.anchorRect
+    anchorAbove: WidgetsService.widgetsAtTop
     cardWidthFor: (w, h) => UserInterface.size(w, h, "notificationCenterWidth")
     cardHeightFor: (w, h) => UserInterface.size(w, h, "notificationCenterHeight")
     onDismissed: NotificationService.closeCenter()
@@ -38,12 +41,8 @@ Scope {
 
       readonly property bool anchorTop: Config.toastPosition.startsWith("top")
       readonly property bool anchorRight: Config.toastPosition.endsWith("right")
-      readonly property bool dockedTopBar: WidgetsService.alwaysShowWidgets && WidgetsService.barAtTop
-      readonly property bool dockedBottomBar: WidgetsService.alwaysShowWidgets && !WidgetsService.barAtTop
-      readonly property int dockedBarHeight: WidgetsService.barHeightFor(screenW, screenH)
-
-      readonly property real topOffset: (dockedTopBar && anchorTop) ? (dockedBarHeight + sectionPad) : sectionPad
-      readonly property real bottomOffset: (dockedBottomBar && !anchorTop) ? (dockedBarHeight + sectionPad) : sectionPad
+      readonly property real topOffset: sectionPad
+      readonly property real bottomOffset: sectionPad
       readonly property real cardMarginSide: sectionPad
       readonly property real bodyWidth: Math.min(screenW - cardMarginSide * 2, Math.max(320, Math.round(screenW * 0.29)))
       readonly property real liveHeight: Math.min(screenH * 0.68, Math.max(80, toastView.implicitHeight + sectionPad * 2))

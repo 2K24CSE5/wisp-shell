@@ -35,8 +35,9 @@ Singleton {
       launcherShowTooltips: true,
       launcherCalculator: true,
       launcherShellCommands: true,
-      alwaysShowWidgets: false,
       widgetsPosition: "bottom",
+      clock24Hour: false,
+      modalAnchor: "widget",
       doNotDisturb: false,
       dndOnFullscreen: false,
       toastTimeout: 5,
@@ -71,8 +72,9 @@ Singleton {
   property bool launcherShowTooltips: defaultSettings.launcherShowTooltips
   property bool launcherCalculator: defaultSettings.launcherCalculator
   property bool launcherShellCommands: defaultSettings.launcherShellCommands
-  property bool alwaysShowWidgets: defaultSettings.alwaysShowWidgets
   property string widgetsPosition: defaultSettings.widgetsPosition
+  property bool clock24Hour: defaultSettings.clock24Hour
+  property string modalAnchor: defaultSettings.modalAnchor
   property bool doNotDisturb: defaultSettings.doNotDisturb
   property bool dndOnFullscreen: defaultSettings.dndOnFullscreen
   property int toastTimeout: defaultSettings.toastTimeout

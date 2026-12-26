@@ -8,6 +8,9 @@ import qs.configs
 Modal {
   namespace: "wisp-settings"
   open: SettingsService.isOpen
+  anchoredToRect: SettingsService.anchorRect.width > 0
+  anchorRect: SettingsService.anchorRect
+  anchorAbove: WidgetsService.widgetsAtTop
   cardWidthFor: (w, h) => UserInterface.size(w, h, "settingsWidth")
   cardHeightFor: (w, h) => UserInterface.size(w, h, "settingsHeight")
 

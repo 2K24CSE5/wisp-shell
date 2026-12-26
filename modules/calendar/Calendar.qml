@@ -10,6 +10,9 @@ Modal {
   namespace: "wisp-calendar"
   open: CalendarService.isOpen
   needsKeyboard: true
+  anchoredToRect: CalendarService.anchorRect.width > 0
+  anchorRect: CalendarService.anchorRect
+  anchorAbove: !WidgetsService.widgetsAtTop
   cardWidthFor: (w, h) => UserInterface.size(w, h, "calendarWidth")
   cardHeightFor: (w, h) => 0
   onDismissed: CalendarService.close()

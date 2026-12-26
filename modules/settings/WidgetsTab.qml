@@ -65,20 +65,38 @@ Item {
           title: "Behavior"
 
           SettingsRow {
-            id: alwaysShowRow
+            id: clockFormatRow
             winW: root.winW
             winH: root.winH
-            icon: "dock_to_bottom"
-            title: "Always Show Widgets"
-            subtitle: "Dock widgets as a bar and reserve screen space"
+            icon: "schedule"
+            title: "Clock Format"
+            subtitle: "Switch between 12-hour and 24-hour time"
 
             Toggle {
               winW: root.winW
               winH: root.winH
-              leftText: "Off"
-              rightText: "On"
-              checked: WidgetsService.alwaysShowWidgets
-              onToggled: SettingsService.toggleAlwaysShowWidgets()
+              leftText: "12h"
+              rightText: "24h"
+              checked: Config.clock24Hour
+              onToggled: SettingsService.toggleClock24Hour()
+            }
+          }
+
+          SettingsRow {
+            id: modalAnchorRow
+            winW: root.winW
+            winH: root.winH
+            icon: Config.modalAnchor === "widget" ? "near_me" : "center_focus_strong"
+            title: "Modal Anchor"
+            subtitle: "Open widget modals next to the clicked widget or centered"
+
+            Toggle {
+              winW: root.winW
+              winH: root.winH
+              leftText: "Widget"
+              rightText: "Center"
+              checked: Config.modalAnchor === "center"
+              onToggled: SettingsService.toggleModalAnchor()
             }
           }
         }

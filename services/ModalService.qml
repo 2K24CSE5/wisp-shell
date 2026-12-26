@@ -22,8 +22,18 @@ Singleton {
   }
 
   Connections {
+    target: WidgetsService
+    function onPointerOverWidgetChanged() {
+      if (root.activeModal && root.activeModal.open)
+        root.restartFocusGuard();
+    }
+  }
+
+  Connections {
     target: NiriService
     function onActiveWindowChanged() {
+      if (WidgetsService.pointerOverWidget)
+        return;
       if (root.activeModal && root.activeModal.open && root.activeModal.closeOnBackdropClick && root.readyToDismissOnFocusChange) {
         root.dismissActive();
       }
@@ -79,8 +89,6 @@ Singleton {
       return;
     if (indexOfModal(modal) === -1)
       modals.push(modal);
-
-    WidgetsService.setPointerOverWidget(false);
 
     prepareEnter(modal);
 

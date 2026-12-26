@@ -14,8 +14,10 @@ Scope {
   property bool closeOnEscape: true
   property bool needsKeyboard: false
   property bool anchoredToRect: false
+  property bool forceAnchor: false
   property rect anchorRect: Qt.rect(0, 0, 0, 0)
   property bool anchorAbove: false
+  property string anchorSide: "vertical"
   property real anchorMargin: 0
 
   property var cardWidthFor: (w, h) => 520
@@ -31,6 +33,7 @@ Scope {
   signal popupDismissed
   signal openedOnPrimary(var item)
 
+  readonly property bool useAnchor: root.anchoredToRect && (root.forceAnchor || Config.modalAnchor === "widget")
   readonly property bool isActive: open && ModalService.activeModal === root
   readonly property bool wantsKeyboard: root.needsKeyboard || root.closeOnEscape
   readonly property bool presented: isActive || cardOpacity > 0
@@ -191,7 +194,7 @@ Scope {
           id: card
           visible: window.isPrimaryScreen
           focus: window.isPrimaryScreen && root.wantsKeyboard
-          anchors.centerIn: root.anchoredToRect ? undefined : parent
+          anchors.centerIn: root.useAnchor ? undefined : parent
 
           property real contentImplicitHeight: 0
           readonly property real wantW: root.cardWidthFor(window.width, window.height)
@@ -202,22 +205,46 @@ Scope {
 
           readonly property real inset: UserInterface.overviewInset(window.width, window.height, "target")
           readonly property real gap: UserInterface.space(window.width, window.height, "gutter")
+          readonly property real edgePad: inset + gap
+          readonly property real anchorPad: root.anchorMargin > 0 ? root.anchorMargin : (inset + gap)
 
           x: {
-            if (!root.anchoredToRect)
+            if (!root.useAnchor)
               return x;
-            const minPad = inset + gap;
+            if (root.anchorSide === "left")
+              return Math.max(edgePad, window.width - anchorPad - width);
             const centered = root.anchorRect.x + (root.anchorRect.width - width) / 2;
-            return Math.max(minPad, Math.min(window.width - width - minPad, centered));
+            return Math.max(edgePad, Math.min(window.width - width - edgePad, centered));
           }
 
           y: {
-            if (!root.anchoredToRect)
+            if (!root.useAnchor)
               return y;
-            const pad = root.anchorMargin > 0 ? root.anchorMargin : (inset + gap);
+            if (root.anchorSide === "left") {
+              const centeredY = root.anchorRect.y + (root.anchorRect.height - height) / 2;
+              return Math.max(edgePad, Math.min(window.height - height - edgePad, centeredY));
+            }
             if (root.anchorAbove)
-              return Math.max(inset + gap, window.height - pad - height);
-            return Math.min(window.height - height - (inset + gap), pad);
+              return Math.max(inset + gap, window.height - anchorPad - height);
+            return Math.min(window.height - height - (inset + gap), anchorPad);
+          }
+
+          Behavior on x {
+            enabled: root.cardOpacity >= 0.99 && root.useAnchor
+            NumberAnimation {
+              duration: Motion.durationWallpaper
+              easing.type: Easing.Bezier
+              easing.bezierCurve: Motion.expressiveEffects
+            }
+          }
+
+          Behavior on y {
+            enabled: root.cardOpacity >= 0.99 && root.useAnchor
+            NumberAnimation {
+              duration: Motion.durationWallpaper
+              easing.type: Easing.Bezier
+              easing.bezierCurve: Motion.expressiveEffects
+            }
           }
 
           radius: UserInterface.baseRadius

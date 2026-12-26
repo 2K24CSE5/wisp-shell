@@ -9,6 +9,7 @@ Singleton {
   id: root
 
   property bool isOpen: false
+  property rect anchorRect: Qt.rect(0, 0, 0, 0)
   property int activeTab: 0
   property int pendingTab: 0
   property bool tabSwapping: false
@@ -23,7 +24,7 @@ Singleton {
     {
       id: "niri",
       title: "Niri",
-      icon: "view_quilt",
+      icon: "local_fire_department",
       source: Qt.resolvedUrl("../modules/settings/NiriTab.qml")
     },
     {
@@ -56,7 +57,22 @@ Singleton {
   signal tabCommitRequested(int nextIndex)
 
   function open() {
+    anchorRect = Qt.rect(0, 0, 0, 0);
     isOpen = true;
+  }
+
+  function openFromWidget(rect) {
+    anchorRect = rect;
+    isOpen = true;
+  }
+
+  function toggleFromWidget(rect) {
+    if (isOpen) {
+      close();
+    } else {
+      anchorRect = rect;
+      isOpen = true;
+    }
   }
 
   function close() {
@@ -64,7 +80,15 @@ Singleton {
   }
 
   function toggle() {
-    isOpen = !isOpen;
+    isOpen ? close() : open();
+  }
+
+  Connections {
+    target: NiriService
+    function onOverviewOpenChanged() {
+      if (!NiriService.overviewOpen && root.isOpen)
+        root.close();
+    }
   }
 
   function selectTab(nextIndex, immediate) {
@@ -536,12 +560,6 @@ Singleton {
     });
   }
 
-  function toggleAlwaysShowWidgets() {
-    Config.saveSettings({
-      alwaysShowWidgets: !Config.alwaysShowWidgets
-    });
-  }
-
   function setWidgetsPosition(position) {
     if (typeof position !== "string")
       return;
@@ -555,6 +573,27 @@ Singleton {
 
   function toggleWidgetsPosition() {
     setWidgetsPosition(Config.widgetsPosition === "top" ? "bottom" : "top");
+  }
+
+  function toggleClock24Hour() {
+    Config.saveSettings({
+      clock24Hour: !Config.clock24Hour
+    });
+  }
+
+  function setModalAnchor(mode) {
+    if (typeof mode !== "string")
+      return;
+    const normalized = mode.trim().toLowerCase();
+    if (normalized !== "widget" && normalized !== "center")
+      return;
+    Config.saveSettings({
+      modalAnchor: normalized
+    });
+  }
+
+  function toggleModalAnchor() {
+    setModalAnchor(Config.modalAnchor === "widget" ? "center" : "widget");
   }
 
   function setDoNotDisturb(enabled) {
@@ -702,12 +741,16 @@ Singleton {
       root.setFocusRingWidth(width);
     }
 
-    function toggleAlwaysShowWidgets(): void {
-      root.toggleAlwaysShowWidgets();
-    }
-
     function toggleWidgetsPosition(): void {
       root.toggleWidgetsPosition();
+    }
+
+    function toggleClock24Hour(): void {
+      root.toggleClock24Hour();
+    }
+
+    function toggleModalAnchor(): void {
+      root.toggleModalAnchor();
     }
 
     function toggleDoNotDisturb(): void {

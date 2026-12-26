@@ -23,7 +23,7 @@ Widget {
   height: widgetHeight
   implicitWidth: widgetWidth
   implicitHeight: widgetHeight
-  onClicked: QuickSettingsService.toggle()
+  onClicked: QuickSettingsService.toggleFromWidget(root.widgetRect)
 
   Row {
     id: iconRow

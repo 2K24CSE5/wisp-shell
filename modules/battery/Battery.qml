@@ -11,6 +11,9 @@ Modal {
   namespace: "wisp-battery"
   open: BatteryService.isOpen
   needsKeyboard: true
+  anchoredToRect: BatteryService.anchorRect.width > 0
+  anchorRect: BatteryService.anchorRect
+  anchorAbove: !WidgetsService.widgetsAtTop
   cardWidthFor: (w, h) => UserInterface.size(w, h, "batteryWidth")
   cardHeightFor: (w, h) => 0
   onDismissed: BatteryService.close()

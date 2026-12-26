@@ -12,6 +12,9 @@ Modal {
   namespace: "wisp-launcher"
   open: LauncherService.isOpen
   needsKeyboard: true
+  anchoredToRect: LauncherService.anchorRect.width > 0
+  anchorRect: LauncherService.anchorRect
+  anchorSide: "left"
   cardWidthFor: (w, h) => UserInterface.size(w, h, "launcherWidth")
   cardHeightFor: (w, h) => UserInterface.size(w, h, "launcherHeight")
   onDismissed: LauncherService.close()

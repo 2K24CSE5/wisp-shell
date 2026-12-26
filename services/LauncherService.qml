@@ -3,11 +3,13 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.configs
+import qs.services
 
 Singleton {
   id: root
 
   property bool isOpen: false
+  property rect anchorRect: Qt.rect(0, 0, 0, 0)
   property bool isLaunching: false
   property string searchQuery: ""
   property int selectedIndex: 0
@@ -75,10 +77,29 @@ Singleton {
   }
 
   function toggle() {
-    if (isOpen)
+    if (isOpen) {
       close();
-    else
+    } else {
+      anchorRect = Qt.rect(0, 0, 0, 0);
       open();
+    }
+  }
+
+  function toggleFromWidget(rect) {
+    if (isOpen) {
+      close();
+    } else {
+      anchorRect = rect;
+      open();
+    }
+  }
+
+  Connections {
+    target: NiriService
+    function onOverviewOpenChanged() {
+      if (!NiriService.overviewOpen && root.isOpen)
+        root.close();
+    }
   }
 
   function updateSearch(query) {

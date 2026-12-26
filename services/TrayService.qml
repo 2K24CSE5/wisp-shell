@@ -32,24 +32,28 @@ Singleton {
   property var pendingMenuItem: null
   property var pendingAnchorItem: null
   property rect pendingAnchorRect: Qt.rect(0, 0, 0, 0)
+  readonly property bool hasPendingMenu: pendingMenuItem !== null
   readonly property bool menuOpen: activeMenuItem !== null && activeMenuItem.hasMenu && menuAnchorItem !== null
 
-  Timer {
-    id: menuSwitchTimer
-    interval: Motion.durationShort + 30
-    repeat: false
-    onTriggered: {
-      const nextItem = root.pendingMenuItem;
-      const nextAnchor = root.pendingAnchorItem;
-      const nextRect = root.pendingAnchorRect;
-      root.pendingMenuItem = null;
-      root.pendingAnchorItem = null;
-      if (nextItem && nextItem.hasMenu && nextAnchor) {
-        root.menuAnchorRect = nextRect;
-        root.menuAnchorItem = nextAnchor;
-        root.activeMenuItem = nextItem;
-      }
+  function commitPendingMenu(): bool {
+    if (!pendingMenuItem)
+      return false;
+    const nextItem = root.pendingMenuItem;
+    const nextAnchor = root.pendingAnchorItem;
+    const rx = root.pendingAnchorRect.x;
+    const ry = root.pendingAnchorRect.y;
+    const rw = root.pendingAnchorRect.width;
+    const rh = root.pendingAnchorRect.height;
+    root.pendingMenuItem = null;
+    root.pendingAnchorItem = null;
+    root.pendingAnchorRect = Qt.rect(0, 0, 0, 0);
+    if (nextItem && nextItem.hasMenu && nextAnchor) {
+      root.menuAnchorRect = Qt.rect(rx, ry, rw, rh);
+      root.menuAnchorItem = nextAnchor;
+      root.activeMenuItem = nextItem;
+      return true;
     }
+    return false;
   }
 
   function iconSource(item): string {
@@ -133,22 +137,21 @@ Singleton {
       root.pendingAnchorRect = nextRect;
       root.activeMenuItem = null;
       root.menuAnchorItem = null;
-      menuSwitchTimer.restart();
       return;
     }
 
-    menuSwitchTimer.stop();
     root.pendingMenuItem = null;
     root.pendingAnchorItem = null;
+    root.pendingAnchorRect = Qt.rect(0, 0, 0, 0);
     root.menuAnchorRect = nextRect;
     root.menuAnchorItem = anchorItem;
     root.activeMenuItem = item;
   }
 
   function closeMenu(): void {
-    menuSwitchTimer.stop();
     root.pendingMenuItem = null;
     root.pendingAnchorItem = null;
+    root.pendingAnchorRect = Qt.rect(0, 0, 0, 0);
     root.activeMenuItem = null;
     root.menuAnchorItem = null;
   }

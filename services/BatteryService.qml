@@ -6,11 +6,13 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
 import qs.configs
+import qs.services
 
 Singleton {
   id: root
 
   property bool isOpen: false
+  property rect anchorRect: Qt.rect(0, 0, 0, 0)
 
   readonly property var dispDev: UPower.displayDevice
 
@@ -183,6 +185,7 @@ Singleton {
   }
 
   function open(): void {
+    anchorRect = Qt.rect(0, 0, 0, 0);
     isOpen = true;
   }
 
@@ -192,6 +195,23 @@ Singleton {
 
   function toggle(): void {
     isOpen ? close() : open();
+  }
+
+  function toggleFromWidget(rect): void {
+    if (isOpen) {
+      close();
+    } else {
+      anchorRect = rect;
+      isOpen = true;
+    }
+  }
+
+  Connections {
+    target: NiriService
+    function onOverviewOpenChanged() {
+      if (!NiriService.overviewOpen && root.isOpen)
+        root.close();
+    }
   }
 
   function setPowerProfile(profile: int): void {

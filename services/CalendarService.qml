@@ -2,11 +2,14 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.configs
+import qs.services
 
 Singleton {
   id: root
 
   property bool isOpen: false
+  property rect anchorRect: Qt.rect(0, 0, 0, 0)
   readonly property date now: clock.date
 
   readonly property int hours24: now.getHours()
@@ -17,9 +20,9 @@ Singleton {
   readonly property string minutes: String(now.getMinutes()).padStart(2, "0")
   readonly property string seconds: String(now.getSeconds()).padStart(2, "0")
   readonly property string period: hours24 >= 12 ? "PM" : "AM"
-  readonly property string timeText: hours12 + ":" + minutes
-  readonly property string fullTimeText: timeText + " " + period
-  readonly property string clockText: String(hours12).padStart(2, "0") + ":" + minutes + " " + period
+  readonly property string timeText: Config.clock24Hour ? (String(hours24).padStart(2, "0") + ":" + minutes) : (hours12 + ":" + minutes)
+  readonly property string fullTimeText: Config.clock24Hour ? timeText : (timeText + " " + period)
+  readonly property string clockText: Config.clock24Hour ? (String(hours24).padStart(2, "0") + ":" + minutes) : (String(hours12).padStart(2, "0") + ":" + minutes + " " + period)
 
   readonly property string weekdayText: Qt.formatDate(now, "ddd").toUpperCase()
   readonly property string dayMonthText: Qt.formatDate(now, "d MMM")
@@ -84,6 +87,7 @@ Singleton {
   }
 
   function open(): void {
+    anchorRect = Qt.rect(0, 0, 0, 0);
     goToToday();
     isOpen = true;
   }
@@ -94,6 +98,24 @@ Singleton {
 
   function toggle(): void {
     isOpen ? close() : open();
+  }
+
+  function toggleFromWidget(rect): void {
+    if (isOpen) {
+      close();
+    } else {
+      anchorRect = rect;
+      goToToday();
+      isOpen = true;
+    }
+  }
+
+  Connections {
+    target: NiriService
+    function onOverviewOpenChanged() {
+      if (!NiriService.overviewOpen && root.isOpen)
+        root.close();
+    }
   }
 
   SystemClock {

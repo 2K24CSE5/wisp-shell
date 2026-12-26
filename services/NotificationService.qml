@@ -10,6 +10,15 @@ Singleton {
   id: root
 
   property bool centerOpen: false
+  property rect anchorRect: Qt.rect(0, 0, 0, 0)
+
+  Connections {
+    target: NiriService
+    function onOverviewOpenChanged() {
+      if (!NiriService.overviewOpen && root.centerOpen)
+        root.closeCenter();
+    }
+  }
   readonly property bool doNotDisturb: Boolean(Config.doNotDisturb)
   readonly property bool activeWindowFullscreen: {
     const win = NiriService.activeWindow;
@@ -359,6 +368,7 @@ Singleton {
   }
 
   function openCenter(): void {
+    root.anchorRect = Qt.rect(0, 0, 0, 0);
     root.centerOpen = true;
     root.activePopupIds = [];
     root.activePopups = [];
@@ -373,6 +383,17 @@ Singleton {
       root.closeCenter();
     else
       root.openCenter();
+  }
+
+  function toggleCenterFromWidget(rect): void {
+    if (root.centerOpen) {
+      root.closeCenter();
+    } else {
+      root.anchorRect = rect;
+      root.centerOpen = true;
+      root.activePopupIds = [];
+      root.activePopups = [];
+    }
   }
 
   function requestCenterDismiss(notif, durationMs: int): void {

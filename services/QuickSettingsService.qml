@@ -8,6 +8,7 @@ Singleton {
   id: root
 
   property bool isOpen: false
+  property rect anchorRect: Qt.rect(0, 0, 0, 0)
   property string activePopup: ""
   property string passwordTargetSsid: ""
   property bool showPassword: false
@@ -15,6 +16,7 @@ Singleton {
   readonly property bool popupOpen: activePopup.length > 0
 
   function open(): void {
+    anchorRect = Qt.rect(0, 0, 0, 0);
     isOpen = true;
   }
 
@@ -25,6 +27,23 @@ Singleton {
 
   function toggle(): void {
     isOpen ? close() : open();
+  }
+
+  function toggleFromWidget(rect): void {
+    if (isOpen) {
+      close();
+    } else {
+      anchorRect = rect;
+      isOpen = true;
+    }
+  }
+
+  Connections {
+    target: NiriService
+    function onOverviewOpenChanged() {
+      if (!NiriService.overviewOpen && root.isOpen)
+        root.close();
+    }
   }
 
   function resetPasswordState(): void {

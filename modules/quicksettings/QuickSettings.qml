@@ -28,6 +28,9 @@ Item {
     namespace: "wisp-quick-settings"
     open: QuickSettingsService.isOpen
     needsKeyboard: true
+    anchoredToRect: QuickSettingsService.anchorRect.width > 0
+    anchorRect: QuickSettingsService.anchorRect
+    anchorAbove: !WidgetsService.widgetsAtTop
     cardWidthFor: (w, h) => UserInterface.size(w, h, "quickSettingsWidth")
     cardHeightFor: (w, h) => UserInterface.size(w, h, "quickSettingsHeight")
 

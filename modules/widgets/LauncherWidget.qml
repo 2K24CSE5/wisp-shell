@@ -17,7 +17,7 @@ Widget {
   height: size
   implicitWidth: size
   implicitHeight: size
-  onClicked: LauncherService.toggle()
+  onClicked: LauncherService.toggleFromWidget(root.widgetRect)
 
   WispIcon {
     id: iconGraphic

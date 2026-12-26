@@ -41,7 +41,7 @@ Widget {
   height: widgetHeight
   implicitWidth: widgetWidth
   implicitHeight: widgetHeight
-  onClicked: BatteryService.toggle()
+  onClicked: BatteryService.toggleFromWidget(root.widgetRect)
 
   ColumnLayout {
     id: batCol

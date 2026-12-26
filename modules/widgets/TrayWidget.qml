@@ -60,15 +60,19 @@ Widget {
     closeOnBackdropClick: true
     closeOnEscape: true
     anchoredToRect: true
+    forceAnchor: true
     anchorRect: TrayService.menuAnchorRect
-    anchorAbove: !WidgetsService.barAtTop
-    anchorMargin: UserInterface.overviewInset(root.winW, root.winH, "target") + root.gutterSpace
+    anchorAbove: !WidgetsService.widgetsAtTop
     cardWidthFor: (w, h) => Math.min(240, Math.max(160, Math.round(w * 0.14)))
     cardHeightFor: (w, h) => 0
     onDismissed: TrayService.closeMenu()
     onPresentedChanged: {
-      if (!presented && !TrayService.menuOpen)
-        root.displayMenu = null;
+      if (!presented) {
+        Qt.callLater(() => {
+          if (!trayMenuModal.presented && !TrayService.commitPendingMenu() && !TrayService.menuOpen)
+            root.displayMenu = null;
+        });
+      }
     }
 
     contentComponent: ColumnLayout {
@@ -135,7 +139,7 @@ Widget {
                 spacing: menuContent.sectionPad
 
                 Image {
-                  visible: menuEntry.hasIcon
+                  visible: menuEntry.hasIcon && status !== Image.Error
                   Layout.preferredWidth: menuContent.menuFontPx + 2
                   Layout.preferredHeight: menuContent.menuFontPx + 2
                   source: menuEntry.hasIcon ? menuEntry.modelData.icon : ""
@@ -184,13 +188,13 @@ Widget {
           inset: root.surfaceInset
           hovered: trayMouse.containsMouse || (TrayService.menuOpen && TrayService.activeMenuItem === traySlot.modelData)
           pressed: trayMouse.pressed
-          inactiveScale: root.hoverScaleEnabled ? 0.94 : 1.0
+          inactiveScale: root.overviewOpen ? 0.94 : 1.0
         }
 
         Item {
           id: iconContent
           anchors.fill: parent
-          scale: trayMouse.pressed ? 0.92 : (root.hoverScaleEnabled && trayMouse.containsMouse ? 1.08 : 1.0)
+          scale: trayMouse.pressed ? 0.92 : (root.overviewOpen && trayMouse.containsMouse ? 1.08 : 1.0)
           transformOrigin: Item.Center
 
           Behavior on scale {
@@ -253,15 +257,26 @@ Widget {
           acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
           hoverEnabled: true
           cursorShape: Qt.PointingHandCursor
-          onPressed: mouse => trayRipple.trigger(mouse.x, mouse.y)
-          onClicked: mouse => {
-            if (mouse.button === Qt.RightButton) {
+          onEntered: WidgetsService.setPointerOverWidget(true)
+          onExited: WidgetsService.setPointerOverWidget(false)
+          onEnabledChanged: {
+            if (!enabled && containsMouse)
+              WidgetsService.setPointerOverWidget(false);
+          }
+          Component.onDestruction: {
+            if (containsMouse)
+              WidgetsService.setPointerOverWidget(false);
+          }
+          onPressed: mouse => {
+            trayRipple.trigger(mouse.x, mouse.y);
+            if (mouse.button === Qt.RightButton)
               TrayService.openMenu(traySlot.modelData, traySlot);
-            } else if (mouse.button === Qt.MiddleButton) {
+          }
+          onClicked: mouse => {
+            if (mouse.button === Qt.MiddleButton)
               TrayService.secondaryActivateItem(traySlot.modelData);
-            } else {
+            else if (mouse.button === Qt.LeftButton)
               TrayService.activateItem(traySlot.modelData, traySlot);
-            }
           }
         }
       }

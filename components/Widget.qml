@@ -10,19 +10,15 @@ Item {
   property bool available: true
   property bool active: false
   property bool interactive: true
-  property bool forceShow: false
   property bool swapHidden: false
-  property real barRevealProgress: 1.0
-  property color backdropColor: "transparent"
   property int revealDelayMs: Math.round(Motion.durationWallpaper * 0.1)
   property int insetMultiplier: 3
 
   readonly property bool overviewOpen: Boolean(NiriService.overviewOpen)
-  readonly property bool barAnimating: barRevealProgress > 0.01 && barRevealProgress < 0.99
-  readonly property bool shouldShow: available && (overviewOpen || forceShow || barAnimating)
-  readonly property real activeProgress: (!overviewOpen && (forceShow || barAnimating)) ? barRevealProgress : 1.0
+  readonly property bool shouldShow: available && overviewOpen
   readonly property bool canReveal: shouldShow && !swapHidden && winW > 0 && winH > 0
   readonly property int surfaceInset: Math.round(UserInterface.space(winW, winH, "gutter") * insetMultiplier)
+  readonly property rect widgetRect: Qt.rect(root.x, root.y, root.width, root.height)
   readonly property alias containsMouse: inputArea.containsMouse
   readonly property alias pressed: inputArea.pressed
   readonly property alias mouseArea: inputArea
@@ -36,7 +32,7 @@ Item {
   function syncReveal() {
     if (canReveal) {
       revealTimer.restart();
-    } else if (!barAnimating) {
+    } else {
       revealTimer.stop();
       revealed = false;
     }
@@ -58,9 +54,9 @@ Item {
     }
   }
 
-  visible: shouldShow || opacityAnim.running || scaleAnim.running || barAnimating
-  opacity: (revealed && !swapHidden) ? activeProgress : 0.0
-  scale: (revealed && !swapHidden) ? (inputArea.pressed ? 0.94 : 1.0) * (0.92 + 0.08 * activeProgress) : 0.85
+  visible: shouldShow || opacityAnim.running || scaleAnim.running
+  opacity: (revealed && !swapHidden) ? 1.0 : 0.0
+  scale: (revealed && !swapHidden) ? (inputArea.pressed ? 0.94 : 1.0) : 0.85
   transformOrigin: Item.Center
 
   Behavior on opacity {
@@ -78,29 +74,6 @@ Item {
       duration: Motion.durationMedium
       easing.type: Easing.Bezier
       easing.bezierCurve: Motion.expressiveSpatial
-    }
-  }
-
-  Rectangle {
-    id: backdropRect
-    readonly property bool showBackdrop: root.backdropColor.a > 0 && root.activeProgress > 0.01
-    visible: showBackdrop || backdropOpacityAnim.running
-    opacity: showBackdrop ? root.activeProgress : 0.0
-    x: -root.surfaceInset
-    y: -root.surfaceInset
-    width: parent.width + root.surfaceInset * 2
-    height: parent.height + root.surfaceInset * 2
-    radius: UserInterface.baseRadius
-    color: root.backdropColor
-    z: -1
-
-    Behavior on opacity {
-      NumberAnimation {
-        id: backdropOpacityAnim
-        duration: Motion.durationShort
-        easing.type: Easing.Bezier
-        easing.bezierCurve: Motion.expressiveEffects
-      }
     }
   }
 

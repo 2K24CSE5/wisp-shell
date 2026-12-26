@@ -29,7 +29,7 @@ Widget {
   height: widgetHeight
   implicitWidth: widgetWidth
   implicitHeight: widgetHeight
-  onClicked: CalendarService.toggle()
+  onClicked: CalendarService.toggleFromWidget(root.widgetRect)
 
   RowLayout {
     id: clockRow

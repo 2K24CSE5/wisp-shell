@@ -16,7 +16,7 @@ Widget {
   height: size
   implicitWidth: size
   implicitHeight: size
-  onClicked: SettingsService.open()
+  onClicked: SettingsService.toggleFromWidget(root.widgetRect)
 
   Text {
     id: iconText

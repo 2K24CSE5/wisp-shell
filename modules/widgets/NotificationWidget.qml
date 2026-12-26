@@ -20,7 +20,7 @@ Widget {
   height: size
   implicitWidth: size
   implicitHeight: size
-  onClicked: NotificationService.toggleCenter()
+  onClicked: NotificationService.toggleCenterFromWidget(root.widgetRect)
 
   Text {
     id: iconText
