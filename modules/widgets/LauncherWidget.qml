@@ -19,14 +19,13 @@ Widget {
   implicitHeight: size
   onClicked: LauncherService.toggleFromWidget(root.widgetRect)
 
-  WispIcon {
-    id: iconGraphic
-    anchors.centerIn: parent
-    screenWidth: root.winW
-    screenHeight: root.winH
-    iconRole: "action"
-    iconSizePx: root.iconPx
-    iconColor: Theme.text
-    iconScale: root.containsMouse ? 1.06 : 1.0
+  Text {
+    id: iconText
+    x: Math.round((parent.width - width) / 2)
+    y: Math.round((parent.height - height) / 2)
+    text: "apps"
+    font.family: UserInterface.iconFont
+    font.pixelSize: root.iconPx
+    color: Theme.text
   }
 }
