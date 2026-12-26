@@ -89,6 +89,7 @@ Scope {
           cache: true
           smooth: true
           source: WallpaperService.displayedSource
+          sourceSize: Qt.size(Math.max(1, wallpaperWindow.width), Math.max(1, wallpaperWindow.height))
           opacity: WallpaperService.displayedSource.length > 0 ? 1.0 : 0.0
         }
 
@@ -104,6 +105,7 @@ Scope {
           opacity: 0.0
           scale: 1.0
           source: WallpaperService.stagedSource
+          sourceSize: Qt.size(Math.max(1, wallpaperWindow.width), Math.max(1, wallpaperWindow.height))
 
           onStatusChanged: {
             if (status === Image.Ready && source.toString() === WallpaperService.stagedSource) {

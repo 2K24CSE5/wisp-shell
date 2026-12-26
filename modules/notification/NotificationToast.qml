@@ -44,7 +44,6 @@ ColumnLayout {
       Layout.alignment: Qt.AlignTop
       implicitHeight: cardDismissing ? 0 : toastShell.height
       opacity: cardDismissing ? 0.0 : 1.0
-      layer.enabled: opacity > 0.0 && opacity < 1.0
       clip: cardDismissing
 
       Behavior on implicitHeight {
@@ -125,7 +124,6 @@ ColumnLayout {
               opacity: shouldHide ? 0.0 : 1.0
               scale: shouldHide ? 0.97 : 1.0
               transformOrigin: Item.TopRight
-              layer.enabled: opacity > 0.0 && opacity < 1.0
               clip: true
 
               Behavior on implicitHeight {

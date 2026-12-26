@@ -2,6 +2,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import qs.services
 
 Singleton {
   id: root
@@ -46,8 +47,16 @@ Singleton {
     id: pollTimer
     interval: 2000
     repeat: true
-    running: true
+    running: QuickSettingsService.isOpen
     onTriggered: root.refresh()
+  }
+
+  Connections {
+    target: QuickSettingsService
+    function onIsOpenChanged() {
+      if (QuickSettingsService.isOpen)
+        root.refresh();
+    }
   }
 
   Process {

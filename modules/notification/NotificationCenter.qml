@@ -161,7 +161,6 @@ ColumnLayout {
     }
 
     opacity: NotificationService.clearingAll ? 0.0 : 1.0
-    layer.enabled: opacity > 0.0 && opacity < 1.0
 
     Behavior on opacity {
       NumberAnimation {
@@ -196,7 +195,6 @@ ColumnLayout {
       width: groupList.width
       implicitHeight: cardDismissing ? 0 : cardContent.implicitHeight
       opacity: cardDismissing ? 0.0 : 1.0
-      layer.enabled: opacity > 0.0 && opacity < 1.0
       radius: UserInterface.baseRadius
       color: Theme.surface
       clip: true
@@ -333,7 +331,6 @@ ColumnLayout {
               Layout.fillWidth: true
               implicitHeight: rowDismissing ? 0 : (rowBody.implicitHeight + root.sectionSpace * 2)
               opacity: rowDismissing ? 0.0 : 1.0
-              layer.enabled: opacity > 0.0 && opacity < 1.0
               clip: true
 
               Behavior on implicitHeight {

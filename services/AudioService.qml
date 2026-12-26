@@ -125,11 +125,6 @@ Singleton {
     }
   }
 
-  Process {
-    id: switchProc
-    running: false
-  }
-
   Component.onCompleted: refreshAvailability()
 
   function refreshAvailability(): void {
@@ -156,11 +151,12 @@ Singleton {
     node.audio.muted = !node.audio.muted;
   }
 
-  function setDefaultNode(nodeId: int): void {
-    if (switchProc.running)
-      return;
-    switchProc.command = ["wpctl", "set-default", String(nodeId)];
-    switchProc.running = true;
+  function findNodeById(nodes, nodeId: int) {
+    for (let i = 0; i < nodes.length; i++) {
+      if (nodes[i] && nodes[i].id === nodeId)
+        return nodes[i];
+    }
+    return null;
   }
 
   function setVolume(value: real): void {
@@ -172,7 +168,9 @@ Singleton {
   }
 
   function setDefaultSink(sinkId: int): void {
-    setDefaultNode(sinkId);
+    const node = findNodeById(sinkNodes, sinkId);
+    if (node)
+      Pipewire.preferredDefaultAudioSink = node;
   }
 
   function setSourceVolume(value: real): void {
@@ -184,6 +182,8 @@ Singleton {
   }
 
   function setDefaultSource(sourceId: int): void {
-    setDefaultNode(sourceId);
+    const node = findNodeById(sourceNodes, sourceId);
+    if (node)
+      Pipewire.preferredDefaultAudioSource = node;
   }
 }

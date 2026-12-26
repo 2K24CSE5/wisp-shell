@@ -112,6 +112,7 @@ Item {
               id: wallpaperPreview
               anchors.fill: parent
               source: Config.wallpaper
+              sourceSize: Qt.size(Math.max(1, width), Math.max(1, height))
               fillMode: Image.PreserveAspectCrop
               asynchronous: true
               cache: true

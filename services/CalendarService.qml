@@ -7,7 +7,7 @@ Singleton {
   id: root
 
   property bool isOpen: false
-  property date now: new Date()
+  readonly property date now: clock.date
 
   readonly property int hours24: now.getHours()
   readonly property int hours12: {
@@ -43,12 +43,9 @@ Singleton {
     isOpen ? close() : open();
   }
 
-  Timer {
-    interval: 1000
-    running: true
-    repeat: true
-    triggeredOnStart: true
-    onTriggered: root.now = new Date()
+  SystemClock {
+    id: clock
+    precision: root.isOpen ? SystemClock.Seconds : SystemClock.Minutes
   }
 
   IpcHandler {
