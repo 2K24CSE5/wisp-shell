@@ -196,12 +196,42 @@ ColumnLayout {
         pressedScale: 0.92
         onClicked: NotificationService.toggleDoNotDisturb()
 
-        Text {
+        Item {
           anchors.centerIn: parent
-          text: NotificationService.doNotDisturb ? "notifications_off" : "notifications_active"
-          font.family: UserInterface.iconFont
-          font.pixelSize: root.iconSize
-          color: NotificationService.doNotDisturb ? Theme.background : Theme.text
+          width: root.iconSize
+          height: root.iconSize
+
+          property real activeProgress: NotificationService.doNotDisturb ? 1.0 : 0.0
+
+          Behavior on activeProgress {
+            NumberAnimation {
+              duration: Motion.durationShort
+              easing.type: Easing.Bezier
+              easing.bezierCurve: Motion.expressiveSpatial
+            }
+          }
+
+          Text {
+            anchors.centerIn: parent
+            text: "notifications_active"
+            font.family: UserInterface.iconFont
+            font.pixelSize: root.iconSize
+            color: Theme.text
+            opacity: 1.0 - parent.activeProgress
+            scale: 1.0 - (0.2 * parent.activeProgress)
+            rotation: -18 * parent.activeProgress
+          }
+
+          Text {
+            anchors.centerIn: parent
+            text: "notifications_off"
+            font.family: UserInterface.iconFont
+            font.pixelSize: root.iconSize
+            color: Theme.background
+            opacity: parent.activeProgress
+            scale: 0.8 + (0.2 * parent.activeProgress)
+            rotation: 18 * (1.0 - parent.activeProgress)
+          }
         }
       }
     }
@@ -569,6 +599,16 @@ ColumnLayout {
         visible: opacity > 0.01
         opacity: NotificationService.isEmpty ? 1.0 : 0.0
 
+        property real dndProgress: NotificationService.doNotDisturb ? 1.0 : 0.0
+
+        Behavior on dndProgress {
+          NumberAnimation {
+            duration: Motion.durationShort
+            easing.type: Easing.Bezier
+            easing.bezierCurve: Motion.expressiveSpatial
+          }
+        }
+
         Behavior on opacity {
           NumberAnimation {
             duration: Motion.durationShort
@@ -581,21 +621,63 @@ ColumnLayout {
           anchors.centerIn: parent
           spacing: root.sectionSpace
 
-          Text {
+          Item {
             Layout.alignment: Qt.AlignHCenter
-            text: NotificationService.doNotDisturb ? "notifications_off" : "notifications_none"
-            font.family: UserInterface.iconFont
-            font.pixelSize: root.emptyIconSize
-            color: Theme.muted
+            Layout.preferredWidth: root.emptyIconSize
+            Layout.preferredHeight: root.emptyIconSize
+
+            Text {
+              anchors.centerIn: parent
+              text: "notifications_none"
+              font.family: UserInterface.iconFont
+              font.pixelSize: root.emptyIconSize
+              color: Theme.muted
+              opacity: 1.0 - notificationsEmptyState.dndProgress
+              scale: 1.0 - (0.15 * notificationsEmptyState.dndProgress)
+              rotation: -18 * notificationsEmptyState.dndProgress
+            }
+
+            Text {
+              anchors.centerIn: parent
+              text: "notifications_off"
+              font.family: UserInterface.iconFont
+              font.pixelSize: root.emptyIconSize
+              color: Theme.primary
+              opacity: notificationsEmptyState.dndProgress
+              scale: 0.85 + (0.15 * notificationsEmptyState.dndProgress)
+              rotation: 18 * (1.0 - notificationsEmptyState.dndProgress)
+            }
           }
 
-          Text {
+          Item {
+            id: emptyTitleSlot
             Layout.alignment: Qt.AlignHCenter
-            text: NotificationService.doNotDisturb ? "Do Not Disturb is on" : "All caught up"
-            font.family: UserInterface.textFont
-            font.pixelSize: root.headerFontSize
-            font.weight: Font.DemiBold
-            color: Theme.text
+            Layout.preferredWidth: Math.max(caughtUpTitle.implicitWidth, dndOnTitle.implicitWidth)
+            Layout.preferredHeight: Math.max(caughtUpTitle.implicitHeight, dndOnTitle.implicitHeight)
+
+            Text {
+              id: caughtUpTitle
+              anchors.centerIn: parent
+              text: "All caught up"
+              font.family: UserInterface.textFont
+              font.pixelSize: root.headerFontSize
+              font.weight: Font.DemiBold
+              color: Theme.text
+              opacity: 1.0 - notificationsEmptyState.dndProgress
+              scale: 1.0 - (0.06 * notificationsEmptyState.dndProgress)
+            }
+
+            Text {
+              id: dndOnTitle
+              anchors.centerIn: parent
+              text: "Do Not Disturb is on"
+              font.family: UserInterface.textFont
+              font.pixelSize: root.headerFontSize
+              font.weight: Font.DemiBold
+              color: Theme.text
+              opacity: notificationsEmptyState.dndProgress
+              scale: 0.94 + (0.06 * notificationsEmptyState.dndProgress)
+            }
           }
 
           Text {
@@ -666,6 +748,8 @@ ColumnLayout {
       width: groupList.width
       implicitHeight: cardDismissing ? 0 : cardContent.implicitHeight
       opacity: cardDismissing ? 0.0 : 1.0
+      scale: cardDismissing ? 0.96 : 1.0
+      transformOrigin: Item.Top
       radius: UserInterface.baseRadius
       color: Theme.surface
       clip: true
@@ -679,10 +763,19 @@ ColumnLayout {
         }
       }
 
+      Behavior on scale {
+        NumberAnimation {
+          duration: Motion.durationShort
+          easing.type: Easing.Bezier
+          easing.bezierCurve: Motion.expressiveSpatial
+        }
+      }
+
       Behavior on opacity {
         NumberAnimation {
           duration: Motion.durationShort
-          easing.type: Easing.InOutCubic
+          easing.type: Easing.Bezier
+          easing.bezierCurve: Motion.expressiveEffects
         }
       }
 
@@ -879,7 +972,8 @@ ColumnLayout {
               Behavior on opacity {
                 NumberAnimation {
                   duration: Motion.durationShort
-                  easing.type: Easing.InOutCubic
+                  easing.type: Easing.Bezier
+                  easing.bezierCurve: Motion.expressiveEffects
                 }
               }
 

@@ -59,7 +59,8 @@ ColumnLayout {
         enabled: toastGroupItem.cardDismissing
         NumberAnimation {
           duration: Motion.durationShort
-          easing.type: Easing.InOutCubic
+          easing.type: Easing.Bezier
+          easing.bezierCurve: Motion.expressiveEffects
         }
       }
 
@@ -147,7 +148,7 @@ ColumnLayout {
               Layout.alignment: Qt.AlignTop
               implicitHeight: rowDismissing ? 0 : toastItemLayout.implicitHeight
               opacity: shouldHide ? 0.0 : 1.0
-              scale: shouldHide ? 0.97 : 1.0
+              scale: shouldHide ? 0.94 : 1.0
               transformOrigin: Item.TopRight
               clip: true
 
@@ -163,7 +164,8 @@ ColumnLayout {
               Behavior on opacity {
                 NumberAnimation {
                   duration: Motion.durationShort
-                  easing.type: Easing.InOutCubic
+                  easing.type: Easing.Bezier
+                  easing.bezierCurve: Motion.expressiveEffects
                 }
               }
 
