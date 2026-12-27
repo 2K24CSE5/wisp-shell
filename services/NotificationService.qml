@@ -17,10 +17,11 @@ Singleton {
   Connections {
     target: NiriService
     function onOverviewOpenChanged() {
-      if (!NiriService.overviewOpen && root.centerOpen)
+      if (root.centerOpen)
         root.closeCenter();
     }
   }
+
   readonly property bool doNotDisturb: Boolean(Config.doNotDisturb)
   readonly property bool activeWindowFullscreen: {
     const win = NiriService.activeWindow;

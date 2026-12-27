@@ -113,7 +113,7 @@ Singleton {
   Connections {
     target: NiriService
     function onOverviewOpenChanged() {
-      if (!NiriService.overviewOpen && root.isOpen)
+      if (root.isOpen)
         root.close();
     }
   }

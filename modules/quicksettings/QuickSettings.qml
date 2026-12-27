@@ -19,7 +19,7 @@ Item {
     anchorRect: QuickSettingsService.anchorRect
     anchorAbove: !WidgetsService.widgetsAtTop
     cardWidthFor: (w, h) => UserInterface.size(w, h, "quickSettingsWidth")
-    cardHeightFor: (w, h) => 0
+    cardHeightFor: (w, h) => UserInterface.size(w, h, "quickSettingsHeight")
     onDismissed: QuickSettingsService.close()
 
     Item {
@@ -30,10 +30,7 @@ Item {
 
       readonly property real layoutSpace: UserInterface.space(winW, winH, "layout")
       readonly property real sectionSpace: UserInterface.space(winW, winH, "section")
-      readonly property real gutterSpace: UserInterface.space(winW, winH, "gutter")
       readonly property real headerFontSize: UserInterface.size(winW, winH, "bodyLarge")
-      readonly property real mainHeight: bodyLayout.implicitHeight + (layoutSpace * 2)
-      readonly property real subViewHeight: UserInterface.size(winW, winH, "quickSettingsHeight")
 
       readonly property url activeSubViewUrl: {
         if (QuickSettingsService.activePopup === "wifi")
@@ -49,15 +46,7 @@ Item {
         return "";
       }
 
-      implicitHeight: QuickSettingsService.popupOpen ? subViewHeight : mainHeight
       clip: true
-
-      Behavior on implicitHeight {
-        enabled: quickSettingsModal.presented
-        SpatialAnimation {
-          duration: Motion.durationMedium
-        }
-      }
 
       Component.onCompleted: {
         if (activeSubViewUrl.toString().length > 0)

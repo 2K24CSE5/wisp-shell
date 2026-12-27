@@ -219,6 +219,18 @@ Singleton {
         pct: portrait ? 120 : 85,
         min: 420
       },
+      filePickerWidth: {
+        pct: 100,
+        min: 400
+      },
+      filePickerHeight: {
+        pct: portrait ? 120 : 85,
+        min: 420
+      },
+      filePickerCellSize: {
+        pct: 12.2,
+        min: 112
+      },
       notificationCenterWidth: {
         pct: 52,
         min: 340

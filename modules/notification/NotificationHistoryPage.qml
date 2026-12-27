@@ -271,7 +271,12 @@ Item {
           Layout.preferredHeight: historyCard.expanded ? historyBodyLabel.implicitHeight : Math.min(historyBodyLabel.implicitHeight, historyBodyMeasure.implicitHeight)
           clip: true
 
+          readonly property bool bodyExpanded: historyCard.expanded
+          property bool userToggled: false
+          onBodyExpandedChanged: userToggled = true
+
           Behavior on Layout.preferredHeight {
+            enabled: historyBodyClip.userToggled
             SpatialAnimation {
               duration: Motion.durationMedium
             }

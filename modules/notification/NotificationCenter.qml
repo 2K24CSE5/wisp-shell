@@ -52,6 +52,9 @@ ColumnLayout {
   RowLayout {
     id: headerRow
     Layout.fillWidth: true
+    Layout.fillHeight: false
+    Layout.preferredHeight: root.actionSize
+    Layout.maximumHeight: root.actionSize
     Layout.topMargin: root.layoutSpace
     Layout.leftMargin: root.layoutSpace
     Layout.rightMargin: root.layoutSpace
@@ -345,6 +348,8 @@ ColumnLayout {
         anchors.fill: parent
         clip: true
         visible: opacity > 0.01
+        verticalLayoutDirection: ListView.TopToBottom
+        boundsBehavior: Flickable.StopAtBounds
 
         model: NotificationService.notificationGroups
         spacing: root.sectionSpace

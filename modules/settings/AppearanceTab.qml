@@ -70,6 +70,14 @@ Item {
     }
   }
 
+  Connections {
+    target: SettingsService
+    function onTabSubViewsChanged() {
+      if (!SettingsService.tabSubView("appearance") && viewStack.showingSubView)
+        viewStack.pop();
+    }
+  }
+
   ViewStack {
     id: viewStack
     anchors.fill: parent
@@ -156,6 +164,13 @@ Item {
               hoverColor: Theme.overlay
               rippleColor: Theme.primary
               pressedScale: 0.99
+              onClicked: FilePickerService.open({
+                title: "Choose Wallpaper",
+                nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif", "*.avif"],
+                gridMode: true,
+                onSelect: path => SettingsService.setWallpaper(path),
+                onClose: () => SettingsService.open()
+              })
 
               SettingsRow {
                 anchors {

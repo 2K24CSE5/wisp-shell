@@ -7,6 +7,7 @@ import qs.modules.notification
 import qs.modules.quicksettings
 import qs.modules.battery
 import qs.modules.calendar
+import qs.modules.filepicker
 import qs.configs
 
 ShellRoot {
@@ -18,6 +19,7 @@ ShellRoot {
   QuickSettings {}
   Battery {}
   Calendar {}
+  FilePicker {}
   
   readonly property var niriConfig: NiriConfig
 }

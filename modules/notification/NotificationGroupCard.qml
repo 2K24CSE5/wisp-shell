@@ -349,8 +349,12 @@ Rectangle {
                     Layout.preferredHeight: notifRow.messageExpanded ? bodyLabel.implicitHeight : Math.min(bodyLabel.implicitHeight, bodyMeasure.implicitHeight)
                     clip: true
 
+                    readonly property bool messageExpanded: notifRow.messageExpanded
+                    property bool userToggled: false
+                    onMessageExpandedChanged: userToggled = true
+
                     Behavior on Layout.preferredHeight {
-                      enabled: root.shellReady
+                      enabled: root.shellReady && bodyClip.userToggled
                       SpatialAnimation {
                         duration: Motion.durationMedium
                       }

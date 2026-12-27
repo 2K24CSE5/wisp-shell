@@ -54,7 +54,8 @@ Singleton {
       unsupportedAuxLights: ({}),
       nightLightEnabled: false,
       nightLightTemp: 4000,
-      deviceAudioVolumes: ({})
+      deviceAudioVolumes: ({}),
+      filePickerGridMode: true
     })
 
   property string wallpaper: defaultSettings.wallpaper
@@ -101,6 +102,7 @@ Singleton {
   property bool nightLightEnabled: defaultSettings.nightLightEnabled
   property int nightLightTemp: defaultSettings.nightLightTemp
   property var deviceAudioVolumes: defaultSettings.deviceAudioVolumes
+  property bool filePickerGridMode: defaultSettings.filePickerGridMode
 
   readonly property string settingsFileUrl: Directory.ready ? Directory.toFileUrl(Directory.settingsFile) : ""
 
