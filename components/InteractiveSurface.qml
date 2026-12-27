@@ -45,11 +45,6 @@ Rectangle {
     pressedScale: 1.0
   }
 
-  Item {
-    id: contentSlot
-    anchors.fill: parent
-  }
-
   Ripple {
     id: surfaceRipple
     visible: root.showRipple && running
@@ -74,5 +69,10 @@ Rectangle {
       root.pressed(mouse);
     }
     onClicked: mouse => root.clicked(mouse)
+  }
+
+  Item {
+    id: contentSlot
+    anchors.fill: parent
   }
 }

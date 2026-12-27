@@ -15,6 +15,15 @@ Singleton {
   property string connectingAddress: ""
   property string connectingName: ""
   property bool pendingConnectAction: false
+  property bool wasPowered: false
+
+  onPoweredChanged: {
+    if (powered && !wasPowered)
+      autoReconnectTimer.restart();
+    else if (!powered)
+      autoReconnectTimer.stop();
+    wasPowered = powered;
+  }
 
   readonly property var rawDevices: {
     if (!available || !adapter.devices)
@@ -110,7 +119,7 @@ Singleton {
   }
 
   function isConnecting(dev): bool {
-    if (!dev || !deviceActionProc.running || !pendingConnectAction)
+    if (!dev || !pendingConnectAction || dev.connected)
       return false;
     const addr = (dev.address || "").toLowerCase();
     const targetAddr = connectingAddress.toLowerCase();
@@ -125,8 +134,13 @@ Singleton {
       return "";
     if (isConnecting(dev))
       return "Connecting...";
-    if (dev.connected)
+    if (dev.connected) {
+      if (dev.batteryAvailable && typeof dev.battery === "number" && !isNaN(dev.battery)) {
+        const pct = Math.max(0, Math.min(100, Math.round(dev.battery * 100)));
+        return "Connected • " + pct + "%";
+      }
       return "Connected";
+    }
     if (dev.paired)
       return "Paired";
     return "";
@@ -163,13 +177,14 @@ Singleton {
   function toggleScan(): void {
     if (!available || !powered)
       return;
-    try {
-      adapter.discovering = !adapter.discovering;
-    } catch (e) {}
+    if (scanning)
+      stopScan();
+    else
+      startScan();
   }
 
   function startScan(): void {
-    if (!available || !powered || scanning)
+    if (!available || !powered)
       return;
     try {
       adapter.discovering = true;
@@ -206,21 +221,23 @@ Singleton {
       connectingAddress = dev.address || "";
       connectingName = targetName;
       pendingConnectAction = true;
-      try {
-        dev.connected = true;
-      } catch (e) {}
-      if (dev.address)
+      connectTimeoutTimer.restart();
+      if (dev.address) {
+        if (!dev.paired) {
+          cmds.push("bluetoothctl pairable on");
+          cmds.push("bluetoothctl pair " + dev.address);
+        }
+        cmds.push("bluetoothctl trust " + dev.address);
         cmds.push("bluetoothctl connect " + dev.address);
+      }
     } else {
       if (connectingAddress === dev.address || (targetName.length > 0 && connectingName === targetName)) {
+        connectTimeoutTimer.stop();
         connectingAddress = "";
         connectingName = "";
         pendingConnectAction = false;
       }
       for (let i = 0; i < matching.length; i++) {
-        try {
-          matching[i].connected = false;
-        } catch (e) {}
         if (matching[i].connected || matching[i].address === dev.address)
           cmds.push("bluetoothctl disconnect " + matching[i].address);
       }
@@ -237,6 +254,43 @@ Singleton {
     deviceActionProc.running = true;
   }
 
+  function removeDevice(dev): void {
+    if (!dev || !dev.address || !available)
+      return;
+    if (deviceActionProc.running)
+      deviceActionProc.running = false;
+    deviceActionProc.command = ["bluetoothctl", "remove", dev.address];
+    deviceActionProc.running = true;
+  }
+
+  Timer {
+    id: autoReconnectTimer
+    interval: 1500
+    repeat: false
+    onTriggered: {
+      if (!root.available || !root.powered || root.connected || root.pendingConnectAction)
+        return;
+      for (let i = 0; i < root.devices.length; i++) {
+        const dev = root.devices[i];
+        if (dev && dev.paired && dev.trusted && dev.address && !dev.connected) {
+          root.toggleDeviceConnection(dev);
+          break;
+        }
+      }
+    }
+  }
+
+  Timer {
+    id: connectTimeoutTimer
+    interval: 15000
+    repeat: false
+    onTriggered: {
+      root.connectingAddress = "";
+      root.connectingName = "";
+      root.pendingConnectAction = false;
+    }
+  }
+
   Process {
     id: powerToggleProc
     running: false
@@ -247,6 +301,7 @@ Singleton {
     running: false
 
     onExited: {
+      connectTimeoutTimer.stop();
       root.connectingAddress = "";
       root.connectingName = "";
       root.pendingConnectAction = false;

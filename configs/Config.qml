@@ -50,7 +50,11 @@ Singleton {
       notificationSound: true,
       batteryLowThreshold: 15,
       batteryWarningThreshold: 30,
-      lowBatteryNotification: true
+      lowBatteryNotification: true,
+      unsupportedAuxLights: ({}),
+      nightLightEnabled: false,
+      nightLightTemp: 4000,
+      deviceAudioVolumes: ({})
     })
 
   property string wallpaper: defaultSettings.wallpaper
@@ -93,6 +97,10 @@ Singleton {
   property int batteryLowThreshold: defaultSettings.batteryLowThreshold
   property int batteryWarningThreshold: defaultSettings.batteryWarningThreshold
   property bool lowBatteryNotification: defaultSettings.lowBatteryNotification
+  property var unsupportedAuxLights: defaultSettings.unsupportedAuxLights
+  property bool nightLightEnabled: defaultSettings.nightLightEnabled
+  property int nightLightTemp: defaultSettings.nightLightTemp
+  property var deviceAudioVolumes: defaultSettings.deviceAudioVolumes
 
   readonly property string settingsFileUrl: Directory.ready ? Directory.toFileUrl(Directory.settingsFile) : ""
 

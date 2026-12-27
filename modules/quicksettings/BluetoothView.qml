@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.components
 import qs.services
 import qs.configs
@@ -33,15 +34,12 @@ Item {
       titleRole: "bodyLarge"
       onBackClicked: QuickSettingsService.closePopups()
 
-      IconButton {
-        Layout.preferredWidth: btRoot.actionSize
-        Layout.preferredHeight: btRoot.actionSize
+      RefreshButton {
         winW: btRoot.winW
         winH: btRoot.winH
-        icon: "refresh"
         buttonSize: btRoot.actionSize
         iconSize: btRoot.iconSize
-        iconColor: BluetoothService.scanning ? Theme.primary : Theme.text
+        loading: BluetoothService.scanning
         onClicked: BluetoothService.toggleScan()
       }
     }
@@ -76,7 +74,51 @@ Item {
       Layout.fillWidth: true
       Layout.fillHeight: true
       spacing: btRoot.gutterSpace
-      model: BluetoothService.devices
+      model: ScriptModel {
+        values: BluetoothService.devices
+        objectProp: "address"
+      }
+      clip: true
+
+      move: Transition {
+        SpatialAnimation {
+          properties: "x,y"
+        }
+      }
+
+      add: Transition {
+        ParallelAnimation {
+          EffectAnimation {
+            property: "opacity"
+            from: 0.0
+            to: 1.0
+          }
+          SpatialAnimation {
+            property: "scale"
+            from: 0.94
+            to: 1.0
+          }
+        }
+      }
+
+      remove: Transition {
+        ParallelAnimation {
+          EffectAnimation {
+            property: "opacity"
+            to: 0.0
+          }
+          SpatialAnimation {
+            property: "scale"
+            to: 0.94
+          }
+        }
+      }
+
+      displaced: Transition {
+        SpatialAnimation {
+          properties: "x,y"
+        }
+      }
 
       SmoothScroll {}
 
@@ -85,17 +127,17 @@ Item {
         required property var modelData
 
         width: btList.width
-        height: UserInterface.size(btRoot.winW, btRoot.winH, "headlineSmall")
+        height: UserInterface.size(btRoot.winW, btRoot.winH, "headlineMedium")
         radius: UserInterface.baseRadius
-        color: modelData.connected ? Theme.primary : Theme.surface
+        color: modelData.connected ? Theme.primaryTint : Theme.surface
         hoverColor: Theme.overlay
         showHover: !btRow.modelData.connected
-        rippleColor: btRow.modelData.connected ? Theme.background : Theme.primary
+        rippleColor: Theme.primary
         pressedScale: 0.98
         onClicked: BluetoothService.toggleDeviceConnection(btRow.modelData)
 
-        readonly property color fgColor: modelData.connected ? Theme.background : Theme.text
-        readonly property color subColor: modelData.connected ? Theme.background : Theme.muted
+        readonly property color fgColor: modelData.connected ? Theme.primary : Theme.text
+        readonly property color subColor: modelData.connected ? Theme.primary : Theme.muted
         readonly property string displayName: modelData.name || modelData.deviceName || modelData.address || "Unknown device"
 
         RowLayout {
@@ -138,6 +180,19 @@ Item {
               color: btRow.subColor
               opacity: 0.85
             }
+          }
+
+          ConfirmActionButton {
+            visible: Boolean(btRow.modelData.paired)
+            winW: btRoot.winW
+            winH: btRoot.winH
+            btnSize: UserInterface.size(btRoot.winW, btRoot.winH, "titleSmall")
+            idleBackgroundColor: "transparent"
+            idleHoverColor: btRow.modelData.connected ? Theme.primaryTint : Theme.overlay
+            idleRippleColor: Theme.primary
+            idleIconColor: btRow.subColor
+            idleHoverIconColor: Theme.error
+            onConfirmed: BluetoothService.removeDevice(btRow.modelData)
           }
         }
       }

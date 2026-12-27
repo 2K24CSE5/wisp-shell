@@ -62,7 +62,7 @@ Item {
     return SettingsService.findOptionLabel(Palettes.presetOptions, Config.palettePreset, "Default") + (Config.paletteAccent ? " · Custom accent" : "");
   }
 
-  SettingsViewStack {
+  ViewStack {
     id: viewStack
     anchors.fill: parent
     winW: root.winW

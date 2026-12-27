@@ -44,6 +44,7 @@ Singleton {
   property color subtle: activeScheme.subtle
   property color text: activeScheme.text
   property color primary: activeScheme.primary
+  readonly property color primaryTint: Qt.rgba(primary.r, primary.g, primary.b, 0.16)
   property color warning: activeScheme.warning
   property color info: activeScheme.info
   property color error: activeScheme.error

@@ -293,7 +293,7 @@ Modal {
                 topRightRadius: parent.topRightRadius
                 bottomLeftRadius: parent.bottomLeftRadius
                 bottomRightRadius: parent.bottomRightRadius
-                color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.14)
+                color: Theme.primaryTint
                 visible: opacity > 0.01
                 opacity: appDelegate.isSelected ? 1.0 : 0.0
 

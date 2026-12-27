@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.configs
+import qs.components
 
 Item {
   id: root
@@ -34,17 +35,11 @@ Item {
     x: root.activeSubView ? -root.pageShiftPx : 0
 
     Behavior on opacity {
-      NumberAnimation {
-        duration: Motion.durationShort
-        easing.type: Easing.OutCubic
-      }
+      EffectAnimation {}
     }
 
     Behavior on x {
-      NumberAnimation {
-        duration: Motion.durationShort
-        easing.type: Easing.OutCubic
-      }
+      SpatialAnimation {}
     }
   }
 
@@ -57,17 +52,11 @@ Item {
     x: root.activeSubView ? 0 : root.pageShiftPx
 
     Behavior on opacity {
-      NumberAnimation {
-        duration: Motion.durationShort
-        easing.type: Easing.OutCubic
-      }
+      EffectAnimation {}
     }
 
     Behavior on x {
-      NumberAnimation {
-        duration: Motion.durationShort
-        easing.type: Easing.OutCubic
-      }
+      SpatialAnimation {}
     }
 
     Loader {

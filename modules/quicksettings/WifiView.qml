@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import qs.components
 import qs.services
 import qs.configs
@@ -20,7 +21,7 @@ Item {
   readonly property real subLabelFontSize: UserInterface.size(winW, winH, "labelMedium")
   readonly property real actionSize: UserInterface.size(winW, winH, "titleLarge")
 
-  readonly property real rowHeight: UserInterface.size(winW, winH, "headlineSmall")
+  readonly property real rowHeight: UserInterface.size(winW, winH, "headlineMedium")
   readonly property real inputHeight: UserInterface.size(winW, winH, "titleLarge")
   readonly property real eyeButtonSize: UserInterface.size(winW, winH, "titleSmall")
   readonly property real submitButtonSize: Math.max(24, inputHeight - (gutterSpace * 2))
@@ -44,16 +45,13 @@ Item {
       titleRole: "bodyLarge"
       onBackClicked: QuickSettingsService.closePopups()
 
-      IconButton {
-        Layout.preferredWidth: wifiRoot.actionSize
-        Layout.preferredHeight: wifiRoot.actionSize
+      RefreshButton {
         winW: wifiRoot.winW
         winH: wifiRoot.winH
-        icon: "refresh"
         buttonSize: wifiRoot.actionSize
         iconSize: wifiRoot.iconSize
-        iconColor: NetworkService.scanning ? Theme.primary : Theme.text
-        onClicked: NetworkService.rescanWifi()
+        loading: NetworkService.scanning
+        onClicked: NetworkService.scanning ? NetworkService.stopScan() : NetworkService.rescanWifi()
       }
     }
 
@@ -87,7 +85,51 @@ Item {
       Layout.fillWidth: true
       Layout.fillHeight: true
       spacing: wifiRoot.gutterSpace
-      model: NetworkService.wifiNetworks
+      model: ScriptModel {
+        values: NetworkService.wifiNetworks
+        objectProp: "ssid"
+      }
+      clip: true
+
+      move: Transition {
+        SpatialAnimation {
+          properties: "x,y"
+        }
+      }
+
+      add: Transition {
+        ParallelAnimation {
+          EffectAnimation {
+            property: "opacity"
+            from: 0.0
+            to: 1.0
+          }
+          SpatialAnimation {
+            property: "scale"
+            from: 0.94
+            to: 1.0
+          }
+        }
+      }
+
+      remove: Transition {
+        ParallelAnimation {
+          EffectAnimation {
+            property: "opacity"
+            to: 0.0
+          }
+          SpatialAnimation {
+            property: "scale"
+            to: 0.94
+          }
+        }
+      }
+
+      displaced: Transition {
+        SpatialAnimation {
+          properties: "x,y"
+        }
+      }
 
       SmoothScroll {}
 
@@ -95,16 +137,17 @@ Item {
         id: netRow
         required property var modelData
 
+        readonly property bool isConnected: NetworkService.isWifi && NetworkService.ssid === modelData.ssid
         readonly property bool hasError: NetworkService.errorSsid === modelData.ssid && NetworkService.connectError.length > 0
-        readonly property bool isExpanded: (QuickSettingsService.passwordTargetSsid === modelData.ssid || hasError) && !modelData.inUse
-        readonly property color fgColor: modelData.inUse ? Theme.background : Theme.text
-        readonly property color subColor: modelData.inUse ? Theme.background : Theme.muted
+        readonly property bool isExpanded: (QuickSettingsService.passwordTargetSsid === modelData.ssid || hasError) && !isConnected
+        readonly property color fgColor: isConnected ? Theme.primary : Theme.text
+        readonly property color subColor: isConnected ? Theme.primary : Theme.muted
         readonly property bool isConnecting: NetworkService.connectingSsid === modelData.ssid
 
         width: wifiList.width
         height: isExpanded ? (rowContent.implicitHeight + wifiRoot.sectionSpace) : wifiRoot.rowHeight
         radius: UserInterface.baseRadius
-        color: modelData.inUse ? Theme.primary : Theme.surface
+        color: isConnected ? Theme.primaryTint : Theme.surface
         clip: true
 
         Behavior on height {
@@ -126,8 +169,8 @@ Item {
             radius: netRow.radius
             color: "transparent"
             hoverColor: Theme.overlay
-            showHover: !netRow.modelData.inUse
-            rippleColor: netRow.modelData.inUse ? Theme.background : Theme.primary
+            showHover: !netRow.isConnected
+            rippleColor: Theme.primary
             pressedScale: 0.98
             onClicked: QuickSettingsService.handleWifiNetworkClick(netRow.modelData)
 
@@ -161,9 +204,9 @@ Item {
                 }
 
                 Text {
-                  visible: netRow.modelData.inUse || netRow.isConnecting
+                  visible: netRow.isConnected || netRow.isConnecting || netRow.modelData.known
                   Layout.fillWidth: true
-                  text: netRow.isConnecting ? "Connecting..." : "Connected"
+                  text: netRow.isConnecting ? "Connecting..." : (netRow.isConnected ? "Connected" : "Saved")
                   font.family: UserInterface.textFont
                   font.pixelSize: wifiRoot.subLabelFontSize
                   color: netRow.subColor
@@ -171,8 +214,21 @@ Item {
                 }
               }
 
+              ConfirmActionButton {
+                visible: netRow.modelData.known
+                winW: wifiRoot.winW
+                winH: wifiRoot.winH
+                btnSize: wifiRoot.eyeButtonSize
+                idleBackgroundColor: "transparent"
+                idleHoverColor: netRow.isConnected ? Theme.primaryTint : Theme.overlay
+                idleRippleColor: Theme.primary
+                idleIconColor: netRow.subColor
+                idleHoverIconColor: Theme.error
+                onConfirmed: NetworkService.forgetWifi(netRow.modelData.ssid)
+              }
+
               Text {
-                visible: netRow.modelData.secure && !netRow.modelData.inUse
+                visible: netRow.modelData.secure && !netRow.isConnected
                 text: netRow.isExpanded ? "expand_less" : "lock"
                 font.family: UserInterface.iconFont
                 font.pixelSize: wifiRoot.lockIconSize

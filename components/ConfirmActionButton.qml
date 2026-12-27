@@ -14,10 +14,15 @@ RowLayout {
   property string idleIcon: "delete"
   property string cancelIcon: "close"
   property string confirmIcon: "check"
+  property real btnSize: UserInterface.size(winW, winH, "titleMedium")
+  property color idleBackgroundColor: Theme.overlay
+  property color idleHoverColor: Theme.subtle
+  property color idleIconColor: Theme.text
+  property color idleHoverIconColor: Theme.error
+  property color idleRippleColor: Theme.primary
 
   signal confirmed()
 
-  readonly property int btnSize: UserInterface.size(winW, winH, "titleMedium")
   readonly property int iconPx: UserInterface.size(winW, winH, "bodySmall")
   readonly property int gap: Math.max(2, UserInterface.space(winW, winH, "gutter"))
 
@@ -87,10 +92,11 @@ RowLayout {
     bottomLeftRadius: root.confirming ? UserInterface.innerRadius : UserInterface.baseRadius
     topRightRadius: UserInterface.baseRadius
     bottomRightRadius: UserInterface.baseRadius
-    backgroundColor: Theme.overlay
-    inactiveHoverColor: Theme.subtle
-    iconColor: Theme.text
-    hoverIconColor: root.confirming ? Theme.text : Theme.error
+    backgroundColor: root.idleBackgroundColor
+    inactiveHoverColor: root.idleHoverColor
+    inactiveRippleColor: root.idleRippleColor
+    iconColor: root.idleIconColor
+    hoverIconColor: root.confirming ? (root.idleIconColor) : root.idleHoverIconColor
     interactive: root.actionEnabled
     onClicked: {
       if (root.confirming) {

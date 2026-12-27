@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 pragma Singleton
 import Quickshell
+import Quickshell.Io
 import Quickshell.Networking
 import QtQuick
 
@@ -100,7 +101,9 @@ Singleton {
   }
 
   function stopScan(): void {
+    burstTimer.stop();
     scanWanted = false;
+    scanBurst = false;
     applyScanner();
   }
 
@@ -206,6 +209,31 @@ Singleton {
       void prevNet.connect();
   }
 
+  function disconnectWifi(targetSsid: string): void {
+    const net = findNetwork(targetSsid);
+    if (net && typeof net.disconnect === "function") {
+      void net.disconnect();
+      return;
+    }
+    if (targetSsid) {
+      wifiActionProc.command = ["nmcli", "connection", "down", "id", targetSsid];
+      wifiActionProc.running = true;
+    }
+  }
+
+  function forgetWifi(targetSsid: string): void {
+    const net = findNetwork(targetSsid);
+    if (net && typeof net.forget === "function") {
+      void net.forget();
+      rebuildNetworks();
+      return;
+    }
+    if (targetSsid) {
+      wifiActionProc.command = ["nmcli", "connection", "delete", "id", targetSsid];
+      wifiActionProc.running = true;
+    }
+  }
+
   function formatFailReason(reason: int): string {
     const reasonText = (typeof ConnectionFailReason !== "undefined" && ConnectionFailReason.toString) ? ConnectionFailReason.toString(reason) : String(reason);
     const msg = reasonText.toLowerCase();
@@ -213,6 +241,12 @@ Singleton {
     if (msg.includes("secret") || msg.includes("psk") || msg.includes("auth") || msg.includes("password") || msg.includes("no_secrets"))
       return "Incorrect password";
     return reasonText || "Failed to connect";
+  }
+
+  Process {
+    id: wifiActionProc
+    running: false
+    onExited: root.rebuildNetworks()
   }
 
   Timer {

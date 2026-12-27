@@ -22,7 +22,11 @@ Singleton {
 
   function close(): void {
     isOpen = false;
-    closePopups();
+    resetPasswordState();
+    if (activePopup === "bluetooth")
+      BluetoothService.stopScan();
+    if (activePopup === "wifi")
+      NetworkService.stopScan();
   }
 
   function toggle(): void {
@@ -68,6 +72,8 @@ Singleton {
       BluetoothService.startScan();
     else if (name === "audio")
       AudioService.refreshSinks();
+    else if (name === "brightness")
+      BrightnessService.refreshAll();
   }
 
   function closePopups(): void {
@@ -113,8 +119,13 @@ Singleton {
   }
 
   function handleWifiNetworkClick(networkData: var): void {
-    if (!networkData || networkData.inUse)
+    if (!networkData)
       return;
+    if (networkData.inUse || (NetworkService.isWifi && NetworkService.ssid === networkData.ssid)) {
+      passwordTargetSsid = "";
+      NetworkService.disconnectWifi(networkData.ssid);
+      return;
+    }
 
     const isKnown = Boolean(networkData.known);
     const hasFailedBefore = NetworkService.errorSsid === networkData.ssid && NetworkService.connectError.length > 0;

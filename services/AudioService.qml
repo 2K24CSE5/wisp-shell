@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
 import QtQuick
+import qs.configs
 
 Singleton {
   id: root
@@ -11,12 +12,33 @@ Singleton {
   readonly property PwNode defaultSource: Pipewire.defaultAudioSource
 
   property var unavailableNodeNames: ({})
+  property var pendingVolumes: null
+  property var knownBluetoothSinks: ({})
+  property string pendingRestoreName: ""
+  property real pendingRestoreVolume: -1
 
   readonly property real volume: (defaultSink && defaultSink.audio) ? Math.max(0.0, Math.min(1.0, defaultSink.audio.volume)) : 0.0
   readonly property bool muted: (defaultSink && defaultSink.audio) ? Boolean(defaultSink.audio.muted) : false
   readonly property int volumePercent: Math.round(volume * 100)
 
+  function isHeadsetText(text: string): bool {
+    const info = (text || "").toLowerCase();
+    return info.indexOf("bluez") !== -1 || info.indexOf("bluetooth") !== -1 || info.indexOf("headset") !== -1 || info.indexOf("headphone") !== -1 || info.indexOf("buds") !== -1 || info.indexOf("airpods") !== -1;
+  }
+
+  function sinkIconFor(name: string): string {
+    return isHeadsetText(name) ? "headphones" : "speaker";
+  }
+
+  readonly property bool isHeadsetSink: {
+    if (!defaultSink)
+      return false;
+    return isHeadsetText((defaultSink.name || "") + " " + (defaultSink.nickname || "") + " " + (defaultSink.description || ""));
+  }
+
   readonly property string iconName: {
+    if (isHeadsetSink)
+      return (muted || volumePercent === 0) ? "headset_off" : "headphones";
     if (muted || volumePercent === 0)
       return "volume_off";
     if (volumePercent < 34)
@@ -56,7 +78,17 @@ Singleton {
     return out;
   }
 
-  onSinkNodesChanged: refreshAvailability()
+  function isBluetoothNode(node): bool {
+    if (!node || !node.name)
+      return false;
+    const lower = node.name.toLowerCase();
+    return lower.indexOf("bluez") !== -1 || lower.indexOf("bluetooth") !== -1;
+  }
+
+  onSinkNodesChanged: {
+    refreshAvailability();
+    handleBluetoothSinksChanged();
+  }
   onSourceNodesChanged: refreshAvailability()
 
   function formatDevices(nodes, defaultNode) {
@@ -81,11 +113,42 @@ Singleton {
     return out;
   }
 
+  readonly property var streamNodes: {
+    const out = [];
+    const nodes = Pipewire.nodes.values;
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (!n || !n.isStream || n.type !== PwNodeType.AudioOutStream)
+        continue;
+      out.push(n);
+    }
+    return out;
+  }
+
+  readonly property var appStreams: {
+    const out = [];
+    for (let i = 0; i < streamNodes.length; i++) {
+      const n = streamNodes[i];
+      const props = n.properties || ({});
+      const label = (props["application.name"] || n.nickname || n.description || n.name || "App").toString();
+      const vol = n.audio ? Math.max(0.0, Math.min(1.0, n.audio.volume)) : 0.0;
+      const isMuted = n.audio ? Boolean(n.audio.muted) : false;
+      out.push({
+        id: n.id,
+        name: label,
+        volume: vol,
+        volumePercent: Math.round(vol * 100),
+        muted: isMuted
+      });
+    }
+    return out;
+  }
+
   readonly property var sinks: formatDevices(sinkNodes, defaultSink)
   readonly property var sources: formatDevices(sourceNodes, defaultSource)
 
   PwObjectTracker {
-    objects: root.sinkNodes.concat(root.sourceNodes)
+    objects: root.sinkNodes.concat(root.sourceNodes).concat(root.streamNodes)
   }
 
   Process {
@@ -136,6 +199,59 @@ Singleton {
     refreshAvailability();
   }
 
+  function handleBluetoothSinksChanged(): void {
+    const saved = Config.deviceAudioVolumes || {};
+    const current = {};
+    for (let i = 0; i < root.sinkNodes.length; i++) {
+      const n = root.sinkNodes[i];
+      if (!isBluetoothNode(n))
+        continue;
+      current[n.name] = true;
+      if (!root.knownBluetoothSinks[n.name] && saved[n.name] !== undefined) {
+        root.pendingRestoreName = n.name;
+        root.pendingRestoreVolume = Number(saved[n.name]);
+        restoreTimer.restart();
+      }
+    }
+    root.knownBluetoothSinks = current;
+  }
+
+  Timer {
+    id: saveTimer
+    interval: 250
+    repeat: false
+    onTriggered: {
+      if (root.pendingVolumes === null)
+        return;
+      const toSave = root.pendingVolumes;
+      root.pendingVolumes = null;
+      Config.saveSettings({
+        deviceAudioVolumes: toSave
+      });
+    }
+  }
+
+  Timer {
+    id: restoreTimer
+    interval: 800
+    repeat: false
+    onTriggered: {
+      if (!root.pendingRestoreName || root.pendingRestoreVolume < 0)
+        return;
+      const targetName = root.pendingRestoreName;
+      const targetVol = Math.max(0.0, Math.min(1.0, root.pendingRestoreVolume));
+      root.pendingRestoreName = "";
+      root.pendingRestoreVolume = -1;
+      for (let i = 0; i < root.sinkNodes.length; i++) {
+        const n = root.sinkNodes[i];
+        if (n && n.name === targetName && n.audio) {
+          n.audio.volume = targetVol;
+          break;
+        }
+      }
+    }
+  }
+
   function setNodeVolume(node, value: real): void {
     if (!node || !node.audio)
       return;
@@ -143,6 +259,12 @@ Singleton {
     node.audio.volume = clamped;
     if (node.audio.muted && clamped > 0)
       node.audio.muted = false;
+    if (node.isSink && node.name) {
+      const next = Object.assign({}, root.pendingVolumes !== null ? root.pendingVolumes : (Config.deviceAudioVolumes || {}));
+      next[node.name] = clamped;
+      root.pendingVolumes = next;
+      saveTimer.restart();
+    }
   }
 
   function toggleNodeMute(node): void {
@@ -179,6 +301,16 @@ Singleton {
 
   function toggleSourceMute(): void {
     toggleNodeMute(defaultSource);
+  }
+
+  function setStreamVolume(streamId: int, value: real): void {
+    const node = findNodeById(streamNodes, streamId);
+    setNodeVolume(node, value);
+  }
+
+  function toggleStreamMute(streamId: int): void {
+    const node = findNodeById(streamNodes, streamId);
+    toggleNodeMute(node);
   }
 
   function setDefaultSource(sourceId: int): void {

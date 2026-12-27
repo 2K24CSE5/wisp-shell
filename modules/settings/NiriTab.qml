@@ -15,7 +15,7 @@ Item {
   readonly property int rowHeight: UserInterface.size(winW, winH, "displaySmall")
   readonly property int rowIconSize: UserInterface.size(winW, winH, "bodyLarge")
 
-  SettingsViewStack {
+  ViewStack {
     id: viewStack
     anchors.fill: parent
     winW: root.winW
