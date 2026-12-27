@@ -74,22 +74,16 @@ Modal {
       }
 
       ParallelAnimation {
-        NumberAnimation {
+        EffectAnimation {
           target: tabContentWrapper
           property: "opacity"
           to: 1.0
-          duration: Motion.durationShort
-          easing.type: Easing.Bezier
-          easing.bezierCurve: Motion.expressiveEffects
-        }
-        NumberAnimation {
+}
+        SpatialAnimation {
           target: tabContentWrapper
           property: "x"
           to: 0
-          duration: Motion.durationShort
-          easing.type: Easing.Bezier
-          easing.bezierCurve: Motion.expressiveSpatial
-        }
+}
       }
     }
 
@@ -155,11 +149,7 @@ Modal {
                 opacity: tabItem.selected ? 1.0 : 0.0
 
                 Behavior on opacity {
-                  NumberAnimation {
-                    duration: Motion.durationShort
-                    easing.type: Easing.Bezier
-                    easing.bezierCurve: Motion.expressiveEffects
-                  }
+                  EffectAnimation {}
                 }
               }
 

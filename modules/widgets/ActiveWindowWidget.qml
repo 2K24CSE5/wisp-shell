@@ -65,27 +65,21 @@ Widget {
   }
 
   Behavior on opacity {
-    NumberAnimation {
+    EffectAnimation {
       duration: Motion.durationMedium
-      easing.type: Easing.Bezier
-      easing.bezierCurve: Motion.expressiveEffects
-    }
+}
   }
 
   Behavior on scale {
-    NumberAnimation {
+    SpatialAnimation {
       duration: Motion.durationMedium
-      easing.type: Easing.Bezier
-      easing.bezierCurve: Motion.expressiveSpatial
-    }
+}
   }
 
   Behavior on height {
-    NumberAnimation {
+    SpatialAnimation {
       duration: Motion.durationMedium
-      easing.type: Easing.Bezier
-      easing.bezierCurve: Motion.expressiveSpatial
-    }
+}
   }
 
   Rectangle {
@@ -151,19 +145,13 @@ Widget {
         opacity: isCurrent ? 0.95 : (segMouse.containsMouse ? 0.85 : 0.55)
 
         Behavior on width {
-          NumberAnimation {
+          SpatialAnimation {
             duration: Motion.durationMedium
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveSpatial
-          }
+}
         }
 
         Behavior on opacity {
-          NumberAnimation {
-            duration: Motion.durationShort
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveEffects
-          }
+          EffectAnimation {}
         }
 
         MouseArea {

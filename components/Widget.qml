@@ -1,5 +1,6 @@
 import QtQuick
 import qs.configs
+import qs.components
 import qs.services
 
 Item {
@@ -60,21 +61,17 @@ Item {
   transformOrigin: Item.Center
 
   Behavior on opacity {
-    NumberAnimation {
+    EffectAnimation {
       id: opacityAnim
       duration: Motion.durationMedium
-      easing.type: Easing.Bezier
-      easing.bezierCurve: Motion.expressiveEffects
-    }
+}
   }
 
   Behavior on scale {
-    NumberAnimation {
+    SpatialAnimation {
       id: scaleAnim
       duration: Motion.durationMedium
-      easing.type: Easing.Bezier
-      easing.bezierCurve: Motion.expressiveSpatial
-    }
+}
   }
 
   HoverPlate {
@@ -92,11 +89,9 @@ Item {
     transformOrigin: Item.Center
 
     Behavior on scale {
-      NumberAnimation {
+      SpatialAnimation {
         duration: Motion.durationMedium
-        easing.type: Easing.Bezier
-        easing.bezierCurve: Motion.expressiveSpatial
-      }
+}
     }
   }
 

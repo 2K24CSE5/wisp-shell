@@ -133,11 +133,9 @@ RowLayout {
     scale: (minusMouse.pressed && root.canDecrement) ? 0.96 : 1.0
 
     Behavior on scale {
-      NumberAnimation {
+      SpatialAnimation {
         duration: Motion.durationMicro
-        easing.type: Easing.Bezier
-        easing.bezierCurve: Motion.expressiveSpatial
-      }
+}
     }
 
     HoverPlate {
@@ -220,11 +218,9 @@ RowLayout {
     scale: (plusMouse.pressed && root.canIncrement) ? 0.96 : 1.0
 
     Behavior on scale {
-      NumberAnimation {
+      SpatialAnimation {
         duration: Motion.durationMicro
-        easing.type: Easing.Bezier
-        easing.bezierCurve: Motion.expressiveSpatial
-      }
+}
     }
 
     HoverPlate {

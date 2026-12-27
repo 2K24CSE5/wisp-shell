@@ -26,11 +26,9 @@ ColumnLayout {
   readonly property int viewShiftPx: Math.max(8, Math.round(root.sectionSpace * 1.25))
 
   Behavior on viewProgress {
-    NumberAnimation {
+    SpatialAnimation {
       duration: Motion.durationMedium
-      easing.type: Easing.Bezier
-      easing.bezierCurve: Motion.expressiveSpatial
-    }
+}
   }
 
   spacing: sectionSpace
@@ -113,11 +111,7 @@ ColumnLayout {
         }
 
         Behavior on opacity {
-          NumberAnimation {
-            duration: Motion.durationShort
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveEffects
-          }
+          EffectAnimation {}
         }
 
         RowLayout {
@@ -158,19 +152,11 @@ ColumnLayout {
         onClicked: root.viewingHistory = !root.viewingHistory
 
         Behavior on topLeftRadius {
-          NumberAnimation {
-            duration: Motion.durationShort
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveEffects
-          }
+          EffectAnimation {}
         }
 
         Behavior on bottomLeftRadius {
-          NumberAnimation {
-            duration: Motion.durationShort
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveEffects
-          }
+          EffectAnimation {}
         }
 
         Text {
@@ -204,11 +190,7 @@ ColumnLayout {
           property real activeProgress: NotificationService.doNotDisturb ? 1.0 : 0.0
 
           Behavior on activeProgress {
-            NumberAnimation {
-              duration: Motion.durationShort
-              easing.type: Easing.Bezier
-              easing.bezierCurve: Motion.expressiveSpatial
-            }
+            SpatialAnimation {}
           }
 
           Text {
@@ -267,11 +249,7 @@ ColumnLayout {
         opacity: NotificationService.isHistoryEmpty ? 0.0 : 1.0
 
         Behavior on opacity {
-          NumberAnimation {
-            duration: Motion.durationShort
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveEffects
-          }
+          EffectAnimation {}
         }
 
         RowLayout {
@@ -343,11 +321,7 @@ ColumnLayout {
         opacity: (NotificationService.isHistoryEmpty || NotificationService.filteredHistoryItems.length === 0) ? 1.0 : 0.0
 
         Behavior on opacity {
-          NumberAnimation {
-            duration: Motion.durationShort
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveEffects
-          }
+          EffectAnimation {}
         }
 
         ColumnLayout {
@@ -395,20 +369,13 @@ ColumnLayout {
         spacing: root.sectionSpace
 
         Behavior on opacity {
-          NumberAnimation {
-            duration: Motion.durationShort
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveEffects
-          }
+          EffectAnimation {}
         }
 
         displaced: Transition {
-          NumberAnimation {
+          SpatialAnimation {
             properties: "x,y"
-            duration: Motion.durationShort
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveSpatial
-          }
+}
         }
 
         SmoothScroll {}
@@ -523,11 +490,9 @@ ColumnLayout {
             clip: true
 
             Behavior on Layout.preferredHeight {
-              NumberAnimation {
+              SpatialAnimation {
                 duration: Motion.durationMedium
-                easing.type: Easing.Bezier
-                easing.bezierCurve: Motion.expressiveSpatial
-              }
+}
             }
 
             Text {
@@ -602,19 +567,11 @@ ColumnLayout {
         property real dndProgress: NotificationService.doNotDisturb ? 1.0 : 0.0
 
         Behavior on dndProgress {
-          NumberAnimation {
-            duration: Motion.durationShort
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveSpatial
-          }
+          SpatialAnimation {}
         }
 
         Behavior on opacity {
-          NumberAnimation {
-            duration: Motion.durationShort
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveEffects
-          }
+          EffectAnimation {}
         }
 
         ColumnLayout {
@@ -700,12 +657,9 @@ ColumnLayout {
         spacing: root.sectionSpace
 
         displaced: Transition {
-          NumberAnimation {
+          SpatialAnimation {
             properties: "x,y"
-            duration: Motion.durationShort
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveSpatial
-          }
+}
         }
 
         SmoothScroll {
@@ -715,11 +669,7 @@ ColumnLayout {
         opacity: (!NotificationService.isEmpty && !NotificationService.clearingAll) ? 1.0 : 0.0
 
         Behavior on opacity {
-          NumberAnimation {
-            duration: Motion.durationShort
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveEffects
-          }
+          EffectAnimation {}
         }
 
     delegate: Rectangle {
@@ -756,27 +706,15 @@ ColumnLayout {
 
       Behavior on implicitHeight {
         enabled: centerGroupCard.shellReady && centerGroupCard.cardDismissing
-        NumberAnimation {
-          duration: Motion.durationShort
-          easing.type: Easing.Bezier
-          easing.bezierCurve: Motion.expressiveSpatial
-        }
+        SpatialAnimation {}
       }
 
       Behavior on scale {
-        NumberAnimation {
-          duration: Motion.durationShort
-          easing.type: Easing.Bezier
-          easing.bezierCurve: Motion.expressiveSpatial
-        }
+        SpatialAnimation {}
       }
 
       Behavior on opacity {
-        NumberAnimation {
-          duration: Motion.durationShort
-          easing.type: Easing.Bezier
-          easing.bezierCurve: Motion.expressiveEffects
-        }
+        EffectAnimation {}
       }
 
       ColumnLayout {
@@ -886,11 +824,7 @@ ColumnLayout {
                 Layout.alignment: Qt.AlignVCenter
 
                 Behavior on rotation {
-                  NumberAnimation {
-                    duration: Motion.durationShort
-                    easing.type: Easing.Bezier
-                    easing.bezierCurve: Motion.expressiveSpatial
-                  }
+                  SpatialAnimation {}
                 }
               }
             }
@@ -925,11 +859,7 @@ ColumnLayout {
 
           Behavior on expandProgress {
             enabled: centerGroupCard.shellReady
-            NumberAnimation {
-              duration: Motion.durationShort
-              easing.type: Easing.Bezier
-              easing.bezierCurve: Motion.expressiveSpatial
-            }
+            SpatialAnimation {}
           }
 
           ColumnLayout {
@@ -962,19 +892,11 @@ ColumnLayout {
 
               Behavior on implicitHeight {
                 enabled: notifRow.rowDismissing
-                NumberAnimation {
-                  duration: Motion.durationShort
-                  easing.type: Easing.Bezier
-                  easing.bezierCurve: Motion.expressiveSpatial
-                }
+                SpatialAnimation {}
               }
 
               Behavior on opacity {
-                NumberAnimation {
-                  duration: Motion.durationShort
-                  easing.type: Easing.Bezier
-                  easing.bezierCurve: Motion.expressiveEffects
-                }
+                EffectAnimation {}
               }
 
               Rectangle {
@@ -1089,11 +1011,9 @@ ColumnLayout {
 
                       Behavior on Layout.preferredHeight {
                         enabled: centerGroupCard.shellReady
-                        NumberAnimation {
+                        SpatialAnimation {
                           duration: Motion.durationMedium
-                          easing.type: Easing.Bezier
-                          easing.bezierCurve: Motion.expressiveSpatial
-                        }
+}
                       }
 
                       Text {

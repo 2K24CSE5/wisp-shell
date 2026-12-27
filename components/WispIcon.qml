@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import qs.configs
+import qs.components
 
 Item {
   id: root
@@ -19,11 +20,7 @@ Item {
   scale: iconScale
 
   Behavior on scale {
-    NumberAnimation {
-      duration: Motion.durationShort
-      easing.type: Easing.Bezier
-      easing.bezierCurve: Motion.expressiveSpatial
-    }
+    SpatialAnimation {}
   }
 
   onIconColorChanged: canvas.requestPaint()

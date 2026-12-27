@@ -80,11 +80,9 @@ RowLayout {
 
       Behavior on width {
         enabled: !sliderMouse.pressed
-        NumberAnimation {
+        SpatialAnimation {
           duration: Motion.durationMicro
-          easing.type: Easing.Bezier
-          easing.bezierCurve: Motion.expressiveSpatial
-        }
+}
       }
     }
 
@@ -253,11 +251,7 @@ RowLayout {
           rotation: root.expanded ? 90 : 0
 
           Behavior on rotation {
-            NumberAnimation {
-              duration: Motion.durationShort
-              easing.type: Easing.Bezier
-              easing.bezierCurve: Motion.expressiveSpatial
-            }
+            SpatialAnimation {}
           }
         }
 

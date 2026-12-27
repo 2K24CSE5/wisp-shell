@@ -3,6 +3,7 @@ import Quickshell.Wayland
 import Quickshell.Widgets
 import QtQuick
 import qs.configs
+import qs.components
 import qs.services
 
 Scope {
@@ -64,19 +65,15 @@ Scope {
         color: Theme.background
 
         Behavior on inset {
-          NumberAnimation {
+          EffectAnimation {
             duration: Motion.durationWallpaper
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveEffects
-          }
+}
         }
 
         Behavior on radius {
-          NumberAnimation {
+          EffectAnimation {
             duration: Motion.durationWallpaper
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveEffects
-          }
+}
         }
 
         Image {

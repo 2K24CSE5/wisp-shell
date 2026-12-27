@@ -108,11 +108,7 @@ Item {
         clip: true
 
         Behavior on height {
-          NumberAnimation {
-            duration: Motion.durationShort
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveSpatial
-          }
+          SpatialAnimation {}
         }
 
         ColumnLayout {

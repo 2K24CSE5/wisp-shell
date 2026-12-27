@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 import qs.configs
+import qs.components
 import qs.services
 
 Scope {
@@ -44,19 +45,15 @@ Scope {
       readonly property int trayRightMargin: WidgetsService.trayRightMarginFor(batteryRightMargin, batteryWidget.available ? batteryWidget.widgetWidth : 0, batteryWidget.available ? widgetGap : 0)
 
       Behavior on cornerOffset {
-        NumberAnimation {
+        EffectAnimation {
           duration: Motion.durationWallpaper
-          easing.type: Easing.Bezier
-          easing.bezierCurve: Motion.expressiveEffects
-        }
+}
       }
 
       Behavior on quickCornerOffset {
-        NumberAnimation {
+        EffectAnimation {
           duration: Motion.durationWallpaper
-          easing.type: Easing.Bezier
-          easing.bezierCurve: Motion.expressiveEffects
-        }
+}
       }
 
       mask: Region {

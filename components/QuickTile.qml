@@ -52,11 +52,9 @@ RowLayout {
     scale: tileMouse.pressed ? 0.98 : 1.0
 
     Behavior on scale {
-      NumberAnimation {
+      SpatialAnimation {
         duration: Motion.durationMicro
-        easing.type: Easing.Bezier
-        easing.bezierCurve: Motion.expressiveSpatial
-      }
+}
     }
 
     HoverPlate {
@@ -186,11 +184,7 @@ RowLayout {
           rotation: root.expanded ? 90 : 0
 
           Behavior on rotation {
-            NumberAnimation {
-              duration: Motion.durationShort
-              easing.type: Easing.Bezier
-              easing.bezierCurve: Motion.expressiveSpatial
-            }
+            SpatialAnimation {}
           }
         }
 

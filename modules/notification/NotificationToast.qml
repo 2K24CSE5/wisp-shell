@@ -48,20 +48,12 @@ ColumnLayout {
 
       Behavior on implicitHeight {
         enabled: toastGroupItem.shellReady && toastGroupItem.cardDismissing
-        NumberAnimation {
-          duration: Motion.durationShort
-          easing.type: Easing.Bezier
-          easing.bezierCurve: Motion.expressiveSpatial
-        }
+        SpatialAnimation {}
       }
 
       Behavior on opacity {
         enabled: toastGroupItem.cardDismissing
-        NumberAnimation {
-          duration: Motion.durationShort
-          easing.type: Easing.Bezier
-          easing.bezierCurve: Motion.expressiveEffects
-        }
+        EffectAnimation {}
       }
 
       Rectangle {
@@ -80,11 +72,7 @@ ColumnLayout {
 
         Behavior on x {
           enabled: !cardDragHandler.active
-          NumberAnimation {
-            duration: Motion.durationShort
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveSpatial
-          }
+          SpatialAnimation {}
         }
 
         HoverHandler {
@@ -154,27 +142,15 @@ ColumnLayout {
 
               Behavior on implicitHeight {
                 enabled: toastItem.rowDismissing
-                NumberAnimation {
-                  duration: Motion.durationShort
-                  easing.type: Easing.Bezier
-                  easing.bezierCurve: Motion.expressiveSpatial
-                }
+                SpatialAnimation {}
               }
 
               Behavior on opacity {
-                NumberAnimation {
-                  duration: Motion.durationShort
-                  easing.type: Easing.Bezier
-                  easing.bezierCurve: Motion.expressiveEffects
-                }
+                EffectAnimation {}
               }
 
               Behavior on scale {
-                NumberAnimation {
-                  duration: Motion.durationShort
-                  easing.type: Easing.Bezier
-                  easing.bezierCurve: Motion.expressiveSpatial
-                }
+                SpatialAnimation {}
               }
 
               Rectangle {
@@ -302,11 +278,9 @@ ColumnLayout {
 
                       Behavior on Layout.preferredHeight {
                         enabled: toastItem.entered
-                        NumberAnimation {
+                        SpatialAnimation {
                           duration: Motion.durationMedium
-                          easing.type: Easing.Bezier
-                          easing.bezierCurve: Motion.expressiveSpatial
-                        }
+}
                       }
 
                       Text {

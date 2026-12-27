@@ -1,5 +1,6 @@
 import QtQuick
 import qs.configs
+import qs.components
 
 Item {
   id: root
@@ -45,11 +46,9 @@ Item {
   }
 
   Behavior on scale {
-    NumberAnimation {
+    SpatialAnimation {
       duration: Motion.durationMicro
-      easing.type: Easing.Bezier
-      easing.bezierCurve: Motion.expressiveSpatial
-    }
+}
   }
 
   Rectangle {
@@ -70,19 +69,13 @@ Item {
       color: Theme.primary
 
       Behavior on x {
-        NumberAnimation {
-          duration: Motion.durationShort
-          easing.type: Easing.Bezier
-          easing.bezierCurve: Motion.expressiveSpatial
-        }
+        SpatialAnimation {}
       }
 
       Behavior on scale {
-        NumberAnimation {
+        SpatialAnimation {
           duration: Motion.durationMicro
-          easing.type: Easing.Bezier
-          easing.bezierCurve: Motion.expressiveSpatial
-        }
+}
       }
     }
 
@@ -103,11 +96,7 @@ Item {
           opacity: !root.checked ? 1.0 : (clickArea.containsMouse ? 0.95 : 0.65)
 
           Behavior on opacity {
-            NumberAnimation {
-              duration: Motion.durationShort
-              easing.type: Easing.Bezier
-              easing.bezierCurve: Motion.expressiveEffects
-            }
+            EffectAnimation {}
           }
         }
       }
@@ -126,11 +115,7 @@ Item {
           opacity: root.checked ? 1.0 : (clickArea.containsMouse ? 0.95 : 0.65)
 
           Behavior on opacity {
-            NumberAnimation {
-              duration: Motion.durationShort
-              easing.type: Easing.Bezier
-              easing.bezierCurve: Motion.expressiveEffects
-            }
+            EffectAnimation {}
           }
         }
       }

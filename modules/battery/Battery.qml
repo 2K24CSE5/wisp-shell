@@ -201,11 +201,9 @@ Modal {
                 color: root.accentColor
 
                 Behavior on width {
-                  NumberAnimation {
+                  SpatialAnimation {
                     duration: Motion.durationMedium
-                    easing.type: Easing.Bezier
-                    easing.bezierCurve: Motion.expressiveSpatial
-                  }
+}
                 }
               }
             }

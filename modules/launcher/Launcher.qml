@@ -81,27 +81,22 @@ Modal {
     SequentialAnimation {
       id: badgePulse
 
-      NumberAnimation {
+      SpatialAnimation {
         id: badgePulseExpand
         target: countBadge
         property: "scale"
         from: 1.0
         to: 1.12
         duration: Motion.durationMicro
-        easing.type: Easing.Bezier
-        easing.bezierCurve: Motion.expressiveSpatial
-      }
+}
 
-      NumberAnimation {
+      SpatialAnimation {
         id: badgePulseSettle
         target: countBadge
         property: "scale"
         from: 1.12
         to: 1.0
-        duration: Motion.durationShort
-        easing.type: Easing.Bezier
-        easing.bezierCurve: Motion.expressiveSpatial
-      }
+}
     }
 
     ColumnLayout {
@@ -168,12 +163,9 @@ Modal {
                 visible: opacity > 0.01
 
                 Behavior on opacity {
-                  NumberAnimation {
+                  EffectAnimation {
                     id: placeholderFadeAnim
-                    duration: Motion.durationShort
-                    easing.type: Easing.Bezier
-                    easing.bezierCurve: Motion.expressiveEffects
-                  }
+}
                 }
               }
             }
@@ -359,11 +351,7 @@ Modal {
               }
 
               Behavior on scale {
-                NumberAnimation {
-                  duration: Motion.durationShort
-                  easing.type: Easing.Bezier
-                  easing.bezierCurve: Motion.expressiveSpatial
-                }
+                SpatialAnimation {}
               }
 
               Ripple {
@@ -538,12 +526,9 @@ Modal {
           opacity: shown ? 1.0 : 0.0
 
           Behavior on opacity {
-            NumberAnimation {
+            EffectAnimation {
               id: emptyOpacityAnim
-              duration: Motion.durationShort
-              easing.type: Easing.Bezier
-              easing.bezierCurve: Motion.expressiveEffects
-            }
+}
           }
 
           Text {

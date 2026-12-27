@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 import qs.configs
+import qs.components
 import qs.services
 
 Scope {
@@ -68,22 +69,17 @@ Scope {
       duration: ModalService.enterDelay
     }
     ParallelAnimation {
-      NumberAnimation {
+      SpatialAnimation {
         target: root
         property: "cardScale"
         to: 1
         duration: Motion.durationMedium
-        easing.type: Easing.Bezier
-        easing.bezierCurve: Motion.expressiveSpatial
-      }
-      NumberAnimation {
+}
+      EffectAnimation {
         target: root
         property: "cardOpacity"
         to: 1
-        duration: Motion.durationShort
-        easing.type: Easing.Bezier
-        easing.bezierCurve: Motion.expressiveEffects
-      }
+}
     }
   }
 
@@ -231,20 +227,16 @@ Scope {
 
           Behavior on x {
             enabled: root.cardOpacity >= 0.99 && root.useAnchor
-            NumberAnimation {
+            EffectAnimation {
               duration: Motion.durationWallpaper
-              easing.type: Easing.Bezier
-              easing.bezierCurve: Motion.expressiveEffects
-            }
+}
           }
 
           Behavior on y {
             enabled: root.cardOpacity >= 0.99 && root.useAnchor
-            NumberAnimation {
+            EffectAnimation {
               duration: Motion.durationWallpaper
-              easing.type: Easing.Bezier
-              easing.bezierCurve: Motion.expressiveEffects
-            }
+}
           }
 
           radius: UserInterface.baseRadius
@@ -312,11 +304,7 @@ Scope {
             opacity: root.popupOpen ? 0.65 : 0.0
 
             Behavior on opacity {
-              NumberAnimation {
-                duration: Motion.durationShort
-                easing.type: Easing.Bezier
-                easing.bezierCurve: Motion.expressiveEffects
-              }
+              EffectAnimation {}
             }
 
             MouseArea {
@@ -341,19 +329,11 @@ Scope {
             scale: root.popupOpen ? 1.0 : 0.96
 
             Behavior on opacity {
-              NumberAnimation {
-                duration: Motion.durationShort
-                easing.type: Easing.Bezier
-                easing.bezierCurve: Motion.expressiveEffects
-              }
+              EffectAnimation {}
             }
 
             Behavior on scale {
-              NumberAnimation {
-                duration: Motion.durationShort
-                easing.type: Easing.Bezier
-                easing.bezierCurve: Motion.expressiveSpatial
-              }
+              SpatialAnimation {}
             }
 
             MouseArea {

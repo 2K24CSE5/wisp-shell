@@ -198,11 +198,9 @@ Widget {
           transformOrigin: Item.Center
 
           Behavior on scale {
-            NumberAnimation {
+            SpatialAnimation {
               duration: Motion.durationMedium
-              easing.type: Easing.Bezier
-              easing.bezierCurve: Motion.expressiveSpatial
-            }
+}
           }
 
           Image {

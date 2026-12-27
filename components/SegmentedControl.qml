@@ -94,35 +94,27 @@ Item {
         onClicked: root.selected(segment.itemValue, segment.index)
 
         Behavior on topLeftRadius {
-          NumberAnimation {
+          EffectAnimation {
             duration: Motion.durationMedium
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveEffects
-          }
+}
         }
 
         Behavior on bottomLeftRadius {
-          NumberAnimation {
+          EffectAnimation {
             duration: Motion.durationMedium
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveEffects
-          }
+}
         }
 
         Behavior on topRightRadius {
-          NumberAnimation {
+          EffectAnimation {
             duration: Motion.durationMedium
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveEffects
-          }
+}
         }
 
         Behavior on bottomRightRadius {
-          NumberAnimation {
+          EffectAnimation {
             duration: Motion.durationMedium
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveEffects
-          }
+}
         }
 
         RowLayout {

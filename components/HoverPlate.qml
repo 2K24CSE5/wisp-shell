@@ -1,5 +1,6 @@
 import QtQuick
 import qs.configs
+import qs.components
 
 Rectangle {
   id: root
@@ -35,18 +36,10 @@ Rectangle {
   scale: !highlighted ? root.inactiveScale : (pressed ? root.pressedScale : root.activeScale)
 
   Behavior on opacity {
-    NumberAnimation {
-      duration: Motion.durationShort
-      easing.type: Easing.Bezier
-      easing.bezierCurve: Motion.expressiveEffects
-    }
+    EffectAnimation {}
   }
 
   Behavior on scale {
-    NumberAnimation {
-      duration: Motion.durationShort
-      easing.type: Easing.Bezier
-      easing.bezierCurve: Motion.expressiveSpatial
-    }
+    SpatialAnimation {}
   }
 }

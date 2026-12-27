@@ -68,27 +68,21 @@ Widget {
   implicitHeight: widgetHeight
 
   Behavior on opacity {
-    NumberAnimation {
+    EffectAnimation {
       duration: Motion.durationMedium
-      easing.type: Easing.Bezier
-      easing.bezierCurve: Motion.expressiveEffects
-    }
+}
   }
 
   Behavior on width {
-    NumberAnimation {
+    SpatialAnimation {
       duration: Motion.durationMedium
-      easing.type: Easing.Bezier
-      easing.bezierCurve: Motion.expressiveSpatial
-    }
+}
   }
 
   Behavior on height {
-    NumberAnimation {
+    SpatialAnimation {
       duration: Motion.durationMedium
-      easing.type: Easing.Bezier
-      easing.bezierCurve: Motion.expressiveSpatial
-    }
+}
   }
 
   Column {
@@ -102,11 +96,9 @@ Widget {
     spacing: root.slotSpacing
 
     Behavior on spacing {
-      NumberAnimation {
+      SpatialAnimation {
         duration: Motion.durationMedium
-        easing.type: Easing.Bezier
-        easing.bezierCurve: Motion.expressiveSpatial
-      }
+}
     }
 
     Repeater {
@@ -143,11 +135,9 @@ Widget {
         height: targetHeight
 
         Behavior on height {
-          NumberAnimation {
+          SpatialAnimation {
             duration: Motion.durationMedium
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveSpatial
-          }
+}
         }
 
         Rectangle {
@@ -171,41 +161,29 @@ Widget {
           }
 
           Behavior on width {
-            NumberAnimation {
+            SpatialAnimation {
               duration: Motion.durationMedium
-              easing.type: Easing.Bezier
-              easing.bezierCurve: Motion.expressiveSpatial
-            }
+}
           }
 
           Behavior on radius {
-            NumberAnimation {
-              duration: Motion.durationShort
-              easing.type: Easing.Bezier
-              easing.bezierCurve: Motion.expressiveEffects
-            }
+            EffectAnimation {}
           }
 
           Behavior on opacity {
-            NumberAnimation {
-              duration: Motion.durationShort
-              easing.type: Easing.Bezier
-              easing.bezierCurve: Motion.expressiveEffects
-            }
+            EffectAnimation {}
           }
         }
 
         SequentialAnimation {
           id: clickBounceAnim
 
-          NumberAnimation {
+          SpatialAnimation {
             target: pill
             property: "scale"
             to: root.overviewOpen ? 0.86 : 0.78
             duration: Motion.durationMicro
-            easing.type: Easing.Bezier
-            easing.bezierCurve: Motion.expressiveSpatial
-          }
+}
 
           NumberAnimation {
             target: pill
