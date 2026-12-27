@@ -80,7 +80,7 @@ Item {
         }
 
         Text {
-          visible: BrightnessService.externalDisplays.length > 0 || (BrightnessService.ddcPermissionDenied && !BrightnessService.ddcScanning)
+          visible: BrightnessService.externalDisplays.length > 0
           Layout.fillWidth: true
           Layout.topMargin: brightnessRoot.gutterSpace
           text: "EXTERNAL MONITORS"
@@ -88,16 +88,6 @@ Item {
           font.pixelSize: brightnessRoot.subLabelFontSize
           font.weight: Font.Bold
           font.letterSpacing: 0.5
-          color: Theme.muted
-        }
-
-        Text {
-          visible: BrightnessService.ddcPermissionDenied && BrightnessService.externalDisplays.length === 0 && !BrightnessService.ddcScanning
-          Layout.fillWidth: true
-          text: "No permission for /dev/i2c-*. Run: sudo usermod -aG i2c $USER and re-login."
-          wrapMode: Text.WordWrap
-          font.family: UserInterface.textFont
-          font.pixelSize: brightnessRoot.subLabelFontSize
           color: Theme.muted
         }
 

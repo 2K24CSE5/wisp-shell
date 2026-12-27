@@ -17,7 +17,6 @@ Singleton {
   property var pendingVerifyAux: null
 
   property bool ddcutilAvailable: false
-  property bool ddcPermissionDenied: false
   property bool ddcScanning: false
   property var externalDisplays: []
   property var pendingDdcQueries: []
@@ -470,7 +469,7 @@ Singleton {
 
   Process {
     id: ddcDetectProc
-    command: ["sh", "-c", "command -v ddcutil >/dev/null && ddcutil detect --brief 2>&1 || exit 127"]
+    command: ["sh", "-c", "command -v ddcutil >/dev/null && ddcutil detect --brief || exit 127"]
 
     property string buffer: ""
 
@@ -486,7 +485,6 @@ Singleton {
 
       if (exitCode !== 0) {
         root.ddcutilAvailable = false;
-        root.ddcPermissionDenied = false;
         root.externalDisplays = [];
         root.pendingDdcQueries = [];
         root.ddcScanning = false;
@@ -494,7 +492,6 @@ Singleton {
       }
 
       root.ddcutilAvailable = true;
-      root.ddcPermissionDenied = output.indexOf("EACCES") !== -1 || output.indexOf("Permission denied") !== -1;
 
       const lines = output.split("\n");
       const displays = [];
