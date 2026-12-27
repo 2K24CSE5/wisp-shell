@@ -38,20 +38,7 @@ Singleton {
   property var activePopupIds: []
   property var collapsedApps: ({})
   property var notificationTimes: []
-  property var historyItems: []
-  property string historySearchQuery: ""
   property int timeRevision: 0
-  readonly property bool isHistoryEmpty: historyItems.length === 0
-  readonly property var filteredHistoryItems: {
-    const q = (root.historySearchQuery || "").trim().toLowerCase();
-    if (q.length === 0)
-      return root.historyItems;
-    return root.historyItems.filter(item => {
-      if (!item)
-        return false;
-      return (item.appName || "").toLowerCase().includes(q) || (item.summary || "").toLowerCase().includes(q) || (item.body || "").toLowerCase().includes(q);
-    });
-  }
 
   property var dismissedIds: ({})
   property var popupExpiries: []
@@ -514,11 +501,7 @@ Singleton {
 
   function closeCenter(): void {
     root.centerOpen = false;
-    root.historySearchQuery = "";
-  }
-
-  function clearHistorySearch(): void {
-    root.historySearchQuery = "";
+    NotificationHistoryService.clearSearch();
   }
 
   function toggleCenter(): void {
@@ -697,29 +680,33 @@ Singleton {
       root.dismissPopup(notif);
   }
 
-  function saveHistory(): void {
-    if (!Directory.hasValidFileViewPath(historyFile))
+  function recordHistory(notif): void {
+    if (!notif || !Config.saveNotificationHistory)
       return;
     try {
-      historyFile.setText(JSON.stringify(root.historyItems));
+      const notifId = notif.id;
+      const appName = root.resolveAppName(notif);
+      const summary = notif.summary ? String(notif.summary) : "";
+      const body = notif.body ? String(notif.body) : "";
+      const entryTime = root.notificationTimes.find(t => t.id === notifId);
+      NotificationHistoryService.record({
+        id: notifId,
+        appName: appName,
+        appIcon: notif.appIcon ? String(notif.appIcon) : "",
+        summary: summary,
+        body: body,
+        receivedAt: entryTime ? entryTime.receivedAt : Date.now(),
+        critical: root.isCritical(notif)
+      });
     } catch (e) {}
   }
 
-  function loadHistory(): void {
-    if (!Directory.hasValidFileViewPath(historyFile))
-      return;
-    const raw = historyFile.text().trim();
-    if (!raw)
-      return;
-    try {
-      const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed))
-        return;
-      const limit = Math.max(10, Math.min(100, Config.notificationHistoryLimit || 50));
-      root.historyItems = parsed.slice(0, limit);
+  Connections {
+    target: NotificationHistoryService
+    function onHistoryLoaded(loadedItems): void {
       const merged = new Map();
-      for (let i = 0; i < root.historyItems.length; i++) {
-        const item = root.historyItems[i];
+      for (let i = 0; i < loadedItems.length; i++) {
+        const item = loadedItems[i];
         if (item && typeof item.id === "number" && typeof item.receivedAt === "number")
           merged.set(item.id, item.receivedAt);
       }
@@ -732,48 +719,7 @@ Singleton {
       merged.forEach((receivedAt, id) => out.push({ id: id, receivedAt: receivedAt }));
       root.notificationTimes = out;
       root.timeRevision++;
-    } catch (e) {}
-  }
-
-  function recordHistory(notif): void {
-    if (!notif || !Config.saveNotificationHistory)
-      return;
-    try {
-      const notifId = notif.id;
-      const appName = root.resolveAppName(notif);
-      const summary = notif.summary ? String(notif.summary) : "";
-      const body = notif.body ? String(notif.body) : "";
-      if (summary.length === 0 && body.length === 0)
-        return;
-      const entryTime = root.notificationTimes.find(t => t.id === notifId);
-      const entry = {
-        id: notifId,
-        appName: appName,
-        appIcon: notif.appIcon ? String(notif.appIcon) : "",
-        summary: summary,
-        body: body,
-        receivedAt: entryTime ? entryTime.receivedAt : Date.now(),
-        critical: root.isCritical(notif)
-      };
-      const limit = Math.max(10, Math.min(100, Config.notificationHistoryLimit || 50));
-      root.historyItems = [entry, ...root.historyItems.filter(h => !(h.id === notifId && h.summary === summary && h.body === body))].slice(0, limit);
-      root.saveHistory();
-    } catch (e) {}
-  }
-
-  function removeHistoryItem(index: int): void {
-    if (index < 0 || index >= root.historyItems.length)
-      return;
-    const next = [...root.historyItems];
-    next.splice(index, 1);
-    root.historyItems = next;
-    root.saveHistory();
-  }
-
-  function clearHistory(): void {
-    root.historyItems = [];
-    root.historySearchQuery = "";
-    root.saveHistory();
+    }
   }
 
   function relativeTimeFromMs(receivedAt): string {
@@ -980,12 +926,6 @@ Singleton {
   }
 
   Component.onCompleted: rebuildNotificationGroups()
-
-  FileView {
-    id: historyFile
-    path: Directory.ready ? Directory.toFileUrl(Directory.notificationHistoryFile) : ""
-    onLoaded: root.loadHistory()
-  }
 
   Timer {
     id: startupPopupGuard

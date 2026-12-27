@@ -12,14 +12,7 @@ Item {
   property real winH: 0
 
   readonly property int layoutSpace: UserInterface.space(winW, winH, "layout")
-  readonly property int historyCount: NotificationService.historyItems.length
-  property bool confirmingClear: false
-
-  Timer {
-    id: confirmTimer
-    interval: 4000
-    onTriggered: root.confirmingClear = false
-  }
+  readonly property int historyCount: NotificationHistoryService.count
 
   readonly property var positionOptions: [
     {
@@ -264,84 +257,15 @@ Item {
             winH: root.winH
             icon: "delete_sweep"
             title: "Clear History"
-            subtitle: root.confirmingClear ? "Confirm clearing saved notifications?" : (root.historyCount > 0 ? (root.historyCount + " saved notification" + (root.historyCount === 1 ? "" : "s")) : "No notification history yet")
-            subtitleColor: root.confirmingClear ? Theme.error : Theme.muted
+            subtitle: clearHistoryBtn.confirming ? "Confirm clearing saved notifications?" : (root.historyCount > 0 ? (root.historyCount + " saved notification" + (root.historyCount === 1 ? "" : "s")) : "No notification history yet")
+            subtitleColor: clearHistoryBtn.confirming ? Theme.error : Theme.muted
 
-            RowLayout {
-              readonly property int btnSize: UserInterface.size(root.winW, root.winH, "titleMedium")
-              readonly property int iconPx: UserInterface.size(root.winW, root.winH, "bodySmall")
-              readonly property int gap: Math.max(2, UserInterface.space(root.winW, root.winH, "gutter"))
-
-              spacing: root.confirmingClear ? gap : 0
-
-              Behavior on spacing {
-                NumberAnimation {
-                  duration: Motion.durationShort
-                  easing.type: Easing.OutCubic
-                }
-              }
-
-              IconButton {
-                Layout.preferredWidth: root.confirmingClear ? parent.btnSize : 0
-                Layout.preferredHeight: parent.btnSize
-                opacity: root.confirmingClear ? 1.0 : 0.0
-                interactive: root.confirmingClear
-                winW: root.winW
-                winH: root.winH
-                icon: "check"
-                buttonSize: parent.btnSize
-                iconSize: parent.iconPx
-                topLeftRadius: UserInterface.baseRadius
-                bottomLeftRadius: UserInterface.baseRadius
-                topRightRadius: UserInterface.innerRadius
-                bottomRightRadius: UserInterface.innerRadius
-                active: true
-                activeColor: Theme.error
-                activeHoverColor: Qt.lighter(Theme.error, 1.12)
-                activeIconColor: Theme.background
-                onClicked: {
-                  confirmTimer.stop();
-                  root.confirmingClear = false;
-                  NotificationService.clearHistory();
-                }
-
-                Behavior on Layout.preferredWidth {
-                  NumberAnimation {
-                    duration: Motion.durationShort
-                    easing.type: Easing.OutCubic
-                  }
-                }
-
-                Behavior on opacity {
-                  NumberAnimation {
-                    duration: Motion.durationShort
-                    easing.type: Easing.OutCubic
-                  }
-                }
-              }
-
-              IconButton {
-                Layout.preferredWidth: parent.btnSize
-                Layout.preferredHeight: parent.btnSize
-                winW: root.winW
-                winH: root.winH
-                icon: root.confirmingClear ? "close" : "delete"
-                buttonSize: parent.btnSize
-                iconSize: parent.iconPx
-                topLeftRadius: root.confirmingClear ? UserInterface.innerRadius : UserInterface.baseRadius
-                bottomLeftRadius: root.confirmingClear ? UserInterface.innerRadius : UserInterface.baseRadius
-                topRightRadius: UserInterface.baseRadius
-                bottomRightRadius: UserInterface.baseRadius
-                onClicked: {
-                  if (root.confirmingClear) {
-                    confirmTimer.stop();
-                    root.confirmingClear = false;
-                  } else {
-                    root.confirmingClear = true;
-                    confirmTimer.restart();
-                  }
-                }
-              }
+            ConfirmActionButton {
+              id: clearHistoryBtn
+              winW: root.winW
+              winH: root.winH
+              actionEnabled: root.historyCount > 0
+              onConfirmed: NotificationHistoryService.clear()
             }
           }
         }
