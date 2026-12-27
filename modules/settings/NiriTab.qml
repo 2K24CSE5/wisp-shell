@@ -15,11 +15,29 @@ Item {
   readonly property int rowHeight: UserInterface.size(winW, winH, "displaySmall")
   readonly property int rowIconSize: UserInterface.size(winW, winH, "bodyLarge")
 
+  Connections {
+    target: SettingsService
+    function onTabSubViewsChanged() {
+      if (!SettingsService.tabSubView("niri") && viewStack.showingSubView)
+        viewStack.pop();
+    }
+  }
+
   ViewStack {
     id: viewStack
     anchors.fill: parent
     winW: root.winW
     winH: root.winH
+
+    Component.onCompleted: {
+      const saved = SettingsService.tabSubView("niri");
+      if (saved.length > 0)
+        push(saved);
+    }
+
+    onActiveSubViewChanged: {
+      SettingsService.setTabSubView("niri", activeSubView ? subViewSource : "");
+    }
 
     ColumnLayout {
       id: layout

@@ -12,17 +12,15 @@ Item {
     id: quickSettingsModal
     namespace: "wisp-quick-settings"
     open: QuickSettingsService.isOpen
+    canGoBack: QuickSettingsService.popupOpen
     needsKeyboard: true
+    onBackRequested: QuickSettingsService.closePopups()
     anchoredToRect: QuickSettingsService.anchorRect.width > 0
     anchorRect: QuickSettingsService.anchorRect
     anchorAbove: !WidgetsService.widgetsAtTop
     cardWidthFor: (w, h) => UserInterface.size(w, h, "quickSettingsWidth")
     cardHeightFor: (w, h) => 0
     onDismissed: QuickSettingsService.close()
-    onPresentedChanged: {
-      if (!presented && !QuickSettingsService.isOpen)
-        QuickSettingsService.closePopups();
-    }
 
     Item {
       id: root
@@ -61,11 +59,9 @@ Item {
         }
       }
 
-      Keys.onEscapePressed: event => {
-        if (QuickSettingsService.popupOpen) {
-          QuickSettingsService.closePopups();
-          event.accepted = true;
-        }
+      Component.onCompleted: {
+        if (activeSubViewUrl.toString().length > 0)
+          viewStack.push(activeSubViewUrl);
       }
 
       onActiveSubViewUrlChanged: {

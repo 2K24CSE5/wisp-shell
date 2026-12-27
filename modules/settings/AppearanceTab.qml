@@ -62,11 +62,29 @@ Item {
     return SettingsService.findOptionLabel(Palettes.presetOptions, Config.palettePreset, "Default") + (Config.paletteAccent ? " · Custom accent" : "");
   }
 
+  Connections {
+    target: SettingsService
+    function onTabSubViewsChanged() {
+      if (!SettingsService.tabSubView("appearance") && viewStack.showingSubView)
+        viewStack.pop();
+    }
+  }
+
   ViewStack {
     id: viewStack
     anchors.fill: parent
     winW: root.winW
     winH: root.winH
+
+    Component.onCompleted: {
+      const saved = SettingsService.tabSubView("appearance");
+      if (saved.length > 0)
+        push(saved);
+    }
+
+    onActiveSubViewChanged: {
+      SettingsService.setTabSubView("appearance", activeSubView ? subViewSource : "");
+    }
 
     ColumnLayout {
       id: layout

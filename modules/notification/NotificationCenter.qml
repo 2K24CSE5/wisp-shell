@@ -20,9 +20,14 @@ ColumnLayout {
   readonly property int emptyIconSize: UserInterface.size(winW, winH, "titleLarge")
   readonly property int labelFontSize: UserInterface.size(winW, winH, "labelMedium")
 
-  property bool viewingHistory: false
+  property bool viewingHistory: NotificationService.viewingHistory
   property real viewProgress: viewingHistory ? 1.0 : 0.0
   readonly property int viewShiftPx: Math.max(8, Math.round(root.sectionSpace * 1.25))
+
+  onViewingHistoryChanged: {
+    if (NotificationService.viewingHistory !== viewingHistory)
+      NotificationService.viewingHistory = viewingHistory;
+  }
 
   Behavior on viewProgress {
     SpatialAnimation {
@@ -38,9 +43,9 @@ ColumnLayout {
       if (NotificationService.isEmpty)
         groupScroll.stopMomentum();
     }
-    function onCenterOpenChanged(): void {
-      if (!NotificationService.centerOpen)
-        root.viewingHistory = false;
+    function onViewingHistoryChanged(): void {
+      if (root.viewingHistory !== NotificationService.viewingHistory)
+        root.viewingHistory = NotificationService.viewingHistory;
     }
   }
 

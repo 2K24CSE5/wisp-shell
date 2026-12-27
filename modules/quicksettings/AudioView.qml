@@ -14,11 +14,9 @@ Item {
   readonly property real layoutSpace: UserInterface.space(winW, winH, "layout")
   readonly property real sectionSpace: UserInterface.space(winW, winH, "section")
   readonly property real gutterSpace: UserInterface.space(winW, winH, "gutter")
-  readonly property real headerFontSize: UserInterface.size(winW, winH, "bodyLarge")
   readonly property real iconSize: UserInterface.size(winW, winH, "bodyWide")
   readonly property real labelFontSize: UserInterface.size(winW, winH, "bodyCompact")
   readonly property real subLabelFontSize: UserInterface.size(winW, winH, "labelMedium")
-  readonly property real actionSize: UserInterface.size(winW, winH, "titleLarge")
 
   ColumnLayout {
     anchors {
@@ -68,7 +66,7 @@ Item {
           color: Theme.muted
         }
 
-        ListView {
+        AnimatedListView {
           id: sinkList
           visible: AudioService.sinks.length > 0
           Layout.fillWidth: true
@@ -78,47 +76,6 @@ Item {
           model: ScriptModel {
             values: AudioService.sinks
             objectProp: "id"
-          }
-          clip: true
-
-          move: Transition {
-            SpatialAnimation {
-              properties: "x,y"
-            }
-          }
-
-          add: Transition {
-            ParallelAnimation {
-              EffectAnimation {
-                property: "opacity"
-                from: 0.0
-                to: 1.0
-              }
-              SpatialAnimation {
-                property: "scale"
-                from: 0.94
-                to: 1.0
-              }
-            }
-          }
-
-          remove: Transition {
-            ParallelAnimation {
-              EffectAnimation {
-                property: "opacity"
-                to: 0.0
-              }
-              SpatialAnimation {
-                property: "scale"
-                to: 0.94
-              }
-            }
-          }
-
-          displaced: Transition {
-            SpatialAnimation {
-              properties: "x,y"
-            }
           }
 
           delegate: InteractiveSurface {
@@ -232,7 +189,7 @@ Item {
           color: Theme.muted
         }
 
-        ListView {
+        AnimatedListView {
           id: sourceList
           visible: AudioService.sources.length > 0
           Layout.fillWidth: true
@@ -242,47 +199,6 @@ Item {
           model: ScriptModel {
             values: AudioService.sources
             objectProp: "id"
-          }
-          clip: true
-
-          move: Transition {
-            SpatialAnimation {
-              properties: "x,y"
-            }
-          }
-
-          add: Transition {
-            ParallelAnimation {
-              EffectAnimation {
-                property: "opacity"
-                from: 0.0
-                to: 1.0
-              }
-              SpatialAnimation {
-                property: "scale"
-                from: 0.94
-                to: 1.0
-              }
-            }
-          }
-
-          remove: Transition {
-            ParallelAnimation {
-              EffectAnimation {
-                property: "opacity"
-                to: 0.0
-              }
-              SpatialAnimation {
-                property: "scale"
-                to: 0.94
-              }
-            }
-          }
-
-          displaced: Transition {
-            SpatialAnimation {
-              properties: "x,y"
-            }
           }
 
           delegate: InteractiveSurface {
@@ -368,7 +284,7 @@ Item {
           radius: UserInterface.baseRadius
           color: Theme.surface
 
-          ListView {
+          AnimatedListView {
             id: streamList
             anchors {
               left: parent.left
@@ -382,47 +298,6 @@ Item {
             model: ScriptModel {
               values: AudioService.appStreams
               objectProp: "id"
-            }
-            clip: true
-
-            move: Transition {
-              SpatialAnimation {
-                properties: "x,y"
-              }
-            }
-
-            add: Transition {
-              ParallelAnimation {
-                EffectAnimation {
-                  property: "opacity"
-                  from: 0.0
-                  to: 1.0
-                }
-                SpatialAnimation {
-                  property: "scale"
-                  from: 0.94
-                  to: 1.0
-                }
-              }
-            }
-
-            remove: Transition {
-              ParallelAnimation {
-                EffectAnimation {
-                  property: "opacity"
-                  to: 0.0
-                }
-                SpatialAnimation {
-                  property: "scale"
-                  to: 0.94
-                }
-              }
-            }
-
-            displaced: Transition {
-              SpatialAnimation {
-                properties: "x,y"
-              }
             }
 
             delegate: ColumnLayout {

@@ -14,7 +14,6 @@ Item {
   readonly property real layoutSpace: UserInterface.space(winW, winH, "layout")
   readonly property real sectionSpace: UserInterface.space(winW, winH, "section")
   readonly property real gutterSpace: UserInterface.space(winW, winH, "gutter")
-  readonly property real headerFontSize: UserInterface.size(winW, winH, "bodyLarge")
   readonly property real iconSize: UserInterface.size(winW, winH, "bodyWide")
   readonly property real labelFontSize: UserInterface.size(winW, winH, "bodyCompact")
   readonly property real subLabelFontSize: UserInterface.size(winW, winH, "labelMedium")
@@ -68,7 +67,7 @@ Item {
       color: Theme.muted
     }
 
-    ListView {
+    AnimatedListView {
       id: btList
       visible: BluetoothService.powered && BluetoothService.devices.length > 0
       Layout.fillWidth: true
@@ -77,47 +76,6 @@ Item {
       model: ScriptModel {
         values: BluetoothService.devices
         objectProp: "address"
-      }
-      clip: true
-
-      move: Transition {
-        SpatialAnimation {
-          properties: "x,y"
-        }
-      }
-
-      add: Transition {
-        ParallelAnimation {
-          EffectAnimation {
-            property: "opacity"
-            from: 0.0
-            to: 1.0
-          }
-          SpatialAnimation {
-            property: "scale"
-            from: 0.94
-            to: 1.0
-          }
-        }
-      }
-
-      remove: Transition {
-        ParallelAnimation {
-          EffectAnimation {
-            property: "opacity"
-            to: 0.0
-          }
-          SpatialAnimation {
-            property: "scale"
-            to: 0.94
-          }
-        }
-      }
-
-      displaced: Transition {
-        SpatialAnimation {
-          properties: "x,y"
-        }
       }
 
       SmoothScroll {}

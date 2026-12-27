@@ -13,6 +13,7 @@ Scope {
   Modal {
     id: centerModal
     open: NotificationService.centerOpen
+    canGoBack: NotificationService.viewingHistory
     needsKeyboard: true
     namespace: "wisp-notification-center"
     anchoredToRect: NotificationService.anchorRect.width > 0
@@ -21,6 +22,7 @@ Scope {
     cardWidthFor: (w, h) => UserInterface.size(w, h, "notificationCenterWidth")
     cardHeightFor: (w, h) => UserInterface.size(w, h, "notificationCenterHeight")
     onDismissed: NotificationService.closeCenter()
+    onBackRequested: NotificationService.viewingHistory = false
 
     contentComponent: NotificationCenter {}
   }

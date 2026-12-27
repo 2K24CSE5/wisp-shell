@@ -13,6 +13,8 @@ Singleton {
   property int activeTab: 0
   property int pendingTab: 0
   property bool tabSwapping: false
+  property var tabSubViews: ({})
+  readonly property bool activeTabHasSubView: Boolean(tabs[activeTab] && tabSubViews[tabs[activeTab].id])
 
   readonly property var tabs: [
     {
@@ -84,6 +86,29 @@ Singleton {
       if (!NiriService.overviewOpen && root.isOpen)
         root.close();
     }
+  }
+
+  function setTabSubView(tabId, source) {
+    if (!tabId)
+      return;
+    const next = Object.assign({}, root.tabSubViews);
+    const val = source ? source.toString() : "";
+    if (val.length > 0)
+      next[tabId] = val;
+    else
+      delete next[tabId];
+    root.tabSubViews = next;
+  }
+
+  function tabSubView(tabId) {
+    if (!tabId || !root.tabSubViews[tabId])
+      return "";
+    return root.tabSubViews[tabId];
+  }
+
+  function goBack() {
+    if (root.tabs[root.activeTab])
+      root.setTabSubView(root.tabs[root.activeTab].id, "");
   }
 
   function selectTab(nextIndex, immediate) {

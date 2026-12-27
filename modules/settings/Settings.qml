@@ -8,6 +8,7 @@ import qs.configs
 Modal {
   namespace: "wisp-settings"
   open: SettingsService.isOpen
+  canGoBack: SettingsService.activeTabHasSubView
   anchoredToRect: SettingsService.anchorRect.width > 0
   anchorRect: SettingsService.anchorRect
   anchorAbove: WidgetsService.widgetsAtTop
@@ -15,6 +16,7 @@ Modal {
   cardHeightFor: (w, h) => UserInterface.size(w, h, "settingsHeight")
 
   onDismissed: SettingsService.close()
+  onBackRequested: SettingsService.goBack()
 
   Item {
     id: root

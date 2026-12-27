@@ -15,9 +15,21 @@ Singleton {
 
   readonly property bool popupOpen: activePopup.length > 0
 
+  function resumeActivePopup(): void {
+    if (activePopup === "wifi")
+      NetworkService.startScan();
+    else if (activePopup === "bluetooth")
+      BluetoothService.startScan();
+    else if (activePopup === "audio")
+      AudioService.refreshSinks();
+    else if (activePopup === "brightness")
+      BrightnessService.refreshAll();
+  }
+
   function open(): void {
     anchorRect = Qt.rect(0, 0, 0, 0);
     isOpen = true;
+    resumeActivePopup();
   }
 
   function close(): void {
@@ -39,6 +51,7 @@ Singleton {
     } else {
       anchorRect = rect;
       isOpen = true;
+      resumeActivePopup();
     }
   }
 

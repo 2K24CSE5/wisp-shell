@@ -10,6 +10,7 @@ Singleton {
   id: root
 
   property bool centerOpen: false
+  property bool viewingHistory: false
   property bool readyForPopups: false
   property rect anchorRect: Qt.rect(0, 0, 0, 0)
 

@@ -13,6 +13,7 @@ Scope {
   property string namespace: "wisp-modal"
   property bool closeOnBackdropClick: true
   property bool closeOnEscape: true
+  property bool canGoBack: false
   property bool needsKeyboard: false
   property bool anchoredToRect: false
   property bool forceAnchor: false
@@ -32,6 +33,7 @@ Scope {
 
   signal dismissed
   signal popupDismissed
+  signal backRequested
   signal openedOnPrimary(var item)
 
   readonly property bool useAnchor: root.anchoredToRect && (root.forceAnchor || Config.modalAnchor === "widget")
@@ -249,6 +251,11 @@ Scope {
           Keys.onEscapePressed: event => {
             if (root.popupOpen) {
               root.popupDismissed();
+              event.accepted = true;
+              return;
+            }
+            if (root.canGoBack) {
+              root.backRequested();
               event.accepted = true;
               return;
             }
