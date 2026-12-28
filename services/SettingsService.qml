@@ -569,12 +569,6 @@ Singleton {
     });
   }
 
-  function toggleLauncherShowTooltips() {
-    Config.saveSettings({
-      launcherShowTooltips: !Config.launcherShowTooltips
-    });
-  }
-
   function toggleLauncherCalculator() {
     Config.saveSettings({
       launcherCalculator: !Config.launcherCalculator

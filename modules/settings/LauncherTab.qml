@@ -126,23 +126,6 @@ Item {
           SettingsRow {
             winW: root.winW
             winH: root.winH
-            icon: "info"
-            title: "Show Tooltips"
-            subtitle: "Show full app name when truncated"
-
-            Toggle {
-              winW: root.winW
-              winH: root.winH
-              leftText: "Off"
-              rightText: "On"
-              checked: Config.launcherShowTooltips
-              onToggled: SettingsService.toggleLauncherShowTooltips()
-            }
-          }
-
-          SettingsRow {
-            winW: root.winW
-            winH: root.winH
             icon: "calculate"
             title: "Calculator"
             subtitle: "Evaluate math expressions in search"

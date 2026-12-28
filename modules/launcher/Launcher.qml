@@ -256,14 +256,6 @@ Modal {
             required property var modelData
             required property int index
 
-            readonly property int col: index % root.gridColumns
-            readonly property int row: Math.floor(index / root.gridColumns)
-            readonly property int lastRow: Math.floor(Math.max(0, appList.count - 1) / root.gridColumns)
-            readonly property bool isTopEdge: row === 0
-            readonly property bool isBottomEdge: row === lastRow
-            readonly property bool isLeftEdge: col === 0
-            readonly property bool isRightEdge: col === root.gridColumns - 1 || index === appList.count - 1
-
             width: appList.cellWidth
             height: appList.cellHeight
 
@@ -279,20 +271,14 @@ Modal {
               readonly property string iconSource: appCell.modelData ? appCell.modelData.iconSource : ""
               readonly property string titleText: appCell.modelData ? appCell.modelData.title : "Unknown"
 
-              topLeftRadius: (isSelected || (appCell.isTopEdge && appCell.isLeftEdge)) ? UserInterface.baseRadius : UserInterface.innerRadius
-              topRightRadius: (isSelected || (appCell.isTopEdge && appCell.isRightEdge)) ? UserInterface.baseRadius : UserInterface.innerRadius
-              bottomLeftRadius: (isSelected || (appCell.isBottomEdge && appCell.isLeftEdge)) ? UserInterface.baseRadius : UserInterface.innerRadius
-              bottomRightRadius: (isSelected || (appCell.isBottomEdge && appCell.isRightEdge)) ? UserInterface.baseRadius : UserInterface.innerRadius
+              radius: UserInterface.baseRadius
 
               color: isHovered && !isSelected ? Theme.overlay : Theme.surface
               scale: itemMouse.pressed ? 0.96 : 1.0
 
               Rectangle {
                 anchors.fill: parent
-                topLeftRadius: parent.topLeftRadius
-                topRightRadius: parent.topRightRadius
-                bottomLeftRadius: parent.bottomLeftRadius
-                bottomRightRadius: parent.bottomRightRadius
+                radius: parent.radius
                 color: Theme.primaryTint
                 visible: opacity > 0.01
                 opacity: appDelegate.isSelected ? 1.0 : 0.0
@@ -302,34 +288,6 @@ Modal {
                     duration: Motion.durationMicro
                     easing.type: Easing.OutCubic
                   }
-                }
-              }
-
-              Behavior on topLeftRadius {
-                NumberAnimation {
-                  duration: Motion.durationShort
-                  easing.type: Easing.OutCubic
-                }
-              }
-
-              Behavior on topRightRadius {
-                NumberAnimation {
-                  duration: Motion.durationShort
-                  easing.type: Easing.OutCubic
-                }
-              }
-
-              Behavior on bottomLeftRadius {
-                NumberAnimation {
-                  duration: Motion.durationShort
-                  easing.type: Easing.OutCubic
-                }
-              }
-
-              Behavior on bottomRightRadius {
-                NumberAnimation {
-                  duration: Motion.durationShort
-                  easing.type: Easing.OutCubic
                 }
               }
 
@@ -472,24 +430,6 @@ Modal {
                   font.family: UserInterface.iconFont
                   font.pixelSize: root.arrowIconSize
                   color: Theme.primary
-                }
-              }
-
-              ToolTip {
-                visible: Config.launcherShowTooltips && itemMouse.containsMouse && (root.isGrid ? appTitleText.truncated : listTitleText.truncated)
-                delay: 400
-                padding: root.sectionSpace
-                text: appDelegate.titleText
-                contentItem: Text {
-                  text: appDelegate.titleText
-                  font.family: UserInterface.textFont
-                  font.pixelSize: root.badgeFontSize
-                  font.weight: Font.Medium
-                  color: Theme.text
-                }
-                background: Rectangle {
-                  radius: UserInterface.innerRadius
-                  color: Theme.overlay
                 }
               }
 

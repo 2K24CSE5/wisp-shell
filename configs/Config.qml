@@ -32,7 +32,6 @@ Singleton {
       launcherLayout: "grid",
       launcherColumns: 4,
       launcherSortByRecent: true,
-      launcherShowTooltips: true,
       launcherCalculator: true,
       launcherShellCommands: true,
       widgetsPosition: "bottom",
@@ -74,7 +73,6 @@ Singleton {
   property string launcherLayout: defaultSettings.launcherLayout
   property int launcherColumns: defaultSettings.launcherColumns
   property bool launcherSortByRecent: defaultSettings.launcherSortByRecent
-  property bool launcherShowTooltips: defaultSettings.launcherShowTooltips
   property bool launcherCalculator: defaultSettings.launcherCalculator
   property bool launcherShellCommands: defaultSettings.launcherShellCommands
   property string widgetsPosition: defaultSettings.widgetsPosition

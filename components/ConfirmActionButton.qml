@@ -17,6 +17,7 @@ RowLayout {
   property string confirmIcon: "check"
   property real btnSize: UserInterface.size(winW, winH, "titleMedium")
   property real iconPx: UserInterface.size(winW, winH, "bodySmall")
+  property real confirmIconPx: UserInterface.size(winW, winH, "bodySmall")
   property color idleBackgroundColor: Theme.overlay
   property color idleHoverColor: Theme.subtle
   property color idleIconColor: Theme.text
@@ -59,7 +60,7 @@ RowLayout {
     winH: root.winH
     icon: root.confirmIcon
     buttonSize: root.btnSize
-    iconSize: root.iconPx
+    iconSize: root.confirmIconPx
     topLeftRadius: UserInterface.baseRadius
     bottomLeftRadius: UserInterface.baseRadius
     topRightRadius: UserInterface.innerRadius
@@ -91,7 +92,7 @@ RowLayout {
     winH: root.winH
     icon: showLabel ? "" : (root.confirming ? root.cancelIcon : root.idleIcon)
     buttonSize: root.btnSize
-    iconSize: root.iconPx
+    iconSize: root.confirming ? root.confirmIconPx : root.iconPx
     topLeftRadius: root.confirming ? UserInterface.innerRadius : UserInterface.baseRadius
     bottomLeftRadius: root.confirming ? UserInterface.innerRadius : UserInterface.baseRadius
     topRightRadius: root.idleTopRightRadius
