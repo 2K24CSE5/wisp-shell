@@ -70,6 +70,7 @@ Item {
     AnimatedListView {
       id: btList
       visible: BluetoothService.powered && BluetoothService.devices.length > 0
+      animationsEnabled: QuickSettingsService.isOpen
       Layout.fillWidth: true
       Layout.fillHeight: true
       spacing: btRoot.gutterSpace

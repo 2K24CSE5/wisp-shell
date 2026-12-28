@@ -67,6 +67,7 @@ Item {
         }
 
         AnimatedListView {
+          animationsEnabled: QuickSettingsService.isOpen
           id: sinkList
           visible: AudioService.sinks.length > 0
           Layout.fillWidth: true
@@ -178,6 +179,7 @@ Item {
         }
 
         AnimatedListView {
+          animationsEnabled: QuickSettingsService.isOpen
           id: sourceList
           visible: AudioService.sources.length > 0
           Layout.fillWidth: true
@@ -273,6 +275,7 @@ Item {
           color: Theme.surface
 
           AnimatedListView {
+          animationsEnabled: QuickSettingsService.isOpen
             id: streamList
             anchors {
               left: parent.left

@@ -82,6 +82,7 @@ Item {
     AnimatedListView {
       id: wifiList
       visible: NetworkService.wifiEnabled && NetworkService.wifiNetworks.length > 0
+      animationsEnabled: QuickSettingsService.isOpen
       Layout.fillWidth: true
       Layout.fillHeight: true
       spacing: wifiRoot.gutterSpace
@@ -104,18 +105,11 @@ Item {
         readonly property bool isConnecting: NetworkService.connectingSsid === modelData.ssid
 
         width: wifiList.width
-        implicitHeight: isExpanded ? (rowContent.implicitHeight + wifiRoot.sectionSpace) : wifiRoot.rowHeight
+        implicitHeight: isExpanded ? Math.round(rowContent.implicitHeight + wifiRoot.sectionSpace) : Math.round(wifiRoot.rowHeight)
         height: implicitHeight
         radius: UserInterface.baseRadius
         color: isConnected ? Theme.primaryTint : Theme.surface
         clip: true
-
-        Behavior on implicitHeight {
-          NumberAnimation {
-            duration: Motion.durationShort
-            easing.type: Easing.OutCubic
-          }
-        }
 
         ColumnLayout {
           id: rowContent
