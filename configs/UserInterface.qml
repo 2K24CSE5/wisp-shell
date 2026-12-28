@@ -258,6 +258,14 @@ Singleton {
       calendarWidth: {
         pct: 48,
         min: 340
+      },
+      osdWidth: {
+        pct: 6.5,
+        min: 48
+      },
+      osdHeight: {
+        pct: 32,
+        min: 220
       }
     };
 

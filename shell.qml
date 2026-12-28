@@ -8,6 +8,7 @@ import qs.modules.quicksettings
 import qs.modules.battery
 import qs.modules.calendar
 import qs.modules.screenshot
+import qs.modules.osd
 import qs.configs
 
 ShellRoot {
@@ -20,6 +21,7 @@ ShellRoot {
   Battery {}
   Calendar {}
   Screenshot {}
+  Osd {}
   
   readonly property var niriConfig: NiriConfig
 }
