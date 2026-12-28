@@ -73,6 +73,7 @@ Item {
           winW: brightnessRoot.winW
           winH: brightnessRoot.winH
           icon: BrightnessService.iconName
+          label: "Brightness"
           value: BrightnessService.brightness
           iconInteractive: false
           valueText: BrightnessService.brightnessPercent + "%"
@@ -94,33 +95,17 @@ Item {
         Repeater {
           model: BrightnessService.externalDisplays
 
-          delegate: ColumnLayout {
-            id: extDisplayItem
+          delegate: QuickSlider {
             required property var modelData
-
             Layout.fillWidth: true
-            spacing: brightnessRoot.gutterSpace
-
-            Text {
-              Layout.fillWidth: true
-              text: extDisplayItem.modelData.name
-              elide: Text.ElideRight
-              font.family: UserInterface.textFont
-              font.pixelSize: brightnessRoot.subLabelFontSize
-              font.weight: Font.DemiBold
-              color: Theme.text
-            }
-
-            QuickSlider {
-              Layout.fillWidth: true
-              winW: brightnessRoot.winW
-              winH: brightnessRoot.winH
-              icon: "monitor"
-              value: extDisplayItem.modelData.value
-              iconInteractive: false
-              valueText: extDisplayItem.modelData.percent + "%"
-              onMoved: newValue => BrightnessService.setExternalBrightness(extDisplayItem.modelData.bus, newValue)
-            }
+            winW: brightnessRoot.winW
+            winH: brightnessRoot.winH
+            icon: "monitor"
+            label: modelData.name
+            value: modelData.value
+            iconInteractive: false
+            valueText: modelData.percent + "%"
+            onMoved: newValue => BrightnessService.setExternalBrightness(modelData.bus, newValue)
           }
         }
 
@@ -205,21 +190,12 @@ Item {
               anchors.right: parent.right
               spacing: brightnessRoot.gutterSpace
 
-              Text {
-                Layout.fillWidth: true
-                text: auxDelegate.modelData.name
-                elide: Text.ElideRight
-                font.family: UserInterface.textFont
-                font.pixelSize: brightnessRoot.subLabelFontSize
-                font.weight: Font.DemiBold
-                color: Theme.text
-              }
-
               QuickSlider {
                 Layout.fillWidth: true
                 winW: brightnessRoot.winW
                 winH: brightnessRoot.winH
                 icon: auxDelegate.modelData.icon
+                label: auxDelegate.modelData.name
                 value: auxDelegate.modelData.value
                 muted: auxDelegate.modelData.current <= 0
                 iconInteractive: true

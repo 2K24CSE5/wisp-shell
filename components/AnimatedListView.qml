@@ -1,4 +1,5 @@
 import QtQuick
+import qs.configs
 import qs.components
 
 ListView {
@@ -7,8 +8,10 @@ ListView {
   clip: true
 
   move: Transition {
-    SpatialAnimation {
+    NumberAnimation {
       properties: "x,y"
+      duration: Motion.durationShort
+      easing.type: Easing.OutCubic
     }
   }
 
@@ -41,8 +44,10 @@ ListView {
   }
 
   displaced: Transition {
-    SpatialAnimation {
+    NumberAnimation {
       properties: "x,y"
+      duration: Motion.durationShort
+      easing.type: Easing.OutCubic
     }
   }
 }

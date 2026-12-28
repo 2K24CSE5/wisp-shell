@@ -7,7 +7,19 @@ IconButton {
   id: root
 
   property bool loading: false
-  property real scanProgress: loading ? 1.0 : 0.0
+  readonly property bool effectiveLoading: loading || minSpinTimer.running
+  property real scanProgress: effectiveLoading ? 1.0 : 0.0
+
+  onLoadingChanged: {
+    if (loading)
+      minSpinTimer.restart();
+  }
+
+  Timer {
+    id: minSpinTimer
+    interval: 600
+    repeat: false
+  }
 
   icon: ""
   buttonSize: UserInterface.size(winW, winH, "titleLarge")
@@ -33,7 +45,7 @@ IconButton {
   LoadingIndicator {
     anchors.centerIn: parent
     iconSize: Math.round(root.iconSize * 0.85)
-    running: root.loading
+    running: root.effectiveLoading
     opacity: root.scanProgress
     scale: 0.8 + (0.2 * root.scanProgress)
   }

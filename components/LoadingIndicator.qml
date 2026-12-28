@@ -28,7 +28,7 @@ Item {
       to: 360
       duration: 900
       loops: Animation.Infinite
-      running: root.running && root.visible
+      running: root.visible
     }
 
     Shape {

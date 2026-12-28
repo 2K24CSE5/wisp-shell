@@ -19,7 +19,7 @@ Item {
     anchorRect: QuickSettingsService.anchorRect
     anchorAbove: !WidgetsService.widgetsAtTop
     cardWidthFor: (w, h) => UserInterface.size(w, h, "quickSettingsWidth")
-    cardHeightFor: (w, h) => UserInterface.size(w, h, "quickSettingsHeight")
+    cardHeightFor: (w, h) => 0
     onDismissed: QuickSettingsService.close()
 
     Item {
@@ -47,6 +47,7 @@ Item {
       }
 
       clip: true
+      implicitHeight: bodyLayout.implicitHeight + (layoutSpace * 2)
 
       Component.onCompleted: {
         if (activeSubViewUrl.toString().length > 0)
@@ -157,55 +158,39 @@ Item {
             }
           }
 
-          Rectangle {
+          QuickSlider {
             Layout.fillWidth: true
-            implicitHeight: slidersCol.implicitHeight + (root.sectionSpace * 2)
-            radius: UserInterface.baseRadius
-            color: Theme.surface
+            winW: root.winW
+            winH: root.winH
+            interactive: !QuickSettingsService.popupOpen
+            icon: AudioService.iconName
+            label: "Volume"
+            value: AudioService.volume
+            muted: AudioService.muted
+            iconInteractive: true
+            expandable: true
+            expanded: QuickSettingsService.activePopup === "audio"
+            valueText: AudioService.muted ? "Muted" : (AudioService.volumePercent + "%")
+            onMoved: newValue => AudioService.setVolume(newValue)
+            onIconClicked: AudioService.toggleMute()
+            onExpandClicked: QuickSettingsService.openPopup("audio")
+          }
 
-            ColumnLayout {
-              id: slidersCol
-              anchors {
-                left: parent.left
-                right: parent.right
-                top: parent.top
-                margins: root.sectionSpace
-              }
-              spacing: root.sectionSpace
-
-              QuickSlider {
-                Layout.fillWidth: true
-                winW: root.winW
-                winH: root.winH
-                interactive: !QuickSettingsService.popupOpen
-                icon: AudioService.iconName
-                value: AudioService.volume
-                muted: AudioService.muted
-                iconInteractive: true
-                expandable: true
-                expanded: QuickSettingsService.activePopup === "audio"
-                valueText: AudioService.muted ? "Muted" : (AudioService.volumePercent + "%")
-                onMoved: newValue => AudioService.setVolume(newValue)
-                onIconClicked: AudioService.toggleMute()
-                onExpandClicked: QuickSettingsService.openPopup("audio")
-              }
-
-              QuickSlider {
-                visible: BrightnessService.available
-                Layout.fillWidth: true
-                winW: root.winW
-                winH: root.winH
-                interactive: !QuickSettingsService.popupOpen
-                icon: BrightnessService.iconName
-                value: BrightnessService.brightness
-                iconInteractive: false
-                expandable: true
-                expanded: QuickSettingsService.activePopup === "brightness"
-                valueText: BrightnessService.brightnessPercent + "%"
-                onMoved: newValue => BrightnessService.setBrightness(newValue)
-                onExpandClicked: QuickSettingsService.openPopup("brightness")
-              }
-            }
+          QuickSlider {
+            visible: BrightnessService.available
+            Layout.fillWidth: true
+            winW: root.winW
+            winH: root.winH
+            interactive: !QuickSettingsService.popupOpen
+            icon: BrightnessService.iconName
+            label: "Brightness"
+            value: BrightnessService.brightness
+            iconInteractive: false
+            expandable: true
+            expanded: QuickSettingsService.activePopup === "brightness"
+            valueText: BrightnessService.brightnessPercent + "%"
+            onMoved: newValue => BrightnessService.setBrightness(newValue)
+            onExpandClicked: QuickSettingsService.openPopup("brightness")
           }
         }
       }

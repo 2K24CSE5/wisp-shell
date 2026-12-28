@@ -153,31 +153,19 @@ Item {
           color: Theme.muted
         }
 
-        Rectangle {
+        QuickSlider {
           visible: AudioService.defaultSource !== null
           Layout.fillWidth: true
-          implicitHeight: inputSlider.implicitHeight + (audioRoot.sectionSpace * 2)
-          radius: UserInterface.baseRadius
-          color: Theme.surface
-
-          QuickSlider {
-            id: inputSlider
-            anchors {
-              left: parent.left
-              right: parent.right
-              verticalCenter: parent.verticalCenter
-              margins: audioRoot.sectionSpace
-            }
-            winW: audioRoot.winW
-            winH: audioRoot.winH
-            icon: AudioService.sourceIconName
-            value: AudioService.sourceVolume
-            muted: AudioService.sourceMuted
-            iconInteractive: true
-            valueText: AudioService.sourceMuted ? "Muted" : (AudioService.sourceVolumePercent + "%")
-            onMoved: newValue => AudioService.setSourceVolume(newValue)
-            onIconClicked: AudioService.toggleSourceMute()
-          }
+          winW: audioRoot.winW
+          winH: audioRoot.winH
+          icon: AudioService.sourceIconName
+          label: "Microphone"
+          value: AudioService.sourceVolume
+          muted: AudioService.sourceMuted
+          iconInteractive: true
+          valueText: AudioService.sourceMuted ? "Muted" : (AudioService.sourceVolumePercent + "%")
+          onMoved: newValue => AudioService.setSourceVolume(newValue)
+          onIconClicked: AudioService.toggleSourceMute()
         }
 
         Text {
@@ -311,21 +299,12 @@ Item {
               width: streamList.width
               spacing: audioRoot.gutterSpace
 
-              Text {
-                Layout.fillWidth: true
-                text: streamItem.modelData.name
-                elide: Text.ElideRight
-                font.family: UserInterface.textFont
-                font.pixelSize: audioRoot.subLabelFontSize
-                font.weight: Font.DemiBold
-                color: Theme.text
-              }
-
               QuickSlider {
                 Layout.fillWidth: true
                 winW: audioRoot.winW
                 winH: audioRoot.winH
                 icon: (streamItem.streamMuted || streamItem.streamPercent === 0) ? "volume_off" : "volume_up"
+                label: streamItem.modelData.name
                 value: streamItem.streamVolume
                 muted: streamItem.streamMuted
                 iconInteractive: true

@@ -28,7 +28,7 @@ Item {
   readonly property real inputFontSize: subLabelFontSize + 1
   readonly property real eyeIconSize: labelFontSize + 2
   readonly property real submitIconSize: labelFontSize + 4
-  readonly property real inputRadius: UserInterface.innerRadius
+  readonly property real inputRadius: UserInterface.baseRadius
 
   ColumnLayout {
     anchors {
@@ -104,13 +104,17 @@ Item {
         readonly property bool isConnecting: NetworkService.connectingSsid === modelData.ssid
 
         width: wifiList.width
-        height: isExpanded ? (rowContent.implicitHeight + wifiRoot.sectionSpace) : wifiRoot.rowHeight
+        implicitHeight: isExpanded ? (rowContent.implicitHeight + wifiRoot.sectionSpace) : wifiRoot.rowHeight
+        height: implicitHeight
         radius: UserInterface.baseRadius
         color: isConnected ? Theme.primaryTint : Theme.surface
         clip: true
 
-        Behavior on height {
-          SpatialAnimation {}
+        Behavior on implicitHeight {
+          NumberAnimation {
+            duration: Motion.durationShort
+            easing.type: Easing.OutCubic
+          }
         }
 
         ColumnLayout {

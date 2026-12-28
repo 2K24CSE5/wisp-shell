@@ -112,6 +112,7 @@ Item {
           winW: nightLightRoot.winW
           winH: nightLightRoot.winH
           icon: "device_thermostat"
+          label: "Temperature"
           value: BrightnessService.nightLightRatio
           muted: !BrightnessService.nightLightEnabled
           iconInteractive: false
