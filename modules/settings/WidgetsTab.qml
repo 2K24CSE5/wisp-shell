@@ -65,24 +65,6 @@ Item {
           title: "Behavior"
 
           SettingsRow {
-            id: clockFormatRow
-            winW: root.winW
-            winH: root.winH
-            icon: "schedule"
-            title: "Clock Format"
-            subtitle: "Switch between 12-hour and 24-hour time"
-
-            Toggle {
-              winW: root.winW
-              winH: root.winH
-              leftText: "12h"
-              rightText: "24h"
-              checked: Config.clock24Hour
-              onToggled: SettingsService.toggleClock24Hour()
-            }
-          }
-
-          SettingsRow {
             id: modalAnchorRow
             winW: root.winW
             winH: root.winH

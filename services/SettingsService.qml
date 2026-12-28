@@ -49,6 +49,12 @@ Singleton {
       source: Qt.resolvedUrl("../modules/settings/NotificationTab.qml")
     },
     {
+      id: "calendar",
+      title: "Calendar",
+      icon: "calendar_today",
+      source: Qt.resolvedUrl("../modules/settings/CalendarTab.qml")
+    },
+    {
       id: "power",
       title: "Power",
       icon: "bolt",

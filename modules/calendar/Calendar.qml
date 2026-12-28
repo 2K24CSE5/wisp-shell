@@ -16,6 +16,10 @@ Modal {
   cardWidthFor: (w, h) => UserInterface.size(w, h, "calendarWidth")
   cardHeightFor: (w, h) => 0
   onDismissed: CalendarService.close()
+  onOpenedOnPrimary: item => {
+    if (item && typeof item.forceActiveFocus === "function")
+      Qt.callLater(() => item.forceActiveFocus());
+  }
 
   Item {
     id: root
@@ -27,9 +31,8 @@ Modal {
     readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
     readonly property int gutterSpace: UserInterface.space(winW, winH, "gutter")
 
-    readonly property int headerFontSize: UserInterface.size(winW, winH, "bodyWide")
-    readonly property int heroFontSize: UserInterface.size(winW, winH, "titleLarge")
-    readonly property int titleFontSize: UserInterface.size(winW, winH, "bodyLarge")
+    readonly property int headerFontSize: UserInterface.size(winW, winH, "bodyLarge")
+    readonly property int heroFontSize: UserInterface.size(winW, winH, "headlineMedium")
     readonly property int labelFontSize: UserInterface.size(winW, winH, "bodyCompact")
     readonly property int subLabelFontSize: UserInterface.size(winW, winH, "labelMedium")
     readonly property int iconSize: UserInterface.size(winW, winH, "bodyLarge")
@@ -37,6 +40,51 @@ Modal {
     readonly property int dayCellSize: UserInterface.size(winW, winH, "titleMedium")
 
     readonly property var weekdayLabels: ["S", "M", "T", "W", "T", "F", "S"]
+    readonly property int monthKey: CalendarService.viewYear * 12 + CalendarService.viewMonth
+    property int navDirection: 1
+    property int lastMonthKey: monthKey
+    property string selectedDayKey: ""
+
+    focus: true
+
+    Keys.onLeftPressed: CalendarService.stepMonth(-1)
+    Keys.onRightPressed: CalendarService.stepMonth(1)
+    Keys.onPressed: event => {
+      if (event.key === Qt.Key_Home) {
+        CalendarService.goToToday();
+        event.accepted = true;
+      }
+    }
+
+    onMonthKeyChanged: {
+      if (monthKey === lastMonthKey)
+        return;
+      navDirection = monthKey > lastMonthKey ? 1 : -1;
+      lastMonthKey = monthKey;
+      monthSwapAnim.restart();
+    }
+
+    ParallelAnimation {
+      id: monthSwapAnim
+
+      NumberAnimation {
+        targets: [calendarGrid, monthTitle]
+        property: "opacity"
+        from: 0.0
+        to: 1.0
+        duration: Motion.durationShort
+        easing.type: Easing.OutCubic
+      }
+
+      NumberAnimation {
+        targets: [monthTranslate, titleTranslate]
+        property: "x"
+        from: root.navDirection * root.layoutSpace
+        to: 0
+        duration: Motion.durationShort
+        easing.type: Easing.OutCubic
+      }
+    }
 
     implicitHeight: bodyLayout.implicitHeight + (layoutSpace * 2)
 
@@ -48,91 +96,47 @@ Modal {
         top: parent.top
         margins: root.layoutSpace
       }
-      spacing: root.layoutSpace
+      spacing: root.sectionSpace
 
-      RowLayout {
+      Text {
         Layout.fillWidth: true
-        spacing: root.sectionSpace
-
-        Text {
-          Layout.fillWidth: true
-          text: "Calendar"
-          font.family: UserInterface.textFont
-          font.pixelSize: root.headerFontSize
-          font.weight: Font.Bold
-          color: Theme.text
-          verticalAlignment: Text.AlignVCenter
-        }
-
-        Rectangle {
-          visible: !CalendarService.viewingCurrentMonth
-          radius: height / 2
-          color: Theme.surface
-          clip: true
-          implicitWidth: todayLabel.implicitWidth + (root.sectionSpace * 2)
-          implicitHeight: todayLabel.implicitHeight + (root.gutterSpace * 4)
-
-          HoverPlate {
-            radius: parent.radius
-            surfaceColor: Theme.overlay
-            hovered: todayMouse.containsMouse
-            pressed: todayMouse.pressed
-          }
-
-          Ripple {
-            id: todayRipple
-            cornerRadius: parent.radius
-            rippleColor: Theme.primary
-          }
-
-          Text {
-            id: todayLabel
-            anchors.centerIn: parent
-            text: "Today"
-            font.family: UserInterface.textFont
-            font.pixelSize: root.subLabelFontSize
-            font.weight: Font.DemiBold
-            color: Theme.primary
-          }
-
-          MouseArea {
-            id: todayMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onPressed: mouse => todayRipple.trigger(mouse.x, mouse.y)
-            onClicked: CalendarService.goToToday()
-          }
-        }
+        text: "Calendar"
+        font.family: UserInterface.textFont
+        font.pixelSize: root.headerFontSize
+        font.weight: Font.Bold
+        color: Theme.text
+        verticalAlignment: Text.AlignVCenter
       }
 
       Rectangle {
         Layout.fillWidth: true
         radius: UserInterface.baseRadius
         color: Theme.surface
-        implicitHeight: clockCol.implicitHeight + (root.layoutSpace * 2)
+        implicitHeight: clockRow.implicitHeight + (root.layoutSpace * 2)
 
-        ColumnLayout {
-          id: clockCol
+        RowLayout {
+          id: clockRow
           anchors {
             left: parent.left
             right: parent.right
-            top: parent.top
-            margins: root.layoutSpace
+            verticalCenter: parent.verticalCenter
+            leftMargin: root.layoutSpace
+            rightMargin: root.layoutSpace
           }
-          spacing: root.gutterSpace
+          spacing: root.sectionSpace
 
           RowLayout {
-            Layout.fillWidth: true
-            spacing: root.sectionSpace
+            Layout.alignment: Qt.AlignVCenter
+            spacing: root.gutterSpace * 2
 
             Text {
-              text: String(CalendarService.hours12).padStart(2, "0") + ":" + CalendarService.minutes
+              text: (Config.clock24Hour ? String(CalendarService.hours24) : String(CalendarService.hours12)).padStart(2, "0") + ":" + CalendarService.minutes
               font.family: UserInterface.textFont
               font.pixelSize: root.heroFontSize
               font.weight: Font.Bold
               color: Theme.text
               lineHeight: 1.0
+              Layout.alignment: Qt.AlignVCenter
             }
 
             ColumnLayout {
@@ -149,6 +153,7 @@ Modal {
               }
 
               Text {
+                visible: !Config.clock24Hour
                 text: CalendarService.period
                 font.family: UserInterface.textFont
                 font.pixelSize: root.subLabelFontSize
@@ -157,19 +162,35 @@ Modal {
                 lineHeight: 1.0
               }
             }
-
-            Item {
-              Layout.fillWidth: true
-            }
           }
 
-          Text {
-            text: CalendarService.fullDateText
-            font.family: UserInterface.textFont
-            font.pixelSize: root.subLabelFontSize
-            color: Theme.muted
-            elide: Text.ElideRight
+          Item {
             Layout.fillWidth: true
+          }
+
+          ColumnLayout {
+            Layout.alignment: Qt.AlignVCenter
+            spacing: 0
+
+            Text {
+              Layout.alignment: Qt.AlignRight
+              horizontalAlignment: Text.AlignRight
+              text: CalendarService.weekdayText
+              font.family: UserInterface.textFont
+              font.pixelSize: root.subLabelFontSize
+              font.weight: Font.DemiBold
+              color: Theme.primary
+            }
+
+            Text {
+              Layout.alignment: Qt.AlignRight
+              horizontalAlignment: Text.AlignRight
+              text: CalendarService.dayMonthText + ", " + CalendarService.currentYear
+              font.family: UserInterface.textFont
+              font.pixelSize: root.labelFontSize
+              font.weight: Font.Medium
+              color: Theme.text
+            }
           }
         }
       }
@@ -178,7 +199,20 @@ Modal {
         Layout.fillWidth: true
         radius: UserInterface.baseRadius
         color: Theme.surface
+        clip: true
         implicitHeight: calendarCol.implicitHeight + (root.layoutSpace * 2)
+
+        WheelHandler {
+          acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+          grabPermissions: PointerHandler.CanTakeOverFromAnything
+          onWheel: event => {
+            const delta = event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x;
+            if (delta === 0)
+              return;
+            CalendarService.stepMonth(delta > 0 ? -1 : 1);
+            event.accepted = true;
+          }
+        }
 
         ColumnLayout {
           id: calendarCol
@@ -195,6 +229,7 @@ Modal {
             spacing: root.sectionSpace
 
             Text {
+              id: monthTitle
               Layout.fillWidth: true
               text: CalendarService.monthYearText
               font.family: UserInterface.textFont
@@ -202,38 +237,80 @@ Modal {
               font.weight: Font.DemiBold
               color: Theme.text
               verticalAlignment: Text.AlignVCenter
+
+              transform: Translate {
+                id: titleTranslate
+                x: 0
+              }
             }
 
-            IconButton {
-              Layout.preferredWidth: root.navButtonSize
-              Layout.preferredHeight: root.navButtonSize
-              winW: root.winW
-              winH: root.winH
-              icon: "chevron_left"
-              buttonSize: root.navButtonSize
-              iconSize: root.iconSize
-              backgroundColor: "transparent"
-              onClicked: CalendarService.stepMonth(-1)
-            }
+            RowLayout {
+              spacing: root.gutterSpace
 
-            IconButton {
-              Layout.preferredWidth: root.navButtonSize
-              Layout.preferredHeight: root.navButtonSize
-              winW: root.winW
-              winH: root.winH
-              icon: "chevron_right"
-              buttonSize: root.navButtonSize
-              iconSize: root.iconSize
-              backgroundColor: "transparent"
-              onClicked: CalendarService.stepMonth(1)
+              IconButton {
+                Layout.preferredWidth: root.navButtonSize
+                Layout.preferredHeight: root.navButtonSize
+                winW: root.winW
+                winH: root.winH
+                icon: "chevron_left"
+                buttonSize: root.navButtonSize
+                iconSize: root.iconSize
+                topLeftRadius: UserInterface.baseRadius
+                bottomLeftRadius: UserInterface.baseRadius
+                topRightRadius: UserInterface.innerRadius
+                bottomRightRadius: UserInterface.innerRadius
+                backgroundColor: Theme.overlay
+                inactiveHoverColor: Theme.subtle
+                onClicked: CalendarService.stepMonth(-1)
+              }
+
+              IconButton {
+                Layout.preferredWidth: root.navButtonSize
+                Layout.preferredHeight: root.navButtonSize
+                winW: root.winW
+                winH: root.winH
+                icon: "today"
+                buttonSize: root.navButtonSize
+                iconSize: root.iconSize
+                radius: UserInterface.innerRadius
+                backgroundColor: Theme.overlay
+                inactiveHoverColor: Theme.subtle
+                iconColor: CalendarService.viewingCurrentMonth ? Theme.muted : Theme.text
+                hoverIconColor: Theme.text
+                interactive: !CalendarService.viewingCurrentMonth
+                onClicked: CalendarService.goToToday()
+              }
+
+              IconButton {
+                Layout.preferredWidth: root.navButtonSize
+                Layout.preferredHeight: root.navButtonSize
+                winW: root.winW
+                winH: root.winH
+                icon: "chevron_right"
+                buttonSize: root.navButtonSize
+                iconSize: root.iconSize
+                topLeftRadius: UserInterface.innerRadius
+                bottomLeftRadius: UserInterface.innerRadius
+                topRightRadius: UserInterface.baseRadius
+                bottomRightRadius: UserInterface.baseRadius
+                backgroundColor: Theme.overlay
+                inactiveHoverColor: Theme.subtle
+                onClicked: CalendarService.stepMonth(1)
+              }
             }
           }
 
           GridLayout {
+            id: calendarGrid
             Layout.fillWidth: true
             columns: 7
             rowSpacing: root.gutterSpace
             columnSpacing: root.gutterSpace
+
+            transform: Translate {
+              id: monthTranslate
+              x: 0
+            }
 
             Repeater {
               model: root.weekdayLabels
@@ -258,25 +335,42 @@ Modal {
               delegate: Item {
                 id: dayCell
                 required property var modelData
+                readonly property string cellKey: modelData.year + "-" + modelData.month + "-" + modelData.day
+                readonly property bool isSelected: !modelData.isToday && root.selectedDayKey === cellKey
 
                 Layout.fillWidth: true
                 Layout.preferredHeight: root.dayCellSize
 
-                Rectangle {
+                InteractiveSurface {
                   anchors.centerIn: parent
                   width: Math.min(parent.width, parent.height)
                   height: width
-                  radius: height / 2
-                  color: dayCell.modelData.isToday ? Theme.primary : "transparent"
+                  radius: UserInterface.baseRadius
+                  color: dayCell.modelData.isToday ? Theme.primary : (dayCell.isSelected ? Theme.overlay : "transparent")
+                  hoverColor: dayCell.modelData.isToday ? Theme.primary : Theme.overlay
+                  rippleColor: dayCell.modelData.isToday ? Theme.background : Theme.primary
+                  showHover: !dayCell.modelData.isToday
+                  pressedScale: 0.92
+                  onClicked: {
+                    if (dayCell.modelData.isToday) {
+                      root.selectedDayKey = "";
+                      return;
+                    }
+                    root.selectedDayKey = root.selectedDayKey === dayCell.cellKey ? "" : dayCell.cellKey;
+                    if (!dayCell.modelData.inMonth) {
+                      CalendarService.viewYear = dayCell.modelData.year;
+                      CalendarService.viewMonth = dayCell.modelData.month;
+                    }
+                  }
 
                   Text {
                     anchors.centerIn: parent
                     text: dayCell.modelData.day
                     font.family: UserInterface.textFont
                     font.pixelSize: root.subLabelFontSize
-                    font.weight: dayCell.modelData.isToday ? Font.Bold : Font.Medium
+                    font.weight: (dayCell.modelData.isToday || dayCell.isSelected) ? Font.Bold : Font.Medium
                     color: dayCell.modelData.isToday ? Theme.background : (dayCell.modelData.inMonth ? Theme.text : Theme.muted)
-                    opacity: dayCell.modelData.inMonth ? 1.0 : 0.45
+                    opacity: (dayCell.modelData.inMonth || dayCell.isSelected) ? 1.0 : 0.4
                   }
                 }
               }

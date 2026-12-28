@@ -24,8 +24,8 @@ Singleton {
   readonly property string fullTimeText: Config.clock24Hour ? timeText : (timeText + " " + period)
   readonly property string clockText: Config.clock24Hour ? (String(hours24).padStart(2, "0") + ":" + minutes) : (String(hours12).padStart(2, "0") + ":" + minutes + " " + period)
 
-  readonly property string weekdayText: Qt.formatDate(now, "ddd").toUpperCase()
-  readonly property string dayMonthText: Qt.formatDate(now, "d MMM")
+  readonly property string weekdayText: Qt.formatDate(now, "dddd")
+  readonly property string dayMonthText: Qt.formatDate(now, "d MMMM")
   readonly property string dateText: Qt.formatDate(now, "ddd, MMM d")
   readonly property string shortDateText: Qt.formatDate(now, "MMM d")
   readonly property string fullDateText: Qt.formatDate(now, "dddd, MMMM d, yyyy")
@@ -47,9 +47,14 @@ Singleton {
     const daysInPrevMonth = new Date(viewYear, viewMonth, 0).getDate();
     const cells = [];
 
+    const prevDate = new Date(viewYear, viewMonth - 1, 1);
+    const nextDate = new Date(viewYear, viewMonth + 1, 1);
+
     for (let i = startWeekday - 1; i >= 0; i--) {
       cells.push({
         day: daysInPrevMonth - i,
+        month: prevDate.getMonth(),
+        year: prevDate.getFullYear(),
         inMonth: false,
         isToday: false
       });
@@ -58,15 +63,19 @@ Singleton {
     for (let d = 1; d <= daysInMonth; d++) {
       cells.push({
         day: d,
+        month: viewMonth,
+        year: viewYear,
         inMonth: true,
         isToday: viewingCurrentMonth && d === currentDay
       });
     }
 
-    const trailing = (7 - (cells.length % 7)) % 7;
+    const trailing = 42 - cells.length;
     for (let t = 1; t <= trailing; t++) {
       cells.push({
         day: t,
+        month: nextDate.getMonth(),
+        year: nextDate.getFullYear(),
         inMonth: false,
         isToday: false
       });
