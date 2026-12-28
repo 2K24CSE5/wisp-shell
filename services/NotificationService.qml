@@ -1009,11 +1009,27 @@ Singleton {
     }
   }
 
+  onPopupExpiriesChanged: scheduleNextExpiry()
+
+  function scheduleNextExpiry(): void {
+    const now = Date.now();
+    let soonest = Infinity;
+    for (let i = 0; i < root.popupExpiries.length; i++) {
+      const item = root.popupExpiries[i];
+      if (!item.critical && !item.paused && item.expiresAt < soonest)
+        soonest = item.expiresAt;
+    }
+    if (soonest === Infinity) {
+      expirySweepTimer.stop();
+      return;
+    }
+    expirySweepTimer.interval = Math.max(16, soonest - now);
+    expirySweepTimer.restart();
+  }
+
   Timer {
     id: expirySweepTimer
-    interval: 150
-    repeat: true
-    running: root.popupExpiries.length > 0
+    repeat: false
     onTriggered: {
       const now = Date.now();
       const expiredIds = [];
@@ -1024,6 +1040,7 @@ Singleton {
       }
       for (let i = 0; i < expiredIds.length; i++)
         root.dismissPopupById(expiredIds[i]);
+      root.scheduleNextExpiry();
     }
   }
 

@@ -145,8 +145,8 @@ Widget {
                   source: menuEntry.hasIcon ? menuEntry.modelData.icon : ""
                   sourceSize: Qt.size((menuContent.menuFontPx + 2) * 2, (menuContent.menuFontPx + 2) * 2)
                   fillMode: Image.PreserveAspectFit
+                  asynchronous: true
                   smooth: true
-                  mipmap: true
                 }
 
                 Text {
@@ -211,8 +211,8 @@ Widget {
             source: TrayService.iconSource(traySlot.modelData)
             sourceSize.width: root.iconPx * 2
             sourceSize.height: root.iconPx * 2
+            asynchronous: true
             smooth: true
-            mipmap: true
             fillMode: Image.PreserveAspectFit
             visible: !traySlot.symbolic && status === Image.Ready
           }

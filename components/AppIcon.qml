@@ -13,8 +13,8 @@ Item {
   property real fallbackSize: size
   property color fallbackColor: Theme.text
   property int sourceScale: 2
-  property bool asynchronous: false
-  property bool mipmap: true
+  property bool asynchronous: true
+  property bool mipmap: false
 
   readonly property bool showingImage: !forceFallback && source.length > 0 && iconImage.status === Image.Ready
 
