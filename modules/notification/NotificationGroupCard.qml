@@ -288,7 +288,8 @@ Rectangle {
                   visible: notifRow.avatarSource.length > 0 && avatarImg.status === Image.Ready
                   Layout.preferredWidth: NotificationService.isNiri(root.appName) ? Math.round(root.actionHeight * 1.6) : root.actionHeight
                   Layout.preferredHeight: root.actionHeight
-                  Layout.alignment: Qt.AlignVCenter
+                  Layout.alignment: Qt.AlignTop
+                  Layout.topMargin: Math.round((root.actionHeight - root.titleFontSize) * 0.5)
                   radius: NotificationService.isNiri(root.appName) ? (UserInterface.innerRadius * 2) : Math.round(root.actionHeight / 2)
                   color: Theme.overlay
 
@@ -467,6 +468,7 @@ Rectangle {
                 readonly property var visibleActions: NotificationService.visibleActions(notifRow.modelData)
                 visible: visibleActions.length > 0
                 Layout.fillWidth: true
+                Layout.leftMargin: avatarFrame.visible ? (avatarFrame.Layout.preferredWidth + root.sectionSpace) : 0
                 Layout.topMargin: root.sectionSpace
                 spacing: visibleActions.length >= 2 ? root.gutterSpace : root.sectionSpace
 

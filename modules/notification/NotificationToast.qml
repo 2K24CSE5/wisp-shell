@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Widgets
 import qs.configs
 import qs.services
 import qs.components
@@ -116,15 +117,15 @@ ColumnLayout {
 
               readonly property bool rowDismissing: NotificationService.isToastRowDismissing(notifId)
               readonly property bool rowCritical: NotificationService.isCritical(modelData)
-              readonly property string inlineMsg: NotificationService.inlineMessage(modelData)
-              readonly property string summaryText: modelData && modelData.summary ? modelData.summary : ""
+              readonly property string summaryText: modelData && modelData.summary ? modelData.summary.trim() : ""
               readonly property string bodyText: modelData && modelData.body ? modelData.body : ""
+              readonly property string avatarSource: NotificationService.avatarImageSource(modelData)
               readonly property var previousBodies: NotificationService.previousBodiesFor(modelData)
-              readonly property string displayMsg: previousBodies.length > 0 && bodyText.length > 0 ? bodyText : inlineMsg
+              readonly property string displayMsg: bodyText.length > 0 ? bodyText : ""
               readonly property var actionsList: NotificationService.visibleActions(modelData)
               readonly property var defaultAct: NotificationService.defaultAction(modelData)
               readonly property bool messageExpanded: NotificationService.isNotifExpanded(notifId)
-              readonly property bool hasExpandableMessage: NotificationService.hasExpandableMessage(modelData, messageMeasure.truncated)
+              readonly property bool hasExpandableMessage: displayMsg.length > 0 && (messageMeasure.truncated || messageText.implicitHeight > messageMeasure.implicitHeight + 1)
               readonly property bool shouldHide: !entered || rowDismissing || toastGroupItem.cardDismissing
 
               Component.onCompleted: {
@@ -192,171 +193,211 @@ ColumnLayout {
                 anchors.top: parent.top
                 spacing: 0
 
-                RowLayout {
+                ColumnLayout {
                   Layout.fillWidth: true
                   Layout.alignment: Qt.AlignTop
                   Layout.leftMargin: root.layoutSpace
                   Layout.rightMargin: root.layoutSpace
                   Layout.topMargin: root.layoutSpace
                   Layout.bottomMargin: toastItem.actionsList.length > 0 ? root.sectionSpace : root.layoutSpace
-                  spacing: root.sectionSpace
+                  spacing: root.gutterSpace
 
-                  AppIcon {
-                    Layout.preferredWidth: root.iconBoxSize
-                    Layout.preferredHeight: root.actionHeight
-                    Layout.alignment: Qt.AlignTop
-                    winW: root.winW
-                    winH: root.winH
-                    size: root.iconFontSize
-                    source: NotificationService.iconSourceFor(toastGroupItem.appIcon)
-                    forceFallback: NotificationService.isNiri(toastGroupItem.appName) || toastItem.rowCritical
-                    fallbackIcon: toastItem.rowCritical ? "priority_high" : (NotificationService.isNiri(toastGroupItem.appName) ? "local_fire_department" : "lightbulb")
-                    fallbackColor: toastItem.rowCritical ? Theme.error : Theme.text
-                  }
-
-                  ColumnLayout {
-                    Layout.preferredWidth: 0
+                  RowLayout {
                     Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignTop
-                    spacing: root.gutterSpace
+                    Layout.preferredHeight: root.actionHeight
+                    spacing: root.sectionSpace
 
-                    RowLayout {
-                      Layout.fillWidth: true
-                      Layout.preferredHeight: root.actionHeight
-                      spacing: root.gutterSpace
-
-                      Text {
-                        text: toastGroupItem.appName
-                        textFormat: Text.PlainText
-                        font.family: UserInterface.textFont
-                        font.pixelSize: root.titleFontSize
-                        font.weight: Font.Bold
-                        color: toastItem.rowCritical ? Theme.error : Theme.text
-                        verticalAlignment: Text.AlignVCenter
-                        maximumLineCount: 1
-                        elide: Text.ElideRight
-                        Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignVCenter
-                      }
-
-                      IconButton {
-                        Layout.preferredWidth: root.actionHeight
-                        Layout.preferredHeight: root.actionHeight
-                        Layout.alignment: Qt.AlignVCenter
-                        enabled: !toastItem.rowDismissing && !toastGroupItem.cardDismissing
-                        winW: root.winW
-                        winH: root.winH
-                        icon: "close"
-                        buttonSize: root.actionHeight
-                        iconSize: root.iconFontSize
-                        backgroundColor: "transparent"
-                        iconColor: Theme.muted
-                        hoverIconColor: Theme.text
-                        onClicked: NotificationService.requestToastClose(toastGroupItem.appName, toastGroupItem.items, toastItem.modelData, Motion.durationShort)
-                      }
+                    AppIcon {
+                      Layout.preferredWidth: root.iconBoxSize
+                      Layout.preferredHeight: root.iconBoxSize
+                      Layout.alignment: Qt.AlignVCenter
+                      winW: root.winW
+                      winH: root.winH
+                      size: root.iconFontSize
+                      source: NotificationService.iconSourceFor(toastGroupItem.appIcon)
+                      forceFallback: NotificationService.isNiri(toastGroupItem.appName) || toastItem.rowCritical
+                      fallbackIcon: toastItem.rowCritical ? "priority_high" : (NotificationService.isNiri(toastGroupItem.appName) ? "local_fire_department" : "lightbulb")
+                      fallbackColor: toastItem.rowCritical ? Theme.error : Theme.text
                     }
 
                     Text {
-                      visible: toastItem.previousBodies.length > 0 && toastItem.summaryText.length > 0
-                      Layout.fillWidth: true
-                      Layout.rightMargin: root.actionHeight + root.gutterSpace
-                      Layout.topMargin: -Math.max(0, Math.round((root.actionHeight - root.titleFontSize) / 2) - root.gutterSpace)
-                      text: toastItem.summaryText
+                      text: toastGroupItem.appName
                       textFormat: Text.PlainText
                       font.family: UserInterface.textFont
-                      font.pixelSize: root.bodyFontSize
-                      font.weight: Font.Medium
+                      font.pixelSize: root.titleFontSize
+                      font.weight: Font.DemiBold
                       color: toastItem.rowCritical ? Theme.error : Theme.text
+                      verticalAlignment: Text.AlignVCenter
                       maximumLineCount: 1
                       elide: Text.ElideRight
+                      Layout.fillWidth: true
+                      Layout.alignment: Qt.AlignVCenter
                     }
 
-                    Repeater {
-                      model: toastItem.previousBodies
+                    IconButton {
+                      Layout.preferredWidth: root.actionHeight
+                      Layout.preferredHeight: root.actionHeight
+                      Layout.alignment: Qt.AlignVCenter
+                      enabled: !toastItem.rowDismissing && !toastGroupItem.cardDismissing
+                      winW: root.winW
+                      winH: root.winH
+                      icon: "close"
+                      buttonSize: root.actionHeight
+                      iconSize: root.iconFontSize
+                      backgroundColor: "transparent"
+                      iconColor: Theme.muted
+                      hoverIconColor: Theme.text
+                      onClicked: NotificationService.requestToastClose(toastGroupItem.appName, toastGroupItem.items, toastItem.modelData, Motion.durationShort)
+                    }
+                  }
 
-                      Text {
-                        required property string modelData
-                        Layout.fillWidth: true
-                        Layout.rightMargin: root.actionHeight + root.gutterSpace
-                        text: modelData
-                        textFormat: Text.PlainText
-                        font.family: UserInterface.textFont
-                        font.pixelSize: root.bodyFontSize
-                        color: Theme.muted
-                        opacity: 0.78
-                        wrapMode: Text.Wrap
+                  RowLayout {
+                    Layout.fillWidth: true
+                    spacing: root.sectionSpace
+
+                    ClippingRectangle {
+                      id: toastAvatarFrame
+                      readonly property bool isNiriShot: NotificationService.isNiri(toastGroupItem.appName)
+                      visible: toastItem.avatarSource.length > 0 && toastAvatarImg.status === Image.Ready
+                      Layout.preferredWidth: isNiriShot ? Math.round(root.actionHeight * 1.6) : root.actionHeight
+                      Layout.preferredHeight: root.actionHeight
+                      Layout.alignment: Qt.AlignTop
+                      radius: isNiriShot ? (UserInterface.innerRadius * 2) : Math.round(root.actionHeight / 2)
+                      color: Theme.overlay
+
+                      Image {
+                        id: toastAvatarImg
+                        anchors.fill: parent
+                        source: toastItem.avatarSource
+                        sourceSize: Qt.size(root.actionHeight * 4, root.actionHeight * 4)
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        cache: true
+                        smooth: true
+                        mipmap: true
                       }
                     }
 
-                    Item {
-                      id: messageClip
-                      visible: toastItem.displayMsg.length > 0
+                    ColumnLayout {
+                      Layout.preferredWidth: 0
                       Layout.fillWidth: true
-                      Layout.rightMargin: root.actionHeight + root.gutterSpace
-                      Layout.topMargin: toastItem.previousBodies.length === 0 ? -Math.max(0, Math.round((root.actionHeight - root.titleFontSize) / 2) - root.gutterSpace) : 0
                       Layout.alignment: Qt.AlignTop
-                      Layout.preferredHeight: toastItem.messageExpanded ? messageText.implicitHeight : Math.min(messageText.implicitHeight, messageMeasure.implicitHeight)
-                      clip: true
+                      spacing: root.gutterSpace
 
-                      Behavior on Layout.preferredHeight {
-                        enabled: toastItem.entered
-                        SpatialAnimation {
-                          duration: Motion.durationMedium
+                      Text {
+                        visible: toastItem.summaryText.length > 0 && toastItem.summaryText.toLowerCase() !== toastGroupItem.appName.toLowerCase()
+                        text: toastItem.summaryText
+                        textFormat: Text.PlainText
+                        font.family: UserInterface.textFont
+                        font.pixelSize: root.titleFontSize
+                        font.weight: Font.Medium
+                        color: toastItem.rowCritical ? Theme.error : Theme.text
+                        maximumLineCount: 1
+                        elide: Text.ElideRight
+                        Layout.fillWidth: true
+                        Layout.rightMargin: root.actionHeight + root.gutterSpace
+                      }
+
+                      Repeater {
+                        model: toastItem.previousBodies
+
+                        Text {
+                          required property string modelData
+                          Layout.fillWidth: true
+                          Layout.rightMargin: root.actionHeight + root.gutterSpace
+                          text: modelData
+                          textFormat: Text.PlainText
+                          font.family: UserInterface.textFont
+                          font.pixelSize: root.bodyFontSize
+                          color: Theme.muted
+                          opacity: 0.78
+                          wrapMode: Text.WordWrap
+                        }
+                      }
+
+                      Item {
+                        id: messageClip
+                        property bool userToggled: false
+                        visible: toastItem.displayMsg.length > 0
+                        Layout.fillWidth: true
+                        Layout.rightMargin: root.actionHeight + root.gutterSpace
+                        Layout.alignment: Qt.AlignTop
+                        Layout.preferredHeight: toastItem.messageExpanded ? messageText.implicitHeight : Math.min(messageText.implicitHeight, messageMeasure.implicitHeight)
+                        clip: true
+
+                        Behavior on Layout.preferredHeight {
+                          enabled: toastItem.entered && messageClip.userToggled
+                          SpatialAnimation {
+                            duration: Motion.durationMedium
+                          }
+                        }
+
+                        Text {
+                          id: messageMeasure
+                          visible: false
+                          width: parent.width
+                          text: toastItem.displayMsg
+                          textFormat: Text.PlainText
+                          font.family: UserInterface.textFont
+                          font.pixelSize: root.bodyFontSize
+                          font.weight: Font.Normal
+                          wrapMode: Text.WordWrap
+                          maximumLineCount: 2
+                          elide: Text.ElideRight
+                        }
+
+                        Text {
+                          id: messageText
+                          width: parent.width
+                          text: toastItem.displayMsg
+                          textFormat: Text.PlainText
+                          font.family: UserInterface.textFont
+                          font.pixelSize: root.bodyFontSize
+                          font.weight: Font.Normal
+                          color: Theme.muted
+                          wrapMode: Text.WordWrap
+                        }
+
+                        Ripple {
+                          id: toastBodyRipple
+                          visible: running
+                          cornerRadius: UserInterface.innerRadius * 2
+                          rippleColor: Theme.primary
+                          maxOpacity: 0.08
+                        }
+
+                        MouseArea {
+                          anchors.fill: parent
+                          enabled: toastItem.hasExpandableMessage && !toastItem.rowDismissing && !toastGroupItem.cardDismissing
+                          cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                          onPressed: mouse => toastBodyRipple.trigger(mouse.x, mouse.y)
+                          onClicked: {
+                            messageClip.userToggled = true;
+                            NotificationService.toggleNotifExpanded(toastItem.notifId);
+                          }
                         }
                       }
 
                       Text {
-                        id: messageMeasure
-                        visible: false
-                        width: parent.width
-                        text: toastItem.displayMsg
-                        textFormat: Text.PlainText
+                        visible: toastItem.hasExpandableMessage
+                        Layout.topMargin: root.gutterSpace
+                        text: toastItem.messageExpanded ? "Show less" : "Show more"
                         font.family: UserInterface.textFont
-                        font.pixelSize: root.bodyFontSize
-                        font.weight: Font.Normal
-                        wrapMode: Text.Wrap
-                        maximumLineCount: 2
-                        elide: Text.ElideRight
-                      }
+                        font.pixelSize: root.metaFontSize
+                        font.weight: Font.Medium
+                        color: toastShowMoreMouse.containsMouse ? Theme.text : Theme.primary
 
-                      Text {
-                        id: messageText
-                        width: parent.width
-                        text: toastItem.displayMsg
-                        textFormat: Text.PlainText
-                        font.family: UserInterface.textFont
-                        font.pixelSize: root.bodyFontSize
-                        font.weight: Font.Normal
-                        color: Theme.muted
-                        wrapMode: Text.Wrap
-                        maximumLineCount: 8
-                        elide: Text.ElideRight
-                      }
-
-                      MouseArea {
-                        anchors.fill: parent
-                        enabled: toastItem.hasExpandableMessage && !toastItem.rowDismissing && !toastGroupItem.cardDismissing
-                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                        onClicked: NotificationService.toggleNotifExpanded(toastItem.notifId)
-                      }
-                    }
-
-                    Text {
-                      visible: toastItem.hasExpandableMessage
-                      Layout.topMargin: root.gutterSpace
-                      text: toastItem.messageExpanded ? "Show less" : "Show more"
-                      font.family: UserInterface.textFont
-                      font.pixelSize: root.metaFontSize
-                      font.weight: Font.Medium
-                      color: toastShowMoreMouse.containsMouse ? Theme.text : Theme.primary
-
-                      MouseArea {
-                        id: toastShowMoreMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        enabled: !toastItem.rowDismissing && !toastGroupItem.cardDismissing
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: NotificationService.toggleNotifExpanded(toastItem.notifId)
+                        MouseArea {
+                          id: toastShowMoreMouse
+                          anchors.fill: parent
+                          hoverEnabled: true
+                          enabled: !toastItem.rowDismissing && !toastGroupItem.cardDismissing
+                          cursorShape: Qt.PointingHandCursor
+                          onClicked: {
+                            messageClip.userToggled = true;
+                            NotificationService.toggleNotifExpanded(toastItem.notifId);
+                          }
+                        }
                       }
                     }
                   }
@@ -366,7 +407,7 @@ ColumnLayout {
                   visible: toastItem.actionsList.length > 0
                   Layout.fillWidth: true
                   Layout.alignment: Qt.AlignTop
-                  Layout.leftMargin: root.layoutSpace + root.iconBoxSize + root.sectionSpace
+                  Layout.leftMargin: root.layoutSpace + (toastAvatarFrame.visible ? (toastAvatarFrame.Layout.preferredWidth + root.sectionSpace) : 0)
                   Layout.rightMargin: root.layoutSpace
                   Layout.topMargin: 0
                   Layout.bottomMargin: root.layoutSpace

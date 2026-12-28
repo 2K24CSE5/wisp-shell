@@ -56,6 +56,8 @@ Singleton {
       return "";
     try {
       const app = root.resolveAppName(notif).toLowerCase();
+      if (root.isNiri(app))
+        return "";
       const summary = (notif.summary || "").trim().toLowerCase();
       if (!summary)
         return "";
@@ -72,7 +74,7 @@ Singleton {
     return root.replacedBodiesByKey[key] || [];
   }
 
-  function handleBodyUpdate(notif, showPopupIfChanged: bool): void {
+  function handleBodyUpdate(notif, showPopupIfChanged: bool, allowDuplicate = false): void {
     if (!notif)
       return;
     let notifId = -1;
@@ -88,11 +90,10 @@ Singleton {
       return;
 
     const prevBody = root.lastBodyByKey[threadKey];
-    const bodyChanged = prevBody !== undefined && prevBody.length > 0 && prevBody !== incomingBody;
-    if (bodyChanged) {
+    const shouldStack = prevBody !== undefined && prevBody.length > 0 && (prevBody !== incomingBody || allowDuplicate);
+    if (shouldStack) {
       const existingList = root.replacedBodiesByKey[threadKey] ? root.replacedBodiesByKey[threadKey].slice() : [];
-      if (existingList.length === 0 || existingList[existingList.length - 1] !== prevBody)
-        existingList.push(prevBody);
+      existingList.push(prevBody);
       const nextReplaced = Object.assign({}, root.replacedBodiesByKey);
       nextReplaced[threadKey] = existingList.slice(-5);
       root.replacedBodiesByKey = nextReplaced;
@@ -469,6 +470,7 @@ Singleton {
     const byApp = new Map();
     const appOrder = [];
     const seenIds = new Set();
+    const threadEntry = new Map();
 
     for (let i = 0; i < list.length; i++) {
       const notif = list[i];
@@ -502,15 +504,36 @@ Singleton {
       const grp = byApp.get(appName);
       if (!grp.appIcon && appIcon)
         grp.appIcon = appIcon;
+
+      const threadKey = !root.isNiri(appName) ? root.threadKeyFor(notif) : "";
+      if (threadKey.length > 0 && threadEntry.has(threadKey)) {
+        const prev = threadEntry.get(threadKey);
+        if (notifId > prev.notifId) {
+          grp.notifications[prev.idx] = notif;
+          prev.notifId = notifId;
+        }
+        continue;
+      }
+
+      const idx = grp.notifications.length;
       grp.notifications.push(notif);
+      if (threadKey.length > 0)
+        threadEntry.set(threadKey, {
+          idx: idx,
+          notifId: notifId
+        });
     }
 
     const groups = [];
-    for (let i = 0; i < appOrder.length; i++)
-      groups.push(byApp.get(appOrder[i]));
+    let visibleCount = 0;
+    for (let i = 0; i < appOrder.length; i++) {
+      const grp = byApp.get(appOrder[i]);
+      groups.push(grp);
+      visibleCount += grp.notifications.length;
+    }
     return {
       groups: groups,
-      count: seenIds.size
+      count: visibleCount
     };
   }
 
@@ -755,26 +778,49 @@ Singleton {
     if (!notif)
       return;
     let notifId = -1;
+    let appName = "";
     try {
       notifId = notif.id;
+      appName = root.resolveAppName(notif);
     } catch (e) {
       return;
     }
-    const nextDismissed = Object.assign({}, root.dismissedIds);
-    nextDismissed[notifId] = true;
-    root.dismissedIds = nextDismissed;
+    const threadKey = !root.isNiri(appName) ? root.threadKeyFor(notif) : "";
+    const targets = [notif];
+    if (threadKey.length > 0) {
+      const all = [...server.trackedNotifications.values];
+      for (let i = 0; i < all.length; i++) {
+        const candidate = all[i];
+        try {
+          if (candidate && candidate.id !== notifId && root.threadKeyFor(candidate) === threadKey)
+            targets.push(candidate);
+        } catch (e) {}
+      }
+    }
 
+    const nextDismissed = Object.assign({}, root.dismissedIds);
     const nextExpanded = Object.assign({}, root.expandedNotifIds);
-    delete nextExpanded[notifId];
+    const dismissedSet = new Set();
+    for (let i = 0; i < targets.length; i++) {
+      try {
+        const tid = targets[i].id;
+        nextDismissed[tid] = true;
+        delete nextExpanded[tid];
+        dismissedSet.add(tid);
+      } catch (e) {}
+    }
+    root.dismissedIds = nextDismissed;
     root.expandedNotifIds = nextExpanded;
     root.clearReplacedHistory(root.threadKeyFor(notif));
 
-    root.dismissPopupById(notifId);
-    root.notificationTimes = root.notificationTimes.filter(item => item.id !== notifId);
+    dismissedSet.forEach(tid => root.dismissPopupById(tid));
+    root.notificationTimes = root.notificationTimes.filter(item => !dismissedSet.has(item.id));
     root.rebuildNotificationGroups();
-    try {
-      notif.dismiss();
-    } catch (e) {}
+    for (let i = 0; i < targets.length; i++) {
+      try {
+        targets[i].dismiss();
+      } catch (e) {}
+    }
   }
 
   function dismissPopupById(notifId): void {
@@ -1058,7 +1104,8 @@ Singleton {
       root.clearDismissed(notifId);
 
       notif.tracked = true;
-      root.handleBodyUpdate(notif, false);
+      const isNewId = !root.trackedBodyNotifIds[notifId];
+      root.handleBodyUpdate(notif, false, isNewId);
 
       const existingTime = root.notificationTimes.find(item => item.id === notifId);
       if (!existingTime || root.readyForPopups) {
