@@ -123,6 +123,10 @@ ${Keybinds.kdlLines()}
   XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"; }
   XF86AudioMute allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
   XF86AudioMicMute allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+  XF86AudioPlay allow-when-locked=true { spawn-sh "qs -c wisp-shell ipc call media playPause"; }
+  XF86AudioPause allow-when-locked=true { spawn-sh "qs -c wisp-shell ipc call media playPause"; }
+  XF86AudioNext allow-when-locked=true { spawn-sh "qs -c wisp-shell ipc call media next"; }
+  XF86AudioPrev allow-when-locked=true { spawn-sh "qs -c wisp-shell ipc call media previous"; }
   XF86MonBrightnessUp allow-when-locked=true { spawn-sh "brightnessctl set +5% && qs -c wisp-shell ipc call osd brightness"; }
   XF86MonBrightnessDown allow-when-locked=true { spawn-sh "brightnessctl set 5%- && qs -c wisp-shell ipc call osd brightness"; }
 }

@@ -266,6 +266,18 @@ Singleton {
       osdHeight: {
         pct: 32,
         min: 220
+      },
+      mediaWidth: {
+        pct: 56,
+        min: 340
+      },
+      mediaWidgetWidth: {
+        pct: 36,
+        min: 260
+      },
+      mediaThumbnail: {
+        pct: 15,
+        min: 120
       }
     };
 

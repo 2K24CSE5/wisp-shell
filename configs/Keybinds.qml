@@ -58,6 +58,14 @@ Singleton {
           subtitle: "Toggle calendar panel",
           defaultKeys: "Mod+C",
           action: 'spawn-sh "qs -c wisp-shell ipc call calendar toggle";'
+        },
+        {
+          id: "media",
+          icon: "music_note",
+          title: "Media",
+          subtitle: "Toggle media panel",
+          defaultKeys: "Mod+M",
+          action: 'spawn-sh "qs -c wisp-shell ipc call media toggle";'
         }
       ]
     },

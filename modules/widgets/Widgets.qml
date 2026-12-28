@@ -19,7 +19,7 @@ Scope {
       screen: modelData
       color: "transparent"
 
-      visible: WidgetsService.overviewOpen || settingsWidget.visible || notificationWidget.visible || workspaceWidget.visible || activeWindowWidget.visible || quickSettingsWidget.visible || batteryWidget.visible || trayWidget.visible || calendarWidget.visible || launcherWidget.visible
+      visible: WidgetsService.overviewOpen || settingsWidget.visible || notificationWidget.visible || workspaceWidget.visible || activeWindowWidget.visible || quickSettingsWidget.visible || batteryWidget.visible || trayWidget.visible || calendarWidget.visible || launcherWidget.visible || mediaWidget.visible
 
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.namespace: "wisp-widgets"
@@ -37,6 +37,7 @@ Scope {
 
       property real cornerOffset: WidgetsService.cornerOffsetFor(width, height, settingsWidget.size)
       property real quickCornerOffset: WidgetsService.cornerOffsetFor(width, height, quickSettingsWidget.widgetHeight)
+      property real mediaCornerOffset: WidgetsService.cornerOffsetFor(width, height, mediaWidget.widgetHeight)
 
       readonly property int widgetGap: WidgetsService.widgetGapFor(width, height, batteryWidget.surfaceInset, quickSettingsWidget.surfaceInset)
       readonly property int verticalMargin: Math.round(quickCornerOffset)
@@ -54,6 +55,12 @@ Scope {
         EffectAnimation {
           duration: Motion.durationWallpaper
 }
+      }
+
+      Behavior on mediaCornerOffset {
+        EffectAnimation {
+          duration: Motion.durationWallpaper
+        }
       }
 
       mask: Region {
@@ -83,6 +90,9 @@ Scope {
         }
         Region {
           item: notificationWidget.visible && notificationWidget.opacity > 0.05 ? notificationWidget : null
+        }
+        Region {
+          item: mediaWidget.visible && mediaWidget.opacity > 0.05 ? mediaWidget : null
         }
       }
 
@@ -127,6 +137,17 @@ Scope {
         winH: widgetsWindow.height
         anchors {
           bottom: parent.bottom
+          horizontalCenter: parent.horizontalCenter
+        }
+      }
+
+      MediaWidget {
+        id: mediaWidget
+        winW: widgetsWindow.width
+        winH: widgetsWindow.height
+        swapHidden: WidgetsService.positionSwapping
+        y: widgetsWindow.atTop ? Math.round(widgetsWindow.height - height - widgetsWindow.mediaCornerOffset) : Math.round(widgetsWindow.mediaCornerOffset)
+        anchors {
           horizontalCenter: parent.horizontalCenter
         }
       }
