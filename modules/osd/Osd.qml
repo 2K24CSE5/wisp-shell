@@ -29,7 +29,8 @@ Scope {
       readonly property int cardHeight: Math.min(screenH - layoutSpace * 4, UserInterface.size(screenW, screenH, "osdHeight"))
       readonly property real maxInset: UserInterface.overviewInset(screenW, screenH, "target")
       property real inset: UserInterface.overviewInset(screenW, screenH, "inset")
-      readonly property bool showSlider: OsdService.visible && OsdService.kind !== "toggle"
+      readonly property bool isFocusedScreen: NiriService.isFocusedScreen(screen)
+      readonly property bool showSlider: isFocusedScreen && OsdService.visible && OsdService.kind !== "toggle"
 
       Behavior on inset {
         EffectAnimation {
@@ -162,7 +163,8 @@ Scope {
       readonly property int toggleSize: UserInterface.size(screenW, screenH, "titleLarge")
       readonly property real maxInset: UserInterface.overviewInset(screenW, screenH, "target")
       property real inset: UserInterface.overviewInset(screenW, screenH, "inset")
-      readonly property bool showToggle: OsdService.visible && OsdService.kind === "toggle"
+      readonly property bool isFocusedScreen: NiriService.isFocusedScreen(screen)
+      readonly property bool showToggle: isFocusedScreen && OsdService.visible && OsdService.kind === "toggle"
 
       Behavior on inset {
         EffectAnimation {

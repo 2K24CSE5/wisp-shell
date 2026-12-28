@@ -15,6 +15,15 @@ Singleton {
   property var windows: []
   property int activeWorkspaceIndex: -1
   property int focusedWorkspaceId: -1
+  property string focusedOutput: ""
+
+  function isFocusedScreen(screenObj): bool {
+    if (!screenObj)
+      return false;
+    if (root.focusedOutput.length > 0 && screenObj.name)
+      return screenObj.name === root.focusedOutput;
+    return Quickshell.screens.length > 0 && screenObj === Quickshell.screens[0];
+  }
 
   readonly property var workspaceWindows: {
     const list = Array.isArray(windows) ? windows : [];
@@ -56,6 +65,7 @@ Singleton {
     const focused = sorted.find(ws => ws && ws.is_focused);
     activeWorkspaceIndex = focused ? focused.idx : (sorted.length > 0 ? sorted[0].idx : -1);
     focusedWorkspaceId = (focused && typeof focused.id === "number") ? focused.id : (sorted.length > 0 && typeof sorted[0].id === "number" ? sorted[0].id : -1);
+    focusedOutput = (focused && focused.output) ? String(focused.output) : (sorted.length > 0 && sorted[0].output ? String(sorted[0].output) : "");
   }
 
   function setFocusedWindow(windowId) {

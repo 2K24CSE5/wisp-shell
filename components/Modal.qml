@@ -144,7 +144,7 @@ Scope {
         screen: modelData
         color: "transparent"
 
-        readonly property bool isPrimaryScreen: Quickshell.screens.length > 0 && modelData === Quickshell.screens[0]
+        readonly property bool isPrimaryScreen: NiriService.isFocusedScreen(modelData)
         readonly property int outerPad: UserInterface.space(width, height, "layout")
         readonly property int maxW: Math.max(260, width - outerPad * 2)
         readonly property int maxH: Math.max(200, height - outerPad * 2)

@@ -58,7 +58,8 @@ Scope {
       readonly property real cardMarginSide: inset + sectionPad
       readonly property real bodyWidth: Math.min(screenW - sectionPad * 2, UserInterface.size(screenW, screenH, "notificationToastWidth"))
 
-      visible: NotificationService.hasPopups || toastView.implicitHeight > 0
+      readonly property bool isFocusedScreen: NiriService.isFocusedScreen(screen)
+      visible: isFocusedScreen && (NotificationService.hasPopups || toastView.implicitHeight > 0)
       color: "transparent"
       exclusionMode: ExclusionMode.Ignore
 
