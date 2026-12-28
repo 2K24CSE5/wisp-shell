@@ -86,8 +86,8 @@ Widget {
     id: menuPopup
     visible: root.menuWindowId >= 0 && root.canShow
     z: 20
-    width: Math.max(120, closeLabel.implicitWidth + root.menuGap * 2)
-    height: Math.max(28, closeLabel.implicitHeight + 10)
+    width: closeLabel.implicitWidth + root.menuGap * 2
+    height: Math.max(UserInterface.size(root.winW, root.winH, "titleMedium"), closeLabel.implicitHeight + root.menuGap)
     x: Math.max(0, Math.min(root.width - width, root.menuAnchorX - width / 2))
     anchors.bottom: segmentRow.top
     anchors.bottomMargin: root.segmentGap * 2

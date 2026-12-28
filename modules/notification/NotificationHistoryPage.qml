@@ -106,34 +106,16 @@ Item {
       EffectAnimation {}
     }
 
-    ColumnLayout {
+    EmptyState {
       anchors.centerIn: parent
-      spacing: root.sectionSpace
-
-      Text {
-        Layout.alignment: Qt.AlignHCenter
-        text: NotificationHistoryService.isEmpty ? "history" : "search_off"
-        font.family: UserInterface.iconFont
-        font.pixelSize: root.emptyIconSize
-        color: Theme.muted
-      }
-
-      Text {
-        Layout.alignment: Qt.AlignHCenter
-        text: NotificationHistoryService.isEmpty ? "No history yet" : "No matches"
-        font.family: UserInterface.textFont
-        font.pixelSize: root.headerFontSize
-        font.weight: Font.DemiBold
-        color: Theme.text
-      }
-
-      Text {
-        Layout.alignment: Qt.AlignHCenter
-        text: NotificationHistoryService.isEmpty ? "Dismissed notifications will appear here" : "Try a different search term"
-        font.family: UserInterface.textFont
-        font.pixelSize: root.labelFontSize
-        color: Theme.muted
-      }
+      winW: root.winW
+      winH: root.winH
+      icon: NotificationHistoryService.isEmpty ? "history" : "search_off"
+      iconSize: root.emptyIconSize
+      title: NotificationHistoryService.isEmpty ? "No history yet" : "No matches"
+      titleSize: root.headerFontSize
+      subtitle: NotificationHistoryService.isEmpty ? "Dismissed notifications will appear here" : "Try a different search term"
+      subtitleSize: root.labelFontSize
     }
   }
 
@@ -197,31 +179,17 @@ Item {
           Layout.preferredHeight: historyCard.btnSize
           spacing: root.gutterSpace
 
-          Item {
+          AppIcon {
             Layout.preferredWidth: historyCard.iconSize
             Layout.preferredHeight: historyCard.iconSize
             Layout.alignment: Qt.AlignVCenter
-
-            Image {
-              id: histIconImg
-              anchors.centerIn: parent
-              width: historyCard.iconSize
-              height: historyCard.iconSize
-              source: NotificationService.iconSourceFor(historyCard.appIcon)
-              sourceSize: Qt.size(historyCard.iconSize * 2, historyCard.iconSize * 2)
-              smooth: true
-              mipmap: true
-              visible: !historyCard.isCritical && !NotificationService.isNiri(historyCard.appName) && status === Image.Ready
-            }
-
-            Text {
-              anchors.centerIn: parent
-              visible: historyCard.isCritical || NotificationService.isNiri(historyCard.appName) || histIconImg.status !== Image.Ready
-              text: historyCard.isCritical ? "priority_high" : NotificationService.fallbackIconForApp(historyCard.appName)
-              font.family: UserInterface.iconFont
-              font.pixelSize: historyCard.iconSize
-              color: historyCard.isCritical ? Theme.error : Theme.text
-            }
+            winW: root.winW
+            winH: root.winH
+            size: historyCard.iconSize
+            source: NotificationService.iconSourceFor(historyCard.appIcon)
+            forceFallback: historyCard.isCritical || NotificationService.isNiri(historyCard.appName)
+            fallbackIcon: historyCard.isCritical ? "priority_high" : NotificationService.fallbackIconForApp(historyCard.appName)
+            fallbackColor: historyCard.isCritical ? Theme.error : Theme.text
           }
 
           Text {

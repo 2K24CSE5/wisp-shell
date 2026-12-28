@@ -28,7 +28,7 @@ Item {
   readonly property real inputFontSize: subLabelFontSize + 1
   readonly property real eyeIconSize: labelFontSize + 2
   readonly property real submitIconSize: labelFontSize + 4
-  readonly property real inputRadius: Math.max(4, UserInterface.baseRadius - gutterSpace)
+  readonly property real inputRadius: UserInterface.innerRadius
 
   ColumnLayout {
     anchors {
@@ -54,16 +54,17 @@ Item {
       }
     }
 
-    Text {
+    EmptyState {
       visible: !NetworkService.wifiEnabled || (NetworkService.wifiNetworks.length === 0 && !NetworkService.scanning)
       Layout.fillWidth: true
       Layout.fillHeight: true
-      horizontalAlignment: Text.AlignHCenter
-      verticalAlignment: Text.AlignVCenter
-      text: !NetworkService.wifiEnabled ? "Wi-Fi is turned off" : "No networks found"
-      font.family: UserInterface.textFont
-      font.pixelSize: wifiRoot.labelFontSize
-      color: Theme.muted
+      Layout.alignment: Qt.AlignCenter
+      winW: wifiRoot.winW
+      winH: wifiRoot.winH
+      icon: !NetworkService.wifiEnabled ? "wifi_off" : "wifi_find"
+      title: !NetworkService.wifiEnabled ? "Wi-Fi is turned off" : "No networks found"
+      titleSize: wifiRoot.labelFontSize
+      titleColor: Theme.muted
     }
 
     Text {

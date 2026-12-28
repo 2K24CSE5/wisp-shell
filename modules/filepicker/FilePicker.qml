@@ -401,13 +401,15 @@ Item {
         color: Theme.surface
         clip: true
 
-        Text {
+        EmptyState {
           visible: folderModel.count === 0
           anchors.centerIn: parent
-          text: FilePickerService.searchQuery.length > 0 ? "No matching files" : "Empty folder"
-          font.family: UserInterface.textFont
-          font.pixelSize: contentRoot.labelFontSize
-          color: Theme.muted
+          winW: contentRoot.winW
+          winH: contentRoot.winH
+          icon: FilePickerService.searchQuery.length > 0 ? "search_off" : "folder_open"
+          title: FilePickerService.searchQuery.length > 0 ? "No matching files" : "Empty folder"
+          titleSize: contentRoot.labelFontSize
+          titleColor: Theme.muted
         }
 
         ListView {

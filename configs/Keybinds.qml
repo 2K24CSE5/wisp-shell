@@ -268,33 +268,6 @@ Singleton {
     return hasPrimaryMod && key.length > 0;
   }
 
-  function eventToCombo(event) {
-    if (!event)
-      return "";
-    const k = event.key;
-    if (k === Qt.Key_Shift || k === Qt.Key_Control || k === Qt.Key_Alt || k === Qt.Key_Meta || k === Qt.Key_Super_L || k === Qt.Key_Super_R)
-      return "";
-    const name = keyName(k);
-    if (name.length === 0)
-      return "";
-
-    const hasPrimaryMod = Boolean(event.modifiers & (Qt.MetaModifier | Qt.ControlModifier | Qt.AltModifier));
-    if (!hasPrimaryMod && !isStandaloneKey(name))
-      return "";
-
-    const parts = [];
-    if (event.modifiers & Qt.MetaModifier)
-      parts.push("Mod");
-    if (event.modifiers & Qt.ControlModifier)
-      parts.push("Ctrl");
-    if (event.modifiers & Qt.AltModifier)
-      parts.push("Alt");
-    if (event.modifiers & Qt.ShiftModifier)
-      parts.push("Shift");
-    parts.push(name);
-    return parts.join("+");
-  }
-
   function kdlLines() {
     const lines = [];
     for (let g = 0; g < groups.length; g++) {

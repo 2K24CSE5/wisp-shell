@@ -124,7 +124,7 @@ Widget {
               visible: !menuEntry.isSep
               anchors.fill: parent
               opacity: menuEntry.isEnabled ? 1.0 : 0.45
-              radius: Math.max(4, UserInterface.baseRadius - menuContent.gutterPad)
+              radius: UserInterface.innerRadius
               color: "transparent"
               hoverColor: Theme.surface
               rippleColor: Theme.primary

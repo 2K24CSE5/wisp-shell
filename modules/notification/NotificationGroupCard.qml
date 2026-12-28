@@ -82,31 +82,17 @@ Rectangle {
           anchors.rightMargin: root.sectionSpace
           spacing: root.sectionSpace
 
-          Item {
+          AppIcon {
             Layout.preferredWidth: root.iconBoxSize
             Layout.preferredHeight: root.iconBoxSize
             Layout.alignment: Qt.AlignVCenter
-
-            Image {
-              id: appIconImg
-              anchors.centerIn: parent
-              width: root.iconBoxSize
-              height: root.iconBoxSize
-              source: NotificationService.iconSourceFor(root.appIcon)
-              sourceSize: Qt.size(root.iconBoxSize * 2, root.iconBoxSize * 2)
-              smooth: true
-              mipmap: true
-              visible: !root.hasCritical && !NotificationService.isNiri(root.appName) && status === Image.Ready
-            }
-
-            Text {
-              anchors.centerIn: parent
-              visible: root.hasCritical || NotificationService.isNiri(root.appName) || appIconImg.status !== Image.Ready
-              text: root.hasCritical ? "priority_high" : NotificationService.fallbackIconForApp(root.appName)
-              font.family: UserInterface.iconFont
-              font.pixelSize: root.iconBoxSize
-              color: root.hasCritical ? Theme.error : Theme.text
-            }
+            winW: root.winW
+            winH: root.winH
+            size: root.iconBoxSize
+            source: NotificationService.iconSourceFor(root.appIcon)
+            forceFallback: root.hasCritical || NotificationService.isNiri(root.appName)
+            fallbackIcon: root.hasCritical ? "priority_high" : NotificationService.fallbackIconForApp(root.appName)
+            fallbackColor: root.hasCritical ? Theme.error : Theme.text
           }
 
           Text {

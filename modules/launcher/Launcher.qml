@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 import Quickshell
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Controls
 import qs.components
 import qs.services
 import qs.configs
@@ -329,33 +328,20 @@ Modal {
                 }
                 spacing: root.sectionSpace
 
-                Item {
+                AppIcon {
                   Layout.preferredWidth: root.appIconSize
                   Layout.preferredHeight: root.appIconSize
                   Layout.alignment: Qt.AlignHCenter
-
-                  Image {
-                    id: appIconImg
-                    anchors.centerIn: parent
-                    width: root.appIconSize
-                    height: root.appIconSize
-                    source: appDelegate.iconSource
-                    sourceSize: Qt.size(width, height)
-                    fillMode: Image.PreserveAspectFit
-                    asynchronous: true
-                    cache: true
-                    smooth: true
-                    visible: appDelegate.iconSource.length > 0 && status === Image.Ready
-                  }
-
-                  Text {
-                    anchors.centerIn: parent
-                    visible: !appIconImg.visible
-                    text: (appCell.modelData && appCell.modelData.fallbackIcon) ? appCell.modelData.fallbackIcon : "apps"
-                    font.family: UserInterface.iconFont
-                    font.pixelSize: root.appIconSize * 0.75
-                    color: appDelegate.isSelected ? Theme.primary : Theme.muted
-                  }
+                  winW: root.winW
+                  winH: root.winH
+                  size: root.appIconSize
+                  sourceScale: 1
+                  asynchronous: true
+                  mipmap: false
+                  source: appDelegate.iconSource
+                  fallbackIcon: (appCell.modelData && appCell.modelData.fallbackIcon) ? appCell.modelData.fallbackIcon : "apps"
+                  fallbackSize: root.appIconSize * 0.75
+                  fallbackColor: appDelegate.isSelected ? Theme.primary : Theme.muted
                 }
 
                 Text {
@@ -381,33 +367,20 @@ Modal {
                 }
                 spacing: root.layoutSpace
 
-                Item {
+                AppIcon {
                   Layout.preferredWidth: root.appIconSize
                   Layout.preferredHeight: root.appIconSize
                   Layout.alignment: Qt.AlignVCenter
-
-                  Image {
-                    id: listIconImg
-                    anchors.centerIn: parent
-                    width: root.appIconSize
-                    height: root.appIconSize
-                    source: appDelegate.iconSource
-                    sourceSize: Qt.size(width, height)
-                    fillMode: Image.PreserveAspectFit
-                    asynchronous: true
-                    cache: true
-                    smooth: true
-                    visible: appDelegate.iconSource.length > 0 && status === Image.Ready
-                  }
-
-                  Text {
-                    anchors.centerIn: parent
-                    visible: !listIconImg.visible
-                    text: (appCell.modelData && appCell.modelData.fallbackIcon) ? appCell.modelData.fallbackIcon : "apps"
-                    font.family: UserInterface.iconFont
-                    font.pixelSize: root.appIconSize * 0.85
-                    color: appDelegate.isSelected ? Theme.primary : Theme.muted
-                  }
+                  winW: root.winW
+                  winH: root.winH
+                  size: root.appIconSize
+                  sourceScale: 1
+                  asynchronous: true
+                  mipmap: false
+                  source: appDelegate.iconSource
+                  fallbackIcon: (appCell.modelData && appCell.modelData.fallbackIcon) ? appCell.modelData.fallbackIcon : "apps"
+                  fallbackSize: root.appIconSize * 0.85
+                  fallbackColor: appDelegate.isSelected ? Theme.primary : Theme.muted
                 }
 
                 Text {

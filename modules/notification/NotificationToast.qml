@@ -201,31 +201,17 @@ ColumnLayout {
                   Layout.bottomMargin: toastItem.actionsList.length > 0 ? root.sectionSpace : root.layoutSpace
                   spacing: root.sectionSpace
 
-                  Item {
+                  AppIcon {
                     Layout.preferredWidth: root.iconBoxSize
                     Layout.preferredHeight: root.actionHeight
                     Layout.alignment: Qt.AlignTop
-
-                    Image {
-                      id: toastIconImg
-                      anchors.centerIn: parent
-                      width: root.iconFontSize
-                      height: root.iconFontSize
-                      source: NotificationService.iconSourceFor(toastGroupItem.appIcon)
-                      sourceSize: Qt.size(root.iconFontSize * 2, root.iconFontSize * 2)
-                      smooth: true
-                      mipmap: true
-                      visible: !NotificationService.isNiri(toastGroupItem.appName) && status === Image.Ready && !toastItem.rowCritical
-                    }
-
-                    Text {
-                      anchors.centerIn: parent
-                      visible: NotificationService.isNiri(toastGroupItem.appName) || toastIconImg.status !== Image.Ready || toastItem.rowCritical
-                      text: toastItem.rowCritical ? "priority_high" : (NotificationService.isNiri(toastGroupItem.appName) ? "local_fire_department" : "lightbulb")
-                      font.family: UserInterface.iconFont
-                      font.pixelSize: root.iconFontSize
-                      color: toastItem.rowCritical ? Theme.error : Theme.text
-                    }
+                    winW: root.winW
+                    winH: root.winH
+                    size: root.iconFontSize
+                    source: NotificationService.iconSourceFor(toastGroupItem.appIcon)
+                    forceFallback: NotificationService.isNiri(toastGroupItem.appName) || toastItem.rowCritical
+                    fallbackIcon: toastItem.rowCritical ? "priority_high" : (NotificationService.isNiri(toastGroupItem.appName) ? "local_fire_department" : "lightbulb")
+                    fallbackColor: toastItem.rowCritical ? Theme.error : Theme.text
                   }
 
                   ColumnLayout {
