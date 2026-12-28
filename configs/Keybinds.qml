@@ -125,9 +125,9 @@ Singleton {
           id: "screenshot",
           icon: "screenshot_monitor",
           title: "Screenshot",
-          subtitle: "Capture a screenshot",
+          subtitle: "Toggle screenshot panel",
           defaultKeys: "Print",
-          action: "screenshot;"
+          action: 'spawn-sh "qs -c wisp-shell ipc call screenshot toggle";'
         }
       ]
     }
