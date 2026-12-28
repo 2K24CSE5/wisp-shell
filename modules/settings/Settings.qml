@@ -89,13 +89,34 @@ Modal {
       }
     }
 
-    RowLayout {
-      id: settingsBody
-      anchors {
-        fill: parent
-        margins: root.layoutSpace
+    ViewStack {
+      id: settingsViewStack
+      anchors.fill: parent
+      winW: root.winW
+      winH: root.winH
+
+      Component.onCompleted: {
+        if (SettingsService.overlayViewSource.length > 0)
+          push(SettingsService.overlayViewSource);
       }
-      spacing: root.layoutSpace
+
+      Connections {
+        target: SettingsService
+        function onOverlayViewSourceChanged() {
+          if (SettingsService.overlayViewSource.length > 0)
+            settingsViewStack.push(SettingsService.overlayViewSource);
+          else
+            settingsViewStack.pop();
+        }
+      }
+
+      RowLayout {
+        id: settingsBody
+        anchors {
+          fill: parent
+          margins: root.layoutSpace
+        }
+        spacing: root.layoutSpace
 
       Rectangle {
         id: sidebarRail
@@ -228,6 +249,7 @@ Modal {
           }
         }
       }
+    }
     }
   }
 }

@@ -2,7 +2,6 @@ pragma Singleton
 import Quickshell
 import QtQuick
 import qs.configs
-import qs.services
 
 Singleton {
   id: root
@@ -22,14 +21,6 @@ Singleton {
   property var onCloseCallback: null
 
   readonly property string homeDir: Quickshell.env("HOME") || ""
-
-  Connections {
-    target: NiriService
-    function onOverviewOpenChanged() {
-      if (root.isOpen)
-        root.close(true);
-    }
-  }
 
   readonly property var bookmarks: [
     { label: "Home", icon: "home", path: homeDir || "/" },

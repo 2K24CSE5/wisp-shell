@@ -14,7 +14,8 @@ Singleton {
   property int pendingTab: 0
   property bool tabSwapping: false
   property var tabSubViews: ({})
-  readonly property bool activeTabHasSubView: Boolean(tabs[activeTab] && tabSubViews[tabs[activeTab].id])
+  property string overlayViewSource: ""
+  readonly property bool activeTabHasSubView: overlayViewSource.length > 0 || Boolean(tabs[activeTab] && tabSubViews[tabs[activeTab].id])
 
   readonly property var tabs: [
     {
@@ -106,7 +107,19 @@ Singleton {
     return root.tabSubViews[tabId];
   }
 
+  function openOverlayView(source) {
+    overlayViewSource = source ? source.toString() : "";
+  }
+
+  function closeOverlayView() {
+    overlayViewSource = "";
+  }
+
   function goBack() {
+    if (overlayViewSource.length > 0) {
+      overlayViewSource = "";
+      return;
+    }
     if (root.tabs[root.activeTab])
       root.setTabSubView(root.tabs[root.activeTab].id, "");
   }
