@@ -159,6 +159,7 @@ Item {
           }
 
           QuickSlider {
+            visible: AudioService.defaultSink !== null
             Layout.fillWidth: true
             winW: root.winW
             winH: root.winH
@@ -177,7 +178,7 @@ Item {
           }
 
           QuickSlider {
-            visible: BrightnessService.available
+            visible: BrightnessService.available || BrightnessService.externalDisplays.length > 0 || BrightnessService.auxLights.length > 0
             Layout.fillWidth: true
             winW: root.winW
             winH: root.winH

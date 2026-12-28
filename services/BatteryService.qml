@@ -16,15 +16,18 @@ Singleton {
 
   readonly property var dispDev: UPower.displayDevice
 
-  readonly property var physicalBattery: {
+  readonly property var physicalBatteries: {
     const devs = UPower.devices ? UPower.devices.values : [];
+    const out = [];
     for (let i = 0; i < devs.length; ++i) {
       const d = devs[i];
       if (d && d.isLaptopBattery && d.isPresent)
-        return d;
+        out.push(d);
     }
-    return null;
+    return out;
   }
+
+  readonly property var physicalBattery: physicalBatteries.length > 0 ? physicalBatteries[0] : null
 
   readonly property var primaryBattery: {
     if (dispDev && dispDev.isLaptopBattery && dispDev.isPresent)
@@ -248,8 +251,13 @@ Singleton {
   }
 
   readonly property real capacityWh: {
-    const dev = root.physicalBattery || root.primaryBattery;
-    return dev ? Math.max(0, Number(dev.energyCapacity) || 0) : 0;
+    const list = root.physicalBatteries;
+    if (list.length === 0)
+      return root.primaryBattery ? Math.max(0, Number(root.primaryBattery.energyCapacity) || 0) : 0;
+    let total = 0;
+    for (let i = 0; i < list.length; i++)
+      total += Math.max(0, Number(list[i].energyCapacity) || 0);
+    return total;
   }
   readonly property string capacityText: capacityWh > 0 ? (capacityWh.toFixed(1) + " Wh") : ""
 
@@ -261,11 +269,29 @@ Singleton {
   readonly property string temperatureText: temperatureC > 0 ? (temperatureC.toFixed(1) + " °C") : ""
 
   readonly property int upowerHealthPercentage: {
-    const dev = root.physicalBattery || root.primaryBattery;
-    if (dev && dev.healthSupported && Number(dev.healthPercentage) > 0) {
+    const list = root.physicalBatteries.length > 0 ? root.physicalBatteries : (root.primaryBattery ? [root.primaryBattery] : []);
+    let weightedSum = 0;
+    let totalWeight = 0;
+    let simpleSum = 0;
+    let count = 0;
+    for (let i = 0; i < list.length; i++) {
+      const dev = list[i];
+      if (!dev || !dev.healthSupported || !(Number(dev.healthPercentage) > 0))
+        continue;
       const raw = Number(dev.healthPercentage);
-      return Math.max(0, Math.min(100, Math.round(raw <= 1.0 ? raw * 100.0 : raw)));
+      const pct = Math.max(0, Math.min(100, raw <= 1.0 ? raw * 100.0 : raw));
+      const w = Math.max(0, Number(dev.energyCapacity) || 0);
+      if (w > 0) {
+        weightedSum += pct * w;
+        totalWeight += w;
+      }
+      simpleSum += pct;
+      count++;
     }
+    if (totalWeight > 0)
+      return Math.round(weightedSum / totalWeight);
+    if (count > 0)
+      return Math.round(simpleSum / count);
     return 0;
   }
 
@@ -280,7 +306,7 @@ Singleton {
   Process {
     id: healthProc
     running: true
-    command: ["sh", "-c", "for d in /sys/class/power_supply/BAT*; do [ -d \"$d\" ] || continue; h=0; if [ -r \"$d/energy_full\" ] && [ -r \"$d/energy_full_design\" ]; then f=$(cat \"$d/energy_full\"); df=$(cat \"$d/energy_full_design\"); [ \"$df\" -gt 0 ] 2>/dev/null && h=$(awk -v f=\"$f\" -v df=\"$df\" 'BEGIN { printf \"%d\", (f * 100 / df) + 0.5 }'); elif [ -r \"$d/charge_full\" ] && [ -r \"$d/charge_full_design\" ]; then f=$(cat \"$d/charge_full\"); df=$(cat \"$d/charge_full_design\"); [ \"$df\" -gt 0 ] 2>/dev/null && h=$(awk -v f=\"$f\" -v df=\"$df\" 'BEGIN { printf \"%d\", (f * 100 / df) + 0.5 }'); fi; c=0; [ -r \"$d/cycle_count\" ] && c=$(cat \"$d/cycle_count\"); t=0; [ -r \"$d/temp\" ] && t=$(cat \"$d/temp\"); printf \"%s %s %s\\n\" \"$h\" \"$c\" \"$t\"; exit 0; done"]
+    command: ["sh", "-c", "ef=0; ed=0; cf=0; cd=0; mc=0; mt=0; for d in /sys/class/power_supply/BAT*; do [ -d \"$d\" ] || continue; if [ -r \"$d/energy_full\" ] && [ -r \"$d/energy_full_design\" ]; then f=$(cat \"$d/energy_full\"); df=$(cat \"$d/energy_full_design\"); [ \"$df\" -gt 0 ] 2>/dev/null && ef=$((ef + f)) && ed=$((ed + df)); elif [ -r \"$d/charge_full\" ] && [ -r \"$d/charge_full_design\" ]; then f=$(cat \"$d/charge_full\"); df=$(cat \"$d/charge_full_design\"); [ \"$df\" -gt 0 ] 2>/dev/null && cf=$((cf + f)) && cd=$((cd + df)); fi; if [ -r \"$d/cycle_count\" ]; then c=$(cat \"$d/cycle_count\"); [ \"$c\" -gt \"$mc\" ] 2>/dev/null && mc=$c; fi; if [ -r \"$d/temp\" ]; then t=$(cat \"$d/temp\"); [ \"$t\" -gt \"$mt\" ] 2>/dev/null && mt=$t; fi; done; h=0; if [ \"$ed\" -gt 0 ] 2>/dev/null; then h=$(awk -v f=\"$ef\" -v df=\"$ed\" 'BEGIN { printf \"%d\", (f * 100 / df) + 0.5 }'); elif [ \"$cd\" -gt 0 ] 2>/dev/null; then h=$(awk -v f=\"$cf\" -v df=\"$cd\" 'BEGIN { printf \"%d\", (f * 100 / df) + 0.5 }'); fi; printf \"%s %s %s\\n\" \"$h\" \"$mc\" \"$mt\""]
 
     stdout: SplitParser {
       onRead: data => {

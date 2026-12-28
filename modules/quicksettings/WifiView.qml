@@ -61,8 +61,8 @@ Item {
       Layout.alignment: Qt.AlignCenter
       winW: wifiRoot.winW
       winH: wifiRoot.winH
-      icon: !NetworkService.wifiEnabled ? "wifi_off" : "wifi_find"
-      title: !NetworkService.wifiEnabled ? "Wi-Fi is turned off" : "No networks found"
+      icon: !NetworkService.wifiEnabled ? (NetworkService.isEthernet ? "lan" : "wifi_off") : "wifi_find"
+      title: !NetworkService.wifiEnabled ? (NetworkService.isEthernet ? "Connected via Ethernet" : "Wi-Fi is turned off") : "No networks found"
       titleSize: wifiRoot.labelFontSize
       titleColor: Theme.muted
     }

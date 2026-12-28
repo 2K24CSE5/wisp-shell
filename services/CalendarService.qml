@@ -10,7 +10,7 @@ Singleton {
 
   property bool isOpen: false
   property rect anchorRect: Qt.rect(0, 0, 0, 0)
-  readonly property date now: clock.date
+  readonly property date now: clock.date ? clock.date : new Date()
 
   readonly property int hours24: now.getHours()
   readonly property int hours12: {
