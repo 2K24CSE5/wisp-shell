@@ -232,12 +232,16 @@ Singleton {
         min: 112
       },
       notificationCenterWidth: {
-        pct: 52,
-        min: 340
+        pct: 56,
+        min: 360
       },
       notificationCenterHeight: {
-        pct: portrait ? 72 : 62,
-        min: 360
+        pct: portrait ? 76 : 66,
+        min: 390
+      },
+      notificationToastWidth: {
+        pct: 52,
+        min: 320
       },
       quickSettingsWidth: {
         pct: 48,

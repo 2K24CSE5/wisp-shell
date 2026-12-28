@@ -12,18 +12,20 @@ RowLayout {
   property bool confirming: false
   property int confirmTimeoutMs: 4000
   property string idleIcon: "delete"
+  property string idleText: ""
   property string cancelIcon: "close"
   property string confirmIcon: "check"
   property real btnSize: UserInterface.size(winW, winH, "titleMedium")
+  property real iconPx: UserInterface.size(winW, winH, "bodySmall")
   property color idleBackgroundColor: Theme.overlay
   property color idleHoverColor: Theme.subtle
   property color idleIconColor: Theme.text
   property color idleHoverIconColor: Theme.error
   property color idleRippleColor: Theme.primary
+  property real idleTopRightRadius: UserInterface.baseRadius
+  property real idleBottomRightRadius: UserInterface.baseRadius
 
   signal confirmed()
-
-  readonly property int iconPx: UserInterface.size(winW, winH, "bodySmall")
   readonly property int gap: Math.max(2, UserInterface.space(winW, winH, "gutter"))
 
   spacing: confirming ? gap : 0
@@ -81,17 +83,19 @@ RowLayout {
   }
 
   IconButton {
-    Layout.preferredWidth: root.btnSize
+    id: mainBtn
+    readonly property bool showLabel: !root.confirming && root.idleText.length > 0
+    Layout.preferredWidth: showLabel ? (idleLabelRow.implicitWidth + UserInterface.space(root.winW, root.winH, "section") * 2) : root.btnSize
     Layout.preferredHeight: root.btnSize
     winW: root.winW
     winH: root.winH
-    icon: root.confirming ? root.cancelIcon : root.idleIcon
+    icon: showLabel ? "" : (root.confirming ? root.cancelIcon : root.idleIcon)
     buttonSize: root.btnSize
     iconSize: root.iconPx
     topLeftRadius: root.confirming ? UserInterface.innerRadius : UserInterface.baseRadius
     bottomLeftRadius: root.confirming ? UserInterface.innerRadius : UserInterface.baseRadius
-    topRightRadius: UserInterface.baseRadius
-    bottomRightRadius: UserInterface.baseRadius
+    topRightRadius: root.idleTopRightRadius
+    bottomRightRadius: root.idleBottomRightRadius
     backgroundColor: root.idleBackgroundColor
     inactiveHoverColor: root.idleHoverColor
     inactiveRippleColor: root.idleRippleColor
@@ -107,12 +111,38 @@ RowLayout {
       }
     }
 
+    Behavior on Layout.preferredWidth {
+      SpatialAnimation {}
+    }
+
     Behavior on topLeftRadius {
       EffectAnimation {}
     }
 
     Behavior on bottomLeftRadius {
       EffectAnimation {}
+    }
+
+    RowLayout {
+      id: idleLabelRow
+      visible: mainBtn.showLabel
+      anchors.centerIn: parent
+      spacing: root.gap
+
+      Text {
+        text: root.idleIcon
+        font.family: UserInterface.iconFont
+        font.pixelSize: root.iconPx
+        color: mainBtn.hovered ? root.idleHoverIconColor : root.idleIconColor
+      }
+
+      Text {
+        text: root.idleText
+        font.family: UserInterface.textFont
+        font.pixelSize: UserInterface.size(root.winW, root.winH, "labelMedium")
+        font.weight: Font.DemiBold
+        color: mainBtn.hovered ? root.idleHoverIconColor : root.idleIconColor
+      }
     }
   }
 }

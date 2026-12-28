@@ -117,6 +117,10 @@ ColumnLayout {
               readonly property bool rowDismissing: NotificationService.isToastRowDismissing(notifId)
               readonly property bool rowCritical: NotificationService.isCritical(modelData)
               readonly property string inlineMsg: NotificationService.inlineMessage(modelData)
+              readonly property string summaryText: modelData && modelData.summary ? modelData.summary : ""
+              readonly property string bodyText: modelData && modelData.body ? modelData.body : ""
+              readonly property var previousBodies: NotificationService.previousBodiesFor(modelData)
+              readonly property string displayMsg: previousBodies.length > 0 && bodyText.length > 0 ? bodyText : inlineMsg
               readonly property var actionsList: NotificationService.visibleActions(modelData)
               readonly property var defaultAct: NotificationService.defaultAction(modelData)
               readonly property bool messageExpanded: NotificationService.isNotifExpanded(notifId)
@@ -228,7 +232,7 @@ ColumnLayout {
                     Layout.preferredWidth: 0
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignTop
-                    spacing: Math.max(2, Math.round(root.gutterSpace * 0.5))
+                    spacing: root.gutterSpace
 
                     RowLayout {
                       Layout.fillWidth: true
@@ -266,12 +270,44 @@ ColumnLayout {
                       }
                     }
 
-                    Item {
-                      id: messageClip
-                      visible: toastItem.inlineMsg.length > 0
+                    Text {
+                      visible: toastItem.previousBodies.length > 0 && toastItem.summaryText.length > 0
                       Layout.fillWidth: true
                       Layout.rightMargin: root.actionHeight + root.gutterSpace
                       Layout.topMargin: -Math.max(0, Math.round((root.actionHeight - root.titleFontSize) / 2) - root.gutterSpace)
+                      text: toastItem.summaryText
+                      textFormat: Text.PlainText
+                      font.family: UserInterface.textFont
+                      font.pixelSize: root.bodyFontSize
+                      font.weight: Font.Medium
+                      color: toastItem.rowCritical ? Theme.error : Theme.text
+                      maximumLineCount: 1
+                      elide: Text.ElideRight
+                    }
+
+                    Repeater {
+                      model: toastItem.previousBodies
+
+                      Text {
+                        required property string modelData
+                        Layout.fillWidth: true
+                        Layout.rightMargin: root.actionHeight + root.gutterSpace
+                        text: modelData
+                        textFormat: Text.PlainText
+                        font.family: UserInterface.textFont
+                        font.pixelSize: root.bodyFontSize
+                        color: Theme.muted
+                        opacity: 0.78
+                        wrapMode: Text.Wrap
+                      }
+                    }
+
+                    Item {
+                      id: messageClip
+                      visible: toastItem.displayMsg.length > 0
+                      Layout.fillWidth: true
+                      Layout.rightMargin: root.actionHeight + root.gutterSpace
+                      Layout.topMargin: toastItem.previousBodies.length === 0 ? -Math.max(0, Math.round((root.actionHeight - root.titleFontSize) / 2) - root.gutterSpace) : 0
                       Layout.alignment: Qt.AlignTop
                       Layout.preferredHeight: toastItem.messageExpanded ? messageText.implicitHeight : Math.min(messageText.implicitHeight, messageMeasure.implicitHeight)
                       clip: true
@@ -280,14 +316,14 @@ ColumnLayout {
                         enabled: toastItem.entered
                         SpatialAnimation {
                           duration: Motion.durationMedium
-}
+                        }
                       }
 
                       Text {
                         id: messageMeasure
                         visible: false
                         width: parent.width
-                        text: toastItem.inlineMsg
+                        text: toastItem.displayMsg
                         textFormat: Text.PlainText
                         font.family: UserInterface.textFont
                         font.pixelSize: root.bodyFontSize
@@ -300,7 +336,7 @@ ColumnLayout {
                       Text {
                         id: messageText
                         width: parent.width
-                        text: toastItem.inlineMsg
+                        text: toastItem.displayMsg
                         textFormat: Text.PlainText
                         font.family: UserInterface.textFont
                         font.pixelSize: root.bodyFontSize
@@ -321,7 +357,7 @@ ColumnLayout {
 
                     Text {
                       visible: toastItem.hasExpandableMessage
-                      Layout.topMargin: Math.max(2, Math.round(root.gutterSpace * 0.5))
+                      Layout.topMargin: root.gutterSpace
                       text: toastItem.messageExpanded ? "Show less" : "Show more"
                       font.family: UserInterface.textFont
                       font.pixelSize: root.metaFontSize

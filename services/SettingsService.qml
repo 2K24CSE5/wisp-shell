@@ -639,30 +639,6 @@ Singleton {
     setDoNotDisturb(!Config.doNotDisturb);
   }
 
-  function toggleDndOnFullscreen() {
-    Config.saveSettings({
-      dndOnFullscreen: !Config.dndOnFullscreen
-    });
-  }
-
-  function setToastTimeout(seconds) {
-    const parsed = Math.round(Number(seconds));
-    if (!Number.isFinite(parsed))
-      return;
-    Config.saveSettings({
-      toastTimeout: Math.max(2, Math.min(30, parsed))
-    });
-  }
-
-  function setMaxVisibleToasts(count) {
-    const parsed = Math.round(Number(count));
-    if (!Number.isFinite(parsed))
-      return;
-    Config.saveSettings({
-      maxVisibleToasts: Math.max(1, Math.min(8, parsed))
-    });
-  }
-
   function setToastPosition(position) {
     if (typeof position !== "string")
       return;
@@ -672,18 +648,6 @@ Singleton {
       return;
     Config.saveSettings({
       toastPosition: normalized
-    });
-  }
-
-  function toggleToastPauseOnHover() {
-    Config.saveSettings({
-      toastPauseOnHover: !Config.toastPauseOnHover
-    });
-  }
-
-  function toggleCriticalAutoDismiss() {
-    Config.saveSettings({
-      criticalAutoDismiss: !Config.criticalAutoDismiss
     });
   }
 
@@ -823,28 +787,8 @@ Singleton {
       root.toggleDoNotDisturb();
     }
 
-    function toggleDndOnFullscreen(): void {
-      root.toggleDndOnFullscreen();
-    }
-
-    function setToastTimeout(seconds: int): void {
-      root.setToastTimeout(seconds);
-    }
-
-    function setMaxVisibleToasts(count: int): void {
-      root.setMaxVisibleToasts(count);
-    }
-
     function setToastPosition(position: string): void {
       root.setToastPosition(position);
-    }
-
-    function toggleToastPauseOnHover(): void {
-      root.toggleToastPauseOnHover();
-    }
-
-    function toggleCriticalAutoDismiss(): void {
-      root.toggleCriticalAutoDismiss();
     }
 
     function toggleSaveNotificationHistory(): void {

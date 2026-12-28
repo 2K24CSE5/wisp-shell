@@ -41,14 +41,22 @@ Scope {
 
       readonly property int sectionPad: UserInterface.space(screenW, screenH, "section")
       readonly property int gutterPad: UserInterface.space(screenW, screenH, "gutter")
+      readonly property real maxInset: UserInterface.overviewInset(screenW, screenH, "target")
+      property real inset: UserInterface.overviewInset(screenW, screenH, "inset")
+
+      Behavior on inset {
+        EffectAnimation {
+          duration: Motion.durationWallpaper
+        }
+      }
 
       readonly property bool anchorTop: Config.toastPosition.startsWith("top")
       readonly property bool anchorRight: Config.toastPosition.endsWith("right")
       readonly property real maxToastHeight: Math.round(screenH * 0.68)
-      readonly property real topOffset: sectionPad
-      readonly property real bottomOffset: sectionPad
-      readonly property real cardMarginSide: sectionPad
-      readonly property real bodyWidth: Math.min(screenW - cardMarginSide * 2, Math.max(320, Math.round(screenW * 0.29)))
+      readonly property real topOffset: inset + sectionPad
+      readonly property real bottomOffset: inset + sectionPad
+      readonly property real cardMarginSide: inset + sectionPad
+      readonly property real bodyWidth: Math.min(screenW - sectionPad * 2, UserInterface.size(screenW, screenH, "notificationToastWidth"))
 
       visible: NotificationService.hasPopups || toastView.implicitHeight > 0
       color: "transparent"
@@ -76,22 +84,19 @@ Scope {
         right: anchorRight
       }
 
-      margins {
-        top: anchorTop ? topOffset : 0
-        bottom: !anchorTop ? bottomOffset : 0
-        left: !anchorRight ? cardMarginSide : 0
-        right: anchorRight ? cardMarginSide : 0
-      }
-
-      implicitWidth: bodyWidth
-      implicitHeight: maxToastHeight
+      implicitWidth: bodyWidth + maxInset + sectionPad
+      implicitHeight: maxToastHeight + maxInset + sectionPad
 
       ClippingRectangle {
         id: popupCard
         anchors.top: toastWindow.anchorTop ? parent.top : undefined
+        anchors.topMargin: toastWindow.anchorTop ? toastWindow.topOffset : 0
         anchors.bottom: !toastWindow.anchorTop ? parent.bottom : undefined
+        anchors.bottomMargin: !toastWindow.anchorTop ? toastWindow.bottomOffset : 0
         anchors.left: !toastWindow.anchorRight ? parent.left : undefined
+        anchors.leftMargin: !toastWindow.anchorRight ? toastWindow.cardMarginSide : 0
         anchors.right: toastWindow.anchorRight ? parent.right : undefined
+        anchors.rightMargin: toastWindow.anchorRight ? toastWindow.cardMarginSide : 0
         width: toastWindow.bodyWidth
         height: Math.min(toastWindow.maxToastHeight, Math.max(0, toastView.implicitHeight))
         radius: UserInterface.baseRadius

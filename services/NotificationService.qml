@@ -23,19 +23,7 @@ Singleton {
   }
 
   readonly property bool doNotDisturb: Boolean(Config.doNotDisturb)
-  readonly property bool activeWindowFullscreen: {
-    const win = NiriService.activeWindow;
-    if (!win)
-      return false;
-    if (win.is_fullscreen === true)
-      return true;
-    const size = win.layout && win.layout.window_size;
-    if (!size || size.length < 2 || Quickshell.screens.length === 0)
-      return false;
-    const screen = Quickshell.screens[0];
-    return screen.width > 0 && screen.height > 0 && size[0] >= screen.width && size[1] >= screen.height;
-  }
-  readonly property bool effectiveDnd: doNotDisturb || (Boolean(Config.dndOnFullscreen) && activeWindowFullscreen)
+  readonly property bool effectiveDnd: doNotDisturb
   property var activePopups: []
   property var activePopupIds: []
   property var collapsedApps: ({})
@@ -53,12 +41,166 @@ Singleton {
   property var toastDismissingGroupApps: ({})
   property var toastDismissingRowIds: ({})
   property var expandedNotifIds: ({})
+  property var lastBodyByKey: ({})
+  property var replacedBodiesByKey: ({})
+  property var trackedBodyNotifIds: ({})
 
   readonly property alias notifications: server.trackedNotifications
   readonly property int unreadCount: trackedCount
   readonly property bool isEmpty: trackedCount === 0
   readonly property bool hasPopups: !centerOpen && !effectiveDnd && activePopupIds.length > 0
   readonly property int activeDismissingCount: Object.keys(centerDismissingIds).length
+
+  function threadKeyFor(notif): string {
+    if (!notif)
+      return "";
+    try {
+      const app = root.resolveAppName(notif).toLowerCase();
+      const summary = (notif.summary || "").trim().toLowerCase();
+      if (!summary)
+        return "";
+      return app + "::" + summary;
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function previousBodiesFor(notif): var {
+    const key = root.threadKeyFor(notif);
+    if (!key)
+      return [];
+    return root.replacedBodiesByKey[key] || [];
+  }
+
+  function handleBodyUpdate(notif, showPopupIfChanged: bool): void {
+    if (!notif)
+      return;
+    let notifId = -1;
+    let incomingBody = "";
+    try {
+      notifId = notif.id;
+      incomingBody = notif.body ? notif.body.trim() : "";
+    } catch (e) {
+      return;
+    }
+    const threadKey = root.threadKeyFor(notif);
+    if (threadKey.length === 0 || incomingBody.length === 0)
+      return;
+
+    const prevBody = root.lastBodyByKey[threadKey];
+    const bodyChanged = prevBody !== undefined && prevBody.length > 0 && prevBody !== incomingBody;
+    if (bodyChanged) {
+      const existingList = root.replacedBodiesByKey[threadKey] ? root.replacedBodiesByKey[threadKey].slice() : [];
+      if (existingList.length === 0 || existingList[existingList.length - 1] !== prevBody)
+        existingList.push(prevBody);
+      const nextReplaced = Object.assign({}, root.replacedBodiesByKey);
+      nextReplaced[threadKey] = existingList.slice(-5);
+      root.replacedBodiesByKey = nextReplaced;
+
+      root.popupExpiries = root.popupExpiries.filter(item => item.id !== notifId);
+      if (showPopupIfChanged) {
+        root.notificationTimes = [...root.notificationTimes.filter(item => item.id !== notifId),
+          {
+            id: notifId,
+            receivedAt: Date.now()
+          }
+        ];
+        root.showPopupFor(notif);
+        root.rebuildNotificationGroups();
+      }
+    }
+
+    if (prevBody !== incomingBody) {
+      const nextLast = Object.assign({}, root.lastBodyByKey);
+      nextLast[threadKey] = incomingBody;
+      root.lastBodyByKey = nextLast;
+    }
+  }
+
+  function showPopupFor(notif): void {
+    if (!notif || !root.readyForPopups || root.effectiveDnd || root.centerOpen)
+      return;
+    let notifId = -1;
+    let isTransient = false;
+    let appName = "";
+    try {
+      notifId = notif.id;
+      isTransient = Boolean(notif.transient);
+      appName = notif.appName || "";
+    } catch (e) {
+      return;
+    }
+    if (isTransient && !root.isNiri(appName))
+      return;
+
+    root.playNotificationSound(root.isCritical(notif));
+    root.activePopupIds = [notifId, ...root.activePopupIds.filter(id => id !== notifId)];
+    root.activePopups = [notif, ...root.activePopups.filter(n => {
+        try {
+          return Boolean(n) && n.id !== notifId;
+        } catch (e) {
+          return false;
+        }
+      })];
+  }
+
+  function attachNotifSignals(notif): void {
+    if (!notif)
+      return;
+    let notifId = -1;
+    try {
+      notifId = notif.id;
+    } catch (e) {
+      return;
+    }
+    if (root.trackedBodyNotifIds[notifId])
+      return;
+    const nextTracked = Object.assign({}, root.trackedBodyNotifIds);
+    nextTracked[notifId] = true;
+    root.trackedBodyNotifIds = nextTracked;
+
+    notif.bodyChanged.connect(() => {
+      root.handleBodyUpdate(notif, true);
+    });
+
+    notif.closed.connect(() => {
+      root.recordHistory(notif);
+      root.clearDismissed(notifId);
+      root.dismissPopupById(notifId);
+      root.clearSeen(notifId);
+      const nextIds = Object.assign({}, root.trackedBodyNotifIds);
+      delete nextIds[notifId];
+      root.trackedBodyNotifIds = nextIds;
+      root.notificationTimes = root.notificationTimes.filter(item => item.id !== notifId);
+      root.rebuildNotificationGroups();
+    });
+  }
+
+  function seedTrackedNotifications(): void {
+    const list = [...server.trackedNotifications.values];
+    for (let i = 0; i < list.length; i++) {
+      const notif = list[i];
+      if (!notif)
+        continue;
+      root.attachNotifSignals(notif);
+      root.handleBodyUpdate(notif, false);
+    }
+  }
+
+  function clearReplacedHistory(key: string): void {
+    if (!key)
+      return;
+    if (root.lastBodyByKey[key] !== undefined) {
+      const nextLast = Object.assign({}, root.lastBodyByKey);
+      delete nextLast[key];
+      root.lastBodyByKey = nextLast;
+    }
+    if (root.replacedBodiesByKey[key] !== undefined) {
+      const nextReplaced = Object.assign({}, root.replacedBodiesByKey);
+      delete nextReplaced[key];
+      root.replacedBodiesByKey = nextReplaced;
+    }
+  }
 
   function clearDismissed(notifId): void {
     if (!root.dismissedIds[notifId])
@@ -111,16 +253,19 @@ Singleton {
     if (!notif)
       return "";
     try {
-      const img = notif.image;
-      if (!img || typeof img !== "string")
-        return "";
-      const trimmed = img.trim();
-      if (trimmed.length === 0)
-        return "";
-      if (trimmed.startsWith("file://") || trimmed.startsWith("image://"))
-        return trimmed;
-      if (trimmed.startsWith("/"))
-        return "file://" + trimmed;
+      const candidates = [notif.image, notif.appIcon];
+      for (let i = 0; i < candidates.length; i++) {
+        const raw = candidates[i];
+        if (!raw || typeof raw !== "string")
+          continue;
+        const trimmed = raw.trim();
+        if (trimmed.length === 0)
+          continue;
+        if (trimmed.startsWith("file://") || trimmed.startsWith("image://"))
+          return trimmed;
+        if (trimmed.startsWith("/"))
+          return "file://" + trimmed;
+      }
       return "";
     } catch (e) {
       return "";
@@ -181,12 +326,12 @@ Singleton {
   }
 
   function setToastHovered(notifId: int, hovered: bool): void {
-    if (notifId < 0 || (hovered && !Config.toastPauseOnHover))
+    if (notifId < 0)
       return;
     const now = Date.now();
     let changed = false;
     const updated = root.popupExpiries.map(item => {
-      if (item.id !== notifId || (item.critical && !Config.criticalAutoDismiss))
+      if (item.id !== notifId || item.critical)
         return item;
       if (hovered && !item.paused) {
         changed = true;
@@ -296,8 +441,9 @@ Singleton {
       return 0;
     let count = 0;
     for (let i = 0; i < items.length; i++) {
-      if (items[i] && !root.centerDismissingIds[items[i].id])
-        count++;
+      const n = items[i];
+      if (n && !root.centerDismissingIds[n.id])
+        count += 1 + root.previousBodiesFor(n).length;
     }
     return count;
   }
@@ -371,7 +517,7 @@ Singleton {
   readonly property var toastGroups: {
     if (!root.hasPopups)
       return [];
-    const maxToasts = Math.max(1, Number(Config.maxVisibleToasts) || 3);
+    const maxToasts = 5;
     return root.groupNotifications(root.activePopups, root.activePopupIds.slice(0, maxToasts)).groups;
   }
 
@@ -446,7 +592,7 @@ Singleton {
   }
 
   function popupTimeoutMs(notif): int {
-    const defaultMs = Math.max(1500, Math.min(30000, Math.round((Number(Config.toastTimeout) || 5) * 1000)));
+    const defaultMs = 5000;
     try {
       if (!notif || notif.expireTimeout <= 0)
         return defaultMs;
@@ -621,6 +767,7 @@ Singleton {
     const nextExpanded = Object.assign({}, root.expandedNotifIds);
     delete nextExpanded[notifId];
     root.expandedNotifIds = nextExpanded;
+    root.clearReplacedHistory(root.threadKeyFor(notif));
 
     root.dismissPopupById(notifId);
     root.notificationTimes = root.notificationTimes.filter(item => item.id !== notifId);
@@ -750,6 +897,8 @@ Singleton {
   }
 
   function dismissAll(): void {
+    root.lastBodyByKey = ({});
+    root.replacedBodiesByKey = ({});
     const list = [...server.trackedNotifications.values];
     const nextDismissed = Object.assign({}, root.dismissedIds);
     for (let i = 0; i < list.length; i++) {
@@ -870,7 +1019,7 @@ Singleton {
       const expiredIds = [];
       for (let i = 0; i < root.popupExpiries.length; i++) {
         const item = root.popupExpiries[i];
-        if ((!item.critical || Config.criticalAutoDismiss) && !item.paused && now >= item.expiresAt)
+        if (!item.critical && !item.paused && now >= item.expiresAt)
           expiredIds.push(item.id);
       }
       for (let i = 0; i < expiredIds.length; i++)
@@ -892,6 +1041,8 @@ Singleton {
       root.clearDismissed(notifId);
 
       notif.tracked = true;
+      root.handleBodyUpdate(notif, false);
+
       const existingTime = root.notificationTimes.find(item => item.id === notifId);
       if (!existingTime || root.readyForPopups) {
         root.notificationTimes = [...root.notificationTimes.filter(item => item.id !== notifId),
@@ -902,32 +1053,16 @@ Singleton {
         ];
       }
 
-      if (root.readyForPopups && !root.effectiveDnd && !root.centerOpen && (!notif.transient || root.isNiri(notif.appName))) {
-        root.playNotificationSound(root.isCritical(notif));
-        root.activePopupIds = [notifId, ...root.activePopupIds.filter(id => id !== notifId)];
-        root.activePopups = [notif, ...root.activePopups.filter(n => {
-            try {
-              return Boolean(n) && n.id !== notifId;
-            } catch (e) {
-              return false;
-            }
-          })];
-      }
-
-      notif.closed.connect(() => {
-        root.recordHistory(notif);
-        root.clearDismissed(notifId);
-        root.dismissPopupById(notifId);
-        root.clearSeen(notifId);
-        root.notificationTimes = root.notificationTimes.filter(item => item.id !== notifId);
-        root.rebuildNotificationGroups();
-      });
-
+      root.showPopupFor(notif);
+      root.attachNotifSignals(notif);
       root.rebuildNotificationGroups(notif);
     }
   }
 
-  Component.onCompleted: rebuildNotificationGroups()
+  Component.onCompleted: {
+    rebuildNotificationGroups();
+    seedTrackedNotifications();
+  }
 
   Timer {
     id: startupPopupGuard

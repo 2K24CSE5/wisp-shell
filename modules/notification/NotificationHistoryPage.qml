@@ -175,7 +175,7 @@ Item {
       readonly property int btnSize: UserInterface.size(root.winW, root.winH, "titleMedium")
       readonly property int titleSize: UserInterface.size(root.winW, root.winH, "bodyCompact")
       property bool expanded: false
-      readonly property bool hasExpandableBody: body.length > 0 && historyBodyMeasure.truncated
+      readonly property bool hasExpandableBody: body.length > 0 && (historyBodyMeasure.truncated || historyBodyLabel.implicitHeight > historyBodyMeasure.implicitHeight + 1)
 
       width: historyList.width
       implicitHeight: historyCol.implicitHeight + root.sectionSpace * 2
@@ -190,7 +190,7 @@ Item {
         anchors.leftMargin: root.layoutSpace
         anchors.rightMargin: root.layoutSpace
         anchors.topMargin: root.sectionSpace
-        spacing: Math.max(2, Math.round(root.gutterSpace * 0.5))
+        spacing: root.gutterSpace
 
         RowLayout {
           Layout.fillWidth: true
@@ -235,6 +235,7 @@ Item {
             elide: Text.ElideRight
             verticalAlignment: Text.AlignVCenter
             Layout.fillWidth: true
+            Layout.alignment: Qt.AlignVCenter
           }
 
           Text {
@@ -243,6 +244,7 @@ Item {
             font.pixelSize: root.labelFontSize
             color: Theme.muted
             verticalAlignment: Text.AlignVCenter
+            Layout.alignment: Qt.AlignVCenter
             Layout.rightMargin: root.gutterSpace
           }
 
@@ -271,9 +273,7 @@ Item {
           Layout.preferredHeight: historyCard.expanded ? historyBodyLabel.implicitHeight : Math.min(historyBodyLabel.implicitHeight, historyBodyMeasure.implicitHeight)
           clip: true
 
-          readonly property bool bodyExpanded: historyCard.expanded
           property bool userToggled: false
-          onBodyExpandedChanged: userToggled = true
 
           Behavior on Layout.preferredHeight {
             enabled: historyBodyClip.userToggled
@@ -310,13 +310,16 @@ Item {
             anchors.fill: parent
             enabled: historyCard.hasExpandableBody
             cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-            onClicked: historyCard.expanded = !historyCard.expanded
+            onClicked: {
+              historyBodyClip.userToggled = true;
+              historyCard.expanded = !historyCard.expanded;
+            }
           }
         }
 
         Text {
           visible: historyCard.hasExpandableBody
-          Layout.topMargin: Math.max(2, Math.round(root.gutterSpace * 0.5))
+          Layout.topMargin: root.gutterSpace
           text: historyCard.expanded ? "Show less" : "Show more"
           font.family: UserInterface.textFont
           font.pixelSize: root.labelFontSize
@@ -328,7 +331,10 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
-            onClicked: historyCard.expanded = !historyCard.expanded
+            onClicked: {
+              historyBodyClip.userToggled = true;
+              historyCard.expanded = !historyCard.expanded;
+            }
           }
         }
       }

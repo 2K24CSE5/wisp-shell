@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Shapes
 import Quickshell.Widgets
 import qs.configs
 import qs.services
@@ -27,7 +28,7 @@ Rectangle {
   readonly property int remainingCount: NotificationService.centerRemainingCount(items)
   readonly property bool hasCritical: items.some(n => NotificationService.isCritical(n))
   readonly property bool cardDismissing: NotificationService.isCenterGroupDismissing(items)
-  readonly property int headerHeight: UserInterface.size(winW, winH, "headlineSmall")
+  readonly property int headerHeight: UserInterface.size(winW, winH, "headlineMedium")
   readonly property int iconBoxSize: UserInterface.size(winW, winH, "bodyLarge")
   readonly property int actionHeight: UserInterface.size(winW, winH, "titleMedium")
   readonly property int titleFontSize: UserInterface.size(winW, winH, "bodyCompact")
@@ -65,30 +66,19 @@ Rectangle {
     anchors.top: parent.top
     spacing: 0
 
-    Item {
+    RowLayout {
       Layout.fillWidth: true
       Layout.preferredHeight: root.headerHeight
+      spacing: root.gutterSpace
 
-      InteractiveSurface {
+      Item {
         id: headerSurface
-        anchors.fill: parent
-        radius: UserInterface.baseRadius
-        color: "transparent"
-        hoverColor: Theme.overlay
-        rippleColor: Theme.primary
-        pressedScale: 1.0
-        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-        onClicked: mouse => {
-          if (mouse.button === Qt.RightButton || mouse.button === Qt.MiddleButton) {
-            NotificationService.requestCenterGroupDismiss(root.items, Motion.durationShort);
-          } else if (root.appName.length > 0) {
-            NotificationService.toggleApp(root.appName);
-          }
-        }
+        Layout.fillWidth: true
+        Layout.fillHeight: true
 
         RowLayout {
           anchors.fill: parent
-          anchors.leftMargin: root.sectionSpace
+          anchors.leftMargin: root.layoutSpace
           anchors.rightMargin: root.sectionSpace
           spacing: root.sectionSpace
 
@@ -127,7 +117,8 @@ Rectangle {
             color: root.hasCritical ? Theme.error : Theme.text
             elide: Text.ElideRight
             verticalAlignment: Text.AlignVCenter
-            Layout.fillWidth: true
+            Layout.fillWidth: false
+            Layout.maximumWidth: Math.max(40, headerSurface.width - root.iconBoxSize - (root.remainingCount > 0 ? UserInterface.size(root.winW, root.winH, "bodyWide") + root.sectionSpace : 0) - root.sectionSpace * 3)
             Layout.alignment: Qt.AlignVCenter
           }
 
@@ -150,41 +141,81 @@ Rectangle {
           }
 
           Item {
-            Layout.preferredWidth: root.actionHeight
-            Layout.preferredHeight: root.actionHeight
-          }
-
-          Text {
-            id: groupExpandChevron
-            text: "expand_more"
-            font.family: UserInterface.iconFont
-            font.pixelSize: root.iconBoxSize
-            color: Theme.muted
-            rotation: root.collapsed ? 0 : 180
-            Layout.alignment: Qt.AlignVCenter
-
-            Behavior on rotation {
-              SpatialAnimation {}
-            }
+            Layout.fillWidth: true
           }
         }
       }
 
+      ConfirmActionButton {
+        Layout.alignment: Qt.AlignVCenter
+        actionEnabled: !root.cardDismissing
+        winW: root.winW
+        winH: root.winH
+        idleIcon: "clear_all"
+        btnSize: root.actionHeight
+        iconPx: root.iconBoxSize
+        idleTopRightRadius: UserInterface.innerRadius
+        idleBottomRightRadius: UserInterface.innerRadius
+        onConfirmed: NotificationService.requestCenterGroupDismiss(root.items, Motion.durationShort)
+      }
+
       IconButton {
-        z: 2
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.right: parent.right
-        anchors.rightMargin: root.sectionSpace + groupExpandChevron.implicitWidth + root.sectionSpace
+        Layout.preferredWidth: root.actionHeight
+        Layout.preferredHeight: root.actionHeight
+        Layout.alignment: Qt.AlignVCenter
+        Layout.rightMargin: root.layoutSpace
+        topLeftRadius: UserInterface.innerRadius
+        bottomLeftRadius: UserInterface.innerRadius
+        topRightRadius: UserInterface.baseRadius
+        bottomRightRadius: UserInterface.baseRadius
         enabled: !root.cardDismissing
         winW: root.winW
         winH: root.winH
-        icon: "clear_all"
+        icon: ""
         buttonSize: root.actionHeight
         iconSize: root.iconBoxSize
-        backgroundColor: "transparent"
-        iconColor: Theme.muted
-        hoverIconColor: Theme.text
-        onClicked: NotificationService.requestCenterGroupDismiss(root.items, Motion.durationShort)
+        backgroundColor: Theme.overlay
+        inactiveHoverColor: Theme.subtle
+        onClicked: {
+          if (root.appName.length > 0)
+            NotificationService.toggleApp(root.appName);
+        }
+
+        Item {
+          id: chevronBox
+          anchors.centerIn: parent
+          width: Math.round(root.actionHeight * 0.28)
+          height: Math.round(root.actionHeight * 0.15)
+          transformOrigin: Item.Center
+          rotation: root.collapsed ? 0 : 180
+
+          Behavior on rotation {
+            SpatialAnimation {}
+          }
+
+          Shape {
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
+
+            ShapePath {
+              fillColor: "transparent"
+              strokeColor: Theme.text
+              strokeWidth: 1.6
+              capStyle: ShapePath.RoundCap
+              joinStyle: ShapePath.RoundJoin
+              startX: 0
+              startY: 0
+              PathLine {
+                x: chevronBox.width * 0.5
+                y: chevronBox.height
+              }
+              PathLine {
+                x: chevronBox.width
+                y: 0
+              }
+            }
+          }
+        }
       }
     }
 
@@ -221,9 +252,10 @@ Rectangle {
             readonly property bool rowDismissing: NotificationService.isCenterRowDismissing(notifId)
             readonly property bool rowCritical: NotificationService.isCritical(modelData)
             readonly property string bodyText: modelData && modelData.body ? modelData.body : ""
+            readonly property var previousBodies: NotificationService.previousBodiesFor(modelData)
             readonly property string avatarSource: NotificationService.avatarImageSource(modelData)
             readonly property bool messageExpanded: NotificationService.isNotifExpanded(notifId)
-            readonly property bool hasExpandableBody: bodyText.length > 0 && bodyMeasure.truncated
+            readonly property bool hasExpandableBody: bodyText.length > 0 && (bodyMeasure.truncated || bodyLabel.implicitHeight > bodyMeasure.implicitHeight + 1)
 
             Layout.fillWidth: true
             implicitHeight: rowDismissing ? 0 : (rowBody.implicitHeight + root.sectionSpace * 2)
@@ -268,17 +300,17 @@ Rectangle {
                 ClippingRectangle {
                   id: avatarFrame
                   visible: notifRow.avatarSource.length > 0 && avatarImg.status === Image.Ready
-                  Layout.preferredWidth: root.actionHeight
+                  Layout.preferredWidth: NotificationService.isNiri(root.appName) ? Math.round(root.actionHeight * 1.6) : root.actionHeight
                   Layout.preferredHeight: root.actionHeight
                   Layout.alignment: Qt.AlignVCenter
-                  radius: Math.round(root.actionHeight / 2)
+                  radius: NotificationService.isNiri(root.appName) ? (UserInterface.innerRadius * 2) : Math.round(root.actionHeight / 2)
                   color: Theme.overlay
 
                   Image {
                     id: avatarImg
                     anchors.fill: parent
                     source: notifRow.avatarSource
-                    sourceSize: Qt.size(Math.max(1, width * 2), Math.max(1, height * 2))
+                    sourceSize: Qt.size(root.actionHeight * 4, root.actionHeight * 4)
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     cache: true
@@ -291,7 +323,7 @@ Rectangle {
                   Layout.preferredWidth: 0
                   Layout.fillWidth: true
                   Layout.alignment: Qt.AlignTop
-                  spacing: Math.max(2, Math.round(root.gutterSpace * 0.5))
+                  spacing: root.gutterSpace
 
                   RowLayout {
                     Layout.fillWidth: true
@@ -340,18 +372,35 @@ Rectangle {
                     }
                   }
 
+                  Repeater {
+                    model: notifRow.previousBodies
+
+                    Text {
+                      required property string modelData
+                      required property int index
+                      Layout.fillWidth: true
+                      Layout.rightMargin: root.actionHeight + root.gutterSpace
+                      Layout.topMargin: index === 0 ? -Math.max(0, Math.round((root.actionHeight - root.titleFontSize) / 2) - root.gutterSpace) : 0
+                      text: modelData
+                      textFormat: Text.PlainText
+                      font.family: UserInterface.textFont
+                      font.pixelSize: root.bodyFontSize
+                      color: Theme.muted
+                      opacity: 0.78
+                      wrapMode: Text.WordWrap
+                    }
+                  }
+
                   Item {
                     id: bodyClip
                     visible: notifRow.bodyText.length > 0
                     Layout.fillWidth: true
                     Layout.rightMargin: root.actionHeight + root.gutterSpace
-                    Layout.topMargin: -Math.max(0, Math.round((root.actionHeight - root.titleFontSize) / 2) - root.gutterSpace)
+                    Layout.topMargin: notifRow.previousBodies.length === 0 ? -Math.max(0, Math.round((root.actionHeight - root.titleFontSize) / 2) - root.gutterSpace) : 0
                     Layout.preferredHeight: notifRow.messageExpanded ? bodyLabel.implicitHeight : Math.min(bodyLabel.implicitHeight, bodyMeasure.implicitHeight)
                     clip: true
 
-                    readonly property bool messageExpanded: notifRow.messageExpanded
                     property bool userToggled: false
-                    onMessageExpandedChanged: userToggled = true
 
                     Behavior on Layout.preferredHeight {
                       enabled: root.shellReady && bodyClip.userToggled
@@ -384,17 +433,29 @@ Rectangle {
                       wrapMode: Text.WordWrap
                     }
 
+                    Ripple {
+                      id: bodyRipple
+                      visible: running
+                      cornerRadius: UserInterface.innerRadius * 2
+                      rippleColor: Theme.primary
+                      maxOpacity: 0.08
+                    }
+
                     MouseArea {
                       anchors.fill: parent
                       enabled: notifRow.hasExpandableBody
                       cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                      onClicked: NotificationService.toggleNotifExpanded(notifRow.notifId)
+                      onPressed: mouse => bodyRipple.trigger(mouse.x, mouse.y)
+                      onClicked: {
+                        bodyClip.userToggled = true;
+                        NotificationService.toggleNotifExpanded(notifRow.notifId);
+                      }
                     }
                   }
 
                   Text {
                     visible: notifRow.hasExpandableBody
-                    Layout.topMargin: Math.max(2, Math.round(root.gutterSpace * 0.5))
+                    Layout.topMargin: root.gutterSpace
                     text: notifRow.messageExpanded ? "Show less" : "Show more"
                     font.family: UserInterface.textFont
                     font.pixelSize: root.labelFontSize
@@ -406,7 +467,10 @@ Rectangle {
                       anchors.fill: parent
                       hoverEnabled: true
                       cursorShape: Qt.PointingHandCursor
-                      onClicked: NotificationService.toggleNotifExpanded(notifRow.notifId)
+                      onClicked: {
+                        bodyClip.userToggled = true;
+                        NotificationService.toggleNotifExpanded(notifRow.notifId);
+                      }
                     }
                   }
                 }

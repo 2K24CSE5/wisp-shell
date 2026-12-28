@@ -95,22 +95,22 @@ ColumnLayout {
       Layout.alignment: Qt.AlignVCenter
       spacing: root.gutterSpace
 
-      InteractiveSurface {
+      ConfirmActionButton {
         id: clearAllBtn
         visible: opacity > 0.01
         opacity: headerActions.showClear ? 1.0 : 0.0
-        interactive: headerActions.showClear
-        implicitWidth: clearRow.implicitWidth + root.sectionSpace * 2
-        Layout.preferredHeight: root.actionSize
-        topLeftRadius: UserInterface.baseRadius
-        bottomLeftRadius: UserInterface.baseRadius
-        topRightRadius: UserInterface.innerRadius
-        bottomRightRadius: UserInterface.innerRadius
-        color: Theme.surface
-        hoverColor: Theme.overlay
-        rippleColor: Theme.primary
-        pressedScale: 0.94
-        onClicked: {
+        actionEnabled: headerActions.showClear
+        winW: root.winW
+        winH: root.winH
+        idleIcon: "clear_all"
+        idleText: root.viewingHistory ? "Clear history" : "Clear all"
+        btnSize: root.actionSize
+        iconPx: root.iconSize
+        idleBackgroundColor: Theme.surface
+        idleHoverColor: Theme.overlay
+        idleTopRightRadius: UserInterface.innerRadius
+        idleBottomRightRadius: UserInterface.innerRadius
+        onConfirmed: {
           if (root.viewingHistory)
             NotificationHistoryService.clear();
           else
@@ -119,27 +119,6 @@ ColumnLayout {
 
         Behavior on opacity {
           EffectAnimation {}
-        }
-
-        RowLayout {
-          id: clearRow
-          anchors.centerIn: parent
-          spacing: root.gutterSpace
-
-          Text {
-            text: "clear_all"
-            font.family: UserInterface.iconFont
-            font.pixelSize: root.iconSize
-            color: Theme.text
-          }
-
-          Text {
-            text: root.viewingHistory ? "Clear history" : "Clear all"
-            font.family: UserInterface.textFont
-            font.pixelSize: root.labelFontSize
-            font.weight: Font.DemiBold
-            color: Theme.text
-          }
         }
       }
 

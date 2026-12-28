@@ -39,12 +39,7 @@ Singleton {
       clock24Hour: false,
       modalAnchor: "widget",
       doNotDisturb: false,
-      dndOnFullscreen: false,
-      toastTimeout: 5,
-      maxVisibleToasts: 3,
       toastPosition: "top-right",
-      toastPauseOnHover: true,
-      criticalAutoDismiss: false,
       saveNotificationHistory: true,
       notificationHistoryLimit: 50,
       notificationSound: true,
@@ -86,12 +81,7 @@ Singleton {
   property bool clock24Hour: defaultSettings.clock24Hour
   property string modalAnchor: defaultSettings.modalAnchor
   property bool doNotDisturb: defaultSettings.doNotDisturb
-  property bool dndOnFullscreen: defaultSettings.dndOnFullscreen
-  property int toastTimeout: defaultSettings.toastTimeout
-  property int maxVisibleToasts: defaultSettings.maxVisibleToasts
   property string toastPosition: defaultSettings.toastPosition
-  property bool toastPauseOnHover: defaultSettings.toastPauseOnHover
-  property bool criticalAutoDismiss: defaultSettings.criticalAutoDismiss
   property bool saveNotificationHistory: defaultSettings.saveNotificationHistory
   property int notificationHistoryLimit: defaultSettings.notificationHistoryLimit
   property bool notificationSound: defaultSettings.notificationSound
