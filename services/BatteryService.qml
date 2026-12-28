@@ -32,6 +32,85 @@ Singleton {
     return physicalBattery;
   }
 
+  function peripheralIconFor(dev): string {
+    if (!dev)
+      return "devices_other";
+    const t = dev.type;
+    if (t === UPowerDeviceType.Mouse)
+      return "mouse";
+    if (t === UPowerDeviceType.Keyboard)
+      return "keyboard";
+    if (t === UPowerDeviceType.Headset)
+      return "headset_mic";
+    if (t === UPowerDeviceType.Headphones)
+      return "headphones";
+    if (t === UPowerDeviceType.GamingInput)
+      return "sports_esports";
+    if (t === UPowerDeviceType.Phone)
+      return "smartphone";
+    if (t === UPowerDeviceType.Tablet)
+      return "tablet";
+    if (t === UPowerDeviceType.Monitor)
+      return "monitor";
+    const label = ((dev.model || "") + " " + (dev.nativePath || "")).toLowerCase();
+    if (label.includes("mouse"))
+      return "mouse";
+    if (label.includes("keyboard"))
+      return "keyboard";
+    if (label.includes("headset") || label.includes("headphone") || label.includes("bud") || label.includes("pod"))
+      return "headphones";
+    return "devices_other";
+  }
+
+  readonly property var peripheralDevices: {
+    const devs = UPower.devices ? UPower.devices.values : [];
+    const out = [];
+    const seen = new Set();
+    for (let i = 0; i < devs.length; ++i) {
+      const d = devs[i];
+      if (!d || !d.isPresent || d.isLaptopBattery)
+        continue;
+      if (d === dispDev)
+        continue;
+      if (d.type === UPowerDeviceType.LinePower || d.type === UPowerDeviceType.Battery)
+        continue;
+      const raw = Number(d.percentage);
+      if (Number.isNaN(raw) || raw < 0)
+        continue;
+      const pct = Math.max(0, Math.min(100, Math.round(raw <= 1.0 ? raw * 100.0 : raw)));
+      const isCharging = Number(d.state) === UPowerDeviceState.Charging;
+      const rawName = (d.model && d.model.trim().length > 0) ? d.model.trim() : "Connected Device";
+      seen.add(rawName.toLowerCase());
+      out.push({
+        name: rawName,
+        icon: root.peripheralIconFor(d),
+        percentage: pct,
+        charging: isCharging,
+        isLow: pct > 0 && pct <= Config.batteryLowThreshold
+      });
+    }
+
+    const btDevs = BluetoothService.devices || [];
+    for (let i = 0; i < btDevs.length; ++i) {
+      const b = btDevs[i];
+      if (!b || !b.connected || !b.batteryAvailable || typeof b.battery !== "number" || Number.isNaN(b.battery))
+        continue;
+      const name = BluetoothService.deviceLabel(b).trim();
+      if (!name || seen.has(name.toLowerCase()))
+        continue;
+      const pct = Math.max(0, Math.min(100, Math.round(b.battery <= 1.0 ? b.battery * 100 : b.battery)));
+      seen.add(name.toLowerCase());
+      out.push({
+        name: name,
+        icon: BluetoothService.deviceIcon(b),
+        percentage: pct,
+        charging: false,
+        isLow: pct > 0 && pct <= Config.batteryLowThreshold
+      });
+    }
+    return out;
+  }
+
   readonly property bool available: primaryBattery !== null
   readonly property real rawPercentage: primaryBattery ? Number(primaryBattery.percentage) : 0
   readonly property int deviceState: primaryBattery ? Number(primaryBattery.state) : UPowerDeviceState.Unknown
@@ -55,6 +134,47 @@ Singleton {
   readonly property bool isLow: available && discharging && percentage > 0 && percentage <= Config.batteryLowThreshold
   readonly property bool isWarning: available && !charging && percentage > Config.batteryLowThreshold && percentage <= Config.batteryWarningThreshold
   property bool lowNotified: false
+  property var notifiedPeripheralKeys: ({})
+
+  onPeripheralDevicesChanged: {
+    const devs = root.peripheralDevices;
+    const activeLow = {};
+    let changed = false;
+    const next = Object.assign({}, root.notifiedPeripheralKeys);
+    for (let i = 0; i < devs.length; i++) {
+      const d = devs[i];
+      const key = d.name.toLowerCase();
+      if (d.isLow && !d.charging) {
+        activeLow[key] = true;
+        if (Config.lowBatteryNotification && !next[key]) {
+          next[key] = true;
+          changed = true;
+          sendPeripheralLowNotification(d.name, d.percentage);
+        }
+      }
+    }
+    const keys = Object.keys(next);
+    for (let i = 0; i < keys.length; i++) {
+      if (!activeLow[keys[i]]) {
+        delete next[keys[i]];
+        changed = true;
+      }
+    }
+    if (changed)
+      root.notifiedPeripheralKeys = next;
+  }
+
+  function sendPeripheralLowNotification(name: string, pct: int): void {
+    if (peripheralNotifyProc.running)
+      return;
+    peripheralNotifyProc.command = ["notify-send", "-u", "critical", "-a", "Wisp Shell", "-i", "battery-caution-symbolic", name + " Low Battery", pct + "% remaining."];
+    peripheralNotifyProc.running = true;
+  }
+
+  Process {
+    id: peripheralNotifyProc
+    running: false
+  }
 
   onIsLowChanged: {
     if (isLow) {
@@ -87,10 +207,10 @@ Singleton {
   readonly property string statusText: {
     if (!available)
       return "Unavailable";
-    if (fullyCharged)
-      return "Fully Charged";
     if (charging)
       return "Charging";
+    if (fullyCharged || !onBattery)
+      return "Plugged In";
     if (discharging)
       return "On Battery";
     return "Plugged In";
@@ -119,8 +239,10 @@ Singleton {
 
   readonly property real powerWatts: primaryBattery ? Math.abs(Number(primaryBattery.changeRate) || 0) : 0
   readonly property string powerText: {
-    if (powerWatts <= 0.05)
+    if (!available)
       return "";
+    if (powerWatts <= 0.05)
+      return "0.0 W";
     const prefix = root.discharging ? "-" : (root.charging ? "+" : "");
     return prefix + powerWatts.toFixed(1) + " W";
   }
@@ -132,6 +254,11 @@ Singleton {
   readonly property string capacityText: capacityWh > 0 ? (capacityWh.toFixed(1) + " Wh") : ""
 
   property int sysfsHealthPercentage: 0
+  property int cycleCount: 0
+  property real temperatureC: 0
+
+  readonly property string cycleCountText: cycleCount > 0 ? String(cycleCount) : ""
+  readonly property string temperatureText: temperatureC > 0 ? (temperatureC.toFixed(1) + " °C") : ""
 
   readonly property int upowerHealthPercentage: {
     const dev = root.physicalBattery || root.primaryBattery;
@@ -145,16 +272,30 @@ Singleton {
   readonly property int healthPercentage: upowerHealthPercentage > 0 ? upowerHealthPercentage : sysfsHealthPercentage
   readonly property bool healthAvailable: healthPercentage > 0
 
+  function refreshBatteryInfo(): void {
+    if (!healthProc.running)
+      healthProc.running = true;
+  }
+
   Process {
     id: healthProc
     running: true
-    command: ["sh", "-c", "for d in /sys/class/power_supply/BAT*; do [ -d \"$d\" ] || continue; if [ -r \"$d/energy_full\" ] && [ -r \"$d/energy_full_design\" ]; then f=$(cat \"$d/energy_full\"); df=$(cat \"$d/energy_full_design\"); elif [ -r \"$d/charge_full\" ] && [ -r \"$d/charge_full_design\" ]; then f=$(cat \"$d/charge_full\"); df=$(cat \"$d/charge_full_design\"); else continue; fi; if [ \"$df\" -gt 0 ] 2>/dev/null; then awk -v f=\"$f\" -v df=\"$df\" 'BEGIN { printf \"%d\\n\", (f * 100 / df) + 0.5 }'; exit 0; fi; done"]
+    command: ["sh", "-c", "for d in /sys/class/power_supply/BAT*; do [ -d \"$d\" ] || continue; h=0; if [ -r \"$d/energy_full\" ] && [ -r \"$d/energy_full_design\" ]; then f=$(cat \"$d/energy_full\"); df=$(cat \"$d/energy_full_design\"); [ \"$df\" -gt 0 ] 2>/dev/null && h=$(awk -v f=\"$f\" -v df=\"$df\" 'BEGIN { printf \"%d\", (f * 100 / df) + 0.5 }'); elif [ -r \"$d/charge_full\" ] && [ -r \"$d/charge_full_design\" ]; then f=$(cat \"$d/charge_full\"); df=$(cat \"$d/charge_full_design\"); [ \"$df\" -gt 0 ] 2>/dev/null && h=$(awk -v f=\"$f\" -v df=\"$df\" 'BEGIN { printf \"%d\", (f * 100 / df) + 0.5 }'); fi; c=0; [ -r \"$d/cycle_count\" ] && c=$(cat \"$d/cycle_count\"); t=0; [ -r \"$d/temp\" ] && t=$(cat \"$d/temp\"); printf \"%s %s %s\\n\" \"$h\" \"$c\" \"$t\"; exit 0; done"]
 
     stdout: SplitParser {
       onRead: data => {
-        const val = parseInt(data.trim(), 10);
-        if (!Number.isNaN(val) && val > 0)
-          root.sysfsHealthPercentage = Math.max(0, Math.min(100, val));
+        const parts = data.trim().split(/\s+/);
+        if (parts.length < 3)
+          return;
+        const h = parseInt(parts[0], 10);
+        if (!Number.isNaN(h) && h > 0)
+          root.sysfsHealthPercentage = Math.max(0, Math.min(100, h));
+        const c = parseInt(parts[1], 10);
+        if (!Number.isNaN(c) && c >= 0)
+          root.cycleCount = c;
+        const t = parseInt(parts[2], 10);
+        if (!Number.isNaN(t) && t > 0)
+          root.temperatureC = t / 10.0;
       }
     }
   }
@@ -168,6 +309,9 @@ Singleton {
     }
     if (charging) {
       return "battery_charging_full";
+    }
+    if (fullyCharged || !onBattery) {
+      return "power";
     }
     if (percentage >= 90) {
       return "battery_full";
@@ -187,6 +331,7 @@ Singleton {
   function open(): void {
     anchorRect = Qt.rect(0, 0, 0, 0);
     isOpen = true;
+    refreshBatteryInfo();
   }
 
   function close(): void {
@@ -203,6 +348,7 @@ Singleton {
     } else {
       anchorRect = rect;
       isOpen = true;
+      refreshBatteryInfo();
     }
   }
 

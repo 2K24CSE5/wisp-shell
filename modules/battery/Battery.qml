@@ -21,280 +21,441 @@ Modal {
   Item {
     id: root
 
-      property real winW: 0
-      property real winH: 0
+    property real winW: 0
+    property real winH: 0
 
-      readonly property int layoutSpace: UserInterface.space(winW, winH, "layout")
-      readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
-      readonly property int gutterSpace: UserInterface.space(winW, winH, "gutter")
+    readonly property int layoutSpace: UserInterface.space(winW, winH, "layout")
+    readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
+    readonly property int gutterSpace: UserInterface.space(winW, winH, "gutter")
 
-      readonly property int headerFontSize: UserInterface.size(winW, winH, "bodyLarge")
-      readonly property int heroFontSize: UserInterface.size(winW, winH, "titleLarge")
-      readonly property int heroIconSize: UserInterface.size(winW, winH, "titleLarge")
-      readonly property int labelFontSize: UserInterface.size(winW, winH, "bodyCompact")
-      readonly property int subLabelFontSize: UserInterface.size(winW, winH, "labelMedium")
-      readonly property int barHeight: Math.max(8, UserInterface.size(winW, winH, "nano"))
+    readonly property int headerFontSize: UserInterface.size(winW, winH, "bodyLarge")
+    readonly property int labelFontSize: UserInterface.size(winW, winH, "bodyCompact")
+    readonly property int subLabelFontSize: UserInterface.size(winW, winH, "labelMedium")
+    readonly property int statIconSize: UserInterface.size(winW, winH, "bodyLarge")
 
-      readonly property color accentColor: {
-        if (BatteryService.isLow)
-          return Theme.error;
-        if (BatteryService.isWarning)
-          return Theme.warning;
+    readonly property color accentColor: {
+      if (BatteryService.isLow)
+        return Theme.error;
+      if (BatteryService.isWarning)
+        return Theme.warning;
+      if (BatteryService.charging)
         return Theme.primary;
+      if (BatteryService.fullyCharged || !BatteryService.onBattery)
+        return Theme.info;
+      return Theme.primary;
+    }
+
+    readonly property bool accentStatus: BatteryService.charging || BatteryService.fullyCharged || !BatteryService.onBattery || BatteryService.isLow || BatteryService.isWarning
+
+    readonly property var statItems: {
+      const list = [];
+      if (BatteryService.healthAvailable) {
+        list.push({
+          icon: "monitor_heart",
+          label: "Health",
+          value: BatteryService.healthPercentage + "%"
+        });
       }
-
-      readonly property var statItems: {
-        const list = [];
-        if (BatteryService.healthAvailable) {
-          list.push({
-            icon: "monitor_heart",
-            label: "Health",
-            value: BatteryService.healthPercentage + "%"
-          });
-        }
-        if (BatteryService.capacityText.length > 0) {
-          list.push({
-            icon: "battery_full",
-            label: "Capacity",
-            value: BatteryService.capacityText
-          });
-        }
-        if (BatteryService.powerText.length > 0) {
-          list.push({
-            icon: "power",
-            label: "Power",
-            value: BatteryService.powerText
-          });
-        }
-        return list;
+      if (BatteryService.capacityText.length > 0) {
+        list.push({
+          icon: "battery_full",
+          label: "Capacity",
+          value: BatteryService.capacityText
+        });
       }
-
-      readonly property var profileItems: {
-        const list = [
-          {
-            value: PowerProfile.PowerSaver,
-            label: "Power Saver",
-            icon: "eco"
-          },
-          {
-            value: PowerProfile.Balanced,
-            label: "Balanced",
-            icon: "balance"
-          }
-        ];
-        if (BatteryService.hasPerformanceProfile) {
-          list.push({
-            value: PowerProfile.Performance,
-            label: "Performance",
-            icon: "bolt"
-          });
-        }
-        return list;
+      if (BatteryService.powerText.length > 0) {
+        list.push({
+          icon: "power",
+          label: "Power",
+          value: BatteryService.powerText
+        });
       }
+      if (BatteryService.cycleCountText.length > 0) {
+        list.push({
+          icon: "cycle",
+          label: "Cycles",
+          value: BatteryService.cycleCountText
+        });
+      }
+      if (BatteryService.temperatureText.length > 0) {
+        list.push({
+          icon: "thermostat",
+          label: "Temperature",
+          value: BatteryService.temperatureText
+        });
+      }
+      return list;
+    }
 
-      implicitHeight: bodyLayout.implicitHeight + (layoutSpace * 2)
-
-      ColumnLayout {
-        id: bodyLayout
-        anchors {
-          left: parent.left
-          right: parent.right
-          top: parent.top
-          margins: root.layoutSpace
+    readonly property var profileItems: {
+      const list = [
+        {
+          value: PowerProfile.PowerSaver,
+          label: "Saver",
+          icon: "eco"
+        },
+        {
+          value: PowerProfile.Balanced,
+          label: "Balanced",
+          icon: "balance"
         }
-        spacing: root.layoutSpace
+      ];
+      if (BatteryService.hasPerformanceProfile) {
+        list.push({
+          value: PowerProfile.Performance,
+          label: "Performance",
+          icon: "bolt"
+        });
+      }
+      return list;
+    }
 
-        RowLayout {
+    implicitHeight: bodyLayout.implicitHeight + (layoutSpace * 2)
+
+    ColumnLayout {
+      id: bodyLayout
+      anchors {
+        left: parent.left
+        right: parent.right
+        top: parent.top
+        margins: root.layoutSpace
+      }
+      spacing: root.sectionSpace
+
+      RowLayout {
+        Layout.fillWidth: true
+        spacing: root.sectionSpace
+
+        Text {
           Layout.fillWidth: true
+          text: "Battery"
+          font.family: UserInterface.textFont
+          font.pixelSize: root.headerFontSize
+          font.weight: Font.Bold
+          color: Theme.text
+          verticalAlignment: Text.AlignVCenter
+        }
+
+        SegmentedControl {
+          Layout.alignment: Qt.AlignVCenter
+          winW: root.winW
+          winH: root.winH
+          options: root.profileItems
+          value: BatteryService.powerProfile
+          onSelected: nextValue => BatteryService.setPowerProfile(nextValue)
+        }
+      }
+
+      Rectangle {
+        id: heroCard
+        Layout.fillWidth: true
+        implicitHeight: heroCol.implicitHeight + (root.layoutSpace * 2)
+        radius: UserInterface.baseRadius
+        color: Theme.surface
+
+        readonly property real barHeight: UserInterface.size(root.winW, root.winH, "bodyCompact")
+        readonly property real ratio: Math.max(0.0, Math.min(1.0, BatteryService.percentage / 100.0))
+
+        ColumnLayout {
+          id: heroCol
+          anchors {
+            left: parent.left
+            right: parent.right
+            top: parent.top
+            margins: root.layoutSpace
+          }
           spacing: root.sectionSpace
 
-          Text {
+          RowLayout {
             Layout.fillWidth: true
-            text: "Battery"
-            font.family: UserInterface.textFont
-            font.pixelSize: root.headerFontSize
-            font.weight: Font.Bold
-            color: Theme.text
-            verticalAlignment: Text.AlignVCenter
-          }
-
-          Text {
-            id: statusBadgeText
-            text: BatteryService.statusText
-            font.family: UserInterface.textFont
-            font.pixelSize: root.labelFontSize
-            font.weight: Font.DemiBold
-            color: Theme.text
-            verticalAlignment: Text.AlignVCenter
-            Layout.alignment: Qt.AlignVCenter
-          }
-        }
-
-        Rectangle {
-          Layout.fillWidth: true
-          radius: UserInterface.baseRadius
-          color: Theme.surface
-          implicitHeight: heroColumn.implicitHeight + (root.layoutSpace * 2)
-
-          ColumnLayout {
-            id: heroColumn
-            anchors {
-              left: parent.left
-              right: parent.right
-              top: parent.top
-              margins: root.layoutSpace
-            }
             spacing: root.sectionSpace
 
-            RowLayout {
+            Text {
+              text: BatteryService.available ? (BatteryService.percentage + "%") : "--"
+              font.family: UserInterface.textFont
+              font.pixelSize: UserInterface.size(root.winW, root.winH, "headlineMedium")
+              font.weight: Font.Bold
+              color: Theme.text
+              lineHeight: 1.0
+              Layout.alignment: Qt.AlignVCenter
+            }
+
+            Item {
               Layout.fillWidth: true
-              spacing: root.sectionSpace
+            }
 
-              Text {
-                text: BatteryService.iconName
-                font.family: UserInterface.iconFont
-                font.pixelSize: root.heroIconSize
-                color: root.accentColor
-                verticalAlignment: Text.AlignVCenter
-              }
+            ColumnLayout {
+              Layout.alignment: Qt.AlignVCenter
+              spacing: root.gutterSpace
 
-              ColumnLayout {
-                Layout.fillWidth: true
+              RowLayout {
+                Layout.alignment: Qt.AlignRight
                 spacing: root.gutterSpace
 
                 Text {
-                  text: BatteryService.available ? (BatteryService.percentage + "%") : "--"
-                  font.family: UserInterface.textFont
-                  font.pixelSize: root.heroFontSize
-                  font.weight: Font.Bold
-                  color: Theme.text
-                  lineHeight: 1.0
+                  text: BatteryService.iconName
+                  font.family: UserInterface.iconFont
+                  font.pixelSize: root.statIconSize
+                  color: root.accentColor
+
+                  Behavior on color {
+                    ColorAnimation {
+                      duration: Motion.durationShort
+                    }
+                  }
                 }
 
                 Text {
-                  visible: BatteryService.timeRemainingText.length > 0
-                  text: BatteryService.timeRemainingText
+                  text: BatteryService.statusText
                   font.family: UserInterface.textFont
-                  font.pixelSize: root.subLabelFontSize
-                  color: Theme.muted
-                  elide: Text.ElideRight
-                  Layout.fillWidth: true
+                  font.pixelSize: root.labelFontSize
+                  font.weight: Font.DemiBold
+                  color: root.accentStatus ? root.accentColor : Theme.text
+
+                  Behavior on color {
+                    ColorAnimation {
+                      duration: Motion.durationShort
+                    }
+                  }
+                }
+              }
+
+              Text {
+                Layout.alignment: Qt.AlignRight
+                horizontalAlignment: Text.AlignRight
+                text: {
+                  if (BatteryService.timeRemainingText.length > 0)
+                    return BatteryService.timeRemainingText;
+                  if (!BatteryService.available)
+                    return "No battery detected";
+                  if (BatteryService.charging)
+                    return "Calculating time...";
+                  if (BatteryService.fullyCharged || !BatteryService.onBattery)
+                    return "Running on AC power";
+                  return "On battery power";
+                }
+                font.family: UserInterface.textFont
+                font.pixelSize: root.subLabelFontSize
+                color: Theme.muted
+              }
+            }
+          }
+
+          Item {
+            id: batteryTrack
+            Layout.fillWidth: true
+            Layout.preferredHeight: heroCard.barHeight
+
+            readonly property real effectiveGap: (heroCard.ratio > 0.001 && heroCard.ratio < 0.999) ? root.gutterSpace : 0
+            property real fillWidth: width * heroCard.ratio
+
+            Behavior on fillWidth {
+              SpatialAnimation {
+                duration: Motion.durationMedium
+              }
+            }
+
+            Rectangle {
+              anchors.verticalCenter: parent.verticalCenter
+              x: 0
+              width: Math.max(0, batteryTrack.fillWidth - (batteryTrack.effectiveGap * 0.5))
+              height: parent.height
+              radius: height * 0.5
+              visible: width > 1
+              color: root.accentColor
+
+              Behavior on color {
+                ColorAnimation {
+                  duration: Motion.durationShort
                 }
               }
             }
 
             Rectangle {
-              Layout.fillWidth: true
-              Layout.preferredHeight: root.barHeight
-              radius: height / 2
+              anchors.verticalCenter: parent.verticalCenter
+              x: Math.min(batteryTrack.width, batteryTrack.fillWidth + (batteryTrack.effectiveGap * 0.5))
+              width: Math.max(0, batteryTrack.width - x)
+              height: parent.height
+              radius: height * 0.5
+              visible: width > 1
               color: Theme.overlay
-              clip: true
+            }
+          }
+        }
+      }
 
-              Rectangle {
-                anchors {
-                  left: parent.left
-                  top: parent.top
-                  bottom: parent.bottom
-                }
-                width: Math.round(parent.width * (BatteryService.percentage / 100.0))
-                radius: height / 2
-                color: root.accentColor
+      ColumnLayout {
+        visible: root.statItems.length > 0
+        Layout.fillWidth: true
+        spacing: root.gutterSpace
 
-                Behavior on width {
-                  SpatialAnimation {
-                    duration: Motion.durationMedium
-}
-                }
+        Repeater {
+          model: root.statItems
+
+          delegate: Rectangle {
+            id: statCard
+            required property var modelData
+
+            Layout.fillWidth: true
+            radius: UserInterface.baseRadius
+            color: Theme.surface
+            implicitHeight: statRow.implicitHeight + (root.sectionSpace * 2)
+
+            RowLayout {
+              id: statRow
+              anchors {
+                left: parent.left
+                right: parent.right
+                verticalCenter: parent.verticalCenter
+                leftMargin: root.layoutSpace
+                rightMargin: root.layoutSpace
+              }
+              spacing: root.sectionSpace
+
+              Text {
+                text: statCard.modelData.icon
+                font.family: UserInterface.iconFont
+                font.pixelSize: root.statIconSize
+                color: Theme.text
+                verticalAlignment: Text.AlignVCenter
+                Layout.alignment: Qt.AlignVCenter
+              }
+
+              Text {
+                Layout.fillWidth: true
+                text: statCard.modelData.label
+                font.family: UserInterface.textFont
+                font.pixelSize: root.labelFontSize
+                color: Theme.muted
+                elide: Text.ElideRight
+                verticalAlignment: Text.AlignVCenter
+              }
+
+              Text {
+                text: statCard.modelData.value
+                font.family: UserInterface.textFont
+                font.pixelSize: root.labelFontSize
+                font.weight: Font.DemiBold
+                color: Theme.text
+                verticalAlignment: Text.AlignVCenter
               }
             }
           }
         }
+      }
 
-        Rectangle {
-          visible: root.statItems.length > 0
-          Layout.fillWidth: true
-          radius: UserInterface.baseRadius
-          color: Theme.surface
-          implicitHeight: statsRow.implicitHeight + (root.layoutSpace * 2)
+      ColumnLayout {
+        visible: BatteryService.peripheralDevices.length > 0
+        Layout.fillWidth: true
+        Layout.topMargin: root.gutterSpace
+        spacing: root.gutterSpace
 
-          RowLayout {
-            id: statsRow
-            anchors {
-              left: parent.left
-              right: parent.right
-              top: parent.top
-              margins: root.layoutSpace
-            }
-            spacing: root.sectionSpace
-
-            Repeater {
-              model: root.statItems
-
-              delegate: RowLayout {
-                id: statItem
-                required property var modelData
-                Layout.fillWidth: true
-                spacing: root.sectionSpace
-
-                Text {
-                  text: statItem.modelData.icon
-                  font.family: UserInterface.iconFont
-                  font.pixelSize: UserInterface.size(root.winW, root.winH, "bodyWide")
-                  color: root.accentColor
-                  verticalAlignment: Text.AlignVCenter
-                  Layout.alignment: Qt.AlignVCenter
-                }
-
-                ColumnLayout {
-                  Layout.fillWidth: true
-                  spacing: 0
-
-                  Text {
-                    text: statItem.modelData.label
-                    font.family: UserInterface.textFont
-                    font.pixelSize: root.subLabelFontSize
-                    color: Theme.muted
-                    elide: Text.ElideRight
-                    Layout.fillWidth: true
-                  }
-
-                  Text {
-                    text: statItem.modelData.value
-                    font.family: UserInterface.textFont
-                    font.pixelSize: root.labelFontSize
-                    font.weight: Font.DemiBold
-                    color: Theme.text
-                    elide: Text.ElideRight
-                    Layout.fillWidth: true
-                  }
-                }
-              }
-            }
-          }
+        Text {
+          text: "Connected Devices"
+          font.family: UserInterface.textFont
+          font.pixelSize: root.subLabelFontSize
+          font.weight: Font.DemiBold
+          color: Theme.muted
         }
 
         ColumnLayout {
           Layout.fillWidth: true
-          spacing: root.sectionSpace
+          spacing: root.gutterSpace
 
-          Text {
-            text: "Power Profile"
-            font.family: UserInterface.textFont
-            font.pixelSize: root.subLabelFontSize
-            font.weight: Font.DemiBold
-            color: Theme.muted
-          }
+          Repeater {
+            model: BatteryService.peripheralDevices
 
-          SegmentedControl {
-            Layout.fillWidth: true
-            winW: root.winW
-            winH: root.winH
-            fillWidth: true
-            options: root.profileItems
-            value: BatteryService.powerProfile
-            onSelected: nextValue => BatteryService.setPowerProfile(nextValue)
+            delegate: Rectangle {
+              id: deviceTile
+              required property var modelData
+              readonly property color deviceAccent: modelData.isLow ? Theme.error : Theme.primary
+              readonly property real ratio: Math.max(0.0, Math.min(1.0, modelData.percentage / 100.0))
+
+              Layout.fillWidth: true
+              radius: UserInterface.baseRadius
+              color: Theme.surface
+              implicitHeight: deviceCol.implicitHeight + (root.sectionSpace * 2)
+
+              ColumnLayout {
+                id: deviceCol
+                anchors {
+                  left: parent.left
+                  right: parent.right
+                  top: parent.top
+                  margins: root.sectionSpace
+                }
+                spacing: root.gutterSpace
+
+                RowLayout {
+                  Layout.fillWidth: true
+                  spacing: root.gutterSpace
+
+                  Text {
+                    text: deviceTile.modelData.icon
+                    font.family: UserInterface.iconFont
+                    font.pixelSize: root.statIconSize
+                    color: deviceTile.modelData.isLow ? Theme.error : (deviceTile.modelData.charging ? Theme.primary : Theme.text)
+                  }
+
+                  Text {
+                    Layout.fillWidth: true
+                    text: deviceTile.modelData.name
+                    font.family: UserInterface.textFont
+                    font.pixelSize: root.subLabelFontSize
+                    font.weight: Font.Medium
+                    color: Theme.muted
+                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
+                  }
+
+                  Text {
+                    text: deviceTile.modelData.percentage + "%"
+                    font.family: UserInterface.textFont
+                    font.pixelSize: root.labelFontSize
+                    font.weight: Font.DemiBold
+                    color: deviceTile.modelData.isLow ? Theme.error : Theme.text
+                  }
+                }
+
+                Item {
+                  id: deviceTrack
+                  Layout.fillWidth: true
+                  Layout.preferredHeight: UserInterface.size(root.winW, root.winH, "micro")
+
+                  readonly property real effectiveGap: (deviceTile.ratio > 0.001 && deviceTile.ratio < 0.999) ? root.gutterSpace : 0
+                  property real fillWidth: width * deviceTile.ratio
+
+                  Behavior on fillWidth {
+                    SpatialAnimation {
+                      duration: Motion.durationMedium
+                    }
+                  }
+
+                  Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: 0
+                    width: Math.max(0, deviceTrack.fillWidth - (deviceTrack.effectiveGap * 0.5))
+                    height: parent.height
+                    radius: height * 0.5
+                    visible: width > 1
+                    color: deviceTile.deviceAccent
+                  }
+
+                  Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: Math.min(deviceTrack.width, deviceTrack.fillWidth + (deviceTrack.effectiveGap * 0.5))
+                    width: Math.max(0, deviceTrack.width - x)
+                    height: parent.height
+                    radius: height * 0.5
+                    visible: width > 1
+                    color: Theme.overlay
+                  }
+                }
+              }
+            }
           }
         }
       }
     }
   }
+}
