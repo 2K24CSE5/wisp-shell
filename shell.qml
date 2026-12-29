@@ -1,3 +1,4 @@
+import QtQuick
 import Quickshell
 import qs.modules.wallpaper
 import qs.modules.launcher
@@ -15,6 +16,8 @@ import qs.modules.polkit
 import qs.configs
 
 ShellRoot {
+  Component.onCompleted: Quickshell.watchFiles = false
+
   Wallpaper {}
   Launcher {}
   Settings {}

@@ -708,6 +708,27 @@ Singleton {
     Config.saveSettings(Config.defaultSettings);
   }
 
+  property bool restarting: false
+
+  Timer {
+    id: restartTimer
+    interval: Motion.durationMedium + 60
+    repeat: false
+    onTriggered: {
+      Quickshell.execDetached(["sh", "-c", "qs -c wisp-shell kill; qs -c wisp-shell -d"]);
+    }
+  }
+
+  function restartShell() {
+    if (restarting)
+      return;
+    restarting = true;
+    close();
+    if (NiriService.overviewOpen)
+      NiriService.closeOverview();
+    restartTimer.restart();
+  }
+
   property IpcHandler settingsIpc: IpcHandler {
     target: "settings"
 

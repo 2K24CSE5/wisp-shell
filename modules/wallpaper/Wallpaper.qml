@@ -87,7 +87,13 @@ Scope {
           smooth: true
           source: WallpaperService.displayedSource
           sourceSize: Qt.size(Math.max(1, wallpaperWindow.width), Math.max(1, wallpaperWindow.height))
-          opacity: WallpaperService.displayedSource.length > 0 ? 1.0 : 0.0
+          opacity: (WallpaperService.displayedSource.length > 0 && !SettingsService.restarting && status === Image.Ready) ? 1.0 : 0.0
+
+          Behavior on opacity {
+            EffectAnimation {
+              duration: Motion.durationMedium
+            }
+          }
         }
 
         Image {

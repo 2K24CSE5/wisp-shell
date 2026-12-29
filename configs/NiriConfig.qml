@@ -103,6 +103,7 @@ window-rule {
 
 overview {
   zoom 0.4
+  backdrop-color "${Theme.background}"
   workspace-shadow {
     off
   }
