@@ -123,7 +123,7 @@ Singleton {
 
   SystemClock {
     id: clock
-    precision: root.isOpen ? SystemClock.Seconds : SystemClock.Minutes
+    precision: (root.isOpen || LockscreenService.locked) ? SystemClock.Seconds : SystemClock.Minutes
   }
 
   IpcHandler {

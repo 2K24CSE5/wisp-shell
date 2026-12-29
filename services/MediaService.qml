@@ -173,7 +173,7 @@ Singleton {
   Timer {
     interval: 500
     repeat: true
-    running: root.isPlaying && root.isOpen
+    running: root.isPlaying && (root.isOpen || LockscreenService.locked)
     onTriggered: root.syncPosition()
   }
 

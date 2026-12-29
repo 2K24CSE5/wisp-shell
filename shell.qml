@@ -13,6 +13,7 @@ import qs.modules.osd
 import qs.modules.media
 import qs.modules.privacy
 import qs.modules.polkit
+import qs.modules.lockscreen
 import qs.configs
 
 ShellRoot {
@@ -31,6 +32,7 @@ ShellRoot {
   Media {}
   Privacy {}
   Polkit {}
+  Lockscreen {}
   
   readonly property var niriConfig: NiriConfig
 }

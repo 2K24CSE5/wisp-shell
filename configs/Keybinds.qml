@@ -82,6 +82,14 @@ Singleton {
           subtitle: "Toggle screenshot panel",
           defaultKeys: "Print",
           action: 'spawn-sh "qs -c wisp-shell ipc call screenshot toggle";'
+        },
+        {
+          id: "lockscreen",
+          icon: "lock",
+          title: "Lock Screen",
+          subtitle: "Lock the session",
+          defaultKeys: "Mod+Escape",
+          action: 'spawn-sh "qs -c wisp-shell ipc call lockscreen lock";'
         }
       ]
     },

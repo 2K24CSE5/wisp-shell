@@ -67,6 +67,7 @@ Singleton {
   property string numLedPath: ""
   property int lastCapsState: -1
   property int lastNumState: -1
+  readonly property bool capsLockOn: lastCapsState === 1
 
   function checkLockLed(kindName: string): void {
     const isCaps = kindName === "caps";

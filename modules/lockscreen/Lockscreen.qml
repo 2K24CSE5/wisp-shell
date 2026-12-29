@@ -1,0 +1,439 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Wayland
+import Quickshell.Widgets
+import qs.components
+import qs.services
+import qs.configs
+
+Scope {
+  WlSessionLock {
+    id: sessionLock
+    locked: LockscreenService.locked
+
+    WlSessionLockSurface {
+      id: lockSurface
+
+      readonly property int layoutSpace: UserInterface.space(width, height, "layout")
+      readonly property int sectionSpace: UserInterface.space(width, height, "section")
+      readonly property int clockFontSize: UserInterface.size(width, height, "displayMega")
+      readonly property int dateFontSize: UserInterface.size(width, height, "bodyLarge")
+      readonly property int inputWidth: UserInterface.size(width, height, "lockInputWidth")
+      readonly property int placeholderSize: UserInterface.size(width, height, "labelLarge")
+
+      property bool shown: false
+      readonly property bool active: shown && !LockscreenService.unlocking
+
+      Component.onCompleted: {
+        shown = true;
+        Qt.callLater(() => passwordInput.focusInput());
+      }
+
+      Timer {
+        id: clearErrorTimer
+        interval: Motion.durationLong
+        onTriggered: LockscreenService.clearError()
+      }
+
+      Connections {
+        target: LockscreenService
+        function onLockVersionChanged() {
+          clearErrorTimer.stop();
+          passwordInput.clear();
+          Qt.callLater(() => passwordInput.focusInput());
+        }
+        function onFailedChanged() {
+          if (LockscreenService.failed) {
+            clearErrorTimer.stop();
+            passwordInput.clear();
+            Qt.callLater(() => passwordInput.focusInput());
+          }
+        }
+      }
+
+      color: Theme.background
+
+      Item {
+        anchors.fill: parent
+        opacity: lockSurface.active ? 1.0 : 0.0
+
+        Behavior on opacity {
+          EffectAnimation {
+            duration: Motion.durationMedium
+          }
+        }
+
+        Image {
+          anchors.fill: parent
+          source: WallpaperService.displayedSource
+          fillMode: Image.PreserveAspectCrop
+          asynchronous: true
+          cache: true
+          smooth: true
+          mipmap: true
+          visible: WallpaperService.displayedSource.length > 0 && status === Image.Ready
+        }
+
+        Rectangle {
+          anchors.fill: parent
+          color: Theme.background
+          opacity: 0.6
+        }
+      }
+
+      Rectangle {
+        id: statusPill
+        visible: BatteryService.available || BluetoothService.available || NetworkService.iconName.length > 0
+        anchors {
+          top: parent.top
+          right: parent.right
+          topMargin: lockSurface.layoutSpace
+          rightMargin: lockSurface.layoutSpace
+        }
+        radius: UserInterface.baseRadius
+        color: Theme.background
+        opacity: lockSurface.active ? 1.0 : 0.0
+        implicitWidth: statusBadgeRow.implicitWidth + (lockSurface.sectionSpace * 2)
+        implicitHeight: UserInterface.size(lockSurface.width, lockSurface.height, "titleMedium")
+
+        Behavior on opacity {
+          EffectAnimation {
+            duration: Motion.durationMedium
+          }
+        }
+
+        readonly property int statusIconSize: UserInterface.size(lockSurface.width, lockSurface.height, "bodyMedium")
+        readonly property bool hasConnectivity: NetworkService.iconName.length > 0 || (BluetoothService.available && BluetoothService.iconName.length > 0)
+
+        RowLayout {
+          id: statusBadgeRow
+          anchors.centerIn: parent
+          spacing: lockSurface.sectionSpace
+
+          Text {
+            visible: NetworkService.iconName.length > 0
+            text: NetworkService.iconName
+            font.family: UserInterface.iconFont
+            font.pixelSize: statusPill.statusIconSize
+            color: (NetworkService.isWifi || NetworkService.isEthernet) ? Theme.text : Theme.muted
+            Layout.alignment: Qt.AlignVCenter
+          }
+
+          Text {
+            visible: BluetoothService.available && BluetoothService.iconName.length > 0
+            text: BluetoothService.iconName
+            font.family: UserInterface.iconFont
+            font.pixelSize: statusPill.statusIconSize
+            color: BluetoothService.connected ? Theme.primary : (BluetoothService.powered ? Theme.text : Theme.muted)
+            Layout.alignment: Qt.AlignVCenter
+          }
+
+          Rectangle {
+            visible: statusPill.hasConnectivity && BatteryService.available
+            Layout.alignment: Qt.AlignVCenter
+            implicitWidth: 1
+            implicitHeight: UserInterface.size(lockSurface.width, lockSurface.height, "bodySmall")
+            color: Theme.muted
+            opacity: 0.35
+          }
+
+          RowLayout {
+            visible: BatteryService.available
+            Layout.alignment: Qt.AlignVCenter
+            spacing: UserInterface.space(lockSurface.width, lockSurface.height, "gutter") * 2
+
+            Text {
+              text: BatteryService.iconName
+              font.family: UserInterface.iconFont
+              font.pixelSize: statusPill.statusIconSize
+              color: (BatteryService.isLow || BatteryService.isWarning) ? Theme.error : (BatteryService.charging ? Theme.primary : Theme.text)
+              Layout.alignment: Qt.AlignVCenter
+            }
+
+            Text {
+              text: BatteryService.percentage + "%"
+              font.family: UserInterface.textFont
+              font.pixelSize: UserInterface.size(lockSurface.width, lockSurface.height, "labelLarge")
+              font.weight: Font.Bold
+              font.features: ({
+                  "tnum": 1
+                })
+              color: Theme.text
+              Layout.alignment: Qt.AlignVCenter
+            }
+          }
+        }
+      }
+
+      ColumnLayout {
+        anchors.centerIn: parent
+        spacing: lockSurface.layoutSpace
+        opacity: lockSurface.active ? 1.0 : 0.0
+        scale: lockSurface.active ? 1.0 : 0.96
+
+        Keys.onEscapePressed: {
+          clearErrorTimer.stop();
+          passwordInput.clear();
+          LockscreenService.clearError();
+        }
+
+        Behavior on opacity {
+          EffectAnimation {
+            duration: Motion.durationMedium
+          }
+        }
+
+        Behavior on scale {
+          SpatialAnimation {
+            duration: Motion.durationMedium
+          }
+        }
+
+        ColumnLayout {
+          Layout.alignment: Qt.AlignHCenter
+          spacing: lockSurface.sectionSpace
+
+          RowLayout {
+            Layout.alignment: Qt.AlignHCenter
+            spacing: lockSurface.sectionSpace
+
+            Text {
+              text: (Config.clock24Hour ? String(CalendarService.hours24) : String(CalendarService.hours12)).padStart(2, "0") + ":" + CalendarService.minutes
+              font.family: UserInterface.textFont
+              font.pixelSize: lockSurface.clockFontSize
+              font.weight: Font.Bold
+              font.features: ({
+                  "tnum": 1
+                })
+              color: Theme.text
+              lineHeight: 0.92
+              Layout.alignment: Qt.AlignVCenter
+            }
+
+            ColumnLayout {
+              Layout.alignment: Qt.AlignVCenter
+              spacing: 0
+
+              Text {
+                text: CalendarService.seconds
+                font.family: UserInterface.textFont
+                font.pixelSize: UserInterface.size(lockSurface.width, lockSurface.height, "titleSmall")
+                font.weight: Font.DemiBold
+                font.features: ({
+                    "tnum": 1
+                  })
+                color: Theme.primary
+                lineHeight: 1.0
+              }
+
+              Text {
+                visible: !Config.clock24Hour
+                text: CalendarService.period
+                font.family: UserInterface.textFont
+                font.pixelSize: UserInterface.size(lockSurface.width, lockSurface.height, "labelLarge")
+                font.weight: Font.Medium
+                color: Theme.muted
+                lineHeight: 1.0
+              }
+            }
+          }
+
+          RowLayout {
+            Layout.alignment: Qt.AlignHCenter
+            spacing: UserInterface.space(lockSurface.width, lockSurface.height, "gutter") * 2
+
+            Text {
+              text: CalendarService.weekdayText + ","
+              font.family: UserInterface.textFont
+              font.pixelSize: lockSurface.dateFontSize
+              font.weight: Font.DemiBold
+              color: Theme.text
+            }
+
+            Text {
+              text: CalendarService.dayMonthText + " " + CalendarService.currentYear
+              font.family: UserInterface.textFont
+              font.pixelSize: lockSurface.dateFontSize
+              font.weight: Font.Medium
+              color: Theme.muted
+            }
+          }
+        }
+
+        PasswordInput {
+          id: passwordInput
+          Layout.alignment: Qt.AlignHCenter
+          Layout.preferredWidth: lockSurface.inputWidth
+          winW: lockSurface.width
+          winH: lockSurface.height
+          placeholderText: LockscreenService.failed ? "Incorrect password" : (OsdService.capsLockOn ? "Caps Lock is on" : "Password")
+          placeholderSize: lockSurface.placeholderSize
+          requireNonEmpty: true
+          inputEnabled: !LockscreenService.authenticating
+          loading: LockscreenService.authenticating
+          hasError: LockscreenService.failed
+          surfaceColor: Theme.background
+          eyeHoverColor: Theme.surface
+          onTextEdited: value => {
+            if (value.length > 0 && LockscreenService.failed && !clearErrorTimer.running)
+              clearErrorTimer.start();
+          }
+          onSubmitted: value => {
+            clearErrorTimer.stop();
+            passwordInput.clear();
+            LockscreenService.submit(value);
+          }
+        }
+      }
+
+      Rectangle {
+        id: lockMediaPill
+        visible: MediaService.hasPlayer
+        anchors {
+          bottom: parent.bottom
+          horizontalCenter: parent.horizontalCenter
+          bottomMargin: lockSurface.layoutSpace
+        }
+        width: lockSurface.inputWidth
+        height: mediaPillArtSize + (lockSurface.sectionSpace * 2) + (MediaService.length > 0 ? (progressHeight + lockSurface.sectionSpace) : 0)
+        radius: UserInterface.baseRadius
+        color: Theme.background
+        opacity: lockSurface.active ? 1.0 : 0.0
+
+        readonly property int mediaPillArtSize: UserInterface.size(lockSurface.width, lockSurface.height, "titleLarge")
+        readonly property int mediaBtnSize: UserInterface.size(lockSurface.width, lockSurface.height, "titleMedium")
+        readonly property int mediaIconSize: UserInterface.size(lockSurface.width, lockSurface.height, "bodyMedium")
+        readonly property int progressHeight: UserInterface.size(lockSurface.width, lockSurface.height, "micro")
+        readonly property int progressGap: UserInterface.space(lockSurface.width, lockSurface.height, "gutter") * 2
+
+        Behavior on opacity {
+          EffectAnimation {
+            duration: Motion.durationMedium
+          }
+        }
+
+        ColumnLayout {
+          anchors {
+            fill: parent
+            margins: lockSurface.sectionSpace
+          }
+          spacing: lockSurface.sectionSpace
+
+          RowLayout {
+            Layout.fillWidth: true
+            spacing: lockSurface.sectionSpace
+
+            ClippingRectangle {
+              Layout.preferredWidth: lockMediaPill.mediaPillArtSize
+              Layout.preferredHeight: lockMediaPill.mediaPillArtSize
+              Layout.alignment: Qt.AlignVCenter
+              radius: UserInterface.baseRadius
+              color: lockArtImg.visible ? Theme.surface : "transparent"
+
+              Image {
+                id: lockArtImg
+                anchors.fill: parent
+                source: MediaService.artUrl
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                cache: true
+                smooth: true
+                mipmap: true
+                visible: MediaService.artUrl.length > 0 && status === Image.Ready
+                onStatusChanged: {
+                  if (status === Image.Error && !MediaService.useRawArtFallback)
+                    MediaService.useRawArtFallback = true;
+                }
+              }
+
+              Text {
+                anchors.centerIn: parent
+                visible: !lockArtImg.visible
+                text: "music_note"
+                font.family: UserInterface.iconFont
+                font.pixelSize: lockMediaPill.mediaIconSize
+                color: Theme.muted
+              }
+            }
+
+            ColumnLayout {
+              Layout.fillWidth: true
+              Layout.alignment: Qt.AlignVCenter
+              spacing: 0
+
+              Text {
+                Layout.fillWidth: true
+                text: MediaService.title
+                font.family: UserInterface.textFont
+                font.pixelSize: UserInterface.size(lockSurface.width, lockSurface.height, "labelLarge")
+                font.weight: Font.DemiBold
+                color: Theme.text
+                elide: Text.ElideRight
+              }
+
+              Text {
+                Layout.fillWidth: true
+                text: MediaService.artist
+                font.family: UserInterface.textFont
+                font.pixelSize: UserInterface.size(lockSurface.width, lockSurface.height, "labelMedium")
+                color: Theme.muted
+                elide: Text.ElideRight
+              }
+            }
+
+            MediaControls {
+              Layout.alignment: Qt.AlignVCenter
+              winW: lockSurface.width
+              winH: lockSurface.height
+              showExtraControls: false
+              buttonSize: lockMediaPill.mediaBtnSize
+              iconSize: lockMediaPill.mediaIconSize
+              inactiveColor: Theme.surface
+              inactiveHoverColor: Theme.overlay
+            }
+          }
+
+          Item {
+            id: lockProgressTrack
+            visible: MediaService.length > 0
+            Layout.fillWidth: true
+            Layout.preferredHeight: lockMediaPill.progressHeight
+
+            property real animValue: MediaService.progress
+            readonly property real effectiveGap: (animValue > 0.001 && animValue < 0.999) ? lockMediaPill.progressGap : 0
+            readonly property real fillWidth: width * animValue
+
+            Behavior on animValue {
+              NumberAnimation {
+                duration: Motion.durationMicro
+                easing.type: Easing.OutCubic
+              }
+            }
+
+            Rectangle {
+              anchors.verticalCenter: parent.verticalCenter
+              x: 0
+              width: Math.max(0, lockProgressTrack.fillWidth - (lockProgressTrack.effectiveGap * 0.5))
+              height: parent.height
+              radius: height * 0.5
+              visible: width > 1
+              color: Theme.primary
+            }
+
+            Rectangle {
+              anchors.verticalCenter: parent.verticalCenter
+              x: Math.min(lockProgressTrack.width, lockProgressTrack.fillWidth + (lockProgressTrack.effectiveGap * 0.5))
+              width: Math.max(0, lockProgressTrack.width - x)
+              height: parent.height
+              radius: height * 0.5
+              visible: width > 1
+              color: Theme.overlay
+            }
+          }
+        }
+      }
+    }
+  }
+}
