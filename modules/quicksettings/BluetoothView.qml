@@ -43,16 +43,53 @@ Item {
       }
     }
 
-    Text {
+    ColumnLayout {
       visible: !BluetoothService.powered || (BluetoothService.devices.length === 0 && !BluetoothService.scanning)
       Layout.fillWidth: true
       Layout.fillHeight: true
-      horizontalAlignment: Text.AlignHCenter
-      verticalAlignment: Text.AlignVCenter
-      text: !BluetoothService.powered ? "Bluetooth is turned off" : "No devices found"
-      font.family: UserInterface.textFont
-      font.pixelSize: btRoot.labelFontSize
-      color: Theme.muted
+      spacing: btRoot.sectionSpace
+
+      Item {
+        Layout.fillHeight: true
+      }
+
+      EmptyState {
+        Layout.fillWidth: true
+        Layout.alignment: Qt.AlignHCenter
+        winW: btRoot.winW
+        winH: btRoot.winH
+        icon: !BluetoothService.powered ? "bluetooth_disabled" : "bluetooth_searching"
+        title: !BluetoothService.powered ? "Bluetooth is turned off" : "No devices found"
+        titleSize: btRoot.labelFontSize
+        titleColor: Theme.muted
+      }
+
+      InteractiveSurface {
+        visible: !BluetoothService.powered
+        Layout.alignment: Qt.AlignHCenter
+        implicitWidth: turnOnBtLabel.implicitWidth + (btRoot.layoutSpace * 2)
+        implicitHeight: btRoot.actionSize
+        radius: UserInterface.baseRadius
+        color: Theme.primary
+        hoverColor: Qt.lighter(Theme.primary, 1.1)
+        rippleColor: Theme.background
+        pressedScale: 0.96
+        onClicked: BluetoothService.togglePower()
+
+        Text {
+          id: turnOnBtLabel
+          anchors.centerIn: parent
+          text: "Turn on"
+          font.family: UserInterface.textFont
+          font.pixelSize: btRoot.labelFontSize
+          font.weight: Font.DemiBold
+          color: Theme.background
+        }
+      }
+
+      Item {
+        Layout.fillHeight: true
+      }
     }
 
     Text {

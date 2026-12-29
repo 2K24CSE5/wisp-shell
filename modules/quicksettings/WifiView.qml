@@ -49,17 +49,53 @@ Item {
       }
     }
 
-    EmptyState {
+    ColumnLayout {
       visible: !NetworkService.wifiEnabled || (NetworkService.wifiNetworks.length === 0 && !NetworkService.scanning)
       Layout.fillWidth: true
       Layout.fillHeight: true
-      Layout.alignment: Qt.AlignCenter
-      winW: wifiRoot.winW
-      winH: wifiRoot.winH
-      icon: !NetworkService.wifiEnabled ? (NetworkService.isEthernet ? "lan" : "wifi_off") : "wifi_find"
-      title: !NetworkService.wifiEnabled ? (NetworkService.isEthernet ? "Connected via Ethernet" : "Wi-Fi is turned off") : "No networks found"
-      titleSize: wifiRoot.labelFontSize
-      titleColor: Theme.muted
+      spacing: wifiRoot.sectionSpace
+
+      Item {
+        Layout.fillHeight: true
+      }
+
+      EmptyState {
+        Layout.fillWidth: true
+        Layout.alignment: Qt.AlignHCenter
+        winW: wifiRoot.winW
+        winH: wifiRoot.winH
+        icon: !NetworkService.wifiEnabled ? (NetworkService.isEthernet ? "lan" : "wifi_off") : "wifi_find"
+        title: !NetworkService.wifiEnabled ? (NetworkService.isEthernet ? "Connected via Ethernet" : "Wi-Fi is turned off") : "No networks found"
+        titleSize: wifiRoot.labelFontSize
+        titleColor: Theme.muted
+      }
+
+      InteractiveSurface {
+        visible: !NetworkService.wifiEnabled
+        Layout.alignment: Qt.AlignHCenter
+        implicitWidth: turnOnWifiLabel.implicitWidth + (wifiRoot.layoutSpace * 2)
+        implicitHeight: wifiRoot.actionSize
+        radius: UserInterface.baseRadius
+        color: Theme.primary
+        hoverColor: Qt.lighter(Theme.primary, 1.1)
+        rippleColor: Theme.background
+        pressedScale: 0.96
+        onClicked: NetworkService.toggleWifi()
+
+        Text {
+          id: turnOnWifiLabel
+          anchors.centerIn: parent
+          text: "Turn on"
+          font.family: UserInterface.textFont
+          font.pixelSize: wifiRoot.labelFontSize
+          font.weight: Font.DemiBold
+          color: Theme.background
+        }
+      }
+
+      Item {
+        Layout.fillHeight: true
+      }
     }
 
     Text {
