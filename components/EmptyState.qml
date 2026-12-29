@@ -21,7 +21,9 @@ ColumnLayout {
 
   Text {
     visible: root.icon.length > 0
+    Layout.fillWidth: true
     Layout.alignment: Qt.AlignHCenter
+    horizontalAlignment: Text.AlignHCenter
     text: root.icon
     font.family: UserInterface.iconFont
     font.pixelSize: root.iconSize
@@ -30,8 +32,10 @@ ColumnLayout {
 
   Text {
     visible: root.title.length > 0
+    Layout.fillWidth: true
     Layout.alignment: Qt.AlignHCenter
     horizontalAlignment: Text.AlignHCenter
+    wrapMode: Text.WordWrap
     text: root.title
     font.family: UserInterface.textFont
     font.pixelSize: root.titleSize
@@ -41,8 +45,10 @@ ColumnLayout {
 
   Text {
     visible: root.subtitle.length > 0
+    Layout.fillWidth: true
     Layout.alignment: Qt.AlignHCenter
     horizontalAlignment: Text.AlignHCenter
+    wrapMode: Text.WordWrap
     text: root.subtitle
     font.family: UserInterface.textFont
     font.pixelSize: root.subtitleSize

@@ -278,6 +278,10 @@ Singleton {
       mediaThumbnail: {
         pct: 15,
         min: 120
+      },
+      privacyWidth: {
+        pct: 36,
+        min: 260
       }
     };
 

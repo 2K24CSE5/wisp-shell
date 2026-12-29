@@ -10,6 +10,7 @@ import qs.modules.calendar
 import qs.modules.screenshot
 import qs.modules.osd
 import qs.modules.media
+import qs.modules.privacy
 import qs.configs
 
 ShellRoot {
@@ -24,6 +25,7 @@ ShellRoot {
   Screenshot {}
   Osd {}
   Media {}
+  Privacy {}
   
   readonly property var niriConfig: NiriConfig
 }

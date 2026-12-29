@@ -19,7 +19,7 @@ Scope {
       screen: modelData
       color: "transparent"
 
-      visible: WidgetsService.overviewOpen || settingsWidget.visible || notificationWidget.visible || workspaceWidget.visible || activeWindowWidget.visible || quickSettingsWidget.visible || batteryWidget.visible || trayWidget.visible || calendarWidget.visible || launcherWidget.visible || mediaWidget.visible
+      visible: WidgetsService.overviewOpen || settingsWidget.visible || notificationWidget.visible || workspaceWidget.visible || activeWindowWidget.visible || quickSettingsWidget.visible || batteryWidget.visible || trayWidget.visible || privacyWidget.visible || calendarWidget.visible || launcherWidget.visible || mediaWidget.visible
 
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.namespace: "wisp-widgets"
@@ -44,6 +44,7 @@ Scope {
       readonly property int clockLeftMargin: Math.round(cornerOffset)
       readonly property int batteryRightMargin: WidgetsService.batteryRightMarginFor(verticalMargin, quickSettingsWidget.widgetWidth, widgetGap)
       readonly property int trayRightMargin: WidgetsService.trayRightMarginFor(batteryRightMargin, batteryWidget.available ? batteryWidget.widgetWidth : 0, batteryWidget.available ? widgetGap : 0)
+      readonly property int privacyRightMargin: WidgetsService.privacyRightMarginFor(trayRightMargin, trayWidget.available ? trayWidget.widgetWidth : 0, trayWidget.available ? widgetGap : 0)
 
       Behavior on cornerOffset {
         EffectAnimation {
@@ -81,6 +82,9 @@ Scope {
         }
         Region {
           item: trayWidget.visible && trayWidget.opacity > 0.05 ? trayWidget : null
+        }
+        Region {
+          item: privacyWidget.visible && privacyWidget.opacity > 0.05 ? privacyWidget : null
         }
         Region {
           item: calendarWidget.visible && calendarWidget.opacity > 0.05 ? calendarWidget : null
@@ -149,6 +153,18 @@ Scope {
         y: widgetsWindow.atTop ? Math.round(widgetsWindow.height - height - widgetsWindow.mediaCornerOffset) : Math.round(widgetsWindow.mediaCornerOffset)
         anchors {
           horizontalCenter: parent.horizontalCenter
+        }
+      }
+
+      PrivacyWidget {
+        id: privacyWidget
+        winW: widgetsWindow.width
+        winH: widgetsWindow.height
+        swapHidden: WidgetsService.positionSwapping
+        y: widgetsWindow.atTop ? widgetsWindow.verticalMargin : (widgetsWindow.height - height - widgetsWindow.verticalMargin)
+        anchors {
+          right: parent.right
+          rightMargin: widgetsWindow.privacyRightMargin
         }
       }
 

@@ -66,6 +66,14 @@ Singleton {
           subtitle: "Toggle media panel",
           defaultKeys: "Mod+M",
           action: 'spawn-sh "qs -c wisp-shell ipc call media toggle";'
+        },
+        {
+          id: "privacy",
+          icon: "shield",
+          title: "Privacy",
+          subtitle: "Toggle privacy panel",
+          defaultKeys: "Mod+Period",
+          action: 'spawn-sh "qs -c wisp-shell ipc call privacy toggle";'
         }
       ]
     },

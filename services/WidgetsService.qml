@@ -55,6 +55,10 @@ Singleton {
     return Math.round(batteryRightMargin + batteryW + gap);
   }
 
+  function privacyRightMarginFor(trayRightMargin, trayW, gap) {
+    return Math.round(trayRightMargin + trayW + gap);
+  }
+
   function setPointerOverWidget(hovered) {
     root.pointerOverWidget = hovered;
   }
