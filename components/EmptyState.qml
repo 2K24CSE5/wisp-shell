@@ -10,7 +10,7 @@ ColumnLayout {
   property string icon: ""
   property string title: ""
   property string subtitle: ""
-  property real iconSize: UserInterface.size(winW, winH, "displayLarge")
+  property real iconSize: UserInterface.size(winW, winH, "titleLarge")
   property real titleSize: UserInterface.size(winW, winH, "bodyLarge")
   property real subtitleSize: UserInterface.size(winW, winH, "labelMedium")
   property color iconColor: Theme.muted
