@@ -26,6 +26,8 @@ Singleton {
 
   readonly property string weekdayText: Qt.formatDate(now, "dddd")
   readonly property string dayMonthText: Qt.formatDate(now, "d MMMM")
+  readonly property string shortWeekdayText: Qt.formatDate(now, "ddd")
+  readonly property string shortDayMonthText: Qt.formatDate(now, "d MMM")
   readonly property string dateText: Qt.formatDate(now, "ddd, MMM d")
   readonly property string shortDateText: Qt.formatDate(now, "MMM d")
   readonly property string fullDateText: Qt.formatDate(now, "dddd, MMMM d, yyyy")

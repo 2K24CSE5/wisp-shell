@@ -41,7 +41,7 @@ Widget {
       Layout.alignment: Qt.AlignVCenter
 
       Text {
-        text: CalendarService.weekdayText
+        text: CalendarService.shortWeekdayText
         font.family: UserInterface.textFont
         font.pixelSize: root.dayPx
         font.bold: true
@@ -50,7 +50,7 @@ Widget {
       }
 
       Text {
-        text: CalendarService.dayMonthText
+        text: CalendarService.shortDayMonthText
         font.family: UserInterface.textFont
         font.pixelSize: root.datePx
         font.weight: Font.Medium
