@@ -82,12 +82,25 @@ Singleton {
     return api === "v4l2" || api === "libcamera" || Boolean(props["api.v4l2.path"]);
   }
 
+  function arraysEqual(a, b): bool {
+    if (a.length !== b.length)
+      return false;
+    for (let i = 0; i < a.length; i++) {
+      if (a[i] !== b[i])
+        return false;
+    }
+    return true;
+  }
+
   function parsePwDump(raw: string): void {
     const trimmed = (raw || "").trim();
     if (trimmed.length === 0) {
-      root.micApps = [];
-      root.cameraApps = [];
-      root.screenApps = [];
+      if (root.micApps.length > 0)
+        root.micApps = [];
+      if (root.cameraApps.length > 0)
+        root.cameraApps = [];
+      if (root.screenApps.length > 0)
+        root.screenApps = [];
       root.micActive = false;
       root.cameraActive = false;
       root.screenActive = false;
@@ -166,9 +179,12 @@ Singleton {
       }
     }
 
-    root.micApps = nextMic;
-    root.cameraApps = nextCam;
-    root.screenApps = nextScreen;
+    if (!arraysEqual(root.micApps, nextMic))
+      root.micApps = nextMic;
+    if (!arraysEqual(root.cameraApps, nextCam))
+      root.cameraApps = nextCam;
+    if (!arraysEqual(root.screenApps, nextScreen))
+      root.screenApps = nextScreen;
     root.micActive = nextMic.length > 0;
     root.cameraActive = nextCam.length > 0;
     root.screenActive = nextScreen.length > 0;
@@ -190,7 +206,7 @@ Singleton {
   }
 
   Timer {
-    interval: 1500
+    interval: 3000
     repeat: true
     running: true
     triggeredOnStart: true
