@@ -28,8 +28,8 @@ Modal {
     readonly property real layoutSpace: UserInterface.space(winW, winH, "layout")
     readonly property real sectionSpace: UserInterface.space(winW, winH, "section")
 
-    readonly property real searchBarHeight: UserInterface.size(winW, winH, "headlineWide")
-    readonly property real controlButtonSize: UserInterface.size(winW, winH, "titleMedium")
+    readonly property real searchBarHeight: UserInterface.size(winW, winH, "headlineMedium")
+    readonly property real controlButtonSize: Math.round(searchBarHeight - sectionSpace)
     readonly property real rowHeight: UserInterface.size(winW, winH, "displayMedium")
     readonly property bool isGrid: Config.launcherLayout === "grid"
     readonly property int gridColumns: root.isGrid ? Config.launcherColumns : 1
@@ -45,9 +45,6 @@ Modal {
     readonly property real fallbackIconSize: UserInterface.size(winW, winH, "labelMedium")
     readonly property real appTitleFontSize: UserInterface.size(winW, winH, "bodyCompact")
     readonly property real arrowIconSize: UserInterface.size(winW, winH, "bodySmall")
-    readonly property real emptyIconSize: UserInterface.size(winW, winH, "bodyWide")
-    readonly property real emptyTitleFontSize: UserInterface.size(winW, winH, "bodyLarge")
-    readonly property real emptyHintFontSize: UserInterface.size(winW, winH, "bodyCompact")
 
     Binding {
       target: LauncherService
@@ -104,7 +101,7 @@ Modal {
         fill: parent
         margins: root.layoutSpace
       }
-      spacing: root.layoutSpace
+      spacing: root.sectionSpace
 
       Rectangle {
         id: searchBar
@@ -117,10 +114,10 @@ Modal {
           id: searchBarLayout
           anchors {
             fill: parent
-            leftMargin: root.layoutSpace
-            rightMargin: root.layoutSpace
+            leftMargin: root.sectionSpace
+            rightMargin: Math.round((root.searchBarHeight - root.controlButtonSize) * 0.5)
           }
-          spacing: root.layoutSpace
+          spacing: root.sectionSpace
 
           Text {
             id: searchIcon
@@ -182,7 +179,7 @@ Modal {
             buttonSize: root.controlButtonSize
             iconSize: root.clearIconSize
             backgroundColor: "transparent"
-            hoverColor: Theme.subtle
+            hoverColor: Theme.overlay
             iconColor: Theme.muted
             hoverIconColor: Theme.text
             interactive: active
@@ -190,10 +187,7 @@ Modal {
             onClicked: LauncherService.clearSearchAndFocus()
 
             Behavior on opacity {
-              NumberAnimation {
-                duration: Motion.durationShort
-                easing.type: Easing.OutCubic
-              }
+              EffectAnimation {}
             }
           }
 
@@ -429,47 +423,22 @@ Modal {
           }
         }
 
-        ColumnLayout {
+        EmptyState {
           id: emptyState
           readonly property bool shown: !LauncherService.hasResults
           readonly property bool isShellPrefix: Config.launcherShellCommands && LauncherService.searchQuery.trim().startsWith(">")
           anchors.centerIn: parent
-          spacing: root.sectionSpace
+          width: parent.width - (root.layoutSpace * 2)
+          winW: root.winW
+          winH: root.winH
+          icon: isShellPrefix ? "terminal" : "search_off"
+          title: isShellPrefix ? "Run a shell command" : "No matching applications"
+          subtitle: isShellPrefix ? "Type a command after > and press Enter" : "Try a different search term"
           visible: opacity > 0.01
           opacity: shown ? 1.0 : 0.0
 
           Behavior on opacity {
-            EffectAnimation {
-              id: emptyOpacityAnim
-}
-          }
-
-          Text {
-            id: emptyStateIcon
-            Layout.alignment: Qt.AlignHCenter
-            text: emptyState.isShellPrefix ? "terminal" : "search_off"
-            font.family: UserInterface.iconFont
-            font.pixelSize: root.emptyIconSize
-            color: Theme.muted
-          }
-
-          Text {
-            id: emptyStateTitle
-            Layout.alignment: Qt.AlignHCenter
-            text: emptyState.isShellPrefix ? "Run a shell command" : "No matching applications"
-            font.family: UserInterface.textFont
-            font.pixelSize: root.emptyTitleFontSize
-            font.weight: Font.DemiBold
-            color: Theme.text
-          }
-
-          Text {
-            id: emptyStateHint
-            Layout.alignment: Qt.AlignHCenter
-            text: emptyState.isShellPrefix ? "Type a command after > and press Enter" : "Try a different search term"
-            font.family: UserInterface.textFont
-            font.pixelSize: root.emptyHintFontSize
-            color: Theme.muted
+            EffectAnimation {}
           }
         }
       }
