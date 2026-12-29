@@ -21,14 +21,9 @@ Item {
   readonly property real actionSize: UserInterface.size(winW, winH, "titleLarge")
 
   readonly property real rowHeight: UserInterface.size(winW, winH, "headlineMedium")
-  readonly property real inputHeight: UserInterface.size(winW, winH, "titleLarge")
   readonly property real eyeButtonSize: UserInterface.size(winW, winH, "titleSmall")
-  readonly property real submitButtonSize: Math.max(24, inputHeight - (gutterSpace * 2))
   readonly property real lockIconSize: subLabelFontSize + 4
   readonly property real inputFontSize: subLabelFontSize + 1
-  readonly property real eyeIconSize: labelFontSize + 2
-  readonly property real submitIconSize: labelFontSize + 4
-  readonly property real inputRadius: UserInterface.baseRadius
 
   ColumnLayout {
     anchors {
@@ -104,8 +99,32 @@ Item {
         readonly property color subColor: isConnected ? Theme.primary : Theme.muted
         readonly property bool isConnecting: NetworkService.connectingSsid === modelData.ssid
 
+        property real expandProgress: isExpanded ? 1.0 : 0.0
+
+        onIsExpandedChanged: {
+          if (isExpanded) {
+            passwordBox.clear();
+            Qt.callLater(() => {
+              if (netRow.isExpanded)
+                passwordBox.focusInput();
+            });
+          } else {
+            passwordBox.inputItem.focus = false;
+          }
+        }
+
+        readonly property real collapsedHeight: Math.round(wifiRoot.rowHeight)
+        readonly property real expandedHeight: Math.round(wifiRoot.rowHeight + wifiRoot.sectionSpace + passwordBox.inputHeight + wifiRoot.sectionSpace)
+
+        Behavior on expandProgress {
+          enabled: wifiList.animationsReady && QuickSettingsService.isOpen
+          SpatialAnimation {
+            duration: Motion.durationShort
+          }
+        }
+
         width: wifiList.width
-        implicitHeight: isExpanded ? Math.round(rowContent.implicitHeight + wifiRoot.sectionSpace) : Math.round(wifiRoot.rowHeight)
+        implicitHeight: Math.round(collapsedHeight + (expandedHeight - collapsedHeight) * expandProgress)
         height: implicitHeight
         radius: UserInterface.baseRadius
         color: isConnected ? Theme.primaryTint : Theme.surface
@@ -173,6 +192,7 @@ Item {
 
               ConfirmActionButton {
                 visible: netRow.modelData.known
+                Layout.alignment: Qt.AlignVCenter
                 winW: wifiRoot.winW
                 winH: wifiRoot.winH
                 btnSize: wifiRoot.eyeButtonSize
@@ -186,7 +206,12 @@ Item {
 
               Text {
                 visible: netRow.modelData.secure && !netRow.isConnected
-                text: netRow.isExpanded ? "expand_less" : "lock"
+                Layout.alignment: Qt.AlignVCenter
+                Layout.preferredWidth: wifiRoot.eyeButtonSize
+                Layout.preferredHeight: wifiRoot.eyeButtonSize
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                text: "lock"
                 font.family: UserInterface.iconFont
                 font.pixelSize: wifiRoot.lockIconSize
                 color: netRow.subColor
@@ -194,122 +219,40 @@ Item {
             }
           }
 
-          Rectangle {
+          PasswordInput {
             id: passwordBox
-            visible: netRow.isExpanded
+            visible: netRow.isExpanded || netRow.expandProgress > 0.01
+            opacity: netRow.expandProgress
+            enabled: netRow.isExpanded
             Layout.fillWidth: true
             Layout.leftMargin: wifiRoot.sectionSpace
             Layout.rightMargin: wifiRoot.sectionSpace
-            Layout.bottomMargin: netRow.hasError ? 0 : wifiRoot.gutterSpace
-            Layout.preferredHeight: wifiRoot.inputHeight
-            radius: UserInterface.baseRadius
-            color: Theme.overlay
-
-            readonly property bool canSubmit: rowPasswordInput.text.length > 0
-
-            MouseArea {
-              anchors.fill: parent
-              cursorShape: Qt.IBeamCursor
-              onPressed: mouse => {
-                rowPasswordInput.forceActiveFocus();
-                mouse.accepted = false;
-              }
+            Layout.bottomMargin: wifiRoot.sectionSpace
+            winW: wifiRoot.winW
+            winH: wifiRoot.winH
+            fontSize: wifiRoot.inputFontSize
+            placeholderText: netRow.hasError ? NetworkService.connectError : "Password"
+            placeholderSize: wifiRoot.inputFontSize
+            hasError: netRow.hasError
+            loading: netRow.isConnecting
+            surfaceColor: Theme.overlay
+            eyeHoverColor: Theme.subtle
+            requireNonEmpty: true
+            showPassword: QuickSettingsService.showPassword
+            externalToggle: true
+            onToggleVisibilityRequested: QuickSettingsService.toggleShowPassword()
+            onTextEdited: value => {
+              if (value.length > 0 && NetworkService.errorSsid === netRow.modelData.ssid)
+                NetworkService.clearConnectError();
             }
-
-            RowLayout {
-              anchors {
-                fill: parent
-                leftMargin: wifiRoot.sectionSpace
-                rightMargin: wifiRoot.gutterSpace
-              }
-              spacing: wifiRoot.gutterSpace
-
-              TextInput {
-                id: rowPasswordInput
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                verticalAlignment: TextInput.AlignVCenter
-                echoMode: QuickSettingsService.showPassword ? TextInput.Normal : TextInput.Password
-                font.family: UserInterface.textFont
-                font.pixelSize: wifiRoot.inputFontSize
-                color: Theme.text
-                clip: true
-                selectByMouse: true
-                onTextChanged: {
-                  if (NetworkService.errorSsid === netRow.modelData.ssid)
-                    NetworkService.clearConnectError();
-                }
-                onVisibleChanged: {
-                  if (visible) {
-                    text = "";
-                    Qt.callLater(() => rowPasswordInput.forceActiveFocus());
-                  }
-                }
-                onAccepted: QuickSettingsService.submitPassword(netRow.modelData.ssid, text)
-
-                Text {
-                  anchors.fill: parent
-                  verticalAlignment: TextInput.AlignVCenter
-                  text: "Password"
-                  font: rowPasswordInput.font
-                  color: Theme.muted
-                  visible: rowPasswordInput.text.length === 0
-                }
-              }
-
-              IconButton {
-                Layout.preferredWidth: wifiRoot.eyeButtonSize
-                Layout.preferredHeight: wifiRoot.eyeButtonSize
-                winW: wifiRoot.winW
-                winH: wifiRoot.winH
-                radius: wifiRoot.inputRadius
-                icon: QuickSettingsService.showPassword ? "visibility_off" : "visibility"
-                buttonSize: wifiRoot.eyeButtonSize
-                iconSize: wifiRoot.eyeIconSize
-                backgroundColor: "transparent"
-                hoverColor: Theme.surface
-                iconColor: Theme.muted
-                hoverIconColor: Theme.text
-                onClicked: {
-                  QuickSettingsService.toggleShowPassword();
-                  rowPasswordInput.forceActiveFocus();
-                }
-              }
-
-              InteractiveSurface {
-                Layout.preferredWidth: wifiRoot.submitButtonSize
-                Layout.preferredHeight: wifiRoot.submitButtonSize
-                radius: wifiRoot.inputRadius
-                color: passwordBox.canSubmit ? Theme.primary : Theme.surface
-                hoverColor: Qt.lighter(Theme.primary, 1.12)
-                rippleColor: Theme.background
-                interactive: passwordBox.canSubmit
-                opacity: passwordBox.canSubmit ? 1.0 : 0.65
-                pressedScale: 0.94
-                onClicked: QuickSettingsService.submitPassword(netRow.modelData.ssid, rowPasswordInput.text)
-
-                Text {
-                  anchors.centerIn: parent
-                  text: "arrow_forward"
-                  font.family: UserInterface.iconFont
-                  font.pixelSize: wifiRoot.submitIconSize
-                  color: passwordBox.canSubmit ? Theme.background : Theme.muted
-                }
-              }
+            onSubmitted: value => {
+              passwordBox.clear();
+              QuickSettingsService.submitPassword(netRow.modelData.ssid, value);
+              Qt.callLater(() => {
+                if (netRow.isExpanded)
+                  passwordBox.focusInput();
+              });
             }
-          }
-
-          Text {
-            visible: netRow.hasError
-            Layout.fillWidth: true
-            Layout.leftMargin: wifiRoot.sectionSpace
-            Layout.rightMargin: wifiRoot.sectionSpace
-            Layout.bottomMargin: wifiRoot.gutterSpace
-            text: NetworkService.connectError
-            wrapMode: Text.WordWrap
-            font.family: UserInterface.textFont
-            font.pixelSize: wifiRoot.subLabelFontSize
-            color: Theme.error
           }
         }
       }

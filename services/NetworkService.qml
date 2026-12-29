@@ -42,7 +42,15 @@ Singleton {
   readonly property bool connected: isEthernet || isWifi
   readonly property bool scanning: Boolean(wifiDevice && wifiDevice.scannerEnabled)
   readonly property string activeType: isEthernet ? "ethernet" : (isWifi ? "wifi" : "none")
-  readonly property string iconName: isEthernet ? "settings_ethernet" : (isWifi ? "wifi" : "wifi_off")
+  readonly property string iconName: {
+    if (isEthernet)
+      return "settings_ethernet";
+    if (isWifi)
+      return "wifi";
+    if (wifiEnabled)
+      return "wifi_find";
+    return "wifi_off";
+  }
 
   property string ssid: ""
   property string previousSsid: ""
@@ -170,10 +178,19 @@ Singleton {
       previousSsid = "";
       connectTimer.stop();
       clearConnectError();
+    } else if (previousSsid && activeSsid === previousSsid) {
+      previousSsid = "";
     }
 
+    const pinnedSsid = (previousSsid.length > 0 && previousSsid !== errorSsid) ? previousSsid : ((activeSsid && activeSsid !== errorSsid) ? activeSsid : "");
     const list = Object.keys(bySsid).map(k => bySsid[k]);
-    list.sort((a, b) => (a.inUse !== b.inUse) ? (a.inUse ? -1 : 1) : a.ssid.localeCompare(b.ssid));
+    list.sort((a, b) => {
+      const aTop = a.ssid === pinnedSsid && a.ssid !== connectingSsid && a.ssid !== errorSsid;
+      const bTop = b.ssid === pinnedSsid && b.ssid !== connectingSsid && b.ssid !== errorSsid;
+      if (aTop !== bTop)
+        return aTop ? -1 : 1;
+      return a.ssid.localeCompare(b.ssid);
+    });
     wifiNetworks = list;
   }
 
@@ -276,7 +293,6 @@ Singleton {
       const failedSsid = root.connectingSsid;
       const prev = root.previousSsid;
       root.connectingSsid = "";
-      root.previousSsid = "";
       root.errorSsid = failedSsid;
       root.connectError = "Connection timed out";
       root.rollbackToPrevious(prev);
@@ -303,13 +319,16 @@ Singleton {
           root.connectError = root.formatFailReason(reason);
 
           const prev = root.previousSsid;
-          root.previousSsid = "";
           root.rollbackToPrevious(prev);
         }
         root.rebuildNetworks();
       }
 
       function onConnectedChanged(): void {
+        root.rebuildNetworks();
+      }
+
+      function onKnownChanged(): void {
         root.rebuildNetworks();
       }
     }

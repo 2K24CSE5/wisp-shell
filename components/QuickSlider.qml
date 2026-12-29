@@ -31,7 +31,7 @@ Rectangle {
   readonly property int actionSize: UserInterface.size(winW, winH, "titleMedium")
   readonly property int iconPx: UserInterface.size(winW, winH, "bodyLarge")
   readonly property int labelFontPx: UserInterface.size(winW, winH, "labelMedium")
-  readonly property int valueFontPx: UserInterface.size(winW, winH, "bodyCompact")
+  readonly property int valueFontPx: UserInterface.size(winW, winH, "labelMedium")
   readonly property int trackHeight: UserInterface.size(winW, winH, "bodyMedium")
 
   Layout.fillWidth: true
