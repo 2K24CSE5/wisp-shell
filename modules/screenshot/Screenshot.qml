@@ -287,6 +287,7 @@ Scope {
       }
       Keys.onReturnPressed: regionOverlay.saveSelection()
       Keys.onEnterPressed: regionOverlay.saveSelection()
+      Keys.onSpacePressed: regionOverlay.saveSelection()
 
       Image {
         id: rawImg
