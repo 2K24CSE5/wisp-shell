@@ -64,26 +64,12 @@ Modal {
       monthSwapAnim.restart();
     }
 
-    ParallelAnimation {
+    DirectionalSwapAnimation {
       id: monthSwapAnim
-
-      NumberAnimation {
-        targets: [calendarGrid, monthTitle]
-        property: "opacity"
-        from: 0.0
-        to: 1.0
-        duration: Motion.durationShort
-        easing.type: Easing.OutCubic
-      }
-
-      NumberAnimation {
-        targets: [monthTranslate, titleTranslate]
-        property: "x"
-        from: root.navDirection * root.layoutSpace
-        to: 0
-        duration: Motion.durationShort
-        easing.type: Easing.OutCubic
-      }
+      fadeTargets: [calendarGrid, monthTitle]
+      translateTargets: [monthTranslate, titleTranslate]
+      direction: root.navDirection
+      distance: root.layoutSpace
     }
 
     implicitHeight: bodyLayout.implicitHeight + (layoutSpace * 2)

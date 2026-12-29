@@ -79,12 +79,6 @@ Rectangle {
       font.pixelSize: root.iconSize
       color: root.hasError ? Theme.error : (input.activeFocus ? Theme.primary : Theme.muted)
       Layout.alignment: Qt.AlignVCenter
-
-      Behavior on color {
-        ColorAnimation {
-          duration: Motion.durationShort
-        }
-      }
     }
 
     TextInput {
@@ -116,12 +110,6 @@ Rectangle {
         font.pixelSize: root.placeholderSize > 0 ? root.placeholderSize : root.fontSize
         color: root.hasError ? Theme.error : Theme.muted
         elide: Text.ElideRight
-
-        Behavior on color {
-          ColorAnimation {
-            duration: Motion.durationShort
-          }
-        }
       }
     }
 

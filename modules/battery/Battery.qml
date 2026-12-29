@@ -189,12 +189,6 @@ Modal {
                   font.family: UserInterface.iconFont
                   font.pixelSize: root.statIconSize
                   color: root.accentColor
-
-                  Behavior on color {
-                    ColorAnimation {
-                      duration: Motion.durationShort
-                    }
-                  }
                 }
 
                 Text {
@@ -203,12 +197,6 @@ Modal {
                   font.pixelSize: root.labelFontSize
                   font.weight: Font.DemiBold
                   color: root.accentStatus ? root.accentColor : Theme.text
-
-                  Behavior on color {
-                    ColorAnimation {
-                      duration: Motion.durationShort
-                    }
-                  }
                 }
               }
 
@@ -255,12 +243,6 @@ Modal {
               radius: height * 0.5
               visible: width > 1
               color: root.accentColor
-
-              Behavior on color {
-                ColorAnimation {
-                  duration: Motion.durationShort
-                }
-              }
             }
 
             Rectangle {

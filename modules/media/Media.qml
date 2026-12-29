@@ -81,26 +81,12 @@ Modal {
       }
     }
 
-    ParallelAnimation {
+    DirectionalSwapAnimation {
       id: playerSwapAnim
-
-      NumberAnimation {
-        targets: [playerContentRow, seekRow]
-        property: "opacity"
-        from: 0.0
-        to: 1.0
-        duration: Motion.durationShort
-        easing.type: Easing.OutCubic
-      }
-
-      NumberAnimation {
-        targets: [contentTranslate, seekTranslate]
-        property: "x"
-        from: root.playerDirection * root.layoutSpace
-        to: 0
-        duration: Motion.durationShort
-        easing.type: Easing.OutCubic
-      }
+      fadeTargets: [playerContentRow, seekRow]
+      translateTargets: [contentTranslate, seekTranslate]
+      direction: root.playerDirection
+      distance: root.layoutSpace
     }
 
     implicitHeight: bodyLayout.implicitHeight + (layoutSpace * 2)
@@ -277,12 +263,6 @@ Modal {
                 color: isCurrent ? Theme.text : Theme.muted
                 opacity: isCurrent ? 1.0 : 0.7
                 wrapMode: Text.WordWrap
-
-                Behavior on color {
-                  ColorAnimation {
-                    duration: Motion.durationShort
-                  }
-                }
 
                 Behavior on opacity {
                   EffectAnimation {

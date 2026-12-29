@@ -210,12 +210,6 @@ Scope {
           SpatialAnimation {}
         }
 
-        Behavior on color {
-          ColorAnimation {
-            duration: Motion.durationShort
-          }
-        }
-
         Text {
           anchors.centerIn: parent
           anchors.verticalCenterOffset: Math.round(toggleOsdWindow.iconSize * 0.06)
