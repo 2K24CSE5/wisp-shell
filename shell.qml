@@ -11,6 +11,7 @@ import qs.modules.screenshot
 import qs.modules.osd
 import qs.modules.media
 import qs.modules.privacy
+import qs.modules.polkit
 import qs.configs
 
 ShellRoot {
@@ -26,6 +27,7 @@ ShellRoot {
   Osd {}
   Media {}
   Privacy {}
+  Polkit {}
   
   readonly property var niriConfig: NiriConfig
 }

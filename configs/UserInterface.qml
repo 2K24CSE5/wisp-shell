@@ -282,6 +282,10 @@ Singleton {
       privacyWidth: {
         pct: 36,
         min: 260
+      },
+      polkitWidth: {
+        pct: 48,
+        min: 360
       }
     };
 
