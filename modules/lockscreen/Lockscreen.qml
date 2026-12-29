@@ -18,6 +18,7 @@ Scope {
 
       readonly property int layoutSpace: UserInterface.space(width, height, "layout")
       readonly property int sectionSpace: UserInterface.space(width, height, "section")
+      readonly property int gutterSpace: UserInterface.space(width, height, "gutter")
       readonly property int clockFontSize: UserInterface.size(width, height, "displayMega")
       readonly property int dateFontSize: UserInterface.size(width, height, "bodyLarge")
       readonly property int inputWidth: UserInterface.size(width, height, "lockInputWidth")
@@ -83,20 +84,17 @@ Scope {
         }
       }
 
-      Rectangle {
-        id: statusPill
-        visible: BatteryService.available || BluetoothService.available || NetworkService.iconName.length > 0
+      RowLayout {
+        id: statusGroup
+        visible: showNotifTile || showConnTile || showBatteryTile
         anchors {
           top: parent.top
           right: parent.right
           topMargin: lockSurface.layoutSpace
           rightMargin: lockSurface.layoutSpace
         }
-        radius: UserInterface.baseRadius
-        color: Theme.background
+        spacing: lockSurface.gutterSpace * 2
         opacity: lockSurface.active ? 1.0 : 0.0
-        implicitWidth: statusBadgeRow.implicitWidth + (lockSurface.sectionSpace * 2)
-        implicitHeight: UserInterface.size(lockSurface.width, lockSurface.height, "titleMedium")
 
         Behavior on opacity {
           EffectAnimation {
@@ -104,50 +102,106 @@ Scope {
           }
         }
 
-        readonly property int statusIconSize: UserInterface.size(lockSurface.width, lockSurface.height, "bodyMedium")
-        readonly property bool hasConnectivity: NetworkService.iconName.length > 0 || (BluetoothService.available && BluetoothService.iconName.length > 0)
+        readonly property int tileHeight: UserInterface.size(lockSurface.width, lockSurface.height, "titleMedium")
+        readonly property int iconSize: UserInterface.size(lockSurface.width, lockSurface.height, "bodyMedium")
+        readonly property int labelSize: UserInterface.size(lockSurface.width, lockSurface.height, "labelLarge")
+        readonly property int iconGap: lockSurface.gutterSpace * 2
+        readonly property bool showNotifTile: NotificationService.doNotDisturb || NotificationService.unreadCount > 0
+        readonly property bool showConnTile: NetworkService.iconName.length > 0 || (BluetoothService.available && BluetoothService.iconName.length > 0)
+        readonly property bool showBatteryTile: BatteryService.available
 
-        RowLayout {
-          id: statusBadgeRow
-          anchors.centerIn: parent
-          spacing: lockSurface.sectionSpace
-
-          Text {
-            visible: NetworkService.iconName.length > 0
-            text: NetworkService.iconName
-            font.family: UserInterface.iconFont
-            font.pixelSize: statusPill.statusIconSize
-            color: (NetworkService.isWifi || NetworkService.isEthernet) ? Theme.text : Theme.muted
-            Layout.alignment: Qt.AlignVCenter
-          }
-
-          Text {
-            visible: BluetoothService.available && BluetoothService.iconName.length > 0
-            text: BluetoothService.iconName
-            font.family: UserInterface.iconFont
-            font.pixelSize: statusPill.statusIconSize
-            color: BluetoothService.connected ? Theme.primary : (BluetoothService.powered ? Theme.text : Theme.muted)
-            Layout.alignment: Qt.AlignVCenter
-          }
-
-          Rectangle {
-            visible: statusPill.hasConnectivity && BatteryService.available
-            Layout.alignment: Qt.AlignVCenter
-            implicitWidth: 1
-            implicitHeight: UserInterface.size(lockSurface.width, lockSurface.height, "bodySmall")
-            color: Theme.muted
-            opacity: 0.35
-          }
+        Rectangle {
+          visible: statusGroup.showNotifTile
+          Layout.preferredHeight: statusGroup.tileHeight
+          implicitWidth: notifTileRow.implicitWidth + (lockSurface.sectionSpace * 2)
+          color: Theme.background
+          topLeftRadius: UserInterface.baseRadius
+          bottomLeftRadius: UserInterface.baseRadius
+          topRightRadius: (statusGroup.showConnTile || statusGroup.showBatteryTile) ? UserInterface.innerRadius : UserInterface.baseRadius
+          bottomRightRadius: (statusGroup.showConnTile || statusGroup.showBatteryTile) ? UserInterface.innerRadius : UserInterface.baseRadius
 
           RowLayout {
-            visible: BatteryService.available
-            Layout.alignment: Qt.AlignVCenter
-            spacing: UserInterface.space(lockSurface.width, lockSurface.height, "gutter") * 2
+            id: notifTileRow
+            anchors.centerIn: parent
+            spacing: statusGroup.iconGap
+
+            Text {
+              text: NotificationService.doNotDisturb ? "notifications_off" : "notifications"
+              font.family: UserInterface.iconFont
+              font.pixelSize: statusGroup.iconSize
+              color: NotificationService.doNotDisturb ? Theme.muted : Theme.primary
+              Layout.alignment: Qt.AlignVCenter
+            }
+
+            Text {
+              visible: !NotificationService.doNotDisturb && NotificationService.unreadCount > 0
+              text: String(NotificationService.unreadCount)
+              font.family: UserInterface.textFont
+              font.pixelSize: statusGroup.labelSize
+              font.weight: Font.Bold
+              font.features: ({
+                  "tnum": 1
+                })
+              color: Theme.text
+              Layout.alignment: Qt.AlignVCenter
+            }
+          }
+        }
+
+        Rectangle {
+          visible: statusGroup.showConnTile
+          Layout.preferredHeight: statusGroup.tileHeight
+          implicitWidth: connTileRow.implicitWidth + (lockSurface.sectionSpace * 2)
+          color: Theme.background
+          topLeftRadius: statusGroup.showNotifTile ? UserInterface.innerRadius : UserInterface.baseRadius
+          bottomLeftRadius: statusGroup.showNotifTile ? UserInterface.innerRadius : UserInterface.baseRadius
+          topRightRadius: statusGroup.showBatteryTile ? UserInterface.innerRadius : UserInterface.baseRadius
+          bottomRightRadius: statusGroup.showBatteryTile ? UserInterface.innerRadius : UserInterface.baseRadius
+
+          RowLayout {
+            id: connTileRow
+            anchors.centerIn: parent
+            spacing: lockSurface.sectionSpace
+
+            Text {
+              visible: NetworkService.iconName.length > 0
+              text: NetworkService.iconName
+              font.family: UserInterface.iconFont
+              font.pixelSize: statusGroup.iconSize
+              color: (NetworkService.isWifi || NetworkService.isEthernet) ? Theme.text : Theme.muted
+              Layout.alignment: Qt.AlignVCenter
+            }
+
+            Text {
+              visible: BluetoothService.available && BluetoothService.iconName.length > 0
+              text: BluetoothService.iconName
+              font.family: UserInterface.iconFont
+              font.pixelSize: statusGroup.iconSize
+              color: BluetoothService.connected ? Theme.primary : (BluetoothService.powered ? Theme.text : Theme.muted)
+              Layout.alignment: Qt.AlignVCenter
+            }
+          }
+        }
+
+        Rectangle {
+          visible: statusGroup.showBatteryTile
+          Layout.preferredHeight: statusGroup.tileHeight
+          implicitWidth: batteryTileRow.implicitWidth + (lockSurface.sectionSpace * 2)
+          color: Theme.background
+          topLeftRadius: (statusGroup.showNotifTile || statusGroup.showConnTile) ? UserInterface.innerRadius : UserInterface.baseRadius
+          bottomLeftRadius: (statusGroup.showNotifTile || statusGroup.showConnTile) ? UserInterface.innerRadius : UserInterface.baseRadius
+          topRightRadius: UserInterface.baseRadius
+          bottomRightRadius: UserInterface.baseRadius
+
+          RowLayout {
+            id: batteryTileRow
+            anchors.centerIn: parent
+            spacing: statusGroup.iconGap
 
             Text {
               text: BatteryService.iconName
               font.family: UserInterface.iconFont
-              font.pixelSize: statusPill.statusIconSize
+              font.pixelSize: statusGroup.iconSize
               color: (BatteryService.isLow || BatteryService.isWarning) ? Theme.error : (BatteryService.charging ? Theme.primary : Theme.text)
               Layout.alignment: Qt.AlignVCenter
             }
@@ -155,7 +209,7 @@ Scope {
             Text {
               text: BatteryService.percentage + "%"
               font.family: UserInterface.textFont
-              font.pixelSize: UserInterface.size(lockSurface.width, lockSurface.height, "labelLarge")
+              font.pixelSize: statusGroup.labelSize
               font.weight: Font.Bold
               font.features: ({
                   "tnum": 1
@@ -208,7 +262,7 @@ Scope {
                   "tnum": 1
                 })
               color: Theme.text
-              lineHeight: 0.92
+              lineHeight: 1.0
               Layout.alignment: Qt.AlignVCenter
             }
 
@@ -242,7 +296,7 @@ Scope {
 
           RowLayout {
             Layout.alignment: Qt.AlignHCenter
-            spacing: UserInterface.space(lockSurface.width, lockSurface.height, "gutter") * 2
+            spacing: lockSurface.gutterSpace * 2
 
             Text {
               text: CalendarService.weekdayText + ","
@@ -306,7 +360,7 @@ Scope {
         readonly property int mediaBtnSize: UserInterface.size(lockSurface.width, lockSurface.height, "titleMedium")
         readonly property int mediaIconSize: UserInterface.size(lockSurface.width, lockSurface.height, "bodyMedium")
         readonly property int progressHeight: UserInterface.size(lockSurface.width, lockSurface.height, "micro")
-        readonly property int progressGap: UserInterface.space(lockSurface.width, lockSurface.height, "gutter") * 2
+        readonly property int progressGap: lockSurface.gutterSpace * 2
 
         Behavior on opacity {
           EffectAnimation {
