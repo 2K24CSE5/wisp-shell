@@ -117,14 +117,11 @@ Scope {
         }
         spacing: root.sectionSpace
 
-        Text {
-          Layout.fillWidth: true
-          text: "Privacy"
-          font.family: UserInterface.textFont
-          font.pixelSize: root.headerFontSize
-          font.weight: Font.Bold
-          color: Theme.text
-          verticalAlignment: Text.AlignVCenter
+        ModalHeader {
+          winW: root.winW
+          winH: root.winH
+          title: "Privacy"
+          fontSize: root.headerFontSize
         }
 
         EmptyState {
@@ -148,23 +145,14 @@ Scope {
           Repeater {
             model: PrivacyService.activeEntries
 
-            delegate: Rectangle {
+            delegate: TonalCard {
               id: entryCard
               required property var modelData
-              Layout.fillWidth: true
-              radius: UserInterface.baseRadius
-              color: Theme.surface
-              implicitHeight: entryRow.implicitHeight + (root.sectionSpace * 2)
+              winW: root.winW
+              winH: root.winH
 
               RowLayout {
-                id: entryRow
-                anchors {
-                  left: parent.left
-                  right: parent.right
-                  verticalCenter: parent.verticalCenter
-                  leftMargin: root.layoutSpace
-                  rightMargin: root.layoutSpace
-                }
+                Layout.fillWidth: true
                 spacing: root.sectionSpace
 
                 Text {

@@ -87,14 +87,6 @@ Singleton {
     isOpen ? close() : open();
   }
 
-  Connections {
-    target: NiriService
-    function onOverviewOpenChanged() {
-      if (root.isOpen)
-        root.close();
-    }
-  }
-
   function setTabSubView(tabId, source) {
     if (!tabId)
       return;

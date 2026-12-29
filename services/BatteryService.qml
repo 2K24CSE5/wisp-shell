@@ -378,14 +378,6 @@ Singleton {
     }
   }
 
-  Connections {
-    target: NiriService
-    function onOverviewOpenChanged() {
-      if (root.isOpen)
-        root.close();
-    }
-  }
-
   function setPowerProfile(profile: int): void {
     PowerProfiles.profile = profile;
   }

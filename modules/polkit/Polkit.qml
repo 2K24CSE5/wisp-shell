@@ -96,53 +96,36 @@ Modal {
       }
       spacing: root.sectionSpace
 
-      Text {
-        Layout.fillWidth: true
-        text: "Authorize"
-        font.family: UserInterface.textFont
-        font.pixelSize: root.headerFontSize
-        font.weight: Font.Bold
-        color: Theme.text
-        elide: Text.ElideRight
-        verticalAlignment: Text.AlignVCenter
+      ModalHeader {
+        winW: root.winW
+        winH: root.winH
+        title: "Authorize"
+        fontSize: root.headerFontSize
       }
 
-      Rectangle {
-        Layout.fillWidth: true
-        radius: UserInterface.baseRadius
-        color: Theme.surface
-        implicitHeight: messageCol.implicitHeight + (root.sectionSpace * 2)
+      TonalCard {
+        winW: root.winW
+        winH: root.winH
+        contentSpacing: Math.max(2, Math.round(root.sectionSpace * 0.25))
 
-        ColumnLayout {
-          id: messageCol
-          anchors {
-            left: parent.left
-            right: parent.right
-            verticalCenter: parent.verticalCenter
-            leftMargin: root.layoutSpace
-            rightMargin: root.layoutSpace
-          }
-          spacing: Math.max(2, Math.round(root.sectionSpace * 0.25))
+        Text {
+          Layout.fillWidth: true
+          text: PolkitService.message
+          font.family: UserInterface.textFont
+          font.pixelSize: root.bodyFontSize
+          font.weight: Font.Medium
+          color: Theme.text
+          wrapMode: Text.WordWrap
+        }
 
-          Text {
-            Layout.fillWidth: true
-            text: PolkitService.message
-            font.family: UserInterface.textFont
-            font.pixelSize: root.bodyFontSize
-            font.weight: Font.Medium
-            color: Theme.text
-            wrapMode: Text.WordWrap
-          }
-
-          Text {
-            visible: PolkitService.actionId.length > 0
-            Layout.fillWidth: true
-            text: PolkitService.actionId
-            font.family: UserInterface.textFont
-            font.pixelSize: root.subFontSize
-            color: Theme.muted
-            elide: Text.ElideRight
-          }
+        Text {
+          visible: PolkitService.actionId.length > 0
+          Layout.fillWidth: true
+          text: PolkitService.actionId
+          font.family: UserInterface.textFont
+          font.pixelSize: root.subFontSize
+          color: Theme.muted
+          elide: Text.ElideRight
         }
       }
 

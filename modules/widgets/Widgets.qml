@@ -42,9 +42,9 @@ Scope {
       readonly property int widgetGap: WidgetsService.widgetGapFor(width, height, batteryWidget.surfaceInset, quickSettingsWidget.surfaceInset)
       readonly property int verticalMargin: Math.round(quickCornerOffset)
       readonly property int clockLeftMargin: Math.round(cornerOffset)
-      readonly property int batteryRightMargin: WidgetsService.batteryRightMarginFor(verticalMargin, quickSettingsWidget.widgetWidth, widgetGap)
+      readonly property int privacyRightMargin: WidgetsService.privacyRightMarginFor(verticalMargin, quickSettingsWidget.widgetWidth, widgetGap)
+      readonly property int batteryRightMargin: WidgetsService.batteryRightMarginFor(privacyRightMargin, privacyWidget.available ? privacyWidget.widgetWidth : 0, privacyWidget.available ? widgetGap : 0)
       readonly property int trayRightMargin: WidgetsService.trayRightMarginFor(batteryRightMargin, batteryWidget.available ? batteryWidget.widgetWidth : 0, batteryWidget.available ? widgetGap : 0)
-      readonly property int privacyRightMargin: WidgetsService.privacyRightMarginFor(trayRightMargin, trayWidget.available ? trayWidget.widgetWidth : 0, trayWidget.available ? widgetGap : 0)
 
       Behavior on cornerOffset {
         EffectAnimation {

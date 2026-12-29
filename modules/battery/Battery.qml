@@ -122,19 +122,11 @@ Modal {
       }
       spacing: root.sectionSpace
 
-      RowLayout {
-        Layout.fillWidth: true
-        spacing: root.sectionSpace
-
-        Text {
-          Layout.fillWidth: true
-          text: "Battery"
-          font.family: UserInterface.textFont
-          font.pixelSize: root.headerFontSize
-          font.weight: Font.Bold
-          color: Theme.text
-          verticalAlignment: Text.AlignVCenter
-        }
+      ModalHeader {
+        winW: root.winW
+        winH: root.winH
+        title: "Battery"
+        fontSize: root.headerFontSize
 
         SegmentedControl {
           Layout.alignment: Qt.AlignVCenter

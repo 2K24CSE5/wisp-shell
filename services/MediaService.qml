@@ -228,14 +228,6 @@ Singleton {
     }
   }
 
-  Connections {
-    target: NiriService
-    function onOverviewOpenChanged() {
-      if (root.isOpen)
-        root.close();
-    }
-  }
-
   IpcHandler {
     target: "media"
 

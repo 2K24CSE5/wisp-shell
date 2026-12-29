@@ -98,14 +98,11 @@ Modal {
       }
       spacing: root.sectionSpace
 
-      Text {
-        Layout.fillWidth: true
-        text: "Calendar"
-        font.family: UserInterface.textFont
-        font.pixelSize: root.headerFontSize
-        font.weight: Font.Bold
-        color: Theme.text
-        verticalAlignment: Text.AlignVCenter
+      ModalHeader {
+        winW: root.winW
+        winH: root.winH
+        title: "Calendar"
+        fontSize: root.headerFontSize
       }
 
       Rectangle {

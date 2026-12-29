@@ -154,8 +154,6 @@ Singleton {
   Connections {
     target: NiriService
     function onOverviewOpenChanged() {
-      if (root.isOpen)
-        root.close();
       if (root.selectingRegion)
         root.cancelRegion(false);
     }

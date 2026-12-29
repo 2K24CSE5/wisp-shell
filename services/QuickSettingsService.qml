@@ -55,14 +55,6 @@ Singleton {
     }
   }
 
-  Connections {
-    target: NiriService
-    function onOverviewOpenChanged() {
-      if (root.isOpen)
-        root.close();
-    }
-  }
-
   function resetPasswordState(): void {
     NetworkService.clearConnectError();
     passwordTargetSsid = "";

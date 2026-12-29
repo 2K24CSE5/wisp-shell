@@ -121,14 +121,6 @@ Singleton {
     }
   }
 
-  Connections {
-    target: NiriService
-    function onOverviewOpenChanged() {
-      if (root.isOpen)
-        root.close();
-    }
-  }
-
   SystemClock {
     id: clock
     precision: root.isOpen ? SystemClock.Seconds : SystemClock.Minutes

@@ -94,14 +94,6 @@ Singleton {
     }
   }
 
-  Connections {
-    target: NiriService
-    function onOverviewOpenChanged() {
-      if (root.isOpen)
-        root.close();
-    }
-  }
-
   function updateSearch(query) {
     if (!isLaunching && searchQuery !== query)
       searchQuery = query;

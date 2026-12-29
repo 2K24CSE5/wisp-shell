@@ -54,6 +54,14 @@ Scope {
       ModalService.release(root);
   }
 
+  Connections {
+    target: NiriService
+    function onOverviewOpenChanged() {
+      if (root.open)
+        root.dismissed();
+    }
+  }
+
   onPresentedChanged: ModalService.restartFocusGuard()
 
   onIsActiveChanged: {

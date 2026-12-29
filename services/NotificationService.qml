@@ -14,14 +14,6 @@ Singleton {
   property bool readyForPopups: false
   property rect anchorRect: Qt.rect(0, 0, 0, 0)
 
-  Connections {
-    target: NiriService
-    function onOverviewOpenChanged() {
-      if (root.centerOpen)
-        root.closeCenter();
-    }
-  }
-
   readonly property bool doNotDisturb: Boolean(Config.doNotDisturb)
   readonly property bool effectiveDnd: doNotDisturb
   property var activePopups: []

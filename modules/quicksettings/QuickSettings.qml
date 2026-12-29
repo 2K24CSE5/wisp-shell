@@ -77,14 +77,11 @@ Item {
           }
           spacing: root.sectionSpace
 
-          Text {
-            Layout.fillWidth: true
-            text: "Quick Settings"
-            font.family: UserInterface.textFont
-            font.pixelSize: root.headerFontSize
-            font.weight: Font.Bold
-            color: Theme.text
-            verticalAlignment: Text.AlignVCenter
+          ModalHeader {
+            winW: root.winW
+            winH: root.winH
+            title: "Quick Settings"
+            fontSize: root.headerFontSize
           }
 
           GridLayout {
