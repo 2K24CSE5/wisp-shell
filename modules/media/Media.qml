@@ -30,10 +30,10 @@ Modal {
 
     readonly property int titleFontSize: UserInterface.size(winW, winH, "titleSmall")
     readonly property int artistFontSize: UserInterface.size(winW, winH, "bodySmall")
-    readonly property int subLabelFontSize: UserInterface.size(winW, winH, "labelMedium")
+    readonly property int subLabelFontSize: UserInterface.size(winW, winH, "labelLarge")
     readonly property int iconSize: UserInterface.size(winW, winH, "bodyLarge")
     readonly property int controlSize: UserInterface.size(winW, winH, "headlineCompact")
-    readonly property int trackHeight: UserInterface.size(winW, winH, "bodySmall")
+    readonly property int trackHeight: UserInterface.size(winW, winH, "labelLarge")
     readonly property int artSize: UserInterface.size(winW, winH, "mediaThumbnail")
 
     readonly property int activePlayerIndex: {
@@ -263,10 +263,16 @@ Modal {
 
         Text {
           Layout.alignment: Qt.AlignVCenter
+          Layout.preferredHeight: seekTrack.height
+          verticalAlignment: Text.AlignVCenter
+          lineHeight: 1.0
           text: MediaService.positionText + " / " + MediaService.lengthText
           font.family: UserInterface.textFont
           font.pixelSize: root.subLabelFontSize
           font.weight: Font.Medium
+          font.features: ({
+              "tnum": 1
+            })
           color: Theme.muted
         }
       }
