@@ -74,11 +74,19 @@ Singleton {
           subtitle: "Toggle privacy panel",
           defaultKeys: "Mod+Period",
           action: 'spawn-sh "qs -c wisp-shell ipc call privacy toggle";'
+        },
+        {
+          id: "screenshot",
+          icon: "screenshot_monitor",
+          title: "Screenshot",
+          subtitle: "Toggle screenshot panel",
+          defaultKeys: "Print",
+          action: 'spawn-sh "qs -c wisp-shell ipc call screenshot toggle";'
         }
       ]
     },
     {
-      title: "Windows & Workspaces",
+      title: "Windows",
       icon: "space_dashboard",
       items: [
         {
@@ -98,14 +106,6 @@ Singleton {
           action: "close-window;"
         },
         {
-          id: "overview",
-          icon: "grid_view",
-          title: "Overview",
-          subtitle: "Toggle workspace overview",
-          defaultKeys: "Mod+O",
-          action: "toggle-overview;"
-        },
-        {
           id: "focusLeft",
           icon: "arrow_back",
           title: "Focus Left",
@@ -120,6 +120,84 @@ Singleton {
           subtitle: "Focus next column",
           defaultKeys: "Mod+Right",
           action: "focus-column-right;"
+        },
+        {
+          id: "focusUp",
+          icon: "arrow_upward",
+          title: "Focus Up",
+          subtitle: "Focus window above",
+          defaultKeys: "Mod+Up",
+          action: "focus-window-up;"
+        },
+        {
+          id: "focusDown",
+          icon: "arrow_downward",
+          title: "Focus Down",
+          subtitle: "Focus window below",
+          defaultKeys: "Mod+Down",
+          action: "focus-window-down;"
+        },
+        {
+          id: "moveLeft",
+          icon: "keyboard_double_arrow_left",
+          title: "Move Column Left",
+          subtitle: "Move focused column left",
+          defaultKeys: "Mod+Shift+Left",
+          action: "move-column-left;"
+        },
+        {
+          id: "moveRight",
+          icon: "keyboard_double_arrow_right",
+          title: "Move Column Right",
+          subtitle: "Move focused column right",
+          defaultKeys: "Mod+Shift+Right",
+          action: "move-column-right;"
+        },
+        {
+          id: "maximizeColumn",
+          icon: "open_in_full",
+          title: "Maximize Column",
+          subtitle: "Toggle maximized column width",
+          defaultKeys: "Mod+F",
+          action: "maximize-column;"
+        },
+        {
+          id: "fullscreenWindow",
+          icon: "fullscreen",
+          title: "Fullscreen",
+          subtitle: "Toggle window fullscreen",
+          defaultKeys: "Mod+Shift+F",
+          action: "fullscreen-window;"
+        },
+        {
+          id: "toggleFloating",
+          icon: "picture_in_picture_alt",
+          title: "Toggle Floating",
+          subtitle: "Switch window floating state",
+          defaultKeys: "Mod+V",
+          action: "toggle-window-floating;"
+        },
+        {
+          id: "centerColumn",
+          icon: "center_focus_strong",
+          title: "Center Column",
+          subtitle: "Center focused column on screen",
+          defaultKeys: "Mod+R",
+          action: "center-column;"
+        }
+      ]
+    },
+    {
+      title: "Workspaces",
+      icon: "grid_view",
+      items: [
+        {
+          id: "overview",
+          icon: "grid_view",
+          title: "Overview",
+          subtitle: "Toggle workspace overview",
+          defaultKeys: "Mod+O",
+          action: "toggle-overview;"
         },
         {
           id: "workspaceUp",
@@ -138,12 +216,60 @@ Singleton {
           action: "focus-workspace-down;"
         },
         {
-          id: "screenshot",
-          icon: "screenshot_monitor",
-          title: "Screenshot",
-          subtitle: "Toggle screenshot panel",
-          defaultKeys: "Print",
-          action: 'spawn-sh "qs -c wisp-shell ipc call screenshot toggle";'
+          id: "moveWorkspaceUp",
+          icon: "north",
+          title: "Move to Workspace Up",
+          subtitle: "Move column to previous workspace",
+          defaultKeys: "Mod+Shift+Page_Up",
+          action: "move-column-to-workspace-up;"
+        },
+        {
+          id: "moveWorkspaceDown",
+          icon: "south",
+          title: "Move to Workspace Down",
+          subtitle: "Move column to next workspace",
+          defaultKeys: "Mod+Shift+Page_Down",
+          action: "move-column-to-workspace-down;"
+        },
+        {
+          id: "workspace1",
+          icon: "filter_1",
+          title: "Workspace 1",
+          subtitle: "Switch to workspace 1",
+          defaultKeys: "Mod+1",
+          action: "focus-workspace 1;"
+        },
+        {
+          id: "workspace2",
+          icon: "filter_2",
+          title: "Workspace 2",
+          subtitle: "Switch to workspace 2",
+          defaultKeys: "Mod+2",
+          action: "focus-workspace 2;"
+        },
+        {
+          id: "workspace3",
+          icon: "filter_3",
+          title: "Workspace 3",
+          subtitle: "Switch to workspace 3",
+          defaultKeys: "Mod+3",
+          action: "focus-workspace 3;"
+        },
+        {
+          id: "workspace4",
+          icon: "filter_4",
+          title: "Workspace 4",
+          subtitle: "Switch to workspace 4",
+          defaultKeys: "Mod+4",
+          action: "focus-workspace 4;"
+        },
+        {
+          id: "workspace5",
+          icon: "filter_5",
+          title: "Workspace 5",
+          subtitle: "Switch to workspace 5",
+          defaultKeys: "Mod+5",
+          action: "focus-workspace 5;"
         }
       ]
     }
