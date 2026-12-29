@@ -201,10 +201,16 @@ Singleton {
   property bool lyricsOpen: false
   property bool lyricsLoading: false
   property bool lyricsSynced: false
+  property bool lyricsTranslated: false
+  property bool lyricsTranslating: false
   property var lyricsLines: []
+  property var translatedLines: []
   property var lyricsCache: ({})
+  property var translationCache: ({})
   property string lyricsTrackKey: ""
   property real fallbackLength: 0
+
+  readonly property var displayedLyricsLines: (lyricsTranslated && translatedLines.length === lyricsLines.length && lyricsLines.length > 0) ? translatedLines : lyricsLines
 
   readonly property string currentLyricsKey: hasPlayer ? (artist.toLowerCase() + "::" + title.toLowerCase()) : ""
 
@@ -347,10 +353,90 @@ Singleton {
     root.position = target;
   }
 
+  function toggleLyricsTranslation(): void {
+    if (lyricsLines.length === 0 || lyricsTranslating)
+      return;
+    if (lyricsTranslated) {
+      lyricsTranslated = false;
+      return;
+    }
+
+    const key = currentLyricsKey;
+    if (key in translationCache && translationCache[key].length === lyricsLines.length) {
+      translatedLines = translationCache[key];
+      lyricsTranslated = true;
+      return;
+    }
+
+    const joined = lyricsLines.map(l => l.text).join("\n");
+    if (joined.trim().length === 0)
+      return;
+
+    lyricsTranslating = true;
+    if (translateProc.running)
+      translateProc.running = false;
+
+    translateProc.pendingKey = key;
+    translateProc.pendingSource = lyricsLines;
+    translateProc.command = ["curl", "-sS", "--max-time", "10", "-G", "https://translate.googleapis.com/translate_a/single", "--data-urlencode", "client=gtx", "--data-urlencode", "sl=auto", "--data-urlencode", "tl=en", "--data-urlencode", "dt=t", "--data-urlencode", "q=" + joined];
+    translateProc.running = true;
+  }
+
+  function applyTranslationResponse(key: string, sourceLines: var, raw: string): void {
+    let mapped = [];
+    try {
+      const data = JSON.parse(raw || "[]");
+      const chunks = (Array.isArray(data) && Array.isArray(data[0])) ? data[0] : [];
+      let fullText = "";
+      for (let i = 0; i < chunks.length; i++) {
+        if (chunks[i] && typeof chunks[i][0] === "string")
+          fullText += chunks[i][0];
+      }
+      const splitLines = fullText.split(/\r?\n/);
+      for (let i = 0; i < sourceLines.length; i++) {
+        const txt = (i < splitLines.length && splitLines[i].trim().length > 0) ? splitLines[i].trim() : sourceLines[i].text;
+        mapped.push({
+          time: sourceLines[i].time,
+          text: txt
+        });
+      }
+    } catch (e) {}
+
+    if (mapped.length === sourceLines.length && mapped.length > 0) {
+      const nextCache = Object.assign({}, root.translationCache);
+      nextCache[key] = mapped;
+      root.translationCache = nextCache;
+
+      if (key === root.currentLyricsKey) {
+        root.translatedLines = mapped;
+        root.lyricsTranslated = true;
+      }
+    }
+    if (key === root.currentLyricsKey)
+      root.lyricsTranslating = false;
+  }
+
   onCurrentLyricsKeyChanged: {
     fallbackLength = 0;
+    lyricsTranslated = false;
+    lyricsTranslating = false;
+    translatedLines = [];
     if (lyricsOpen)
       fetchLyrics();
+  }
+
+  Process {
+    id: translateProc
+    property string pendingKey: ""
+    property var pendingSource: []
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: root.applyTranslationResponse(translateProc.pendingKey, translateProc.pendingSource, text)
+    }
+    onExited: exitCode => {
+      if (exitCode !== 0 && pendingKey === root.currentLyricsKey)
+        root.lyricsTranslating = false;
+    }
   }
 
   Process {

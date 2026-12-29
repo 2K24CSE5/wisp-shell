@@ -223,7 +223,7 @@ Modal {
               visible: !MediaService.lyricsLoading && MediaService.lyricsLines.length > 0
               clip: true
               spacing: root.sectionSpace
-              model: MediaService.lyricsLines
+              model: MediaService.displayedLyricsLines
 
               SmoothScroll {
                 id: lyricsScroll
@@ -569,8 +569,8 @@ Modal {
             iconSize: root.iconSize
             topLeftRadius: (controlsRow.showShuffle || controlsRow.showRepeat) ? UserInterface.innerRadius : UserInterface.baseRadius
             bottomLeftRadius: (controlsRow.showShuffle || controlsRow.showRepeat) ? UserInterface.innerRadius : UserInterface.baseRadius
-            topRightRadius: UserInterface.baseRadius
-            bottomRightRadius: UserInterface.baseRadius
+            topRightRadius: (MediaService.lyricsOpen && MediaService.lyricsLines.length > 0) ? UserInterface.innerRadius : UserInterface.baseRadius
+            bottomRightRadius: (MediaService.lyricsOpen && MediaService.lyricsLines.length > 0) ? UserInterface.innerRadius : UserInterface.baseRadius
             active: MediaService.lyricsOpen
             activeColor: Theme.primary
             activeHoverColor: Qt.lighter(Theme.primary, 1.1)
@@ -579,6 +579,36 @@ Modal {
             inactiveHoverColor: Theme.overlay
             interactive: true
             onClicked: MediaService.toggleLyrics()
+          }
+
+          IconButton {
+            visible: MediaService.lyricsOpen && MediaService.lyricsLines.length > 0
+            Layout.preferredWidth: root.controlSize
+            Layout.preferredHeight: root.controlSize
+            winW: root.winW
+            winH: root.winH
+            icon: MediaService.lyricsTranslating ? "" : "translate"
+            buttonSize: root.controlSize
+            iconSize: root.iconSize
+            topLeftRadius: UserInterface.innerRadius
+            bottomLeftRadius: UserInterface.innerRadius
+            topRightRadius: UserInterface.baseRadius
+            bottomRightRadius: UserInterface.baseRadius
+            active: MediaService.lyricsTranslated
+            activeColor: Theme.primary
+            activeHoverColor: Qt.lighter(Theme.primary, 1.1)
+            activeIconColor: Theme.background
+            backgroundColor: Theme.surface
+            inactiveHoverColor: Theme.overlay
+            interactive: !MediaService.lyricsTranslating
+            onClicked: MediaService.toggleLyricsTranslation()
+
+            LoadingIndicator {
+              anchors.centerIn: parent
+              running: MediaService.lyricsTranslating
+              iconSize: root.iconSize
+              color: MediaService.lyricsTranslated ? Theme.background : Theme.primary
+            }
           }
         }
       }
