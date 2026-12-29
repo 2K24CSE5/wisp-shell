@@ -57,13 +57,26 @@ Widget {
     id: pill
     anchors.fill: parent
     radius: UserInterface.baseRadius
-    color: Theme.background
+    color: "transparent"
     scale: pillMouse.pressed ? 0.96 : (root.overviewOpen && pillHover.hovered ? 1.02 : 1.0)
     transformOrigin: Item.Center
 
     Behavior on scale {
       SpatialAnimation {
         duration: Motion.durationMedium
+      }
+    }
+
+    Rectangle {
+      anchors.fill: parent
+      radius: UserInterface.baseRadius
+      color: Theme.background
+      opacity: WidgetsService.overviewSettled ? 1.0 : 0.0
+
+      Behavior on opacity {
+        EffectAnimation {
+          duration: Motion.durationShort
+        }
       }
     }
 

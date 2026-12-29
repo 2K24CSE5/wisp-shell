@@ -13,6 +13,26 @@ Singleton {
   property bool pointerOverWidget: false
   property bool positionSwapping: false
   property bool widgetsAtTop: desiredAtTop
+  property bool overviewSettled: false
+
+  onOverviewOpenChanged: {
+    if (overviewOpen) {
+      overviewSettleTimer.restart();
+    } else {
+      overviewSettleTimer.stop();
+      overviewSettled = false;
+    }
+  }
+
+  Timer {
+    id: overviewSettleTimer
+    interval: Motion.durationWallpaper
+    repeat: false
+    onTriggered: {
+      if (root.overviewOpen)
+        root.overviewSettled = true;
+    }
+  }
 
   Connections {
     target: Config
