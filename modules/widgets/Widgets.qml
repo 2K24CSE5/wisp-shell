@@ -33,8 +33,6 @@ Scope {
         right: true
       }
 
-      readonly property bool atTop: WidgetsService.widgetsAtTop
-
       property real cornerOffset: WidgetsService.cornerOffsetFor(width, height, settingsWidget.size)
       property real quickCornerOffset: WidgetsService.cornerOffsetFor(width, height, quickSettingsWidget.widgetHeight)
       property real mediaCornerOffset: WidgetsService.cornerOffsetFor(width, height, mediaWidget.widgetHeight)
@@ -104,8 +102,7 @@ Scope {
         id: settingsWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
-        swapHidden: WidgetsService.positionSwapping
-        y: widgetsWindow.atTop ? Math.round(widgetsWindow.height - height - widgetsWindow.cornerOffset) : Math.round(widgetsWindow.cornerOffset)
+        y: Math.round(widgetsWindow.cornerOffset)
         anchors {
           left: parent.left
           leftMargin: widgetsWindow.cornerOffset
@@ -127,8 +124,7 @@ Scope {
         id: calendarWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
-        swapHidden: WidgetsService.positionSwapping
-        y: widgetsWindow.atTop ? widgetsWindow.verticalMargin : (widgetsWindow.height - height - widgetsWindow.verticalMargin)
+        y: widgetsWindow.height - height - widgetsWindow.verticalMargin
         anchors {
           left: parent.left
           leftMargin: widgetsWindow.clockLeftMargin
@@ -149,8 +145,7 @@ Scope {
         id: mediaWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
-        swapHidden: WidgetsService.positionSwapping
-        y: widgetsWindow.atTop ? Math.round(widgetsWindow.height - height - widgetsWindow.mediaCornerOffset) : Math.round(widgetsWindow.mediaCornerOffset)
+        y: Math.round(widgetsWindow.mediaCornerOffset)
         anchors {
           horizontalCenter: parent.horizontalCenter
         }
@@ -160,8 +155,7 @@ Scope {
         id: privacyWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
-        swapHidden: WidgetsService.positionSwapping
-        y: widgetsWindow.atTop ? widgetsWindow.verticalMargin : (widgetsWindow.height - height - widgetsWindow.verticalMargin)
+        y: widgetsWindow.height - height - widgetsWindow.verticalMargin
         anchors {
           right: parent.right
           rightMargin: widgetsWindow.privacyRightMargin
@@ -172,8 +166,7 @@ Scope {
         id: trayWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
-        swapHidden: WidgetsService.positionSwapping
-        y: widgetsWindow.atTop ? widgetsWindow.verticalMargin : (widgetsWindow.height - height - widgetsWindow.verticalMargin)
+        y: widgetsWindow.height - height - widgetsWindow.verticalMargin
         anchors {
           right: parent.right
           rightMargin: widgetsWindow.trayRightMargin
@@ -184,8 +177,7 @@ Scope {
         id: batteryWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
-        swapHidden: WidgetsService.positionSwapping
-        y: widgetsWindow.atTop ? widgetsWindow.verticalMargin : (widgetsWindow.height - height - widgetsWindow.verticalMargin)
+        y: widgetsWindow.height - height - widgetsWindow.verticalMargin
         anchors {
           right: parent.right
           rightMargin: widgetsWindow.batteryRightMargin
@@ -196,8 +188,7 @@ Scope {
         id: quickSettingsWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
-        swapHidden: WidgetsService.positionSwapping
-        y: widgetsWindow.atTop ? widgetsWindow.verticalMargin : (widgetsWindow.height - height - widgetsWindow.verticalMargin)
+        y: widgetsWindow.height - height - widgetsWindow.verticalMargin
         anchors {
           right: parent.right
           rightMargin: widgetsWindow.verticalMargin
@@ -219,8 +210,7 @@ Scope {
         id: notificationWidget
         winW: widgetsWindow.width
         winH: widgetsWindow.height
-        swapHidden: WidgetsService.positionSwapping
-        y: widgetsWindow.atTop ? Math.round(widgetsWindow.height - height - widgetsWindow.cornerOffset) : Math.round(widgetsWindow.cornerOffset)
+        y: Math.round(widgetsWindow.cornerOffset)
         anchors {
           right: parent.right
           rightMargin: widgetsWindow.cornerOffset

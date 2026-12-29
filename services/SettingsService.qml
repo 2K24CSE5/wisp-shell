@@ -31,12 +31,6 @@ Singleton {
       source: Qt.resolvedUrl("../modules/settings/NiriTab.qml")
     },
     {
-      id: "widgets",
-      title: "Widgets",
-      icon: "widgets",
-      source: Qt.resolvedUrl("../modules/settings/WidgetsTab.qml")
-    },
-    {
       id: "launcher",
       title: "Launcher",
       icon: "apps",
@@ -585,40 +579,10 @@ Singleton {
     });
   }
 
-  function setWidgetsPosition(position) {
-    if (typeof position !== "string")
-      return;
-    const normalized = position.trim().toLowerCase();
-    if (normalized !== "top" && normalized !== "bottom")
-      return;
-    Config.saveSettings({
-      widgetsPosition: normalized
-    });
-  }
-
-  function toggleWidgetsPosition() {
-    setWidgetsPosition(Config.widgetsPosition === "top" ? "bottom" : "top");
-  }
-
   function toggleClock24Hour() {
     Config.saveSettings({
       clock24Hour: !Config.clock24Hour
     });
-  }
-
-  function setModalAnchor(mode) {
-    if (typeof mode !== "string")
-      return;
-    const normalized = mode.trim().toLowerCase();
-    if (normalized !== "widget" && normalized !== "center")
-      return;
-    Config.saveSettings({
-      modalAnchor: normalized
-    });
-  }
-
-  function toggleModalAnchor() {
-    setModalAnchor(Config.modalAnchor === "widget" ? "center" : "widget");
   }
 
   function setDoNotDisturb(enabled) {
@@ -784,16 +748,8 @@ Singleton {
       root.setFocusRingWidth(width);
     }
 
-    function toggleWidgetsPosition(): void {
-      root.toggleWidgetsPosition();
-    }
-
     function toggleClock24Hour(): void {
       root.toggleClock24Hour();
-    }
-
-    function toggleModalAnchor(): void {
-      root.toggleModalAnchor();
     }
 
     function toggleDoNotDisturb(): void {

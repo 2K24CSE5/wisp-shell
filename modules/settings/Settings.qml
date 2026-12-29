@@ -11,7 +11,7 @@ Modal {
   canGoBack: SettingsService.activeTabHasSubView
   anchoredToRect: SettingsService.anchorRect.width > 0
   anchorRect: SettingsService.anchorRect
-  anchorAbove: WidgetsService.widgetsAtTop
+  anchorAbove: false
   cardWidthFor: (w, h) => UserInterface.size(w, h, "settingsWidth")
   cardHeightFor: (w, h) => UserInterface.size(w, h, "settingsHeight")
 

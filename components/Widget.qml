@@ -11,13 +11,12 @@ Item {
   property bool available: true
   property bool active: false
   property bool interactive: true
-  property bool swapHidden: false
   property int revealDelayMs: Math.round(Motion.durationWallpaper * 0.1)
   property int insetMultiplier: 3
 
   readonly property bool overviewOpen: Boolean(NiriService.overviewOpen)
   readonly property bool shouldShow: available && overviewOpen
-  readonly property bool canReveal: shouldShow && !swapHidden && winW > 0 && winH > 0
+  readonly property bool canReveal: shouldShow && winW > 0 && winH > 0
   readonly property int surfaceInset: Math.round(UserInterface.space(winW, winH, "gutter") * insetMultiplier)
   readonly property rect widgetRect: Qt.rect(root.x, root.y, root.width, root.height)
   readonly property alias containsMouse: inputArea.containsMouse
@@ -56,8 +55,8 @@ Item {
   }
 
   visible: shouldShow || opacityAnim.running || scaleAnim.running
-  opacity: (revealed && !swapHidden) ? 1.0 : 0.0
-  scale: (revealed && !swapHidden) ? (inputArea.pressed ? 0.94 : 1.0) : 0.85
+  opacity: revealed ? 1.0 : 0.0
+  scale: revealed ? (inputArea.pressed ? 0.94 : 1.0) : 0.85
   transformOrigin: Item.Center
 
   Behavior on opacity {
@@ -99,7 +98,7 @@ Item {
     id: inputArea
     anchors.fill: parent
     visible: root.interactive
-    enabled: root.interactive && root.shouldShow && !root.swapHidden
+    enabled: root.interactive && root.shouldShow
     hoverEnabled: root.interactive
     cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
     onEntered: WidgetsService.setPointerOverWidget(true)

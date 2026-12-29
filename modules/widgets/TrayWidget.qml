@@ -60,9 +60,8 @@ Widget {
     closeOnBackdropClick: true
     closeOnEscape: true
     anchoredToRect: true
-    forceAnchor: true
     anchorRect: TrayService.menuAnchorRect
-    anchorAbove: !WidgetsService.widgetsAtTop
+    anchorAbove: true
     cardWidthFor: (w, h) => Math.min(240, Math.max(160, Math.round(w * 0.14)))
     cardHeightFor: (w, h) => 0
     onDismissed: TrayService.closeMenu()

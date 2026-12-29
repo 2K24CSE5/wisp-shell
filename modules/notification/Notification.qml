@@ -18,7 +18,7 @@ Scope {
     namespace: "wisp-notification-center"
     anchoredToRect: NotificationService.anchorRect.width > 0
     anchorRect: NotificationService.anchorRect
-    anchorAbove: WidgetsService.widgetsAtTop
+    anchorAbove: false
     cardWidthFor: (w, h) => UserInterface.size(w, h, "notificationCenterWidth")
     cardHeightFor: (w, h) => UserInterface.size(w, h, "notificationCenterHeight")
     onDismissed: NotificationService.closeCenter()

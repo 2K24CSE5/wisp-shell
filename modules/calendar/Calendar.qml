@@ -12,7 +12,7 @@ Modal {
   needsKeyboard: true
   anchoredToRect: CalendarService.anchorRect.width > 0
   anchorRect: CalendarService.anchorRect
-  anchorAbove: !WidgetsService.widgetsAtTop
+  anchorAbove: true
   cardWidthFor: (w, h) => UserInterface.size(w, h, "calendarWidth")
   cardHeightFor: (w, h) => 0
   onDismissed: CalendarService.close()

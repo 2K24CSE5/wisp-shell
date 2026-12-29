@@ -16,7 +16,6 @@ Scope {
   property bool canGoBack: false
   property bool needsKeyboard: false
   property bool anchoredToRect: false
-  property bool forceAnchor: false
   property rect anchorRect: Qt.rect(0, 0, 0, 0)
   property bool anchorAbove: false
   property string anchorSide: "vertical"
@@ -36,7 +35,7 @@ Scope {
   signal backRequested
   signal openedOnPrimary(var item)
 
-  readonly property bool useAnchor: root.anchoredToRect && (root.forceAnchor || Config.modalAnchor === "widget")
+  readonly property bool useAnchor: root.anchoredToRect
   readonly property bool isActive: open && ModalService.activeModal === root
   readonly property bool wantsKeyboard: root.needsKeyboard || root.closeOnEscape
   readonly property bool presented: isActive || cardOpacity > 0

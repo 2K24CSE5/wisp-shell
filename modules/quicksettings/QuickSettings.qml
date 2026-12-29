@@ -17,7 +17,7 @@ Item {
     onBackRequested: QuickSettingsService.closePopups()
     anchoredToRect: QuickSettingsService.anchorRect.width > 0
     anchorRect: QuickSettingsService.anchorRect
-    anchorAbove: !WidgetsService.widgetsAtTop
+    anchorAbove: true
     cardWidthFor: (w, h) => UserInterface.size(w, h, "quickSettingsWidth")
     cardHeightFor: (w, h) => 0
     onDismissed: QuickSettingsService.close()

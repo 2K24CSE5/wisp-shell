@@ -13,7 +13,7 @@ Modal {
   needsKeyboard: true
   anchoredToRect: MediaService.anchorRect.width > 0
   anchorRect: MediaService.anchorRect
-  anchorAbove: WidgetsService.widgetsAtTop
+  anchorAbove: false
   cardWidthFor: (w, h) => UserInterface.size(w, h, "mediaWidth")
   cardHeightFor: (w, h) => 0
   onDismissed: MediaService.close()

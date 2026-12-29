@@ -13,7 +13,7 @@ Modal {
   needsKeyboard: true
   anchoredToRect: BatteryService.anchorRect.width > 0
   anchorRect: BatteryService.anchorRect
-  anchorAbove: !WidgetsService.widgetsAtTop
+  anchorAbove: true
   cardWidthFor: (w, h) => UserInterface.size(w, h, "batteryWidth")
   cardHeightFor: (w, h) => 0
   onDismissed: BatteryService.close()

@@ -17,7 +17,7 @@ Scope {
     needsKeyboard: true
     anchoredToRect: ScreenshotService.anchorRect.width > 0
     anchorRect: ScreenshotService.anchorRect
-    anchorAbove: !WidgetsService.widgetsAtTop
+    anchorAbove: true
     cardWidthFor: (w, h) => UserInterface.size(w, h, "batteryWidth")
     cardHeightFor: (w, h) => 0
     onDismissed: ScreenshotService.close()

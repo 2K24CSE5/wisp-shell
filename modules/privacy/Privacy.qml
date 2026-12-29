@@ -85,7 +85,7 @@ Scope {
     needsKeyboard: true
     anchoredToRect: PrivacyService.anchorRect.width > 0
     anchorRect: PrivacyService.anchorRect
-    anchorAbove: !WidgetsService.widgetsAtTop
+    anchorAbove: true
     cardWidthFor: (w, h) => UserInterface.size(w, h, "privacyWidth")
     cardHeightFor: (w, h) => 0
     onDismissed: PrivacyService.close()

@@ -34,9 +34,7 @@ Singleton {
       launcherSortByRecent: true,
       launcherCalculator: true,
       launcherShellCommands: true,
-      widgetsPosition: "bottom",
       clock24Hour: false,
-      modalAnchor: "widget",
       doNotDisturb: false,
       toastPosition: "top-right",
       saveNotificationHistory: true,
@@ -75,9 +73,7 @@ Singleton {
   property bool launcherSortByRecent: defaultSettings.launcherSortByRecent
   property bool launcherCalculator: defaultSettings.launcherCalculator
   property bool launcherShellCommands: defaultSettings.launcherShellCommands
-  property string widgetsPosition: defaultSettings.widgetsPosition
   property bool clock24Hour: defaultSettings.clock24Hour
-  property string modalAnchor: defaultSettings.modalAnchor
   property bool doNotDisturb: defaultSettings.doNotDisturb
   property string toastPosition: defaultSettings.toastPosition
   property bool saveNotificationHistory: defaultSettings.saveNotificationHistory
