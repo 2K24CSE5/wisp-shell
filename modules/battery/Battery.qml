@@ -122,7 +122,8 @@ Modal {
       }
       spacing: root.sectionSpace
 
-      ModalHeader {
+      Header {
+        showBack: false
         winW: root.winW
         winH: root.winH
         title: "Battery"

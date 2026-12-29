@@ -56,7 +56,7 @@ Item {
     }
     spacing: contentRoot.sectionSpace
 
-    ViewHeader {
+    Header {
       winW: contentRoot.winW
       winH: contentRoot.winH
       title: FilePickerService.title

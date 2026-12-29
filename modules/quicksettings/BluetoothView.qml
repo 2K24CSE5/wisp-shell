@@ -26,7 +26,7 @@ Item {
     }
     spacing: btRoot.sectionSpace
 
-    ViewHeader {
+    Header {
       winW: btRoot.winW
       winH: btRoot.winH
       title: "Bluetooth Devices"

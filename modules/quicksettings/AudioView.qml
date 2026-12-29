@@ -25,7 +25,7 @@ Item {
     }
     spacing: audioRoot.sectionSpace
 
-    ViewHeader {
+    Header {
       winW: audioRoot.winW
       winH: audioRoot.winH
       title: "Audio"

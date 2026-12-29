@@ -29,7 +29,7 @@ Item {
     anchors.fill: parent
     spacing: root.layoutSpace
 
-    ViewHeader {
+    Header {
       winW: root.winW
       winH: root.winH
       title: "Keybinds"

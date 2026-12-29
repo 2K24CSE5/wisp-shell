@@ -25,7 +25,7 @@ Item {
     }
     spacing: brightnessRoot.sectionSpace
 
-    ViewHeader {
+    Header {
       winW: brightnessRoot.winW
       winH: brightnessRoot.winH
       title: "Brightness"

@@ -24,7 +24,7 @@ Item {
     }
     spacing: nightLightRoot.sectionSpace
 
-    ViewHeader {
+    Header {
       winW: nightLightRoot.winW
       winH: nightLightRoot.winH
       title: "Night Light"

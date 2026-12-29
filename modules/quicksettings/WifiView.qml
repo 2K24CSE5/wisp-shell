@@ -32,7 +32,7 @@ Item {
     }
     spacing: wifiRoot.sectionSpace
 
-    ViewHeader {
+    Header {
       winW: wifiRoot.winW
       winH: wifiRoot.winH
       title: "Wi-Fi Networks"
