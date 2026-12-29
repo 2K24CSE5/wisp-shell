@@ -57,7 +57,7 @@ Widget {
     id: pill
     anchors.fill: parent
     radius: UserInterface.baseRadius
-    color: "transparent"
+    color: Theme.background
     scale: pillMouse.pressed ? 0.96 : (root.overviewOpen && pillHover.hovered ? 1.02 : 1.0)
     transformOrigin: Item.Center
 

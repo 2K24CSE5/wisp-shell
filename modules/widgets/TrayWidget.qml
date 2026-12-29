@@ -183,6 +183,15 @@ Widget {
         width: root.slotSize
         height: root.slotSize
 
+        Rectangle {
+          anchors {
+            fill: parent
+            margins: -root.surfaceInset
+          }
+          radius: UserInterface.baseRadius
+          color: Theme.background
+        }
+
         HoverPlate {
           surfaceColor: Theme.surface
           inset: root.surfaceInset
