@@ -106,7 +106,8 @@ Singleton {
       return rawArtUrl.replace(/\/(default|mqdefault|hqdefault)\.jpg(\?.*)?$/, "/maxresdefault.jpg$2");
     return rawArtUrl;
   }
-  readonly property real length: (activePlayer && activePlayer.lengthSupported && activePlayer.length > 0) ? activePlayer.length : 0
+  readonly property real playerLength: (activePlayer && activePlayer.lengthSupported && activePlayer.length > 0) ? activePlayer.length : 0
+  readonly property real length: playerLength > 0 ? playerLength : fallbackLength
   readonly property real progress: length > 0 ? Math.max(0.0, Math.min(1.0, position / length)) : 0.0
   readonly property bool canSeek: Boolean(activePlayer && activePlayer.canSeek && length > 0)
 
@@ -195,6 +196,174 @@ Singleton {
   function previous(): void {
     if (activePlayer && activePlayer.canGoPrevious)
       activePlayer.previous();
+  }
+
+  property bool lyricsOpen: false
+  property bool lyricsLoading: false
+  property bool lyricsSynced: false
+  property var lyricsLines: []
+  property var lyricsCache: ({})
+  property string lyricsTrackKey: ""
+  property real fallbackLength: 0
+
+  readonly property string currentLyricsKey: hasPlayer ? (artist.toLowerCase() + "::" + title.toLowerCase()) : ""
+
+  readonly property int activeLyricIndex: {
+    if (!lyricsSynced || lyricsLines.length === 0)
+      return -1;
+    let idx = -1;
+    for (let i = 0; i < lyricsLines.length; i++) {
+      if (lyricsLines[i].time <= position + 0.15)
+        idx = i;
+      else
+        break;
+    }
+    return idx;
+  }
+
+  function parseLrc(raw: string): var {
+    const out = [];
+    const lines = String(raw || "").split(/\r?\n/);
+    const re = /^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/;
+    for (let i = 0; i < lines.length; i++) {
+      const m = re.exec(lines[i].trim());
+      if (!m)
+        continue;
+      const mins = Number(m[1]);
+      const secs = Number(m[2]);
+      const txt = m[3].trim();
+      if (txt.length === 0)
+        continue;
+      out.push({
+        time: mins * 60 + secs,
+        text: txt
+      });
+    }
+    return out;
+  }
+
+  function parsePlainLyrics(raw: string): var {
+    const out = [];
+    const lines = String(raw || "").split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      const txt = lines[i].trim();
+      if (txt.length > 0) {
+        out.push({
+          time: -1,
+          text: txt
+        });
+      }
+    }
+    return out;
+  }
+
+  function fetchLyrics(): void {
+    const key = currentLyricsKey;
+    if (!hasPlayer || title === "No Media Playing" || title === "Unknown Track") {
+      lyricsLines = [];
+      lyricsSynced = false;
+      lyricsLoading = false;
+      lyricsTrackKey = "";
+      fallbackLength = 0;
+      return;
+    }
+
+    if (key in lyricsCache) {
+      const cached = lyricsCache[key];
+      lyricsLines = cached.lines;
+      lyricsSynced = cached.synced;
+      fallbackLength = cached.duration || 0;
+      lyricsLoading = false;
+      lyricsTrackKey = key;
+      return;
+    }
+
+    lyricsLines = [];
+    lyricsSynced = false;
+    fallbackLength = 0;
+    lyricsLoading = true;
+    lyricsTrackKey = key;
+
+    if (lyricsProc.running)
+      lyricsProc.running = false;
+
+    const args = ["curl", "-sS", "--max-time", "8", "-G", "https://lrclib.net/api/get", "--data-urlencode", "track_name=" + title];
+    const cleanArtist = (activePlayer && activePlayer.trackArtist) ? activePlayer.trackArtist.trim() : "";
+    if (cleanArtist.length > 0)
+      args.push("--data-urlencode", "artist_name=" + cleanArtist);
+    if (playerLength > 0)
+      args.push("--data-urlencode", "duration=" + Math.round(playerLength));
+
+    lyricsProc.command = args;
+    lyricsProc.pendingKey = key;
+    lyricsProc.running = true;
+  }
+
+  function applyLyricsResponse(key: string, raw: string): void {
+    let lines = [];
+    let synced = false;
+    let duration = 0;
+    try {
+      const data = JSON.parse(raw || "{}");
+      if (data && Number(data.duration) > 0)
+        duration = Number(data.duration);
+      if (data && data.syncedLyrics) {
+        lines = parseLrc(data.syncedLyrics);
+        synced = lines.length > 0;
+      }
+      if (lines.length === 0 && data && data.plainLyrics) {
+        lines = parsePlainLyrics(data.plainLyrics);
+        synced = false;
+      }
+    } catch (e) {}
+
+    const nextCache = Object.assign({}, root.lyricsCache);
+    nextCache[key] = {
+      lines: lines,
+      synced: synced,
+      duration: duration
+    };
+    root.lyricsCache = nextCache;
+
+    if (key === root.currentLyricsKey) {
+      root.lyricsLines = lines;
+      root.lyricsSynced = synced;
+      root.fallbackLength = duration;
+      root.lyricsLoading = false;
+    }
+  }
+
+  function toggleLyrics(): void {
+    lyricsOpen = !lyricsOpen;
+    if (lyricsOpen)
+      fetchLyrics();
+  }
+
+  function seekToTime(secs: real): void {
+    if (!canSeek || !activePlayer || secs < 0)
+      return;
+    const target = Math.max(0, Math.min(length, secs));
+    activePlayer.position = target;
+    root.position = target;
+  }
+
+  onCurrentLyricsKeyChanged: {
+    fallbackLength = 0;
+    if (lyricsOpen)
+      fetchLyrics();
+  }
+
+  Process {
+    id: lyricsProc
+    property string pendingKey: ""
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: root.applyLyricsResponse(lyricsProc.pendingKey, text)
+    }
+    onExited: exitCode => {
+      if (exitCode !== 0 && pendingKey === root.currentLyricsKey)
+        root.lyricsLoading = false;
+    }
   }
 
   function seek(ratio: real): void {

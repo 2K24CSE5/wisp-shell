@@ -137,35 +137,167 @@ Modal {
           id: contentTranslate
         }
 
-        ColumnLayout {
+        Item {
           Layout.fillWidth: true
-          Layout.alignment: Qt.AlignVCenter
-          spacing: root.gutterSpace * 2
+          Layout.preferredHeight: root.artSize
+          clip: true
 
-          Text {
-            Layout.fillWidth: true
-            horizontalAlignment: Text.AlignLeft
-            text: MediaService.title
-            font.family: UserInterface.textFont
-            font.pixelSize: root.titleFontSize
-            font.weight: Font.DemiBold
-            lineHeight: 1.15
-            color: Theme.text
-            elide: Text.ElideRight
-            maximumLineCount: 2
-            wrapMode: Text.WordWrap
+          ColumnLayout {
+            anchors {
+              left: parent.left
+              right: parent.right
+              verticalCenter: parent.verticalCenter
+            }
+            spacing: root.gutterSpace * 2
+            opacity: MediaService.lyricsOpen ? 0.0 : 1.0
+            visible: opacity > 0.01
+
+            Behavior on opacity {
+              EffectAnimation {
+                duration: Motion.durationShort
+              }
+            }
+
+            Text {
+              Layout.fillWidth: true
+              horizontalAlignment: Text.AlignLeft
+              text: MediaService.title
+              font.family: UserInterface.textFont
+              font.pixelSize: root.titleFontSize
+              font.weight: Font.DemiBold
+              lineHeight: 1.15
+              color: Theme.text
+              elide: Text.ElideRight
+              maximumLineCount: 2
+              wrapMode: Text.WordWrap
+            }
+
+            Text {
+              Layout.fillWidth: true
+              horizontalAlignment: Text.AlignLeft
+              text: MediaService.artist
+              font.family: UserInterface.textFont
+              font.pixelSize: root.artistFontSize
+              font.weight: Font.Normal
+              color: Theme.muted
+              elide: Text.ElideRight
+              maximumLineCount: 1
+            }
           }
 
-          Text {
-            Layout.fillWidth: true
-            horizontalAlignment: Text.AlignLeft
-            text: MediaService.artist
-            font.family: UserInterface.textFont
-            font.pixelSize: root.artistFontSize
-            font.weight: Font.Normal
-            color: Theme.muted
-            elide: Text.ElideRight
-            maximumLineCount: 1
+          Item {
+            anchors.fill: parent
+            opacity: MediaService.lyricsOpen ? 1.0 : 0.0
+            visible: opacity > 0.01
+
+            Behavior on opacity {
+              EffectAnimation {
+                duration: Motion.durationShort
+              }
+            }
+
+            LoadingIndicator {
+              anchors.centerIn: parent
+              running: MediaService.lyricsLoading
+              iconSize: root.iconSize
+              color: Theme.primary
+            }
+
+            Text {
+              anchors.centerIn: parent
+              visible: !MediaService.lyricsLoading && MediaService.lyricsLines.length === 0
+              text: "No lyrics found"
+              font.family: UserInterface.textFont
+              font.pixelSize: root.artistFontSize
+              color: Theme.muted
+            }
+
+            ListView {
+              id: lyricsList
+              anchors {
+                left: parent.left
+                right: parent.right
+                verticalCenter: parent.verticalCenter
+              }
+              height: Math.round(root.artSize * 0.62)
+              visible: !MediaService.lyricsLoading && MediaService.lyricsLines.length > 0
+              clip: true
+              spacing: root.sectionSpace
+              model: MediaService.lyricsLines
+
+              SmoothScroll {
+                id: lyricsScroll
+                view: lyricsList
+              }
+
+              NumberAnimation {
+                id: autoScrollAnim
+                target: lyricsList
+                property: "contentY"
+                duration: Motion.durationMedium
+                easing.type: Easing.OutCubic
+              }
+
+              function scrollToActive(index): void {
+                if (index < 0 || index >= count)
+                  return;
+                const item = itemAtIndex(index);
+                if (!item) {
+                  positionViewAtIndex(index, ListView.Center);
+                  return;
+                }
+                const targetY = lyricsScroll.clampContentY(item.y - (height - item.height) * 0.5);
+                lyricsScroll.stopMomentum();
+                autoScrollAnim.stop();
+                autoScrollAnim.from = contentY;
+                autoScrollAnim.to = targetY;
+                autoScrollAnim.start();
+              }
+
+              Connections {
+                target: MediaService
+                function onActiveLyricIndexChanged() {
+                  if (MediaService.lyricsOpen && MediaService.activeLyricIndex >= 0)
+                    lyricsList.scrollToActive(MediaService.activeLyricIndex);
+                }
+              }
+
+              delegate: Text {
+                id: lyricLine
+                required property var modelData
+                required property int index
+
+                readonly property bool isCurrent: MediaService.lyricsSynced && index === MediaService.activeLyricIndex
+
+                width: lyricsList.width
+                text: modelData.text
+                font.family: UserInterface.textFont
+                font.pixelSize: isCurrent ? root.artistFontSize : root.subLabelFontSize
+                font.weight: isCurrent ? Font.DemiBold : Font.Normal
+                color: isCurrent ? Theme.text : Theme.muted
+                opacity: isCurrent ? 1.0 : 0.7
+                wrapMode: Text.WordWrap
+
+                Behavior on color {
+                  ColorAnimation {
+                    duration: Motion.durationShort
+                  }
+                }
+
+                Behavior on opacity {
+                  EffectAnimation {
+                    duration: Motion.durationShort
+                  }
+                }
+
+                MouseArea {
+                  anchors.fill: parent
+                  enabled: MediaService.lyricsSynced && MediaService.canSeek && lyricLine.modelData.time >= 0
+                  cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                  onClicked: MediaService.seekToTime(lyricLine.modelData.time)
+                }
+              }
+            }
           }
         }
 
@@ -266,7 +398,7 @@ Modal {
           Layout.preferredHeight: seekTrack.height
           verticalAlignment: Text.AlignVCenter
           lineHeight: 1.0
-          text: MediaService.positionText + " / " + MediaService.lengthText
+          text: MediaService.length > 0 ? (MediaService.positionText + " / " + MediaService.lengthText) : MediaService.positionText
           font.family: UserInterface.textFont
           font.pixelSize: root.subLabelFontSize
           font.weight: Font.Medium
@@ -284,7 +416,7 @@ Modal {
 
         readonly property bool showShuffle: MediaService.canShuffle
         readonly property bool showRepeat: MediaService.canRepeat
-        readonly property bool hasExtraControls: showShuffle || showRepeat
+        readonly property bool hasExtraControls: true
         property real centerMix: hasExtraControls ? 0.0 : 1.0
 
         Behavior on centerMix {
@@ -392,8 +524,8 @@ Modal {
             iconSize: root.iconSize
             topLeftRadius: UserInterface.baseRadius
             bottomLeftRadius: UserInterface.baseRadius
-            topRightRadius: controlsRow.showRepeat ? UserInterface.innerRadius : UserInterface.baseRadius
-            bottomRightRadius: controlsRow.showRepeat ? UserInterface.innerRadius : UserInterface.baseRadius
+            topRightRadius: UserInterface.innerRadius
+            bottomRightRadius: UserInterface.innerRadius
             active: MediaService.shuffle
             activeColor: Theme.primary
             activeHoverColor: Qt.lighter(Theme.primary, 1.1)
@@ -415,8 +547,8 @@ Modal {
             iconSize: root.iconSize
             topLeftRadius: controlsRow.showShuffle ? UserInterface.innerRadius : UserInterface.baseRadius
             bottomLeftRadius: controlsRow.showShuffle ? UserInterface.innerRadius : UserInterface.baseRadius
-            topRightRadius: UserInterface.baseRadius
-            bottomRightRadius: UserInterface.baseRadius
+            topRightRadius: UserInterface.innerRadius
+            bottomRightRadius: UserInterface.innerRadius
             active: MediaService.loopStatus !== "none"
             activeColor: Theme.primary
             activeHoverColor: Qt.lighter(Theme.primary, 1.1)
@@ -425,6 +557,28 @@ Modal {
             inactiveHoverColor: Theme.overlay
             interactive: true
             onClicked: MediaService.cycleRepeat()
+          }
+
+          IconButton {
+            Layout.preferredWidth: root.controlSize
+            Layout.preferredHeight: root.controlSize
+            winW: root.winW
+            winH: root.winH
+            icon: "lyrics"
+            buttonSize: root.controlSize
+            iconSize: root.iconSize
+            topLeftRadius: (controlsRow.showShuffle || controlsRow.showRepeat) ? UserInterface.innerRadius : UserInterface.baseRadius
+            bottomLeftRadius: (controlsRow.showShuffle || controlsRow.showRepeat) ? UserInterface.innerRadius : UserInterface.baseRadius
+            topRightRadius: UserInterface.baseRadius
+            bottomRightRadius: UserInterface.baseRadius
+            active: MediaService.lyricsOpen
+            activeColor: Theme.primary
+            activeHoverColor: Qt.lighter(Theme.primary, 1.1)
+            activeIconColor: Theme.background
+            backgroundColor: Theme.surface
+            inactiveHoverColor: Theme.overlay
+            interactive: true
+            onClicked: MediaService.toggleLyrics()
           }
         }
       }
