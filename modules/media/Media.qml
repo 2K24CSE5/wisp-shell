@@ -101,16 +101,22 @@ Modal {
       }
       spacing: root.sectionSpace * 2
 
-      SegmentedControl {
-        visible: MediaService.playerOptions.length > 0
-        Layout.alignment: Qt.AlignHCenter
-        Layout.fillWidth: MediaService.playerOptions.length > 1
+      Header {
+        showBack: false
         winW: root.winW
         winH: root.winH
-        fillWidth: MediaService.playerOptions.length > 1
-        options: MediaService.playerOptions
-        value: MediaService.activePlayerKey
-        onSelected: nextValue => MediaService.selectPlayer(String(nextValue))
+        title: "Media"
+        fontSize: UserInterface.size(root.winW, root.winH, "bodyLarge")
+
+        SegmentedControl {
+          visible: MediaService.playerOptions.length > 0
+          Layout.alignment: Qt.AlignVCenter
+          winW: root.winW
+          winH: root.winH
+          options: MediaService.playerOptions
+          value: MediaService.activePlayerKey
+          onSelected: nextValue => MediaService.selectPlayer(String(nextValue))
+        }
       }
 
       RowLayout {

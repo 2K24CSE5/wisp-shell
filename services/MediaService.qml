@@ -31,7 +31,7 @@ Singleton {
     const lower = rawId.toLowerCase();
 
     if (lower.indexOf("firefox") !== -1 || dbus.indexOf("firefox") !== -1)
-      return "Mozilla Firefox";
+      return "Firefox";
     if (rawId.length > 0)
       return rawId;
     return "Player " + (fallbackIndex + 1);
