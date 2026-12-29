@@ -13,11 +13,16 @@ Item {
 
   property url subViewSource: ""
   property bool activeSubView: false
+  property bool initialized: false
 
   readonly property bool subViewReady: subViewLoader.status === Loader.Ready && subViewLoader.item !== null
   readonly property bool showSubView: activeSubView && subViewReady
   readonly property bool showingSubView: activeSubView
   readonly property int pageShiftPx: Math.max(8, Math.round(UserInterface.space(winW, winH, "section") * 1.25))
+
+  Component.onCompleted: Qt.callLater(() => {
+    root.initialized = true;
+  })
 
   function push(source) {
     subViewSource = source;
@@ -33,14 +38,16 @@ Item {
     width: parent.width
     height: parent.height
     visible: opacity > 0.01
-    opacity: root.showSubView ? 0.0 : 1.0
-    x: root.showSubView ? -root.pageShiftPx : 0
+    opacity: root.activeSubView ? 0.0 : 1.0
+    x: root.activeSubView ? -root.pageShiftPx : 0
 
     Behavior on opacity {
+      enabled: root.initialized
       EffectAnimation {}
     }
 
     Behavior on x {
+      enabled: root.initialized
       SpatialAnimation {}
     }
   }
@@ -54,17 +61,18 @@ Item {
     x: root.showSubView ? 0 : root.pageShiftPx
 
     Behavior on opacity {
+      enabled: root.initialized
       EffectAnimation {}
     }
 
     Behavior on x {
+      enabled: root.initialized
       SpatialAnimation {}
     }
 
     Loader {
       id: subViewLoader
       anchors.fill: parent
-      asynchronous: true
       active: root.subViewSource.toString().length > 0 && (root.activeSubView || subViewWrapper.opacity > 0.01)
       source: root.subViewSource
     }
