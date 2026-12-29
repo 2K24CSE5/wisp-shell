@@ -214,16 +214,13 @@ Widget {
             asynchronous: true
             smooth: true
             fillMode: Image.PreserveAspectFit
-            visible: !traySlot.symbolic && status === Image.Ready
-          }
-
-          MultiEffect {
-            anchors.fill: trayIcon
-            source: trayIcon
-            visible: traySlot.symbolic && trayIcon.status === Image.Ready
-            brightness: 1.0
-            colorization: 1.0
-            colorizationColor: Theme.text
+            visible: status === Image.Ready
+            layer.enabled: traySlot.symbolic && status === Image.Ready
+            layer.effect: MultiEffect {
+              brightness: 1.0
+              colorization: 1.0
+              colorizationColor: Theme.text
+            }
           }
 
           Text {
