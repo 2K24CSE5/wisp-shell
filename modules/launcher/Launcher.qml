@@ -277,9 +277,8 @@ Modal {
                 opacity: appDelegate.isSelected ? 1.0 : 0.0
 
                 Behavior on opacity {
-                  NumberAnimation {
+                  EffectAnimation {
                     duration: Motion.durationMicro
-                    easing.type: Easing.OutCubic
                   }
                 }
               }

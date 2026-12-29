@@ -47,9 +47,8 @@ RowLayout {
       }
 
       Behavior on opacity {
-        NumberAnimation {
+        EffectAnimation {
           duration: Motion.durationMicro
-          easing.type: Easing.OutCubic
         }
       }
 

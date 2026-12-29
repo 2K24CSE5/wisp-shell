@@ -145,9 +145,8 @@ Item {
               subtitle: "Adjust the thickness of the focus ring"
 
               Behavior on opacity {
-                NumberAnimation {
+                EffectAnimation {
                   duration: Motion.durationShort
-                  easing.type: Easing.OutCubic
                 }
               }
 

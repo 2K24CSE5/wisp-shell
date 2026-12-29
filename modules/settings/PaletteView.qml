@@ -384,9 +384,8 @@ Item {
                       scale: swatchBtnMouse.pressed ? 0.94 : 1.0
 
                       Behavior on opacity {
-                        NumberAnimation {
+                        EffectAnimation {
                           duration: Motion.durationMicro
-                          easing.type: Easing.OutCubic
                         }
                       }
 

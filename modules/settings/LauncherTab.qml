@@ -83,9 +83,8 @@ Item {
             subtitle: "Number of apps per row in grid mode"
 
             Behavior on opacity {
-              NumberAnimation {
+              EffectAnimation {
                 duration: Motion.durationShort
-                easing.type: Easing.OutCubic
               }
             }
 
