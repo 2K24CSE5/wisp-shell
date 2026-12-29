@@ -85,8 +85,8 @@ Scope {
           asynchronous: true
           cache: true
           smooth: true
+          mipmap: true
           source: WallpaperService.displayedSource
-          sourceSize: Qt.size(Math.max(1, wallpaperWindow.width), Math.max(1, wallpaperWindow.height))
           opacity: (WallpaperService.displayedSource.length > 0 && !SettingsService.restarting && status === Image.Ready) ? 1.0 : 0.0
 
           Behavior on opacity {
@@ -105,10 +105,10 @@ Scope {
           asynchronous: true
           cache: true
           smooth: true
+          mipmap: true
           opacity: 0.0
           scale: 1.0
           source: WallpaperService.stagedSource
-          sourceSize: Qt.size(Math.max(1, wallpaperWindow.width), Math.max(1, wallpaperWindow.height))
 
           onStatusChanged: {
             if (status === Image.Ready && source.toString() === WallpaperService.stagedSource) {
