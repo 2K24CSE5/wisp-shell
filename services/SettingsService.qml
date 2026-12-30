@@ -660,6 +660,39 @@ Singleton {
     });
   }
 
+  function setIdleAutoLockMinutes(value) {
+    const parsed = Math.round(Number(value));
+    if (!Number.isFinite(parsed))
+      return;
+    Config.saveSettings({
+      idleAutoLockMinutes: Math.max(0, Math.min(180, parsed))
+    });
+  }
+
+  function setIdleFadeSeconds(value) {
+    const parsed = Math.round(Number(value));
+    if (!Number.isFinite(parsed))
+      return;
+    Config.saveSettings({
+      idleFadeSeconds: Math.max(0, Math.min(60, parsed))
+    });
+  }
+
+  function setIdleSuspendMinutes(value) {
+    const parsed = Math.round(Number(value));
+    if (!Number.isFinite(parsed))
+      return;
+    Config.saveSettings({
+      idleSuspendMinutes: Math.max(0, Math.min(180, parsed))
+    });
+  }
+
+  function toggleLockOnSuspend() {
+    Config.saveSettings({
+      lockOnSuspend: !Config.lockOnSuspend
+    });
+  }
+
   function resetSettings() {
     Config.saveSettings(Config.defaultSettings);
   }

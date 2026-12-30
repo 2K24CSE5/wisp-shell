@@ -154,6 +154,15 @@ Item {
                 paletteMode: Config.paletteMode === "light" ? "dark" : "light"
               })
             }
+
+            QuickTile {
+              winW: root.winW
+              winH: root.winH
+              icon: "coffee"
+              title: "Keep Awake"
+              active: IdleService.keepAwake
+              onClicked: IdleService.toggleKeepAwake()
+            }
           }
 
           QuickSlider {

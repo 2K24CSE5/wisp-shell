@@ -15,6 +15,7 @@ import qs.modules.privacy
 import qs.modules.polkit
 import qs.modules.lockscreen
 import qs.configs
+import qs.services
 
 ShellRoot {
   Component.onCompleted: Quickshell.watchFiles = false
@@ -35,4 +36,5 @@ ShellRoot {
   Lockscreen {}
   
   readonly property var niriConfig: NiriConfig
+  readonly property var idleService: IdleService
 }

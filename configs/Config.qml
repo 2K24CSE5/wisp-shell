@@ -47,7 +47,11 @@ Singleton {
       nightLightEnabled: false,
       nightLightTemp: 4000,
       deviceAudioVolumes: ({}),
-      filePickerGridMode: true
+      filePickerGridMode: true,
+      idleAutoLockMinutes: 5,
+      idleFadeSeconds: 8,
+      idleSuspendMinutes: 0,
+      lockOnSuspend: true
     })
 
   property string wallpaper: defaultSettings.wallpaper
@@ -87,6 +91,10 @@ Singleton {
   property int nightLightTemp: defaultSettings.nightLightTemp
   property var deviceAudioVolumes: defaultSettings.deviceAudioVolumes
   property bool filePickerGridMode: defaultSettings.filePickerGridMode
+  property int idleAutoLockMinutes: defaultSettings.idleAutoLockMinutes
+  property int idleFadeSeconds: defaultSettings.idleFadeSeconds
+  property int idleSuspendMinutes: defaultSettings.idleSuspendMinutes
+  property bool lockOnSuspend: defaultSettings.lockOnSuspend
 
   readonly property string settingsFileUrl: Directory.ready ? Directory.toFileUrl(Directory.settingsFile) : ""
 

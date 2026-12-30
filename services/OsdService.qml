@@ -232,6 +232,14 @@ Singleton {
     }
   }
 
+  Connections {
+    target: IdleService
+    function onKeepAwakeChanged(): void {
+      const awake = IdleService.keepAwake;
+      root.showToggle("coffee", awake ? "Keep Awake" : "Idle On", awake);
+    }
+  }
+
   IpcHandler {
     target: "osd"
 

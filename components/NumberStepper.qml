@@ -13,6 +13,7 @@ RowLayout {
   property int minValue: 0
   property int maxValue: 100
   property int step: 1
+  property var options: []
   property color segmentColor: Theme.overlay
   property color hoverColor: Theme.subtle
 
@@ -20,8 +21,39 @@ RowLayout {
   signal increment
   signal changed(int nextValue)
 
-  readonly property bool canDecrement: root.value > root.minValue
-  readonly property bool canIncrement: root.value < root.maxValue
+  readonly property bool hasOptions: Array.isArray(root.options) && root.options.length > 0
+  readonly property int currentIndex: {
+    if (!root.hasOptions)
+      return -1;
+    let bestIdx = 0;
+    let bestDiff = Infinity;
+    for (let i = 0; i < root.options.length; i++) {
+      const v = Number(root.options[i].value);
+      if (v === root.value)
+        return i;
+      const diff = Math.abs(v - root.value);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestIdx = i;
+      }
+    }
+    return bestIdx;
+  }
+  readonly property string displayText: root.hasOptions ? String(root.options[root.currentIndex].label) : String(root.value)
+  readonly property string widthRefText: {
+    if (!root.hasOptions)
+      return String(root.value);
+    let longest = "";
+    for (let i = 0; i < root.options.length; i++) {
+      const lbl = String(root.options[i].label);
+      if (lbl.length > longest.length)
+        longest = lbl;
+    }
+    return longest;
+  }
+
+  readonly property bool canDecrement: root.hasOptions ? (root.currentIndex > 0) : (root.value > root.minValue)
+  readonly property bool canIncrement: root.hasOptions ? (root.currentIndex < root.options.length - 1) : (root.value < root.maxValue)
 
   readonly property int sectionSpace: UserInterface.space(root.winW, root.winH, "section")
   readonly property int gutterSpace: UserInterface.space(root.winW, root.winH, "gutter")
@@ -35,6 +67,12 @@ RowLayout {
 
   property int liveValue: value
   property bool heldStepping: false
+  property int swapDirection: 1
+  property bool initialized: false
+
+  Component.onCompleted: Qt.callLater(() => {
+    root.initialized = true;
+  })
 
   spacing: root.segmentGap
 
@@ -64,7 +102,28 @@ RowLayout {
     liveValue = root.value;
   }
 
+  onDisplayTextChanged: {
+    if (root.initialized)
+      valueSwapAnim.restart();
+  }
+
   function applyStep(delta) {
+    root.swapDirection = delta < 0 ? -1 : 1;
+    if (root.hasOptions) {
+      const dir = delta < 0 ? -1 : 1;
+      const nextIdx = Math.max(0, Math.min(root.options.length - 1, root.currentIndex + dir));
+      if (nextIdx === root.currentIndex)
+        return false;
+      const nextVal = Number(root.options[nextIdx].value);
+      root.liveValue = nextVal;
+      if (dir < 0)
+        root.decrement();
+      else
+        root.increment();
+      root.changed(nextVal);
+      return true;
+    }
+
     const base = repeatTimer.running ? root.liveValue : root.value;
     const next = root.clampValue(base + delta);
     if (next === base)
@@ -97,7 +156,7 @@ RowLayout {
     font.family: UserInterface.textFont
     font.pixelSize: root.valueFontSize
     font.weight: Font.Medium
-    text: String(root.value)
+    text: root.widthRefText
   }
 
   Timer {
@@ -187,16 +246,30 @@ RowLayout {
     }
   }
 
+  DirectionalSwapAnimation {
+    id: valueSwapAnim
+    fadeTargets: [valueText]
+    translateTargets: [valueText]
+    direction: root.swapDirection
+    distance: 4
+    duration: Motion.durationMicro
+  }
+
   Rectangle {
     id: valueBox
     Layout.preferredWidth: Math.max(root.actionSize * 1.4, valueMetrics.advanceWidth + root.sectionSpace * 2)
     Layout.preferredHeight: root.actionSize
     radius: root.innerRadius
     color: root.segmentColor
+    clip: true
 
     Text {
-      anchors.centerIn: parent
-      text: String(root.value)
+      id: valueText
+      x: 0
+      width: parent.width
+      anchors.verticalCenter: parent.verticalCenter
+      horizontalAlignment: Text.AlignHCenter
+      text: root.displayText
       font.family: UserInterface.textFont
       font.pixelSize: root.valueFontSize
       font.weight: Font.Medium
