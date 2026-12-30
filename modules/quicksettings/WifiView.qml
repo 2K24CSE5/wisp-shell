@@ -39,9 +39,10 @@ Item {
       titleRole: "bodyLarge"
       onBackClicked: QuickSettingsService.closePopups()
 
-      RefreshButton {
+      IconButton {
         winW: wifiRoot.winW
         winH: wifiRoot.winH
+        icon: "refresh"
         buttonSize: wifiRoot.actionSize
         iconSize: wifiRoot.iconSize
         loading: NetworkService.scanning

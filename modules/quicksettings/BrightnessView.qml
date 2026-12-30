@@ -32,9 +32,10 @@ Item {
       titleRole: "bodyLarge"
       onBackClicked: QuickSettingsService.closePopups()
 
-      RefreshButton {
+      IconButton {
         winW: brightnessRoot.winW
         winH: brightnessRoot.winH
+        icon: "refresh"
         buttonSize: brightnessRoot.actionSize
         iconSize: brightnessRoot.iconSize
         loading: BrightnessService.ddcScanning

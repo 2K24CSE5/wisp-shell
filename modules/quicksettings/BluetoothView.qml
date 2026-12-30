@@ -33,9 +33,10 @@ Item {
       titleRole: "bodyLarge"
       onBackClicked: QuickSettingsService.closePopups()
 
-      RefreshButton {
+      IconButton {
         winW: btRoot.winW
         winH: btRoot.winH
+        icon: "refresh"
         buttonSize: btRoot.actionSize
         iconSize: btRoot.iconSize
         loading: BluetoothService.scanning
