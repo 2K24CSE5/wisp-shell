@@ -212,8 +212,8 @@ Singleton {
         min: 420
       },
       settingsWidth: {
-        pct: 90,
-        min: 380
+        pct: 96,
+        min: 420
       },
       settingsHeight: {
         pct: portrait ? 120 : 85,
@@ -244,8 +244,8 @@ Singleton {
         min: 320
       },
       quickSettingsWidth: {
-        pct: 48,
-        min: 320
+        pct: 50,
+        min: 335
       },
       quickSettingsHeight: {
         pct: portrait ? 68 : 56,
@@ -280,8 +280,8 @@ Singleton {
         min: 120
       },
       privacyWidth: {
-        pct: 36,
-        min: 260
+        pct: 40,
+        min: 300
       },
       polkitWidth: {
         pct: 48,

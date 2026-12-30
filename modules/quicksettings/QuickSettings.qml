@@ -18,7 +18,7 @@ Item {
     anchorRect: QuickSettingsService.anchorRect
     anchorAbove: true
     cardWidthFor: (w, h) => UserInterface.size(w, h, "quickSettingsWidth")
-    cardHeightFor: (w, h) => 0
+    cardHeightFor: (w, h) => UserInterface.size(w, h, "quickSettingsHeight")
     onDismissed: QuickSettingsService.close()
 
     Item {
@@ -48,7 +48,6 @@ Item {
       }
 
       clip: true
-      implicitHeight: bodyLayout.implicitHeight + (layoutSpace * 2)
 
       Component.onCompleted: {
         if (activeSubViewUrl.toString().length > 0)
