@@ -139,7 +139,7 @@ Modal {
             readonly property int headerIconSize: UserInterface.size(root.winW, root.winH, "bodyMedium")
 
             Layout.fillWidth: true
-            Layout.preferredHeight: UserInterface.size(root.winW, root.winH, "headlineMedium")
+            Layout.preferredHeight: sidebarHeaderSlot.headerBtnSize
             clip: true
 
             Text {
@@ -279,7 +279,7 @@ Modal {
               width: sidebarHeaderSlot.headerBtnSize
               height: sidebarHeaderSlot.headerBtnSize
               radius: UserInterface.baseRadius
-              color: "transparent"
+              color: SettingsService.searchOpen ? "transparent" : Theme.surface
               hoverColor: Theme.overlay
               rippleColor: Theme.primary
               pressedScale: 0.94
