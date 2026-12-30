@@ -40,8 +40,6 @@ Item {
           return Qt.resolvedUrl("AudioView.qml");
         if (QuickSettingsService.activePopup === "brightness")
           return Qt.resolvedUrl("BrightnessView.qml");
-        if (QuickSettingsService.activePopup === "nightlight")
-          return Qt.resolvedUrl("NightLightView.qml");
         if (QuickSettingsService.activePopup === "power")
           return Qt.resolvedUrl("PowerView.qml");
         return "";
@@ -101,6 +99,7 @@ Item {
             columnSpacing: root.sectionSpace
 
             QuickTile {
+              Layout.columnSpan: BluetoothService.available ? 1 : 2
               winW: root.winW
               winH: root.winH
               icon: NetworkService.iconName
@@ -128,27 +127,29 @@ Item {
               onClicked: BluetoothService.togglePower()
               onExpandClicked: QuickSettingsService.openPopup("bluetooth")
             }
+          }
+
+          RowLayout {
+            Layout.fillWidth: true
+            spacing: root.sectionSpace
 
             QuickTile {
               visible: BrightnessService.nightLightAvailable
               winW: root.winW
               winH: root.winH
+              compact: true
               icon: "nightlight"
-              title: "Night Light"
-              subtitle: BrightnessService.nightLightTemp + "K"
-              subtitleVisible: BrightnessService.nightLightEnabled
+              title: "Night"
               active: BrightnessService.nightLightEnabled
-              expandable: true
-              expanded: QuickSettingsService.activePopup === "nightlight"
               onClicked: BrightnessService.toggleNightLight()
-              onExpandClicked: QuickSettingsService.openPopup("nightlight")
             }
 
             QuickTile {
               winW: root.winW
               winH: root.winH
+              compact: true
               icon: NotificationService.doNotDisturb ? "notifications_off" : "notifications_active"
-              title: "Do Not Disturb"
+              title: "DND"
               active: Boolean(NotificationService.doNotDisturb)
               onClicked: NotificationService.toggleDoNotDisturb()
             }
@@ -156,8 +157,9 @@ Item {
             QuickTile {
               winW: root.winW
               winH: root.winH
+              compact: true
               icon: Config.paletteMode === "light" ? "light_mode" : "dark_mode"
-              title: "Theme"
+              title: Config.paletteMode === "light" ? "Light" : "Dark"
               active: Config.paletteMode === "light"
               onClicked: Config.saveSettings({
                 paletteMode: Config.paletteMode === "light" ? "dark" : "light"
@@ -167,8 +169,9 @@ Item {
             QuickTile {
               winW: root.winW
               winH: root.winH
+              compact: true
               icon: "coffee"
-              title: "Keep Awake"
+              title: "Awake"
               active: IdleService.keepAwake
               onClicked: IdleService.toggleKeepAwake()
             }

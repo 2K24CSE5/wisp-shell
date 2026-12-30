@@ -244,8 +244,8 @@ Singleton {
         min: 320
       },
       quickSettingsWidth: {
-        pct: 50,
-        min: 335
+        pct: 46,
+        min: 310
       },
       quickSettingsHeight: {
         pct: portrait ? 68 : 56,

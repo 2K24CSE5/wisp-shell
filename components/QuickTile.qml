@@ -16,6 +16,7 @@ RowLayout {
   property bool active: false
   property bool expandable: false
   property bool expanded: false
+  property bool compact: false
 
   signal clicked
   signal expandClicked
@@ -57,6 +58,7 @@ RowLayout {
     onClicked: root.clicked()
 
     RowLayout {
+      visible: !root.compact
       anchors {
         fill: parent
         leftMargin: root.sectionSpace
@@ -101,6 +103,32 @@ RowLayout {
           color: root.active ? root.activeSubFg : root.inactiveSubFg
           verticalAlignment: Text.AlignVCenter
         }
+      }
+    }
+
+    ColumnLayout {
+      visible: root.compact
+      anchors.centerIn: parent
+      width: parent.width - (root.sectionSpace * 2)
+      spacing: root.gutterSpace
+
+      Text {
+        Layout.alignment: Qt.AlignHCenter
+        text: root.icon
+        font.family: UserInterface.iconFont
+        font.pixelSize: root.iconPx
+        color: root.active ? root.activeFg : root.inactiveFg
+      }
+
+      Text {
+        Layout.fillWidth: true
+        horizontalAlignment: Text.AlignHCenter
+        text: root.title
+        elide: Text.ElideRight
+        font.family: UserInterface.textFont
+        font.pixelSize: root.subLabelFontPx
+        font.weight: Font.DemiBold
+        color: root.active ? root.activeFg : root.inactiveFg
       }
     }
   }
