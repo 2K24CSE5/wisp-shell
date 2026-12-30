@@ -1,5 +1,4 @@
 pragma Singleton
-pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
@@ -8,7 +7,6 @@ import qs.services
 
 Singleton {
   id: root
-
   property bool isOpen: false
   property rect anchorRect: Qt.rect(0, 0, 0, 0)
   property bool showPointer: true
@@ -16,6 +14,7 @@ Singleton {
   property string regionImagePath: ""
   property string pendingMode: ""
   property string tempRawPath: "/tmp/wisp-screenshot-raw.png"
+  Component.onCompleted: cleanupProc.running = true
 
   function open(): void {
     anchorRect = Qt.rect(0, 0, 0, 0);
@@ -113,18 +112,6 @@ Singleton {
     finishProc.running = true;
   }
 
-  Timer {
-    id: captureTimer
-    interval: 220
-    repeat: false
-    onTriggered: {
-      const mode = root.pendingMode;
-      root.pendingMode = "";
-      if (mode.length > 0)
-        root.runCapture(mode);
-    }
-  }
-
   Process {
     id: captureProc
     property bool isRegionPrep: false
@@ -144,11 +131,21 @@ Singleton {
     command: ["rm", "-f", root.tempRawPath]
   }
 
-  Component.onCompleted: cleanupProc.running = true
-
   Process {
     id: finishProc
     running: false
+  }
+
+  Timer {
+    id: captureTimer
+    interval: 220
+    repeat: false
+    onTriggered: {
+      const mode = root.pendingMode;
+      root.pendingMode = "";
+      if (mode.length > 0)
+        root.runCapture(mode);
+    }
   }
 
   Connections {

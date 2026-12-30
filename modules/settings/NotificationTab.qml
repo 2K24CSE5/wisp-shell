@@ -1,4 +1,3 @@
-pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.configs
@@ -13,25 +12,6 @@ Item {
 
   readonly property int layoutSpace: UserInterface.space(winW, winH, "layout")
   readonly property int historyCount: NotificationHistoryService.count
-
-  readonly property var positionOptions: [
-    {
-      value: "top-left",
-      label: "Top Left"
-    },
-    {
-      value: "top-right",
-      label: "Top Right"
-    },
-    {
-      value: "bottom-left",
-      label: "Bottom Left"
-    },
-    {
-      value: "bottom-right",
-      label: "Bottom Right"
-    }
-  ]
 
   ColumnLayout {
     id: layout
@@ -67,7 +47,7 @@ Item {
             fillWidth: true
             segmentColor: Theme.overlay
             hoverColor: Theme.subtle
-            options: root.positionOptions
+            options: SettingsService.toastPositionOptions
             value: Config.toastPosition
             onSelected: nextValue => SettingsService.setToastPosition(nextValue)
           }

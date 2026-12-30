@@ -1,5 +1,4 @@
 pragma Singleton
-pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
@@ -71,6 +70,34 @@ Singleton {
     powerOnMonitors();
   }
 
+  function lockForSuspend(): void {
+    if (!Config.lockOnSuspend)
+      return;
+    clearIdleState();
+    if (!LockscreenService.locked)
+      LockscreenService.lock();
+  }
+
+  function wakeFromSuspend(): void {
+    clearIdleState();
+    powerOnMonitors();
+  }
+
+  function resetMonitors(): void {
+    clearIdleState();
+    powerOnMonitors();
+    root.monitorsReady = false;
+    resetTimer.restart();
+  }
+
+  function toggleKeepAwake(): void {
+    keepAwake = !keepAwake;
+    if (keepAwake) {
+      blankWakeArmed = true;
+      wake();
+    }
+  }
+
   Process {
     id: dpmsOffProc
     command: ["niri", "msg", "action", "power-off-monitors"]
@@ -109,19 +136,6 @@ Singleton {
         }
       }
     }
-  }
-
-  function lockForSuspend(): void {
-    if (!Config.lockOnSuspend)
-      return;
-    clearIdleState();
-    if (!LockscreenService.locked)
-      LockscreenService.lock();
-  }
-
-  function wakeFromSuspend(): void {
-    clearIdleState();
-    powerOnMonitors();
   }
 
   Timer {
@@ -168,21 +182,6 @@ Singleton {
     onTriggered: {
       if (!root.keepAwake && !suspendProc.running)
         suspendProc.running = true;
-    }
-  }
-
-  function resetMonitors(): void {
-    clearIdleState();
-    powerOnMonitors();
-    root.monitorsReady = false;
-    resetTimer.restart();
-  }
-
-  function toggleKeepAwake(): void {
-    keepAwake = !keepAwake;
-    if (keepAwake) {
-      blankWakeArmed = true;
-      wake();
     }
   }
 

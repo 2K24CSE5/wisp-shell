@@ -1,5 +1,4 @@
 pragma Singleton
-pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
@@ -8,17 +7,14 @@ import qs.services
 
 Singleton {
   id: root
-
   property bool isOpen: false
   property rect anchorRect: Qt.rect(0, 0, 0, 0)
-
   property bool micActive: false
   property bool cameraActive: false
   property bool screenActive: false
   property var micApps: []
   property var cameraApps: []
   property var screenApps: []
-
   readonly property bool anyActive: micActive || cameraActive || screenActive
   readonly property int activeCount: (micActive ? 1 : 0) + (cameraActive ? 1 : 0) + (screenActive ? 1 : 0)
 
@@ -196,23 +192,6 @@ Singleton {
     pollProc.running = true;
   }
 
-  Process {
-    id: pollProc
-    command: ["pw-dump"]
-    stdout: StdioCollector {
-      waitForEnd: true
-      onStreamFinished: root.parsePwDump(text)
-    }
-  }
-
-  Timer {
-    interval: 3000
-    repeat: true
-    running: true
-    triggeredOnStart: true
-    onTriggered: root.refresh()
-  }
-
   function open(): void {
     anchorRect = Qt.rect(0, 0, 0, 0);
     refresh();
@@ -235,6 +214,23 @@ Singleton {
       refresh();
       isOpen = true;
     }
+  }
+
+  Process {
+    id: pollProc
+    command: ["pw-dump"]
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: root.parsePwDump(text)
+    }
+  }
+
+  Timer {
+    interval: 3000
+    repeat: true
+    running: true
+    triggeredOnStart: true
+    onTriggered: root.refresh()
   }
 
   IpcHandler {

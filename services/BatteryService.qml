@@ -1,5 +1,4 @@
 pragma Singleton
-pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
@@ -10,10 +9,8 @@ import qs.services
 
 Singleton {
   id: root
-
   property bool isOpen: false
   property rect anchorRect: Qt.rect(0, 0, 0, 0)
-
   readonly property var dispDev: UPower.displayDevice
 
   readonly property var physicalBatteries: {
@@ -33,36 +30,6 @@ Singleton {
     if (dispDev && dispDev.isLaptopBattery && dispDev.isPresent)
       return dispDev;
     return physicalBattery;
-  }
-
-  function peripheralIconFor(dev): string {
-    if (!dev)
-      return "devices_other";
-    const t = dev.type;
-    if (t === UPowerDeviceType.Mouse)
-      return "mouse";
-    if (t === UPowerDeviceType.Keyboard)
-      return "keyboard";
-    if (t === UPowerDeviceType.Headset)
-      return "headset_mic";
-    if (t === UPowerDeviceType.Headphones)
-      return "headphones";
-    if (t === UPowerDeviceType.GamingInput)
-      return "sports_esports";
-    if (t === UPowerDeviceType.Phone)
-      return "smartphone";
-    if (t === UPowerDeviceType.Tablet)
-      return "tablet";
-    if (t === UPowerDeviceType.Monitor)
-      return "monitor";
-    const label = ((dev.model || "") + " " + (dev.nativePath || "")).toLowerCase();
-    if (label.includes("mouse"))
-      return "mouse";
-    if (label.includes("keyboard"))
-      return "keyboard";
-    if (label.includes("headset") || label.includes("headphone") || label.includes("bud") || label.includes("pod"))
-      return "headphones";
-    return "devices_other";
   }
 
   readonly property var peripheralDevices: {
@@ -167,18 +134,6 @@ Singleton {
       root.notifiedPeripheralKeys = next;
   }
 
-  function sendPeripheralLowNotification(name: string, pct: int): void {
-    if (peripheralNotifyProc.running)
-      return;
-    peripheralNotifyProc.command = ["notify-send", "-u", "critical", "-a", "Wisp Shell", "-i", "battery-caution-symbolic", name + " Low Battery", pct + "% remaining."];
-    peripheralNotifyProc.running = true;
-  }
-
-  Process {
-    id: peripheralNotifyProc
-    running: false
-  }
-
   onIsLowChanged: {
     if (isLow) {
       if (Config.lowBatteryNotification && !lowNotified) {
@@ -193,18 +148,6 @@ Singleton {
   onChargingChanged: {
     if (charging)
       lowNotified = false;
-  }
-
-  function sendLowBatteryNotification(): void {
-    if (lowBatteryNotifyProc.running)
-      return;
-    lowBatteryNotifyProc.command = ["notify-send", "-u", "critical", "-a", "Wisp Shell", "-i", "battery-caution-symbolic", "Low Battery", root.percentage + "% remaining. Connect a charger soon."];
-    lowBatteryNotifyProc.running = true;
-  }
-
-  Process {
-    id: lowBatteryNotifyProc
-    running: false
   }
 
   readonly property string statusText: {
@@ -241,6 +184,7 @@ Singleton {
   }
 
   readonly property real powerWatts: primaryBattery ? Math.abs(Number(primaryBattery.changeRate) || 0) : 0
+
   readonly property string powerText: {
     if (!available)
       return "";
@@ -259,12 +203,11 @@ Singleton {
       total += Math.max(0, Number(list[i].energyCapacity) || 0);
     return total;
   }
-  readonly property string capacityText: capacityWh > 0 ? (capacityWh.toFixed(1) + " Wh") : ""
 
+  readonly property string capacityText: capacityWh > 0 ? (capacityWh.toFixed(1) + " Wh") : ""
   property int sysfsHealthPercentage: 0
   property int cycleCount: 0
   property real temperatureC: 0
-
   readonly property string cycleCountText: cycleCount > 0 ? String(cycleCount) : ""
   readonly property string temperatureText: temperatureC > 0 ? (temperatureC.toFixed(1) + " °C") : ""
 
@@ -297,37 +240,31 @@ Singleton {
 
   readonly property int healthPercentage: upowerHealthPercentage > 0 ? upowerHealthPercentage : sysfsHealthPercentage
   readonly property bool healthAvailable: healthPercentage > 0
-
-  function refreshBatteryInfo(): void {
-    if (!healthProc.running)
-      healthProc.running = true;
-  }
-
-  Process {
-    id: healthProc
-    running: true
-    command: ["sh", "-c", "ef=0; ed=0; cf=0; cd=0; mc=0; mt=0; for d in /sys/class/power_supply/BAT*; do [ -d \"$d\" ] || continue; if [ -r \"$d/energy_full\" ] && [ -r \"$d/energy_full_design\" ]; then f=$(cat \"$d/energy_full\"); df=$(cat \"$d/energy_full_design\"); [ \"$df\" -gt 0 ] 2>/dev/null && ef=$((ef + f)) && ed=$((ed + df)); elif [ -r \"$d/charge_full\" ] && [ -r \"$d/charge_full_design\" ]; then f=$(cat \"$d/charge_full\"); df=$(cat \"$d/charge_full_design\"); [ \"$df\" -gt 0 ] 2>/dev/null && cf=$((cf + f)) && cd=$((cd + df)); fi; if [ -r \"$d/cycle_count\" ]; then c=$(cat \"$d/cycle_count\"); [ \"$c\" -gt \"$mc\" ] 2>/dev/null && mc=$c; fi; if [ -r \"$d/temp\" ]; then t=$(cat \"$d/temp\"); [ \"$t\" -gt \"$mt\" ] 2>/dev/null && mt=$t; fi; done; h=0; if [ \"$ed\" -gt 0 ] 2>/dev/null; then h=$(awk -v f=\"$ef\" -v df=\"$ed\" 'BEGIN { printf \"%d\", (f * 100 / df) + 0.5 }'); elif [ \"$cd\" -gt 0 ] 2>/dev/null; then h=$(awk -v f=\"$cf\" -v df=\"$cd\" 'BEGIN { printf \"%d\", (f * 100 / df) + 0.5 }'); fi; printf \"%s %s %s\\n\" \"$h\" \"$mc\" \"$mt\""]
-
-    stdout: SplitParser {
-      onRead: data => {
-        const parts = data.trim().split(/\s+/);
-        if (parts.length < 3)
-          return;
-        const h = parseInt(parts[0], 10);
-        if (!Number.isNaN(h) && h > 0)
-          root.sysfsHealthPercentage = Math.max(0, Math.min(100, h));
-        const c = parseInt(parts[1], 10);
-        if (!Number.isNaN(c) && c >= 0)
-          root.cycleCount = c;
-        const t = parseInt(parts[2], 10);
-        if (!Number.isNaN(t) && t > 0)
-          root.temperatureC = t / 10.0;
-      }
-    }
-  }
-
   readonly property int powerProfile: PowerProfiles.profile
   readonly property bool hasPerformanceProfile: Boolean(PowerProfiles.hasPerformanceProfile)
+
+  readonly property var powerProfileOptions: {
+    const list = [
+      {
+        value: PowerProfile.PowerSaver,
+        label: "Power Saver",
+        icon: "eco"
+      },
+      {
+        value: PowerProfile.Balanced,
+        label: "Balanced",
+        icon: "balance"
+      }
+    ];
+    if (root.hasPerformanceProfile) {
+      list.push({
+        value: PowerProfile.Performance,
+        label: "Performance",
+        icon: "bolt"
+      });
+    }
+    return list;
+  }
 
   readonly property string iconName: {
     if (!available) {
@@ -352,6 +289,55 @@ Singleton {
       return "battery_2_bar";
     }
     return "battery_alert";
+  }
+
+  function peripheralIconFor(dev): string {
+    if (!dev)
+      return "devices_other";
+    const t = dev.type;
+    if (t === UPowerDeviceType.Mouse)
+      return "mouse";
+    if (t === UPowerDeviceType.Keyboard)
+      return "keyboard";
+    if (t === UPowerDeviceType.Headset)
+      return "headset_mic";
+    if (t === UPowerDeviceType.Headphones)
+      return "headphones";
+    if (t === UPowerDeviceType.GamingInput)
+      return "sports_esports";
+    if (t === UPowerDeviceType.Phone)
+      return "smartphone";
+    if (t === UPowerDeviceType.Tablet)
+      return "tablet";
+    if (t === UPowerDeviceType.Monitor)
+      return "monitor";
+    const label = ((dev.model || "") + " " + (dev.nativePath || "")).toLowerCase();
+    if (label.includes("mouse"))
+      return "mouse";
+    if (label.includes("keyboard"))
+      return "keyboard";
+    if (label.includes("headset") || label.includes("headphone") || label.includes("bud") || label.includes("pod"))
+      return "headphones";
+    return "devices_other";
+  }
+
+  function sendPeripheralLowNotification(name: string, pct: int): void {
+    if (peripheralNotifyProc.running)
+      return;
+    peripheralNotifyProc.command = ["notify-send", "-u", "critical", "-a", "Wisp Shell", "-i", "battery-caution-symbolic", name + " Low Battery", pct + "% remaining."];
+    peripheralNotifyProc.running = true;
+  }
+
+  function sendLowBatteryNotification(): void {
+    if (lowBatteryNotifyProc.running)
+      return;
+    lowBatteryNotifyProc.command = ["notify-send", "-u", "critical", "-a", "Wisp Shell", "-i", "battery-caution-symbolic", "Low Battery", root.percentage + "% remaining. Connect a charger soon."];
+    lowBatteryNotifyProc.running = true;
+  }
+
+  function refreshBatteryInfo(): void {
+    if (!healthProc.running)
+      healthProc.running = true;
   }
 
   function open(): void {
@@ -380,6 +366,39 @@ Singleton {
 
   function setPowerProfile(profile: int): void {
     PowerProfiles.profile = profile;
+  }
+
+  Process {
+    id: peripheralNotifyProc
+    running: false
+  }
+
+  Process {
+    id: lowBatteryNotifyProc
+    running: false
+  }
+
+  Process {
+    id: healthProc
+    running: true
+    command: ["sh", "-c", "ef=0; ed=0; cf=0; cd=0; mc=0; mt=0; for d in /sys/class/power_supply/BAT*; do [ -d \"$d\" ] || continue; if [ -r \"$d/energy_full\" ] && [ -r \"$d/energy_full_design\" ]; then f=$(cat \"$d/energy_full\"); df=$(cat \"$d/energy_full_design\"); [ \"$df\" -gt 0 ] 2>/dev/null && ef=$((ef + f)) && ed=$((ed + df)); elif [ -r \"$d/charge_full\" ] && [ -r \"$d/charge_full_design\" ]; then f=$(cat \"$d/charge_full\"); df=$(cat \"$d/charge_full_design\"); [ \"$df\" -gt 0 ] 2>/dev/null && cf=$((cf + f)) && cd=$((cd + df)); fi; if [ -r \"$d/cycle_count\" ]; then c=$(cat \"$d/cycle_count\"); [ \"$c\" -gt \"$mc\" ] 2>/dev/null && mc=$c; fi; if [ -r \"$d/temp\" ]; then t=$(cat \"$d/temp\"); [ \"$t\" -gt \"$mt\" ] 2>/dev/null && mt=$t; fi; done; h=0; if [ \"$ed\" -gt 0 ] 2>/dev/null; then h=$(awk -v f=\"$ef\" -v df=\"$ed\" 'BEGIN { printf \"%d\", (f * 100 / df) + 0.5 }'); elif [ \"$cd\" -gt 0 ] 2>/dev/null; then h=$(awk -v f=\"$cf\" -v df=\"$cd\" 'BEGIN { printf \"%d\", (f * 100 / df) + 0.5 }'); fi; printf \"%s %s %s\\n\" \"$h\" \"$mc\" \"$mt\""]
+
+    stdout: SplitParser {
+      onRead: data => {
+        const parts = data.trim().split(/\s+/);
+        if (parts.length < 3)
+          return;
+        const h = parseInt(parts[0], 10);
+        if (!Number.isNaN(h) && h > 0)
+          root.sysfsHealthPercentage = Math.max(0, Math.min(100, h));
+        const c = parseInt(parts[1], 10);
+        if (!Number.isNaN(c) && c >= 0)
+          root.cycleCount = c;
+        const t = parseInt(parts[2], 10);
+        if (!Number.isNaN(t) && t > 0)
+          root.temperatureC = t / 10.0;
+      }
+    }
   }
 
   IpcHandler {

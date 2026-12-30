@@ -1,5 +1,4 @@
 pragma Singleton
-pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
@@ -9,7 +8,6 @@ import qs.services
 
 Singleton {
   id: root
-
   property bool isOpen: false
   property rect anchorRect: Qt.rect(0, 0, 0, 0)
   property real position: 0
@@ -25,18 +23,6 @@ Singleton {
     return out;
   }
 
-  function formatPlayerName(p: var, fallbackIndex: int): string {
-    const rawId = (p && p.identity) ? p.identity.trim() : "";
-    const dbus = (p && p.dbusName) ? String(p.dbusName).toLowerCase() : "";
-    const lower = rawId.toLowerCase();
-
-    if (lower.indexOf("firefox") !== -1 || dbus.indexOf("firefox") !== -1)
-      return "Firefox";
-    if (rawId.length > 0)
-      return rawId;
-    return "Player " + (fallbackIndex + 1);
-  }
-
   readonly property var playerOptions: {
     const out = [];
     for (let i = 0; i < players.length; i++) {
@@ -47,11 +33,6 @@ Singleton {
       });
     }
     return out;
-  }
-
-  function selectPlayer(key: string): void {
-    root.selectedPlayerKey = key;
-    root.syncPosition();
   }
 
   readonly property var activePlayer: {
@@ -79,12 +60,14 @@ Singleton {
 
   readonly property bool hasPlayer: activePlayer !== null
   readonly property bool isPlaying: Boolean(activePlayer && activePlayer.isPlaying)
+
   readonly property string title: {
     if (!activePlayer)
       return "No Media Playing";
     const t = (activePlayer.trackTitle || "").trim();
     return t.length > 0 ? t : "Unknown Track";
   }
+
   readonly property string artist: {
     if (!activePlayer)
       return "Play something";
@@ -94,9 +77,9 @@ Singleton {
     const label = formatPlayerName(activePlayer, 0);
     return label.length > 0 ? label : "Playing";
   }
+
   readonly property string rawArtUrl: (activePlayer && activePlayer.trackArtUrl) ? activePlayer.trackArtUrl : ""
   property bool useRawArtFallback: false
-
   onRawArtUrlChanged: useRawArtFallback = false
 
   readonly property string artUrl: {
@@ -106,14 +89,15 @@ Singleton {
       return rawArtUrl.replace(/\/(default|mqdefault|hqdefault)\.jpg(\?.*)?$/, "/maxresdefault.jpg$2");
     return rawArtUrl;
   }
+
   readonly property real playerLength: (activePlayer && activePlayer.lengthSupported && activePlayer.length > 0) ? activePlayer.length : 0
   readonly property real length: playerLength > 0 ? playerLength : fallbackLength
   readonly property real progress: length > 0 ? Math.max(0.0, Math.min(1.0, position / length)) : 0.0
   readonly property bool canSeek: Boolean(activePlayer && activePlayer.canSeek && length > 0)
-
   readonly property bool canShuffle: Boolean(activePlayer && activePlayer.shuffleSupported)
   readonly property bool shuffle: Boolean(activePlayer && activePlayer.shuffle)
   readonly property bool canRepeat: Boolean(activePlayer && activePlayer.loopSupported)
+
   readonly property string loopStatus: {
     if (!activePlayer || !activePlayer.loopSupported)
       return "none";
@@ -123,6 +107,68 @@ Singleton {
     if (raw === MprisLoopState.Playlist)
       return "playlist";
     return "none";
+  }
+
+  readonly property string positionText: formatTime(position)
+  readonly property string lengthText: formatTime(length)
+  onActivePlayerChanged: syncPosition()
+
+  onIsOpenChanged: {
+    if (isOpen)
+      syncPosition();
+  }
+
+  property bool lyricsOpen: false
+  property bool lyricsLoading: false
+  property bool lyricsSynced: false
+  property bool lyricsTranslated: false
+  property bool lyricsTranslating: false
+  property var lyricsLines: []
+  property var translatedLines: []
+  property var lyricsCache: ({})
+  property var translationCache: ({})
+  property string lyricsTrackKey: ""
+  property real fallbackLength: 0
+  readonly property var displayedLyricsLines: (lyricsTranslated && translatedLines.length === lyricsLines.length && lyricsLines.length > 0) ? translatedLines : lyricsLines
+  readonly property string currentLyricsKey: hasPlayer ? (artist.toLowerCase() + "::" + title.toLowerCase()) : ""
+
+  readonly property int activeLyricIndex: {
+    if (!lyricsSynced || lyricsLines.length === 0)
+      return -1;
+    let idx = -1;
+    for (let i = 0; i < lyricsLines.length; i++) {
+      if (lyricsLines[i].time <= position + 0.15)
+        idx = i;
+      else
+        break;
+    }
+    return idx;
+  }
+
+  onCurrentLyricsKeyChanged: {
+    fallbackLength = 0;
+    lyricsTranslated = false;
+    lyricsTranslating = false;
+    translatedLines = [];
+    if (lyricsOpen)
+      fetchLyrics();
+  }
+
+  function formatPlayerName(p: var, fallbackIndex: int): string {
+    const rawId = (p && p.identity) ? p.identity.trim() : "";
+    const dbus = (p && p.dbusName) ? String(p.dbusName).toLowerCase() : "";
+    const lower = rawId.toLowerCase();
+
+    if (lower.indexOf("firefox") !== -1 || dbus.indexOf("firefox") !== -1)
+      return "Firefox";
+    if (rawId.length > 0)
+      return rawId;
+    return "Player " + (fallbackIndex + 1);
+  }
+
+  function selectPlayer(key: string): void {
+    root.selectedPlayerKey = key;
+    root.syncPosition();
   }
 
   function toggleShuffle(): void {
@@ -153,28 +199,12 @@ Singleton {
     return m + ":" + String(r).padStart(2, "0");
   }
 
-  readonly property string positionText: formatTime(position)
-  readonly property string lengthText: formatTime(length)
-
   function syncPosition(): void {
     if (!activePlayer || !activePlayer.positionSupported) {
       root.position = 0;
       return;
     }
     root.position = Math.max(0, Number(activePlayer.position) || 0);
-  }
-
-  onActivePlayerChanged: syncPosition()
-  onIsOpenChanged: {
-    if (isOpen)
-      syncPosition();
-  }
-
-  Timer {
-    interval: 500
-    repeat: true
-    running: root.isPlaying && (root.isOpen || LockscreenService.locked)
-    onTriggered: root.syncPosition()
   }
 
   function togglePlay(): void {
@@ -196,35 +226,6 @@ Singleton {
   function previous(): void {
     if (activePlayer && activePlayer.canGoPrevious)
       activePlayer.previous();
-  }
-
-  property bool lyricsOpen: false
-  property bool lyricsLoading: false
-  property bool lyricsSynced: false
-  property bool lyricsTranslated: false
-  property bool lyricsTranslating: false
-  property var lyricsLines: []
-  property var translatedLines: []
-  property var lyricsCache: ({})
-  property var translationCache: ({})
-  property string lyricsTrackKey: ""
-  property real fallbackLength: 0
-
-  readonly property var displayedLyricsLines: (lyricsTranslated && translatedLines.length === lyricsLines.length && lyricsLines.length > 0) ? translatedLines : lyricsLines
-
-  readonly property string currentLyricsKey: hasPlayer ? (artist.toLowerCase() + "::" + title.toLowerCase()) : ""
-
-  readonly property int activeLyricIndex: {
-    if (!lyricsSynced || lyricsLines.length === 0)
-      return -1;
-    let idx = -1;
-    for (let i = 0; i < lyricsLines.length; i++) {
-      if (lyricsLines[i].time <= position + 0.15)
-        idx = i;
-      else
-        break;
-    }
-    return idx;
   }
 
   function parseLrc(raw: string): var {
@@ -416,42 +417,6 @@ Singleton {
       root.lyricsTranslating = false;
   }
 
-  onCurrentLyricsKeyChanged: {
-    fallbackLength = 0;
-    lyricsTranslated = false;
-    lyricsTranslating = false;
-    translatedLines = [];
-    if (lyricsOpen)
-      fetchLyrics();
-  }
-
-  Process {
-    id: translateProc
-    property string pendingKey: ""
-    property var pendingSource: []
-    stdout: StdioCollector {
-      waitForEnd: true
-      onStreamFinished: root.applyTranslationResponse(translateProc.pendingKey, translateProc.pendingSource, text)
-    }
-    onExited: exitCode => {
-      if (exitCode !== 0 && pendingKey === root.currentLyricsKey)
-        root.lyricsTranslating = false;
-    }
-  }
-
-  Process {
-    id: lyricsProc
-    property string pendingKey: ""
-    stdout: StdioCollector {
-      waitForEnd: true
-      onStreamFinished: root.applyLyricsResponse(lyricsProc.pendingKey, text)
-    }
-    onExited: exitCode => {
-      if (exitCode !== 0 && pendingKey === root.currentLyricsKey)
-        root.lyricsLoading = false;
-    }
-  }
-
   function seek(ratio: real): void {
     if (!canSeek || !activePlayer)
       return;
@@ -481,6 +446,40 @@ Singleton {
       anchorRect = rect;
       isOpen = true;
     }
+  }
+
+  Process {
+    id: translateProc
+    property string pendingKey: ""
+    property var pendingSource: []
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: root.applyTranslationResponse(translateProc.pendingKey, translateProc.pendingSource, text)
+    }
+    onExited: exitCode => {
+      if (exitCode !== 0 && pendingKey === root.currentLyricsKey)
+        root.lyricsTranslating = false;
+    }
+  }
+
+  Process {
+    id: lyricsProc
+    property string pendingKey: ""
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: root.applyLyricsResponse(lyricsProc.pendingKey, text)
+    }
+    onExited: exitCode => {
+      if (exitCode !== 0 && pendingKey === root.currentLyricsKey)
+        root.lyricsLoading = false;
+    }
+  }
+
+  Timer {
+    interval: 500
+    repeat: true
+    running: root.isPlaying && (root.isOpen || LockscreenService.locked)
+    onTriggered: root.syncPosition()
   }
 
   IpcHandler {

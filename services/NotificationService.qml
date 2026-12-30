@@ -8,12 +8,10 @@ import qs.services
 
 Singleton {
   id: root
-
   property bool centerOpen: false
   property bool viewingHistory: false
   property bool readyForPopups: false
   property rect anchorRect: Qt.rect(0, 0, 0, 0)
-
   readonly property bool doNotDisturb: Boolean(Config.doNotDisturb)
   readonly property bool effectiveDnd: doNotDisturb
   property var activePopups: []
@@ -21,12 +19,10 @@ Singleton {
   property var collapsedApps: ({})
   property var notificationTimes: []
   property int timeRevision: 0
-
   property var dismissedIds: ({})
   property var popupExpiries: []
   property var notificationGroups: []
   property int trackedCount: 0
-
   property bool clearingAll: false
   property var centerDismissingIds: ({})
   property var seenNotifIds: ({})
@@ -36,12 +32,61 @@ Singleton {
   property var lastBodyByKey: ({})
   property var replacedBodiesByKey: ({})
   property var trackedBodyNotifIds: ({})
-
   readonly property alias notifications: server.trackedNotifications
   readonly property int unreadCount: trackedCount
   readonly property bool isEmpty: trackedCount === 0
   readonly property bool hasPopups: !centerOpen && !effectiveDnd && activePopupIds.length > 0
   readonly property int activeDismissingCount: Object.keys(centerDismissingIds).length
+
+  readonly property var toastGroups: {
+    if (!root.hasPopups)
+      return [];
+    const maxToasts = 5;
+    return root.groupNotifications(root.activePopups, root.activePopupIds.slice(0, maxToasts)).groups;
+  }
+
+  onCenterOpenChanged: syncToastExpiry()
+  onActivePopupIdsChanged: syncToastExpiry()
+  onActivePopupsChanged: syncToastExpiry()
+  onPopupExpiriesChanged: scheduleNextExpiry()
+
+  NotificationServer {
+    id: server
+    bodySupported: true
+    bodyMarkupSupported: false
+    actionsSupported: true
+    imageSupported: true
+    persistenceSupported: true
+    keepOnReload: true
+
+    onNotification: notif => {
+      const notifId = notif.id;
+      root.clearDismissed(notifId);
+
+      notif.tracked = true;
+      const isNewId = !root.trackedBodyNotifIds[notifId];
+      root.handleBodyUpdate(notif, false, isNewId);
+
+      const existingTime = root.notificationTimes.find(item => item.id === notifId);
+      if (!existingTime || root.readyForPopups) {
+        root.notificationTimes = [...root.notificationTimes.filter(item => item.id !== notifId),
+          {
+            id: notifId,
+            receivedAt: (!root.readyForPopups && existingTime) ? existingTime.receivedAt : Date.now()
+          }
+        ];
+      }
+
+      root.showPopupFor(notif);
+      root.attachNotifSignals(notif);
+      root.rebuildNotificationGroups(notif);
+    }
+  }
+
+  Component.onCompleted: {
+    rebuildNotificationGroups();
+    seedTrackedNotifications();
+  }
 
   function threadKeyFor(notif): string {
     if (!notif)
@@ -529,13 +574,6 @@ Singleton {
     };
   }
 
-  readonly property var toastGroups: {
-    if (!root.hasPopups)
-      return [];
-    const maxToasts = 5;
-    return root.groupNotifications(root.activePopups, root.activePopupIds.slice(0, maxToasts)).groups;
-  }
-
   function rebuildNotificationGroups(pendingNotif = null): void {
     const list = [...server.trackedNotifications.values];
     if (pendingNotif && pendingNotif.tracked)
@@ -593,10 +631,6 @@ Singleton {
 
     root.popupExpiries = updated;
   }
-
-  onCenterOpenChanged: syncToastExpiry()
-  onActivePopupIdsChanged: syncToastExpiry()
-  onActivePopupsChanged: syncToastExpiry()
 
   function isCritical(notif): bool {
     try {
@@ -888,27 +922,6 @@ Singleton {
     } catch (e) {}
   }
 
-  Connections {
-    target: NotificationHistoryService
-    function onHistoryLoaded(loadedItems): void {
-      const merged = new Map();
-      for (let i = 0; i < loadedItems.length; i++) {
-        const item = loadedItems[i];
-        if (item && typeof item.id === "number" && typeof item.receivedAt === "number")
-          merged.set(item.id, item.receivedAt);
-      }
-      for (let i = 0; i < root.notificationTimes.length; i++) {
-        const item = root.notificationTimes[i];
-        if (item && typeof item.id === "number" && typeof item.receivedAt === "number" && !merged.has(item.id))
-          merged.set(item.id, item.receivedAt);
-      }
-      const out = [];
-      merged.forEach((receivedAt, id) => out.push({ id: id, receivedAt: receivedAt }));
-      root.notificationTimes = out;
-      root.timeRevision++;
-    }
-  }
-
   function relativeTimeFromMs(receivedAt): string {
     const rev = root.timeRevision;
     void rev;
@@ -965,6 +978,22 @@ Singleton {
           list[i].dismiss();
       } catch (e) {}
     }
+  }
+
+  function scheduleNextExpiry(): void {
+    const now = Date.now();
+    let soonest = Infinity;
+    for (let i = 0; i < root.popupExpiries.length; i++) {
+      const item = root.popupExpiries[i];
+      if (!item.critical && !item.paused && item.expiresAt < soonest)
+        soonest = item.expiresAt;
+    }
+    if (soonest === Infinity) {
+      expirySweepTimer.stop();
+      return;
+    }
+    expirySweepTimer.interval = Math.max(16, soonest - now);
+    expirySweepTimer.restart();
   }
 
   Timer {
@@ -1040,31 +1069,6 @@ Singleton {
     }
   }
 
-  Connections {
-    target: server.trackedNotifications
-    function onValuesChanged(): void {
-      root.rebuildNotificationGroups();
-    }
-  }
-
-  onPopupExpiriesChanged: scheduleNextExpiry()
-
-  function scheduleNextExpiry(): void {
-    const now = Date.now();
-    let soonest = Infinity;
-    for (let i = 0; i < root.popupExpiries.length; i++) {
-      const item = root.popupExpiries[i];
-      if (!item.critical && !item.paused && item.expiresAt < soonest)
-        soonest = item.expiresAt;
-    }
-    if (soonest === Infinity) {
-      expirySweepTimer.stop();
-      return;
-    }
-    expirySweepTimer.interval = Math.max(16, soonest - now);
-    expirySweepTimer.restart();
-  }
-
   Timer {
     id: expirySweepTimer
     repeat: false
@@ -1082,44 +1086,6 @@ Singleton {
     }
   }
 
-  NotificationServer {
-    id: server
-    bodySupported: true
-    bodyMarkupSupported: false
-    actionsSupported: true
-    imageSupported: true
-    persistenceSupported: true
-    keepOnReload: true
-
-    onNotification: notif => {
-      const notifId = notif.id;
-      root.clearDismissed(notifId);
-
-      notif.tracked = true;
-      const isNewId = !root.trackedBodyNotifIds[notifId];
-      root.handleBodyUpdate(notif, false, isNewId);
-
-      const existingTime = root.notificationTimes.find(item => item.id === notifId);
-      if (!existingTime || root.readyForPopups) {
-        root.notificationTimes = [...root.notificationTimes.filter(item => item.id !== notifId),
-          {
-            id: notifId,
-            receivedAt: (!root.readyForPopups && existingTime) ? existingTime.receivedAt : Date.now()
-          }
-        ];
-      }
-
-      root.showPopupFor(notif);
-      root.attachNotifSignals(notif);
-      root.rebuildNotificationGroups(notif);
-    }
-  }
-
-  Component.onCompleted: {
-    rebuildNotificationGroups();
-    seedTrackedNotifications();
-  }
-
   Timer {
     id: startupPopupGuard
     interval: 400
@@ -1132,6 +1098,34 @@ Singleton {
     repeat: true
     running: root.centerOpen || root.hasPopups
     onTriggered: root.timeRevision++
+  }
+
+  Connections {
+    target: NotificationHistoryService
+    function onHistoryLoaded(loadedItems): void {
+      const merged = new Map();
+      for (let i = 0; i < loadedItems.length; i++) {
+        const item = loadedItems[i];
+        if (item && typeof item.id === "number" && typeof item.receivedAt === "number")
+          merged.set(item.id, item.receivedAt);
+      }
+      for (let i = 0; i < root.notificationTimes.length; i++) {
+        const item = root.notificationTimes[i];
+        if (item && typeof item.id === "number" && typeof item.receivedAt === "number" && !merged.has(item.id))
+          merged.set(item.id, item.receivedAt);
+      }
+      const out = [];
+      merged.forEach((receivedAt, id) => out.push({ id: id, receivedAt: receivedAt }));
+      root.notificationTimes = out;
+      root.timeRevision++;
+    }
+  }
+
+  Connections {
+    target: server.trackedNotifications
+    function onValuesChanged(): void {
+      root.rebuildNotificationGroups();
+    }
   }
 
   IpcHandler {

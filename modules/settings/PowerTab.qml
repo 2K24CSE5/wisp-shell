@@ -1,7 +1,5 @@
-pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Services.UPower
 import qs.configs
 import qs.services
 import qs.components
@@ -13,70 +11,6 @@ Item {
   property real winH: 0
 
   readonly property int layoutSpace: UserInterface.space(winW, winH, "layout")
-
-  readonly property var profileItems: {
-    const list = [
-      {
-        value: PowerProfile.PowerSaver,
-        label: "Power Saver",
-        icon: "eco"
-      },
-      {
-        value: PowerProfile.Balanced,
-        label: "Balanced",
-        icon: "balance"
-      }
-    ];
-    if (BatteryService.hasPerformanceProfile) {
-      list.push({
-        value: PowerProfile.Performance,
-        label: "Performance",
-        icon: "bolt"
-      });
-    }
-    return list;
-  }
-
-  readonly property var autoLockOptions: [
-    { value: 0, label: "Off" },
-    { value: 1, label: "1m" },
-    { value: 2, label: "2m" },
-    { value: 5, label: "5m" },
-    { value: 10, label: "10m" },
-    { value: 15, label: "15m" },
-    { value: 20, label: "20m" },
-    { value: 30, label: "30m" },
-    { value: 45, label: "45m" },
-    { value: 60, label: "1hr" },
-    { value: 120, label: "2hr" },
-    { value: 180, label: "3hr" }
-  ]
-
-  readonly property var fadePeriodOptions: [
-    { value: 0, label: "Off" },
-    { value: 1, label: "1s" },
-    { value: 2, label: "2s" },
-    { value: 3, label: "3s" },
-    { value: 5, label: "5s" },
-    { value: 8, label: "8s" },
-    { value: 10, label: "10s" },
-    { value: 15, label: "15s" },
-    { value: 20, label: "20s" },
-    { value: 30, label: "30s" }
-  ]
-
-  readonly property var autoSuspendOptions: [
-    { value: 0, label: "Off" },
-    { value: 5, label: "5m" },
-    { value: 10, label: "10m" },
-    { value: 15, label: "15m" },
-    { value: 20, label: "20m" },
-    { value: 30, label: "30m" },
-    { value: 45, label: "45m" },
-    { value: 60, label: "1hr" },
-    { value: 120, label: "2hr" },
-    { value: 180, label: "3hr" }
-  ]
 
   ColumnLayout {
     id: layout
@@ -113,7 +47,7 @@ Item {
             fillWidth: true
             segmentColor: Theme.overlay
             hoverColor: Theme.subtle
-            options: root.profileItems
+            options: BatteryService.powerProfileOptions
             value: BatteryService.powerProfile
             onSelected: nextValue => BatteryService.setPowerProfile(nextValue)
           }
@@ -196,7 +130,7 @@ Item {
             NumberStepper {
               winW: root.winW
               winH: root.winH
-              options: root.autoLockOptions
+              options: SettingsService.idleAutoLockOptions
               value: Config.idleAutoLockMinutes
               onChanged: nextValue => SettingsService.setIdleAutoLockMinutes(nextValue)
             }
@@ -220,7 +154,7 @@ Item {
             NumberStepper {
               winW: root.winW
               winH: root.winH
-              options: root.fadePeriodOptions
+              options: SettingsService.idleFadePeriodOptions
               value: Config.idleFadeSeconds
               onChanged: nextValue => SettingsService.setIdleFadeSeconds(nextValue)
             }
@@ -236,7 +170,7 @@ Item {
             NumberStepper {
               winW: root.winW
               winH: root.winH
-              options: root.autoSuspendOptions
+              options: SettingsService.idleAutoSuspendOptions
               value: Config.idleSuspendMinutes
               onChanged: nextValue => SettingsService.setIdleSuspendMinutes(nextValue)
             }

@@ -6,12 +6,10 @@ import QtQuick
 
 Singleton {
   id: root
-
   readonly property var adapter: Bluetooth.defaultAdapter
   readonly property bool available: adapter !== null && adapter !== undefined
   readonly property bool powered: available ? Boolean(adapter.enabled) : false
   readonly property bool scanning: available ? Boolean(adapter.discovering) : false
-
   property string connectingAddress: ""
   property string connectingName: ""
   property bool pendingConnectAction: false
@@ -35,10 +33,6 @@ Singleton {
         out.push(source[i]);
     }
     return out;
-  }
-
-  function deviceLabel(dev): string {
-    return dev ? (dev.name || dev.deviceName || "") : "";
   }
 
   readonly property var devices: {
@@ -116,6 +110,10 @@ Singleton {
     if (connected)
       return "bluetooth_connected";
     return "bluetooth";
+  }
+
+  function deviceLabel(dev): string {
+    return dev ? (dev.name || dev.deviceName || "") : "";
   }
 
   function isConnecting(dev): bool {
@@ -263,6 +261,23 @@ Singleton {
     deviceActionProc.running = true;
   }
 
+  Process {
+    id: powerToggleProc
+    running: false
+  }
+
+  Process {
+    id: deviceActionProc
+    running: false
+
+    onExited: {
+      connectTimeoutTimer.stop();
+      root.connectingAddress = "";
+      root.connectingName = "";
+      root.pendingConnectAction = false;
+    }
+  }
+
   Timer {
     id: autoReconnectTimer
     interval: 1500
@@ -285,23 +300,6 @@ Singleton {
     interval: 15000
     repeat: false
     onTriggered: {
-      root.connectingAddress = "";
-      root.connectingName = "";
-      root.pendingConnectAction = false;
-    }
-  }
-
-  Process {
-    id: powerToggleProc
-    running: false
-  }
-
-  Process {
-    id: deviceActionProc
-    running: false
-
-    onExited: {
-      connectTimeoutTimer.stop();
       root.connectingAddress = "";
       root.connectingName = "";
       root.pendingConnectAction = false;

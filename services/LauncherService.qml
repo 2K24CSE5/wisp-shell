@@ -7,7 +7,6 @@ import qs.services
 
 Singleton {
   id: root
-
   property bool isOpen: false
   property rect anchorRect: Qt.rect(0, 0, 0, 0)
   property bool isLaunching: false
@@ -22,12 +21,10 @@ Singleton {
   property int activationSeq: 0
   property int activatedIndex: -1
   readonly property int columns: Config.launcherLayout === "grid" ? Config.launcherColumns : 1
-
   readonly property int resultCount: filteredApps.length
   readonly property bool hasQuery: searchQuery.length > 0
   readonly property bool hasResults: filteredApps.length > 0
   readonly property bool hasSelection: selectedIndex >= 0 && selectedIndex < filteredApps.length
-
   signal scrollToSelected(int index)
   signal focusRequested
 
@@ -36,23 +33,32 @@ Singleton {
     filterApps();
   }
 
-  Connections {
-    target: DesktopEntries.applications
-
-    function onValuesChanged() {
-      root.refreshApps();
-      if (!root.isLaunching)
-        root.filterApps();
-    }
+  onSearchQueryChanged: {
+    if (!isOpen || isLaunching)
+      return;
+    filterApps();
+    scrollToSelected(0);
   }
 
-  Timer {
-    id: launchTimer
-    interval: root.launchDelay
-    onTriggered: {
-      const entry = root.pendingApp;
-      root.pendingApp = null;
-      root.launchItem(entry);
+  property IpcHandler launcherIpc: IpcHandler {
+    target: "launcher"
+
+    function toggle(): void {
+      root.toggle();
+    }
+
+    function open(): void {
+      root.open();
+    }
+
+    function close(): void {
+      root.close();
+    }
+
+    function search(query: string): void {
+      if (!root.isOpen)
+        root.open();
+      root.updateSearch(query);
     }
   }
 
@@ -106,13 +112,6 @@ Singleton {
     selectedIndex = 0;
     scrollToSelected(0);
     focusRequested();
-  }
-
-  onSearchQueryChanged: {
-    if (!isOpen || isLaunching)
-      return;
-    filterApps();
-    scrollToSelected(0);
   }
 
   function formatIconSource(icon) {
@@ -413,25 +412,23 @@ Singleton {
     isOpen = false;
   }
 
-  property IpcHandler launcherIpc: IpcHandler {
-    target: "launcher"
-
-    function toggle(): void {
-      root.toggle();
+  Timer {
+    id: launchTimer
+    interval: root.launchDelay
+    onTriggered: {
+      const entry = root.pendingApp;
+      root.pendingApp = null;
+      root.launchItem(entry);
     }
+  }
 
-    function open(): void {
-      root.open();
-    }
+  Connections {
+    target: DesktopEntries.applications
 
-    function close(): void {
-      root.close();
-    }
-
-    function search(query: string): void {
-      if (!root.isOpen)
-        root.open();
-      root.updateSearch(query);
+    function onValuesChanged() {
+      root.refreshApps();
+      if (!root.isLaunching)
+        root.filterApps();
     }
   }
 }

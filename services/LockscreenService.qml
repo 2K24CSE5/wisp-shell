@@ -1,5 +1,4 @@
 pragma Singleton
-pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
@@ -9,23 +8,43 @@ import qs.configs
 
 Singleton {
   id: root
-
   property bool locked: false
   property bool unlocking: false
   property bool authenticating: false
   property bool failed: false
   property string pendingPassword: ""
   property int lockVersion: 0
-
   readonly property string currentUser: Quickshell.env("USER") || ""
 
-  Timer {
-    id: unlockTimer
-    interval: Motion.durationMedium
-    repeat: false
-    onTriggered: {
-      root.unlocking = false;
-      root.locked = false;
+  PamContext {
+    id: pam
+    config: "login"
+    user: root.currentUser
+
+    onPamMessage: {
+      if (responseRequired) {
+        const value = root.pendingPassword;
+        root.pendingPassword = "";
+        respond(value);
+      }
+    }
+
+    onCompleted: result => {
+      root.pendingPassword = "";
+      root.authenticating = false;
+      if (result === PamResult.Success) {
+        root.failed = false;
+        root.unlocking = true;
+        unlockTimer.restart();
+      } else {
+        root.failed = true;
+      }
+    }
+
+    onError: () => {
+      root.pendingPassword = "";
+      root.authenticating = false;
+      root.failed = true;
     }
   }
 
@@ -61,35 +80,13 @@ Singleton {
     }
   }
 
-  PamContext {
-    id: pam
-    config: "login"
-    user: root.currentUser
-
-    onPamMessage: {
-      if (responseRequired) {
-        const value = root.pendingPassword;
-        root.pendingPassword = "";
-        respond(value);
-      }
-    }
-
-    onCompleted: result => {
-      root.pendingPassword = "";
-      root.authenticating = false;
-      if (result === PamResult.Success) {
-        root.failed = false;
-        root.unlocking = true;
-        unlockTimer.restart();
-      } else {
-        root.failed = true;
-      }
-    }
-
-    onError: () => {
-      root.pendingPassword = "";
-      root.authenticating = false;
-      root.failed = true;
+  Timer {
+    id: unlockTimer
+    interval: Motion.durationMedium
+    repeat: false
+    onTriggered: {
+      root.unlocking = false;
+      root.locked = false;
     }
   }
 

@@ -6,39 +6,11 @@ import qs.services
 
 Singleton {
   id: root
-
   property var modals: []
   property var activeModal: null
   property int enterDelay: 0
   property bool readyToDismissOnFocusChange: false
-
   readonly property bool hasOpenModal: activeModal !== null && Boolean(activeModal.open)
-
-  Timer {
-    id: focusGuardTimer
-    interval: 150
-    repeat: false
-    onTriggered: root.readyToDismissOnFocusChange = true
-  }
-
-  Connections {
-    target: WidgetsService
-    function onPointerOverWidgetChanged() {
-      if (root.activeModal && root.activeModal.open)
-        root.restartFocusGuard();
-    }
-  }
-
-  Connections {
-    target: NiriService
-    function onActiveWindowChanged() {
-      if (WidgetsService.pointerOverWidget)
-        return;
-      if (root.activeModal && root.activeModal.open && root.activeModal.closeOnBackdropClick && root.readyToDismissOnFocusChange) {
-        root.dismissActive();
-      }
-    }
-  }
 
   function restartFocusGuard() {
     readyToDismissOnFocusChange = false;
@@ -115,5 +87,31 @@ Singleton {
   function dismissActive() {
     if (activeModal && activeModal.open)
       activeModal.dismissed();
+  }
+
+  Timer {
+    id: focusGuardTimer
+    interval: 150
+    repeat: false
+    onTriggered: root.readyToDismissOnFocusChange = true
+  }
+
+  Connections {
+    target: WidgetsService
+    function onPointerOverWidgetChanged() {
+      if (root.activeModal && root.activeModal.open)
+        root.restartFocusGuard();
+    }
+  }
+
+  Connections {
+    target: NiriService
+    function onActiveWindowChanged() {
+      if (WidgetsService.pointerOverWidget)
+        return;
+      if (root.activeModal && root.activeModal.open && root.activeModal.closeOnBackdropClick && root.readyToDismissOnFocusChange) {
+        root.dismissActive();
+      }
+    }
   }
 }

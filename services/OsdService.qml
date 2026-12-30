@@ -1,5 +1,4 @@
 pragma Singleton
-pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
@@ -8,7 +7,6 @@ import qs.services
 
 Singleton {
   id: root
-
   property bool visible: false
   property bool ready: false
   property bool pendingBrightnessOsd: false
@@ -17,6 +15,11 @@ Singleton {
   property real value: 0.0
   property bool muted: false
   property string valueText: "0%"
+  property string capsLedPath: ""
+  property string numLedPath: ""
+  property int lastCapsState: -1
+  property int lastNumState: -1
+  readonly property bool capsLockOn: lastCapsState === 1
 
   function show(nextKind: string, nextIcon: string, nextValue: real, nextMuted: bool, nextText: string): void {
     if (!root.ready || QuickSettingsService.isOpen)
@@ -43,12 +46,6 @@ Singleton {
     root.show("toggle", nextIcon, active ? 1.0 : 0.0, !active, nextText);
   }
 
-  Timer {
-    id: togglePriorityTimer
-    interval: 1800
-    repeat: false
-  }
-
   function showBrightness(): void {
     root.pendingBrightnessOsd = false;
     brightnessFallbackTimer.stop();
@@ -62,12 +59,6 @@ Singleton {
       return;
     root.show("brightness", "monitor", target.value, false, target.percent + "%");
   }
-
-  property string capsLedPath: ""
-  property string numLedPath: ""
-  property int lastCapsState: -1
-  property int lastNumState: -1
-  readonly property bool capsLockOn: lastCapsState === 1
 
   function checkLockLed(kindName: string): void {
     const isCaps = kindName === "caps";
@@ -83,6 +74,12 @@ Singleton {
       root.showToggle("keyboard_capslock", on ? "Caps On" : "Caps Off", on);
     else
       root.showToggle("dialpad", on ? "Num On" : "Num Off", on);
+  }
+
+  function refreshAndShowBrightness(): void {
+    root.pendingBrightnessOsd = true;
+    BrightnessService.refresh();
+    brightnessFallbackTimer.restart();
   }
 
   Process {
@@ -127,6 +124,12 @@ Singleton {
   }
 
   Timer {
+    id: togglePriorityTimer
+    interval: 1800
+    repeat: false
+  }
+
+  Timer {
     id: lockPollTimer
     interval: 250
     repeat: true
@@ -137,12 +140,6 @@ Singleton {
       if (root.numLedPath.length > 0)
         numFile.reload();
     }
-  }
-
-  function refreshAndShowBrightness(): void {
-    root.pendingBrightnessOsd = true;
-    BrightnessService.refresh();
-    brightnessFallbackTimer.restart();
   }
 
   Timer {

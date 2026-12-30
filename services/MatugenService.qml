@@ -6,13 +6,17 @@ import qs.configs
 
 Singleton {
   id: root
-
   property string queuedPath: ""
   property string stdoutBuf: ""
   property string stderrBuf: ""
   property string sourceColorsBuf: ""
   property var sourceColors: []
   property bool running: false
+
+  Component.onCompleted: {
+    if (Directory.ready && root.isMatugenActive() && Config.wallpaper)
+      root.fetchSourceColors(Config.wallpaper);
+  }
 
   function isMatugenActive() {
     return Config.paletteSource === "matugen";
@@ -140,6 +144,55 @@ Singleton {
     }
   }
 
+  Process {
+    id: sourceColorsProcess
+    running: false
+
+    stdout: SplitParser {
+      splitMarker: ""
+      onRead: data => {
+        root.sourceColorsBuf += data;
+      }
+    }
+
+    onRunningChanged: {
+      if (!running) {
+        root.parseSourceColors(root.sourceColorsBuf);
+        root.sourceColorsBuf = "";
+      }
+    }
+  }
+
+  Process {
+    id: matugenProcess
+    running: false
+
+    stdout: SplitParser {
+      splitMarker: ""
+      onRead: data => {
+        root.stdoutBuf += data;
+      }
+    }
+
+    stderr: SplitParser {
+      splitMarker: ""
+      onRead: data => {
+        root.stderrBuf += data;
+      }
+    }
+
+    onRunningChanged: {
+      if (!running && root.running) {
+        root.finishRun();
+      }
+    }
+  }
+
+  FileView {
+    id: colorsWriter
+    path: Directory.ready ? Qt.resolvedUrl(Directory.colorsFile) : ""
+  }
+
   Connections {
     target: Config
 
@@ -172,65 +225,11 @@ Singleton {
     }
   }
 
-  Component.onCompleted: {
-    if (Directory.ready && root.isMatugenActive() && Config.wallpaper)
-      root.fetchSourceColors(Config.wallpaper);
-  }
-
   Connections {
     target: Directory
     function onReadyChanged() {
       if (Directory.ready && root.isMatugenActive() && Config.wallpaper)
         root.fetchSourceColors(Config.wallpaper);
-    }
-  }
-
-  Process {
-    id: sourceColorsProcess
-    running: false
-
-    stdout: SplitParser {
-      splitMarker: ""
-      onRead: data => {
-        root.sourceColorsBuf += data;
-      }
-    }
-
-    onRunningChanged: {
-      if (!running) {
-        root.parseSourceColors(root.sourceColorsBuf);
-        root.sourceColorsBuf = "";
-      }
-    }
-  }
-
-  FileView {
-    id: colorsWriter
-    path: Directory.ready ? Qt.resolvedUrl(Directory.colorsFile) : ""
-  }
-
-  Process {
-    id: matugenProcess
-    running: false
-
-    stdout: SplitParser {
-      splitMarker: ""
-      onRead: data => {
-        root.stdoutBuf += data;
-      }
-    }
-
-    stderr: SplitParser {
-      splitMarker: ""
-      onRead: data => {
-        root.stderrBuf += data;
-      }
-    }
-
-    onRunningChanged: {
-      if (!running && root.running) {
-        root.finishRun();
-      }
     }
   }
 }

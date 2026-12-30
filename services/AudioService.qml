@@ -7,28 +7,16 @@ import qs.configs
 
 Singleton {
   id: root
-
   readonly property PwNode defaultSink: Pipewire.defaultAudioSink
   readonly property PwNode defaultSource: Pipewire.defaultAudioSource
-
   property var unavailableNodeNames: ({})
   property var pendingVolumes: null
   property var knownBluetoothSinks: ({})
   property string pendingRestoreName: ""
   property real pendingRestoreVolume: -1
-
   readonly property real volume: (defaultSink && defaultSink.audio) ? Math.max(0.0, Math.min(1.0, defaultSink.audio.volume)) : 0.0
   readonly property bool muted: (defaultSink && defaultSink.audio) ? Boolean(defaultSink.audio.muted) : false
   readonly property int volumePercent: Math.round(volume * 100)
-
-  function isHeadsetText(text: string): bool {
-    const info = (text || "").toLowerCase();
-    return info.indexOf("bluez") !== -1 || info.indexOf("bluetooth") !== -1 || info.indexOf("headset") !== -1 || info.indexOf("headphone") !== -1 || info.indexOf("buds") !== -1 || info.indexOf("airpods") !== -1;
-  }
-
-  function sinkIconFor(name: string): string {
-    return isHeadsetText(name) ? "headphones" : "speaker";
-  }
 
   readonly property bool isHeadsetSink: {
     if (!defaultSink)
@@ -78,40 +66,12 @@ Singleton {
     return out;
   }
 
-  function isBluetoothNode(node): bool {
-    if (!node || !node.name)
-      return false;
-    const lower = node.name.toLowerCase();
-    return lower.indexOf("bluez") !== -1 || lower.indexOf("bluetooth") !== -1;
-  }
-
   onSinkNodesChanged: {
     refreshAvailability();
     handleBluetoothSinksChanged();
   }
+
   onSourceNodesChanged: refreshAvailability()
-
-  function formatDevices(nodes, defaultNode) {
-    const out = [];
-    const defId = defaultNode ? defaultNode.id : -1;
-    const unavail = root.unavailableNodeNames;
-
-    for (let i = 0; i < nodes.length; i++) {
-      const n = nodes[i];
-      const isDefault = n.id === defId;
-      if (!isDefault && n.name && unavail[n.name] === true)
-        continue;
-
-      const displayName = (n.nickname && n.nickname.length > 0) ? n.nickname : ((n.description && n.description.length > 0) ? n.description : (n.name || "Unknown device"));
-
-      out.push({
-        id: n.id,
-        name: displayName,
-        isDefault: isDefault
-      });
-    }
-    return out;
-  }
 
   readonly property var streamNodes: {
     const out = [];
@@ -151,44 +111,45 @@ Singleton {
     objects: root.sinkNodes.concat(root.sourceNodes).concat(root.streamNodes)
   }
 
-  Process {
-    id: availProc
-    command: ["sh", "-c", "pactl -f json list sinks && echo '---SPLIT---' && pactl -f json list sources"]
-    property string buffer: ""
+  Component.onCompleted: refreshAvailability()
 
-    stdout: SplitParser {
-      splitMarker: ""
-      onRead: data => availProc.buffer += data
-    }
-
-    onExited: (exitCode, exitStatus) => {
-      const raw = availProc.buffer;
-      availProc.buffer = "";
-      if (exitCode !== 0 || !raw)
-        return;
-
-      const parts = raw.split("---SPLIT---");
-      const next = {};
-
-      for (let p = 0; p < parts.length; p++) {
-        try {
-          const list = JSON.parse(parts[p].trim());
-          for (let i = 0; i < list.length; i++) {
-            const dev = list[i];
-            if (!dev || !dev.name || !dev.ports || !dev.active_port)
-              continue;
-            const port = dev.ports.find(pt => pt.name === dev.active_port);
-            if (port && port.availability === "not available")
-              next[dev.name] = true;
-          }
-        } catch (e) {}
-      }
-
-      root.unavailableNodeNames = next;
-    }
+  function isHeadsetText(text: string): bool {
+    const info = (text || "").toLowerCase();
+    return info.indexOf("bluez") !== -1 || info.indexOf("bluetooth") !== -1 || info.indexOf("headset") !== -1 || info.indexOf("headphone") !== -1 || info.indexOf("buds") !== -1 || info.indexOf("airpods") !== -1;
   }
 
-  Component.onCompleted: refreshAvailability()
+  function sinkIconFor(name: string): string {
+    return isHeadsetText(name) ? "headphones" : "speaker";
+  }
+
+  function isBluetoothNode(node): bool {
+    if (!node || !node.name)
+      return false;
+    const lower = node.name.toLowerCase();
+    return lower.indexOf("bluez") !== -1 || lower.indexOf("bluetooth") !== -1;
+  }
+
+  function formatDevices(nodes, defaultNode) {
+    const out = [];
+    const defId = defaultNode ? defaultNode.id : -1;
+    const unavail = root.unavailableNodeNames;
+
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      const isDefault = n.id === defId;
+      if (!isDefault && n.name && unavail[n.name] === true)
+        continue;
+
+      const displayName = (n.nickname && n.nickname.length > 0) ? n.nickname : ((n.description && n.description.length > 0) ? n.description : (n.name || "Unknown device"));
+
+      out.push({
+        id: n.id,
+        name: displayName,
+        isDefault: isDefault
+      });
+    }
+    return out;
+  }
 
   function refreshAvailability(): void {
     if (!availProc.running)
@@ -214,42 +175,6 @@ Singleton {
       }
     }
     root.knownBluetoothSinks = current;
-  }
-
-  Timer {
-    id: saveTimer
-    interval: 250
-    repeat: false
-    onTriggered: {
-      if (root.pendingVolumes === null)
-        return;
-      const toSave = root.pendingVolumes;
-      root.pendingVolumes = null;
-      Config.saveSettings({
-        deviceAudioVolumes: toSave
-      });
-    }
-  }
-
-  Timer {
-    id: restoreTimer
-    interval: 800
-    repeat: false
-    onTriggered: {
-      if (!root.pendingRestoreName || root.pendingRestoreVolume < 0)
-        return;
-      const targetName = root.pendingRestoreName;
-      const targetVol = Math.max(0.0, Math.min(1.0, root.pendingRestoreVolume));
-      root.pendingRestoreName = "";
-      root.pendingRestoreVolume = -1;
-      for (let i = 0; i < root.sinkNodes.length; i++) {
-        const n = root.sinkNodes[i];
-        if (n && n.name === targetName && n.audio) {
-          n.audio.volume = targetVol;
-          break;
-        }
-      }
-    }
   }
 
   function setNodeVolume(node, value: real): void {
@@ -317,5 +242,78 @@ Singleton {
     const node = findNodeById(sourceNodes, sourceId);
     if (node)
       Pipewire.preferredDefaultAudioSource = node;
+  }
+
+  Process {
+    id: availProc
+    command: ["sh", "-c", "pactl -f json list sinks && echo '---SPLIT---' && pactl -f json list sources"]
+    property string buffer: ""
+
+    stdout: SplitParser {
+      splitMarker: ""
+      onRead: data => availProc.buffer += data
+    }
+
+    onExited: (exitCode, exitStatus) => {
+      const raw = availProc.buffer;
+      availProc.buffer = "";
+      if (exitCode !== 0 || !raw)
+        return;
+
+      const parts = raw.split("---SPLIT---");
+      const next = {};
+
+      for (let p = 0; p < parts.length; p++) {
+        try {
+          const list = JSON.parse(parts[p].trim());
+          for (let i = 0; i < list.length; i++) {
+            const dev = list[i];
+            if (!dev || !dev.name || !dev.ports || !dev.active_port)
+              continue;
+            const port = dev.ports.find(pt => pt.name === dev.active_port);
+            if (port && port.availability === "not available")
+              next[dev.name] = true;
+          }
+        } catch (e) {}
+      }
+
+      root.unavailableNodeNames = next;
+    }
+  }
+
+  Timer {
+    id: saveTimer
+    interval: 250
+    repeat: false
+    onTriggered: {
+      if (root.pendingVolumes === null)
+        return;
+      const toSave = root.pendingVolumes;
+      root.pendingVolumes = null;
+      Config.saveSettings({
+        deviceAudioVolumes: toSave
+      });
+    }
+  }
+
+  Timer {
+    id: restoreTimer
+    interval: 800
+    repeat: false
+    onTriggered: {
+      if (!root.pendingRestoreName || root.pendingRestoreVolume < 0)
+        return;
+      const targetName = root.pendingRestoreName;
+      const targetVol = Math.max(0.0, Math.min(1.0, root.pendingRestoreVolume));
+      root.pendingRestoreName = "";
+      root.pendingRestoreVolume = -1;
+      for (let i = 0; i < root.sinkNodes.length; i++) {
+        const n = root.sinkNodes[i];
+        if (n && n.name === targetName && n.audio) {
+          n.audio.volume = targetVol;
+          break;
+        }
+      }
+    }
   }
 }

@@ -7,34 +7,35 @@ import qs.services
 
 Singleton {
   id: root
-
   property bool available: false
   property real brightness: 0.0
   property int pendingPercent: -1
-
   property var auxLights: []
   property var pendingAuxCommands: []
   property var pendingVerifyAux: null
-
   property bool ddcutilAvailable: false
   property bool ddcScanning: false
   property var externalDisplays: []
   property var pendingDdcQueries: []
   property int activeDdcQueryBus: -1
   property var pendingDdcSet: null
-
   property bool nightLightAvailable: false
   readonly property bool nightLightEnabled: Boolean(Config.nightLightEnabled)
   readonly property int nightLightTemp: Math.max(2500, Math.min(6000, Config.nightLightTemp || 4000))
   readonly property real nightLightRatio: Math.max(0.0, Math.min(1.0, (6000 - nightLightTemp) / 3500.0))
-
   readonly property int brightnessPercent: Math.round(brightness * 100)
+
   readonly property string iconName: {
     if (brightnessPercent < 34)
       return "brightness_low";
     if (brightnessPercent < 67)
       return "brightness_medium";
     return "brightness_high";
+  }
+
+  Component.onCompleted: {
+    refresh();
+    nightLightCheckProc.running = true;
   }
 
   function isUsefulAuxLed(deviceId: string): bool {
@@ -278,18 +279,6 @@ Singleton {
     ddcSetProc.running = true;
   }
 
-  Component.onCompleted: {
-    refresh();
-    nightLightCheckProc.running = true;
-  }
-
-  Timer {
-    id: nightLightApplyTimer
-    interval: 150
-    repeat: false
-    onTriggered: root.applyNightLight()
-  }
-
   Process {
     id: nightLightCheckProc
     command: ["sh", "-c", "command -v wlsunset >/dev/null && exit 0 || exit 1"]
@@ -303,30 +292,6 @@ Singleton {
   Process {
     id: nightLightProc
     running: false
-  }
-
-  Connections {
-    target: Config
-    function onUnsupportedAuxLightsChanged(): void {
-      const unsupported = Config.unsupportedAuxLights || {};
-      root.auxLights = root.auxLights.filter(item => !unsupported[item.id]);
-    }
-  }
-
-  Timer {
-    id: pollTimer
-    interval: 2000
-    repeat: true
-    running: QuickSettingsService.isOpen && (QuickSettingsService.activePopup === "" || QuickSettingsService.activePopup === "brightness")
-    onTriggered: root.refresh()
-  }
-
-  Connections {
-    target: QuickSettingsService
-    function onIsOpenChanged() {
-      if (QuickSettingsService.isOpen)
-        root.refresh();
-    }
   }
 
   Process {
@@ -590,6 +555,37 @@ Singleton {
         ddcSetProc.command = ["ddcutil", "setvcp", "10", String(nextSet.percent), "--bus", String(nextSet.bus)];
         ddcSetProc.running = true;
       }
+    }
+  }
+
+  Timer {
+    id: nightLightApplyTimer
+    interval: 150
+    repeat: false
+    onTriggered: root.applyNightLight()
+  }
+
+  Timer {
+    id: pollTimer
+    interval: 2000
+    repeat: true
+    running: QuickSettingsService.isOpen && (QuickSettingsService.activePopup === "" || QuickSettingsService.activePopup === "brightness")
+    onTriggered: root.refresh()
+  }
+
+  Connections {
+    target: Config
+    function onUnsupportedAuxLightsChanged(): void {
+      const unsupported = Config.unsupportedAuxLights || {};
+      root.auxLights = root.auxLights.filter(item => !unsupported[item.id]);
+    }
+  }
+
+  Connections {
+    target: QuickSettingsService
+    function onIsOpenChanged() {
+      if (QuickSettingsService.isOpen)
+        root.refresh();
     }
   }
 }

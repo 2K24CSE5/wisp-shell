@@ -6,9 +6,7 @@ import qs.services
 
 Singleton {
   id: root
-
   readonly property bool overviewOpen: Boolean(NiriService.overviewOpen)
-
   property bool pointerOverWidget: false
   property bool overviewSettled: false
 
@@ -18,16 +16,6 @@ Singleton {
     } else {
       overviewSettleTimer.stop();
       overviewSettled = false;
-    }
-  }
-
-  Timer {
-    id: overviewSettleTimer
-    interval: Motion.durationWallpaper
-    repeat: false
-    onTriggered: {
-      if (root.overviewOpen)
-        root.overviewSettled = true;
     }
   }
 
@@ -53,5 +41,15 @@ Singleton {
 
   function setPointerOverWidget(hovered) {
     root.pointerOverWidget = hovered;
+  }
+
+  Timer {
+    id: overviewSettleTimer
+    interval: Motion.durationWallpaper
+    repeat: false
+    onTriggered: {
+      if (root.overviewOpen)
+        root.overviewSettled = true;
+    }
   }
 }

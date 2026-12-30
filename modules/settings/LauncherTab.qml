@@ -1,4 +1,3 @@
-pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.configs
@@ -12,19 +11,6 @@ Item {
   property real winH: 0
 
   readonly property int layoutSpace: UserInterface.space(winW, winH, "layout")
-
-  readonly property var layoutOptions: [
-    {
-      value: "grid",
-      label: "Grid",
-      icon: "grid_view"
-    },
-    {
-      value: "list",
-      label: "List",
-      icon: "view_list"
-    }
-  ]
 
   readonly property int historyCount: {
     const usage = (Config.launcherUsage && typeof Config.launcherUsage === "object") ? Config.launcherUsage : {};
@@ -67,7 +53,7 @@ Item {
               winH: root.winH
               segmentColor: Theme.overlay
               hoverColor: Theme.subtle
-              options: root.layoutOptions
+              options: SettingsService.launcherLayoutOptions
               value: Config.launcherLayout
               onSelected: nextValue => SettingsService.setLauncherLayout(nextValue)
             }

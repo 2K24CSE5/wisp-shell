@@ -23,21 +23,6 @@ Item {
   readonly property int rowSubtitleFontSize: UserInterface.size(root.winW, root.winH, "labelMedium")
   readonly property int emptyStateFontSize: UserInterface.size(root.winW, root.winH, "bodyCompact")
 
-  readonly property var sourceOptions: [
-    {
-      value: "matugen",
-      label: "Dynamic"
-    },
-    {
-      value: "builtin",
-      label: "Preset"
-    },
-    {
-      value: "custom",
-      label: "Custom"
-    }
-  ]
-
   readonly property string paletteRowIcon: {
     if (Config.paletteSource === "matugen")
       return "tonality";
@@ -208,7 +193,7 @@ Item {
               winH: root.winH
               segmentColor: Theme.overlay
               hoverColor: Theme.subtle
-              options: root.sourceOptions
+              options: SettingsService.paletteSourceOptions
               value: Config.paletteSource
               onSelected: nextValue => SettingsService.setPaletteSource(nextValue)
             }
