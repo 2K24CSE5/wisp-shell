@@ -50,8 +50,8 @@ Scope {
         }
       }
 
-      readonly property bool anchorTop: Config.toastPosition.startsWith("top")
-      readonly property bool anchorRight: Config.toastPosition.endsWith("right")
+      readonly property bool anchorTop: true
+      readonly property bool anchorRight: true
       readonly property real maxToastHeight: Math.round(screenH * 0.68)
       readonly property real topOffset: inset + sectionPad
       readonly property real bottomOffset: inset + sectionPad

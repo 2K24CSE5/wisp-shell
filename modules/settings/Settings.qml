@@ -9,6 +9,7 @@ Modal {
   namespace: "wisp-settings"
   open: SettingsService.isOpen
   canGoBack: SettingsService.activeTabHasSubView
+  needsKeyboard: true
   anchoredToRect: SettingsService.anchorRect.width > 0
   anchorRect: SettingsService.anchorRect
   anchorAbove: false
@@ -132,14 +133,223 @@ Modal {
           }
           spacing: root.sectionSpace
 
-          Text {
-            id: sidebarTitle
+          Item {
+            id: sidebarHeaderSlot
+            readonly property int headerBtnSize: UserInterface.size(root.winW, root.winH, "titleLarge")
+            readonly property int headerIconSize: UserInterface.size(root.winW, root.winH, "bodyMedium")
+
             Layout.fillWidth: true
-            text: "Settings"
-            font.family: UserInterface.textFont
-            font.pixelSize: root.sidebarTitleFontSize
-            font.weight: Font.DemiBold
-            color: Theme.text
+            Layout.preferredHeight: UserInterface.size(root.winW, root.winH, "headlineMedium")
+            clip: true
+
+            Text {
+              id: sidebarTitle
+              anchors {
+                left: parent.left
+                right: morphSearchBtn.left
+                rightMargin: root.sectionSpace
+                verticalCenter: parent.verticalCenter
+              }
+              text: "Settings"
+              font.family: UserInterface.textFont
+              font.pixelSize: root.sidebarTitleFontSize
+              font.weight: Font.DemiBold
+              color: Theme.text
+              elide: Text.ElideRight
+              opacity: SettingsService.searchOpen ? 0.0 : 1.0
+              transform: Translate {
+                x: SettingsService.searchOpen ? -12 : 0
+
+                Behavior on x {
+                  SpatialAnimation {
+                    duration: Motion.durationShort
+                  }
+                }
+              }
+
+              Behavior on opacity {
+                EffectAnimation {
+                  duration: Motion.durationShort
+                }
+              }
+            }
+
+            Rectangle {
+              id: searchBox
+              anchors {
+                right: parent.right
+                verticalCenter: parent.verticalCenter
+              }
+              height: sidebarHeaderSlot.headerBtnSize
+              width: SettingsService.searchOpen ? parent.width : sidebarHeaderSlot.headerBtnSize
+              radius: UserInterface.baseRadius
+              color: Theme.surface
+              opacity: SettingsService.searchOpen ? 1.0 : 0.0
+              visible: opacity > 0.01
+              clip: true
+
+              Behavior on width {
+                SpatialAnimation {
+                  duration: Motion.durationShort
+                }
+              }
+
+              Behavior on opacity {
+                EffectAnimation {
+                  duration: Motion.durationMicro
+                }
+              }
+
+              MouseArea {
+                anchors {
+                  top: parent.top
+                  bottom: parent.bottom
+                  left: parent.left
+                  right: parent.right
+                  rightMargin: sidebarHeaderSlot.headerBtnSize
+                }
+                cursorShape: Qt.IBeamCursor
+                onPressed: mouse => {
+                  searchInput.forceActiveFocus();
+                  mouse.accepted = false;
+                }
+              }
+
+              Item {
+                anchors {
+                  top: parent.top
+                  bottom: parent.bottom
+                  left: parent.left
+                  right: parent.right
+                  leftMargin: root.sectionSpace
+                  rightMargin: sidebarHeaderSlot.headerBtnSize + UserInterface.space(root.winW, root.winH, "gutter")
+                }
+                opacity: SettingsService.searchOpen ? 1.0 : 0.0
+
+                Behavior on opacity {
+                  EffectAnimation {
+                    duration: Motion.durationShort
+                  }
+                }
+
+                TextInput {
+                  id: searchInput
+                  anchors.fill: parent
+                  verticalAlignment: TextInput.AlignVCenter
+                  font.family: UserInterface.textFont
+                  font.pixelSize: UserInterface.size(root.winW, root.winH, "labelLarge")
+                  font.weight: Font.Medium
+                  color: Theme.text
+                  selectionColor: Theme.primary
+                  selectedTextColor: Theme.background
+                  clip: true
+                  text: SettingsService.searchQuery
+                  onTextEdited: SettingsService.setSearchQuery(text)
+                  Keys.onEscapePressed: event => {
+                    event.accepted = true;
+                    if (text.length > 0)
+                      SettingsService.clearSearch();
+                    else
+                      SettingsService.closeSearch();
+                  }
+
+                  Text {
+                    anchors.fill: parent
+                    verticalAlignment: TextInput.AlignVCenter
+                    text: "Search settings..."
+                    font: searchInput.font
+                    color: Theme.muted
+                    opacity: SettingsService.searching ? 0.0 : 1.0
+                    visible: opacity > 0.01
+
+                    Behavior on opacity {
+                      EffectAnimation {}
+                    }
+                  }
+                }
+              }
+            }
+
+            InteractiveSurface {
+              id: morphSearchBtn
+              anchors {
+                right: parent.right
+                verticalCenter: parent.verticalCenter
+              }
+              width: sidebarHeaderSlot.headerBtnSize
+              height: sidebarHeaderSlot.headerBtnSize
+              radius: UserInterface.baseRadius
+              color: "transparent"
+              hoverColor: Theme.overlay
+              rippleColor: Theme.primary
+              pressedScale: 0.94
+              onClicked: {
+                if (SettingsService.searchOpen) {
+                  SettingsService.closeSearch();
+                } else {
+                  SettingsService.openSearch();
+                  Qt.callLater(() => searchInput.forceActiveFocus());
+                }
+              }
+
+              Text {
+                anchors.centerIn: parent
+                text: "search"
+                font.family: UserInterface.iconFont
+                font.pixelSize: sidebarHeaderSlot.headerIconSize
+                color: SettingsService.searchOpen ? Theme.muted : Theme.text
+                opacity: SettingsService.searchOpen ? 0.0 : 1.0
+                rotation: SettingsService.searchOpen ? 90 : 0
+                scale: SettingsService.searchOpen ? 0.6 : 1.0
+
+                Behavior on opacity {
+                  EffectAnimation {
+                    duration: Motion.durationMicro
+                  }
+                }
+
+                Behavior on rotation {
+                  SpatialAnimation {
+                    duration: Motion.durationShort
+                  }
+                }
+
+                Behavior on scale {
+                  SpatialAnimation {
+                    duration: Motion.durationShort
+                  }
+                }
+              }
+
+              Text {
+                anchors.centerIn: parent
+                text: "close"
+                font.family: UserInterface.iconFont
+                font.pixelSize: sidebarHeaderSlot.headerIconSize
+                color: Theme.text
+                opacity: SettingsService.searchOpen ? 1.0 : 0.0
+                rotation: SettingsService.searchOpen ? 0 : -90
+                scale: SettingsService.searchOpen ? 1.0 : 0.6
+
+                Behavior on opacity {
+                  EffectAnimation {
+                    duration: Motion.durationMicro
+                  }
+                }
+
+                Behavior on rotation {
+                  SpatialAnimation {
+                    duration: Motion.durationShort
+                  }
+                }
+
+                Behavior on scale {
+                  SpatialAnimation {
+                    duration: Motion.durationShort
+                  }
+                }
+              }
+            }
           }
 
           Repeater {
@@ -260,6 +470,7 @@ Modal {
           width: parent.width
           height: parent.height
           x: 0
+          visible: !SettingsService.searching
           opacity: 1.0
 
           Loader {
@@ -283,6 +494,107 @@ Modal {
             value: root.winH
             when: tabLoader.status === Loader.Ready && tabLoader.item !== null
             restoreMode: Binding.RestoreNone
+          }
+        }
+
+        ColumnLayout {
+          anchors.fill: parent
+          visible: SettingsService.searching
+          spacing: root.sectionSpace
+
+          EmptyState {
+            visible: SettingsService.searchResults.length === 0
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            winW: root.winW
+            winH: root.winH
+            icon: "search_off"
+            title: "No matching settings"
+          }
+
+          Flickable {
+            visible: SettingsService.searchResults.length > 0
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            contentWidth: width
+            contentHeight: searchResultsCol.implicitHeight
+            clip: true
+
+            SmoothScroll {}
+
+            ColumnLayout {
+              id: searchResultsCol
+              width: parent.width
+              spacing: UserInterface.space(root.winW, root.winH, "gutter")
+
+              Repeater {
+                model: SettingsService.searchResults
+
+                InteractiveSurface {
+                  id: resultRow
+                  required property var modelData
+                  Layout.fillWidth: true
+                  Layout.preferredHeight: UserInterface.size(root.winW, root.winH, "headlineMedium")
+                  radius: UserInterface.baseRadius
+                  color: Theme.surface
+                  hoverColor: Theme.overlay
+                  rippleColor: Theme.primary
+                  pressedScale: 0.985
+                  onClicked: SettingsService.openSearchResult(modelData)
+
+                  RowLayout {
+                    anchors {
+                      fill: parent
+                      leftMargin: root.sectionSpace
+                      rightMargin: root.sectionSpace
+                    }
+                    spacing: root.sectionSpace
+
+                    Text {
+                      text: resultRow.modelData.icon
+                      font.family: UserInterface.iconFont
+                      font.pixelSize: UserInterface.size(root.winW, root.winH, "bodyMedium")
+                      color: Theme.text
+                      Layout.alignment: Qt.AlignVCenter
+                    }
+
+                    ColumnLayout {
+                      Layout.fillWidth: true
+                      Layout.alignment: Qt.AlignVCenter
+                      spacing: 0
+
+                      Text {
+                        Layout.fillWidth: true
+                        text: resultRow.modelData.title
+                        elide: Text.ElideRight
+                        font.family: UserInterface.textFont
+                        font.pixelSize: UserInterface.size(root.winW, root.winH, "bodyCompact")
+                        font.weight: Font.DemiBold
+                        color: Theme.text
+                      }
+
+                      Text {
+                        Layout.fillWidth: true
+                        text: resultRow.modelData.subtitle
+                        elide: Text.ElideRight
+                        font.family: UserInterface.textFont
+                        font.pixelSize: UserInterface.size(root.winW, root.winH, "labelMedium")
+                        color: Theme.muted
+                      }
+                    }
+
+                    Text {
+                      text: resultRow.modelData.tabTitle
+                      font.family: UserInterface.textFont
+                      font.pixelSize: UserInterface.size(root.winW, root.winH, "labelMedium")
+                      font.weight: Font.Medium
+                      color: Theme.muted
+                      Layout.alignment: Qt.AlignVCenter
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

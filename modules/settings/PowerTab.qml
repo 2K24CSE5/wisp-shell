@@ -39,6 +39,7 @@ Item {
           winH: root.winH
           icon: "bolt"
           title: "Power Profile"
+          highlightable: true
 
           SegmentedControl {
             Layout.fillWidth: true

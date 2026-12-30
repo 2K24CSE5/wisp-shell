@@ -107,40 +107,6 @@ Item {
               onToggled: SettingsService.toggleLauncherSortByRecent()
             }
           }
-
-          SettingsRow {
-            winW: root.winW
-            winH: root.winH
-            icon: "calculate"
-            title: "Calculator"
-            subtitle: "Evaluate math expressions in search"
-
-            Toggle {
-              winW: root.winW
-              winH: root.winH
-              leftText: "Off"
-              rightText: "On"
-              checked: Config.launcherCalculator
-              onToggled: SettingsService.toggleLauncherCalculator()
-            }
-          }
-
-          SettingsRow {
-            winW: root.winW
-            winH: root.winH
-            icon: "terminal"
-            title: "Shell Commands"
-            subtitle: "Prefix search with > to run a command"
-
-            Toggle {
-              winW: root.winW
-              winH: root.winH
-              leftText: "Off"
-              rightText: "On"
-              checked: Config.launcherShellCommands
-              onToggled: SettingsService.toggleLauncherShellCommands()
-            }
-          }
         }
 
         SettingsSection {

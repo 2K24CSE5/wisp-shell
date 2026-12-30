@@ -425,7 +425,7 @@ Modal {
         EmptyState {
           id: emptyState
           readonly property bool shown: !LauncherService.hasResults
-          readonly property bool isShellPrefix: Config.launcherShellCommands && LauncherService.searchQuery.trim().startsWith(">")
+          readonly property bool isShellPrefix: LauncherService.searchQuery.trim().startsWith(">")
           anchors.centerIn: parent
           width: parent.width - (root.layoutSpace * 2)
           winW: root.winW

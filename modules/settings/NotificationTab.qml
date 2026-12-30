@@ -37,25 +37,6 @@ Item {
         SettingsSection {
           winW: root.winW
           winH: root.winH
-          icon: "place"
-          title: "Toast Position"
-
-          SegmentedControl {
-            Layout.fillWidth: true
-            winW: root.winW
-            winH: root.winH
-            fillWidth: true
-            segmentColor: Theme.overlay
-            hoverColor: Theme.subtle
-            options: SettingsService.toastPositionOptions
-            value: Config.toastPosition
-            onSelected: nextValue => SettingsService.setToastPosition(nextValue)
-          }
-        }
-
-        SettingsSection {
-          winW: root.winW
-          winH: root.winH
           icon: "notifications"
           title: "Behavior"
 

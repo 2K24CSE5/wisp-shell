@@ -32,11 +32,8 @@ Singleton {
       launcherLayout: "grid",
       launcherColumns: 4,
       launcherSortByRecent: true,
-      launcherCalculator: true,
-      launcherShellCommands: true,
       clock24Hour: false,
       doNotDisturb: false,
-      toastPosition: "top-right",
       saveNotificationHistory: true,
       notificationHistoryLimit: 50,
       notificationSound: true,
@@ -75,11 +72,8 @@ Singleton {
   property string launcherLayout: defaultSettings.launcherLayout
   property int launcherColumns: defaultSettings.launcherColumns
   property bool launcherSortByRecent: defaultSettings.launcherSortByRecent
-  property bool launcherCalculator: defaultSettings.launcherCalculator
-  property bool launcherShellCommands: defaultSettings.launcherShellCommands
   property bool clock24Hour: defaultSettings.clock24Hour
   property bool doNotDisturb: defaultSettings.doNotDisturb
-  property string toastPosition: defaultSettings.toastPosition
   property bool saveNotificationHistory: defaultSettings.saveNotificationHistory
   property int notificationHistoryLimit: defaultSettings.notificationHistoryLimit
   property bool notificationSound: defaultSettings.notificationSound

@@ -218,8 +218,6 @@ Singleton {
   }
 
   function evaluateMath(raw) {
-    if (!Config.launcherCalculator)
-      return null;
     const expr = raw.trim();
     if (expr.length === 0 || !/^[0-9+\-*/().%\s]+$/.test(expr) || !/[+\-*/%]/.test(expr))
       return null;
@@ -237,7 +235,7 @@ Singleton {
     const rawQuery = searchQuery.trim();
     const query = rawQuery.toLowerCase();
 
-    if (Config.launcherShellCommands && rawQuery.startsWith(">")) {
+    if (rawQuery.startsWith(">")) {
       const cmd = rawQuery.slice(1).trim();
       if (cmd.length > 0) {
         filteredApps = [

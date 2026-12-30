@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.configs
+import qs.services
 import qs.components
 
 ColumnLayout {
@@ -10,6 +11,7 @@ ColumnLayout {
   property real winH: 0
   property string icon: ""
   property string title: ""
+  property bool highlightable: false
 
   default property alias content: cardContent.data
 
@@ -17,6 +19,7 @@ ColumnLayout {
   readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
   readonly property int sectionIconSize: UserInterface.size(winW, winH, "bodyWide")
   readonly property int sectionTitleFontSize: UserInterface.size(winW, winH, "bodySmall")
+  readonly property bool highlighted: root.highlightable && SettingsService.highlightedSettingKey.length > 0 && root.title.toLowerCase() === SettingsService.highlightedSettingKey.toLowerCase()
 
   Layout.fillWidth: true
   spacing: sectionSpace
@@ -59,6 +62,19 @@ ColumnLayout {
     radius: UserInterface.baseRadius
     color: Theme.surface
     implicitHeight: cardContent.implicitHeight + root.layoutSpace * 2
+
+    Rectangle {
+      anchors.fill: parent
+      radius: parent.radius
+      color: Theme.subtle
+      opacity: root.highlighted ? 0.45 : 0.0
+
+      Behavior on opacity {
+        EffectAnimation {
+          duration: Motion.durationMicro
+        }
+      }
+    }
 
     ColumnLayout {
       id: cardContent

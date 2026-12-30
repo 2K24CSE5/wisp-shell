@@ -1,8 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.configs
+import qs.services
+import qs.components
 
-RowLayout {
+Rectangle {
   id: root
 
   property real winW: 0
@@ -21,46 +23,70 @@ RowLayout {
   readonly property int rowIconSize: UserInterface.size(winW, winH, "bodyLarge")
   readonly property int rowTitleFontSize: UserInterface.size(winW, winH, "bodyCompact")
   readonly property int rowSubtitleFontSize: UserInterface.size(winW, winH, "labelMedium")
+  readonly property bool highlighted: SettingsService.highlightedSettingKey.length > 0 && root.title.toLowerCase() === SettingsService.highlightedSettingKey.toLowerCase()
 
   Layout.fillWidth: true
   Layout.preferredHeight: rowHeight
-  spacing: sectionSpace
+  radius: UserInterface.baseRadius
+  color: "transparent"
 
-  Text {
-    visible: root.icon.length > 0
-    text: root.icon
-    font.family: UserInterface.iconFont
-    font.pixelSize: root.rowIconSize
-    color: Theme.text
-  }
-
-  ColumnLayout {
-    Layout.fillWidth: true
-    spacing: root.gutterSpace
-
-    Text {
-      Layout.fillWidth: true
-      text: root.title
-      elide: Text.ElideRight
-      font.family: UserInterface.textFont
-      font.pixelSize: root.rowTitleFontSize
-      font.weight: Font.DemiBold
-      color: Theme.text
+  Rectangle {
+    anchors {
+      fill: parent
+      leftMargin: -root.gutterSpace * 2
+      rightMargin: -root.gutterSpace * 2
     }
+    radius: root.radius
+    color: Theme.subtle
+    opacity: root.highlighted ? 0.45 : 0.0
 
-    Text {
-      Layout.fillWidth: true
-      visible: root.subtitle.length > 0
-      text: root.subtitle
-      elide: Text.ElideRight
-      font.family: UserInterface.textFont
-      font.pixelSize: root.rowSubtitleFontSize
-      color: root.subtitleColor
+    Behavior on opacity {
+      EffectAnimation {
+        duration: Motion.durationMicro
+      }
     }
   }
 
   RowLayout {
-    id: controlSlot
-    spacing: root.gutterSpace
+    anchors.fill: parent
+    spacing: root.sectionSpace
+
+    Text {
+      visible: root.icon.length > 0
+      text: root.icon
+      font.family: UserInterface.iconFont
+      font.pixelSize: root.rowIconSize
+      color: Theme.text
+    }
+
+    ColumnLayout {
+      Layout.fillWidth: true
+      spacing: root.gutterSpace
+
+      Text {
+        Layout.fillWidth: true
+        text: root.title
+        elide: Text.ElideRight
+        font.family: UserInterface.textFont
+        font.pixelSize: root.rowTitleFontSize
+        font.weight: Font.DemiBold
+        color: Theme.text
+      }
+
+      Text {
+        Layout.fillWidth: true
+        visible: root.subtitle.length > 0
+        text: root.subtitle
+        elide: Text.ElideRight
+        font.family: UserInterface.textFont
+        font.pixelSize: root.rowSubtitleFontSize
+        color: root.subtitleColor
+      }
+    }
+
+    RowLayout {
+      id: controlSlot
+      spacing: root.gutterSpace
+    }
   }
 }
