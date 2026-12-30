@@ -1,0 +1,349 @@
+@media (prefers-color-scheme: light) {
+  :root {
+    --wisp-bg: {{light.background}};
+    --wisp-surface: {{light.surface}};
+    --wisp-overlay: {{light.overlay}};
+    --wisp-muted: {{light.muted}};
+    --wisp-subtle: {{light.subtle}};
+    --wisp-text: {{light.text}};
+    --wisp-primary: {{light.primary}};
+    --wisp-error: {{light.error}};
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --wisp-bg: {{dark.background}};
+    --wisp-surface: {{dark.surface}};
+    --wisp-overlay: {{dark.overlay}};
+    --wisp-muted: {{dark.muted}};
+    --wisp-subtle: {{dark.subtle}};
+    --wisp-text: {{dark.text}};
+    --wisp-primary: {{dark.primary}};
+    --wisp-error: {{dark.error}};
+  }
+}
+
+:root {
+  --background-color-canvas: var(--wisp-bg) !important;
+  --background-color-box: var(--wisp-surface) !important;
+  --background-color-box-info: var(--wisp-surface) !important;
+  --background-color-sidebar: var(--wisp-bg) !important;
+  --text-color: var(--wisp-text) !important;
+  --icon-color: var(--wisp-text) !important;
+  --color-accent-primary: var(--wisp-primary) !important;
+  --color-accent-primary-hover: var(--wisp-primary) !important;
+  --color-accent-primary-active: var(--wisp-primary) !important;
+  --border-color-card: var(--wisp-overlay) !important;
+  --lwt-accent-color: var(--wisp-bg) !important;
+  --lwt-accent-color-inactive: var(--wisp-bg) !important;
+  --lwt-text-color: var(--wisp-text) !important;
+  --toolbar-bgcolor: var(--wisp-bg) !important;
+  --toolbar-color: var(--wisp-text) !important;
+  --toolbar-field-background-color: var(--wisp-surface) !important;
+  --toolbar-field-color: var(--wisp-text) !important;
+  --toolbar-field-border-color: transparent !important;
+  --toolbar-field-focus-background-color: var(--wisp-surface) !important;
+  --toolbar-field-focus-color: var(--wisp-text) !important;
+  --toolbar-field-focus-border-color: transparent !important;
+  --lwt-toolbar-field-background-color: var(--wisp-surface) !important;
+  --lwt-toolbar-field-color: var(--wisp-text) !important;
+  --lwt-toolbar-field-focus: var(--wisp-surface) !important;
+  --lwt-toolbar-field-focus-color: var(--wisp-text) !important;
+  --lwt-selected-tab-background-color: var(--wisp-surface) !important;
+  --tab-selected-bgcolor: var(--wisp-surface) !important;
+  --tab-selected-textcolor: var(--wisp-text) !important;
+  --arrowpanel-background: var(--wisp-surface) !important;
+  --arrowpanel-color: var(--wisp-text) !important;
+  --arrowpanel-border-color: var(--wisp-overlay) !important;
+  --chrome-content-separator-color: var(--wisp-surface) !important;
+  --toolbarbutton-hover-background: var(--wisp-overlay) !important;
+  --toolbarbutton-active-background: var(--wisp-subtle) !important;
+  --urlbar-box-bgcolor: var(--wisp-surface) !important;
+  --urlbar-box-hover-bgcolor: var(--wisp-overlay) !important;
+  --urlbar-box-active-bgcolor: var(--wisp-overlay) !important;
+  --urlbar-box-text-color: var(--wisp-text) !important;
+  --focus-outline-color: var(--wisp-primary) !important;
+  --link-color: var(--wisp-primary) !important;
+  --button-bgcolor: var(--wisp-surface) !important;
+  --button-hover-bgcolor: var(--wisp-overlay) !important;
+  --button-active-bgcolor: var(--wisp-subtle) !important;
+  --button-background-color-ghost-hover: var(--wisp-overlay) !important;
+  --button-background-color-ghost-active: var(--wisp-subtle) !important;
+  --button-color: var(--wisp-text) !important;
+  --button-primary-bgcolor: var(--wisp-primary) !important;
+  --button-primary-color: var(--wisp-bg) !important;
+  --sidebar-background-color: var(--wisp-bg) !important;
+  --sidebar-text-color: var(--wisp-text) !important;
+  --sidebar-border-color: var(--wisp-surface) !important;
+  --tabpanel-background-color: var(--wisp-bg) !important;
+}
+
+#navigator-toolbox,
+#TabsToolbar,
+#nav-bar,
+#PersonalToolbar,
+#browser,
+#tabbrowser-tabbox,
+#sidebar-main,
+#sidebar-box,
+#sidebar,
+#sidebar-header,
+#sidebar-panel,
+#vertical-tabs,
+sidebar-main,
+#sidebar-launcher-splitter,
+#sidebar-splitter {
+  background-color: var(--wisp-bg) !important;
+  color: var(--wisp-text) !important;
+  border-color: var(--wisp-surface) !important;
+}
+
+#sidebar-main {
+  --sidebar-background-color: var(--wisp-bg) !important;
+  --toolbox-bgcolor: var(--wisp-bg) !important;
+  --toolbox-textcolor: var(--wisp-text) !important;
+}
+
+.tabbrowser-tab[selected] .tab-background {
+  background-color: var(--wisp-surface) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+.tabbrowser-tab:hover .tab-background:not([selected]) {
+  background-color: var(--wisp-overlay) !important;
+}
+
+image.tab-close-button.close-icon,
+.tab-close-button {
+  -moz-context-properties: fill, stroke !important;
+  background-color: transparent !important;
+  fill: var(--wisp-muted) !important;
+  color: var(--wisp-muted) !important;
+  border-radius: 6px !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] .tab-close-button,
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:hover .tab-close-button,
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab[selected] .tab-close-button {
+  appearance: none !important;
+  background: var(--wisp-surface) !important;
+  border: none !important;
+  box-shadow: none !important;
+  fill: var(--wisp-text) !important;
+  color: var(--wisp-text) !important;
+  border-radius: 6px !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] .tab-close-button:hover,
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:hover .tab-close-button:hover,
+.tab-close-button:hover {
+  appearance: none !important;
+  background: var(--wisp-overlay) !important;
+  border: none !important;
+  box-shadow: none !important;
+  fill: var(--wisp-error) !important;
+  color: var(--wisp-error) !important;
+}
+
+#urlbar,
+.urlbar {
+  --toolbar-field-background-color: var(--wisp-surface) !important;
+  --toolbar-field-focus-background-color: var(--wisp-surface) !important;
+  --lwt-toolbar-field-background-color: var(--wisp-surface) !important;
+  --lwt-toolbar-field-focus: var(--wisp-surface) !important;
+  --urlbar-background-color: var(--wisp-surface) !important;
+  --urlbar-color: var(--wisp-text) !important;
+  --urlbarview-separator-color: transparent !important;
+  --urlbarView-hover-background: var(--wisp-overlay) !important;
+  --urlbarView-highlight-background: var(--wisp-overlay) !important;
+  --urlbarView-highlight-color: var(--wisp-text) !important;
+}
+
+#urlbar[open],
+#urlbar[breakout][breakout-extend],
+#urlbar-input-container,
+.urlbar-input-container {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  margin-bottom: 0 !important;
+}
+
+#urlbar-background,
+.urlbar-background {
+  background-color: var(--wisp-surface) !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+#urlbar[focused="true"] > .urlbar-background,
+#urlbar[focused] > .urlbar-background,
+#urlbar[focused="true"] > #urlbar-background,
+#urlbar[focused] > #urlbar-background {
+  border-color: var(--wisp-overlay) !important;
+}
+
+#urlbar[open] > .urlbar-background,
+#urlbar[open] > #urlbar-background,
+#urlbar[breakout][breakout-extend] > .urlbar-background,
+#urlbar[breakout][breakout-extend] > #urlbar-background {
+  border: none !important;
+  border-radius: 12px 12px 0 0 !important;
+}
+
+#urlbar .searchmode-switcher {
+  background-color: transparent !important;
+  color: var(--wisp-text) !important;
+  border-radius: 999px !important;
+}
+
+#urlbar #urlbar-searchmode-switcher,
+#urlbar .searchmode-switcher:hover,
+#urlbar .searchmode-switcher[open] {
+  background-color: var(--wisp-overlay) !important;
+  color: var(--wisp-text) !important;
+  border-radius: 999px !important;
+}
+
+.urlbarView::before,
+.urlbarView-background::before,
+.urlbarView-results::before,
+#urlbar-results::before {
+  display: none !important;
+  content: none !important;
+}
+
+.urlbarView,
+.urlbarView-background,
+.urlbarView-results,
+#urlbar-results,
+.search-one-offs {
+  background-color: var(--wisp-surface) !important;
+  color: var(--wisp-text) !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  margin-top: 0 !important;
+}
+
+.urlbarView,
+.urlbarView-background {
+  border-radius: 0 0 12px 12px !important;
+  overflow: hidden !important;
+}
+
+.urlbarView-row[selected],
+.urlbarView-row:hover {
+  background-color: var(--wisp-overlay) !important;
+  color: var(--wisp-text) !important;
+  border-radius: 8px !important;
+}
+
+:is(menupopup, panel) {
+  --panel-background: var(--wisp-surface) !important;
+  --panel-background-color: var(--wisp-surface) !important;
+  --panel-color: var(--wisp-text) !important;
+  --panel-text-color: var(--wisp-text) !important;
+  --panel-border-color: transparent !important;
+  --panel-separator-color: var(--wisp-overlay) !important;
+  --panel-item-hover-bgcolor: var(--wisp-overlay) !important;
+  --panel-item-active-bgcolor: var(--wisp-subtle) !important;
+  --panel-padding: 0 !important;
+  --panel-shadow: none !important;
+  --panel-shadow-margin: 0 !important;
+  --arrowpanel-background: var(--wisp-surface) !important;
+  --arrowpanel-color: var(--wisp-text) !important;
+  --arrowpanel-border-color: transparent !important;
+  --arrowpanel-padding: 0 !important;
+  --background-color-canvas: var(--wisp-surface) !important;
+  --background-color-box: var(--wisp-surface) !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+:is(menupopup, panel)::part(content),
+:is(menupopup, panel)::part(arrowscrollbox),
+:is(menupopup, panel)::part(arrowscrollbox-scrollbox),
+panelview,
+.panel-subview-body,
+.panel-arrowcontent,
+#appMenu-multiView {
+  appearance: none !important;
+  background: var(--wisp-surface) !important;
+  color: var(--wisp-text) !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  padding: 0 !important;
+}
+
+:is(#ContentSelectDropdownPopup, #toolbar-context-menu, #tabContextMenu)::part(content),
+:is(#toolbar-context-menu, #tabContextMenu) menupopup::part(content) {
+  border-radius: 8px !important;
+  overflow: hidden !important;
+}
+
+:is(#ContentSelectDropdownPopup, #toolbar-context-menu, #tabContextMenu) :is(menuitem, menu, menucaption) {
+  background: var(--wisp-surface) !important;
+  color: var(--wisp-text) !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+}
+
+:is(#toolbar-context-menu, #tabContextMenu) menuseparator {
+  appearance: none !important;
+  background: var(--wisp-surface) !important;
+  border: none !important;
+  border-top: 1px solid var(--wisp-overlay) !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.subviewbutton:hover,
+menuitem[_moz-menuactive="true"],
+menuitem[selected],
+menu[_moz-menuactive="true"] {
+  background-color: var(--wisp-overlay) !important;
+  color: var(--wisp-text) !important;
+}
+
+panel#tab-preview-panel[type="arrow"]::part(content),
+panel#tab-preview-panel .tab-preview-content-interactive,
+panel#tab-preview-panel .tab-preview-content-main {
+  background: var(--wisp-surface) !important;
+  border-radius: 12px !important;
+}
+
+panel#tab-preview-panel .tab-preview-text-container {
+  background: transparent !important;
+  padding: 10px 12px !important;
+}
+
+.tab-preview-title {
+  color: var(--wisp-text) !important;
+}
+
+.tab-preview-uri,
+.tab-preview-pid {
+  color: var(--wisp-muted) !important;
+}
+
+::selection {
+  background-color: var(--wisp-primary) !important;
+  color: var(--wisp-bg) !important;
+}
+
+tooltip {
+  appearance: none !important;
+  background: var(--wisp-surface) !important;
+  color: var(--wisp-text) !important;
+  border: 1px solid var(--wisp-overlay) !important;
+  border-radius: 8px !important;
+}

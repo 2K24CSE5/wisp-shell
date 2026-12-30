@@ -82,6 +82,24 @@ Item {
           }
 
           SettingsRow {
+            visible: ThemeService.firefoxAvailable
+            winW: root.winW
+            winH: root.winH
+            icon: "public"
+            title: "Firefox"
+            subtitle: "Apply shell colors to Firefox browser"
+
+            Toggle {
+              winW: root.winW
+              winH: root.winH
+              leftText: "Off"
+              rightText: "On"
+              checked: Config.themeFirefox
+              onToggled: SettingsService.toggleThemeFirefox()
+            }
+          }
+
+          SettingsRow {
             visible: ThemeService.ghosttyAvailable
             winW: root.winW
             winH: root.winH

@@ -795,6 +795,12 @@ Singleton {
     });
   }
 
+  function toggleThemeFirefox() {
+    Config.saveSettings({
+      themeFirefox: !Config.themeFirefox
+    });
+  }
+
   function toggleThemeGhostty() {
     Config.saveSettings({
       themeGhostty: !Config.themeGhostty

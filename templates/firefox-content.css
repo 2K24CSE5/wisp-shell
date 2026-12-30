@@ -1,0 +1,148 @@
+@media (prefers-color-scheme: light) {
+  :root {
+    --wisp-bg: {{light.background}};
+    --wisp-surface: {{light.surface}};
+    --wisp-overlay: {{light.overlay}};
+    --wisp-muted: {{light.muted}};
+    --wisp-text: {{light.text}};
+    --wisp-primary: {{light.primary}};
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --wisp-bg: {{dark.background}};
+    --wisp-surface: {{dark.surface}};
+    --wisp-overlay: {{dark.overlay}};
+    --wisp-muted: {{dark.muted}};
+    --wisp-text: {{dark.text}};
+    --wisp-primary: {{dark.primary}};
+  }
+}
+
+@-moz-document url("about:newtab"), url("about:home"), url("about:blank"), url-prefix("about:preferences"), url-prefix("about:addons"), url-prefix("about:config"), url-prefix("about:support") {
+  :root,
+  body {
+    --newtab-background-color: var(--wisp-bg) !important;
+    --newtab-background-color-secondary: var(--wisp-surface) !important;
+    --newtab-text-primary-color: var(--wisp-text) !important;
+    --newtab-primary-action-background: var(--wisp-primary) !important;
+    --newtab-primary-action-background-dimmed: var(--wisp-overlay) !important;
+    --newtab-primary-element-text-color: var(--wisp-bg) !important;
+    --newtab-element-hover-color: var(--wisp-overlay) !important;
+    --in-content-page-background: var(--wisp-bg) !important;
+    --in-content-page-color: var(--wisp-text) !important;
+    --in-content-box-background: var(--wisp-surface) !important;
+    --in-content-primary-button-background: var(--wisp-primary) !important;
+    --in-content-primary-button-text-color: var(--wisp-bg) !important;
+    --in-content-categories-background: var(--wisp-bg) !important;
+    --in-content-item-hover: var(--wisp-overlay) !important;
+    --in-content-item-hover-text: var(--wisp-text) !important;
+    --in-content-item-selected: var(--wisp-surface) !important;
+    --in-content-accent-color: var(--wisp-primary) !important;
+    --in-content-accent-color-active: var(--wisp-primary) !important;
+    --in-content-focus-outline-color: var(--wisp-primary) !important;
+    --button-background-color-ghost-hover: var(--wisp-overlay) !important;
+    --button-background-color-ghost-active: var(--wisp-subtle) !important;
+    --button-background-color-hover: var(--wisp-overlay) !important;
+    --button-background-color-active: var(--wisp-subtle) !important;
+    --page-nav-button-background-color-hover: var(--wisp-overlay) !important;
+    --page-nav-button-background-color-selected: var(--wisp-surface) !important;
+    --page-nav-button-text-color-selected: var(--wisp-primary) !important;
+    --link-color: var(--wisp-primary) !important;
+    --link-color-hover: var(--wisp-primary) !important;
+    --link-color-active: var(--wisp-primary) !important;
+    --focus-outline-color: var(--wisp-primary) !important;
+    --checkbox-checked-bgcolor: var(--wisp-primary) !important;
+    --checkbox-checked-color: var(--wisp-bg) !important;
+    --in-content-primary-button-background-hover: var(--wisp-primary) !important;
+    --background-color-canvas: var(--wisp-bg) !important;
+    --background-color-box: var(--wisp-surface) !important;
+    --color-accent-primary: var(--wisp-primary) !important;
+    --color-accent-primary-hover: var(--wisp-primary) !important;
+    --color-accent-primary-active: var(--wisp-primary) !important;
+    --text-color: var(--wisp-text) !important;
+    --icon-color: var(--wisp-text) !important;
+    --button-background-color: var(--wisp-surface) !important;
+    --button-background-color-primary: var(--wisp-primary) !important;
+    --button-text-color-primary: var(--wisp-bg) !important;
+    background-color: var(--wisp-bg) !important;
+    color: var(--wisp-text) !important;
+  }
+
+  ::selection {
+    background-color: var(--wisp-primary) !important;
+    color: var(--wisp-bg) !important;
+  }
+
+  .icon.icon-settings,
+  .personalize-button {
+    background-color: var(--wisp-surface) !important;
+    color: var(--wisp-text) !important;
+    fill: var(--wisp-text) !important;
+  }
+
+  .personalize-button:hover {
+    background-color: var(--wisp-overlay) !important;
+  }
+
+  .customize-menu,
+  .customize-menu .close-button-wrapper,
+  .personalize-menu {
+    background-color: var(--wisp-surface) !important;
+    color: var(--wisp-text) !important;
+    border-color: var(--wisp-overlay) !important;
+  }
+
+  .customize-menu .close-button,
+  .customize-menu button,
+  .customize-menu moz-button {
+    background-color: var(--wisp-overlay) !important;
+    color: var(--wisp-text) !important;
+    border-color: transparent !important;
+  }
+
+  .customize-menu .toggle-switch,
+  moz-toggle {
+    --toggle-background-color-pressed: var(--wisp-primary) !important;
+    --toggle-dot-background-color-pressed: var(--wisp-bg) !important;
+  }
+
+  #categories .category:hover {
+    background-color: var(--wisp-overlay) !important;
+    color: var(--wisp-text) !important;
+  }
+
+  #categories .category[selected],
+  #categories .category[selected="true"] {
+    background-color: var(--wisp-surface) !important;
+    color: var(--wisp-primary) !important;
+  }
+
+  menulist,
+  select {
+    background-color: var(--wisp-surface) !important;
+    color: var(--wisp-text) !important;
+    border-color: var(--wisp-overlay) !important;
+  }
+
+  menulist > menupopup,
+  menupopup::part(content),
+  select > option {
+    background-color: var(--wisp-surface) !important;
+    color: var(--wisp-text) !important;
+  }
+
+  menupopup {
+    --panel-background: var(--wisp-surface) !important;
+    --panel-color: var(--wisp-text) !important;
+    --panel-border-color: var(--wisp-overlay) !important;
+  }
+
+  menulist > menupopup > menuitem[_moz-menuactive="true"],
+  select > option:checked,
+  select > option:hover {
+    background-color: var(--wisp-overlay) !important;
+    color: var(--wisp-text) !important;
+  }
+}

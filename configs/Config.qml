@@ -50,6 +50,7 @@ Singleton {
       idleSuspendMinutes: 0,
       lockOnSuspend: true,
       themeAppsEnabled: false,
+      themeFirefox: false,
       themeGhostty: false,
       themeGtk: false,
       themeNeovim: false,
@@ -98,6 +99,7 @@ Singleton {
   property int idleSuspendMinutes: defaultSettings.idleSuspendMinutes
   property bool lockOnSuspend: defaultSettings.lockOnSuspend
   property bool themeAppsEnabled: defaultSettings.themeAppsEnabled
+  property bool themeFirefox: defaultSettings.themeFirefox
   property bool themeGhostty: defaultSettings.themeGhostty
   property bool themeGtk: defaultSettings.themeGtk
   property bool themeNeovim: defaultSettings.themeNeovim

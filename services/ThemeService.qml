@@ -16,13 +16,14 @@ Singleton {
   readonly property var darkScheme: Theme.schemeFor("dark")
 
   readonly property string templatesDir: Directory.shellDir + "/templates"
-  readonly property bool templatesLoaded: ghosttyTpl.text().length > 0 && gtk3Tpl.text().length > 0 && gtk4Tpl.text().length > 0 && neovimTpl.text().length > 0 && qtTpl.text().length > 0 && starshipTpl.text().length > 0 && vesktopTpl.text().length > 0 && vscodeTpl.text().length > 0
+  readonly property bool templatesLoaded: firefoxTpl.text().length > 0 && firefoxContentTpl.text().length > 0 && ghosttyTpl.text().length > 0 && gtk3Tpl.text().length > 0 && gtk4Tpl.text().length > 0 && neovimTpl.text().length > 0 && qtTpl.text().length > 0 && starshipTpl.text().length > 0 && vesktopTpl.text().length > 0 && vscodeTpl.text().length > 0
 
   property string lastSignature: ""
   property string lastVscodeThemeContentSig: ""
   property string lastVscodeActiveTheme: ""
   property bool pendingSync: false
 
+  property bool firefoxAvailable: true
   property bool ghosttyAvailable: true
   property bool gtkAvailable: true
   property bool neovimAvailable: true
@@ -87,6 +88,7 @@ Singleton {
       return;
 
     const wantAll = Config.themeAppsEnabled;
+    const wantFirefox = wantAll && root.firefoxAvailable && Config.themeFirefox;
     const wantGhostty = wantAll && root.ghosttyAvailable && Config.themeGhostty;
     const wantGtk = wantAll && root.gtkAvailable && Config.themeGtk;
     const wantNeovim = wantAll && root.neovimAvailable && Config.themeNeovim;
@@ -95,6 +97,8 @@ Singleton {
     const wantVesktop = wantAll && root.vesktopAvailable && Config.themeVesktop;
     const wantVscode = wantAll && root.vscodeAvailable && Config.themeVscode;
 
+    const firefoxOut = wantFirefox ? renderTemplate(firefoxTpl.text(), root.activeScheme, root.lightScheme, root.darkScheme) : "";
+    const firefoxContentOut = wantFirefox ? renderTemplate(firefoxContentTpl.text(), root.activeScheme, root.lightScheme, root.darkScheme) : "";
     const ghosttyOut = wantGhostty ? renderTemplate(ghosttyTpl.text(), root.activeScheme, root.lightScheme, root.darkScheme) : "";
     const gtk3Out = wantGtk ? renderTemplate(gtk3Tpl.text(), root.activeScheme, root.lightScheme, root.darkScheme) : "";
     const gtk4Out = wantGtk ? renderTemplate(gtk4Tpl.text(), root.activeScheme, root.lightScheme, root.darkScheme) : "";
@@ -107,6 +111,7 @@ Singleton {
     const vscodeLightOut = wantVscode ? renderTemplate(vscodeTpl.text(), root.lightScheme, root.lightScheme, root.darkScheme).replace('"name": "Wisp"', '"name": "Wisp Light"') : "";
     const vscodeThemeContentSig = wantVscode ? (vscodeDarkOut + "|" + vscodeLightOut) : "";
     const flags = [
+      wantFirefox ? "1" : "0",
       wantGhostty ? "1" : "0",
       wantGtk ? "1" : "0",
       wantNeovim ? "1" : "0",
@@ -115,7 +120,7 @@ Singleton {
       wantVesktop ? "1" : "0",
       wantVscode ? "1" : "0"
     ].join("");
-    const signature = flags + "|" + root.colorScheme + "|" + ghosttyOut + "|" + gtk3Out + "|" + gtk4Out + "|" + neovimOut + "|" + qtOut + "|" + starshipOut + "|" + vesktopOut + "|" + vscodeThemeContentSig;
+    const signature = flags + "|" + root.colorScheme + "|" + firefoxOut + "|" + firefoxContentOut + "|" + ghosttyOut + "|" + gtk3Out + "|" + gtk4Out + "|" + neovimOut + "|" + qtOut + "|" + starshipOut + "|" + vesktopOut + "|" + vscodeThemeContentSig;
 
     if (signature === root.lastSignature)
       return;
@@ -209,6 +214,22 @@ Singleton {
       args.push(value);
       return '"${' + args.length + '}"';
     };
+
+    if (root.firefoxAvailable) {
+      const ffRoots = Directory.firefoxProfileRoots.map(p => Directory.expand(p)).join("\n");
+      const ffRootsArg = arg(ffRoots);
+      if (wantFirefox) {
+        const ffOutArg = arg(firefoxOut);
+        const ffContentOutArg = arg(firefoxContentOut);
+        cmds.push(
+          "printf \"%s\\n\" " + ffRootsArg + " | while IFS= read -r r; do [ -d \"$r\" ] || continue; if [ -f \"$r/profiles.ini\" ]; then paths=\"$(sed -n 's/^Path=//p' \"$r/profiles.ini\")\"; else paths=\"\"; fi; (if [ -n \"$paths\" ]; then printf \"%s\\n\" \"$paths\" | while IFS= read -r p; do case \"$p\" in /*) printf \"%s\\n\" \"$p\" ;; *) printf \"%s/%s\\n\" \"$r\" \"$p\" ;; esac; done; else for d in \"$r\"/*.default*; do printf \"%s\\n\" \"$d\"; done; fi) | while IFS= read -r prof; do [ -d \"$prof\" ] || continue; mkdir -p \"$prof/chrome\" && printf \"%s\" " + ffOutArg + " > \"$prof/chrome/wisp.css.tmp\" && mv -f \"$prof/chrome/wisp.css.tmp\" \"$prof/chrome/wisp.css\" && printf \"%s\" " + ffContentOutArg + " > \"$prof/chrome/wisp-content.css.tmp\" && mv -f \"$prof/chrome/wisp-content.css.tmp\" \"$prof/chrome/wisp-content.css\" && (grep -q \"wisp\\.css\" \"$prof/chrome/userChrome.css\" 2>/dev/null || printf \"\\n@import url(\\\"wisp.css\\\");\\n\" >> \"$prof/chrome/userChrome.css\") && (grep -q \"wisp-content\\.css\" \"$prof/chrome/userContent.css\" 2>/dev/null || printf \"\\n@import url(\\\"wisp-content.css\\\");\\n\" >> \"$prof/chrome/userContent.css\") && (grep -q \"toolkit\\.legacyUserProfileCustomizations\\.stylesheets\" \"$prof/user.js\" 2>/dev/null || printf \"\\nuser_pref(\\\"toolkit.legacyUserProfileCustomizations.stylesheets\\\", true);\\n\" >> \"$prof/user.js\"); done; done"
+        );
+      } else {
+        cmds.push(
+          "printf \"%s\\n\" " + ffRootsArg + " | while IFS= read -r r; do [ -d \"$r\" ] || continue; if [ -f \"$r/profiles.ini\" ]; then paths=\"$(sed -n 's/^Path=//p' \"$r/profiles.ini\")\"; else paths=\"\"; fi; (if [ -n \"$paths\" ]; then printf \"%s\\n\" \"$paths\" | while IFS= read -r p; do case \"$p\" in /*) printf \"%s\\n\" \"$p\" ;; *) printf \"%s/%s\\n\" \"$r\" \"$p\" ;; esac; done; else for d in \"$r\"/*.default*; do printf \"%s\\n\" \"$d\"; done; fi) | while IFS= read -r prof; do [ -d \"$prof\" ] || continue; rm -f \"$prof/chrome/wisp.css\" \"$prof/chrome/wisp-content.css\"; for f in userChrome.css userContent.css; do if [ -f \"$prof/chrome/$f\" ]; then sed -i \"/wisp\\(-content\\)\\?\\.css/d\" \"$prof/chrome/$f\"; [ -s \"$prof/chrome/$f\" ] || rm -f \"$prof/chrome/$f\"; fi; done; done; done"
+        );
+      }
+    }
 
     if (root.ghosttyAvailable) {
       const ghosttyThemeArg = arg(ghosttyThemePath);
@@ -368,10 +389,12 @@ Singleton {
       Directory.expand(Directory.vencordThemesDir)
     ].join("\n");
     const vscodeParents = Directory.vscodeExtensionDirs.map(p => Directory.expand(p)).join("\n");
+    const firefoxRoots = Directory.firefoxProfileRoots.map(p => Directory.expand(p)).join("\n");
     detectProc.command = [
       "sh",
       "-c",
       [
+        '(printf "%s\\n" "$7" | while IFS= read -r r; do [ -d "$r" ] && echo "firefox=1" && exit 0; done | grep -q firefox=1 && echo "firefox=1" || echo "firefox=0")',
         '((command -v ghostty >/dev/null 2>&1 || [ -d "$1" ]) && echo "ghostty=1" || echo "ghostty=0")',
         '(command -v gsettings >/dev/null 2>&1 && echo "gtk=1" || echo "gtk=0")',
         '((command -v nvim >/dev/null 2>&1 || [ -d "$6" ]) && echo "neovim=1" || echo "neovim=0")',
@@ -386,7 +409,8 @@ Singleton {
       Directory.expand(Directory.qt6ColorsDir),
       vesktopParents,
       vscodeParents,
-      Directory.expand(Directory.nvimDir)
+      Directory.expand(Directory.nvimDir),
+      firefoxRoots
     ];
     detectProc.running = true;
   }
@@ -428,7 +452,9 @@ Singleton {
           if (parts.length !== 2)
             continue;
           const enabled = parts[1].trim() === "1";
-          if (parts[0] === "ghostty")
+          if (parts[0] === "firefox")
+            root.firefoxAvailable = enabled;
+          else if (parts[0] === "ghostty")
             root.ghosttyAvailable = enabled;
           else if (parts[0] === "gtk")
             root.gtkAvailable = enabled;
@@ -453,6 +479,18 @@ Singleton {
       if (root.pendingSync)
         syncTimer.restart();
     }
+  }
+
+  FileView {
+    id: firefoxTpl
+    path: Directory.ready ? Directory.toFileUrl(root.templatesDir + "/firefox.css") : ""
+    onLoaded: syncTimer.restart()
+  }
+
+  FileView {
+    id: firefoxContentTpl
+    path: Directory.ready ? Directory.toFileUrl(root.templatesDir + "/firefox-content.css") : ""
+    onLoaded: syncTimer.restart()
   }
 
   FileView {
@@ -523,6 +561,10 @@ Singleton {
   Connections {
     target: Config
     function onThemeAppsEnabledChanged() {
+      if (Directory.ready)
+        syncTimer.restart();
+    }
+    function onThemeFirefoxChanged() {
       if (Directory.ready)
         syncTimer.restart();
     }

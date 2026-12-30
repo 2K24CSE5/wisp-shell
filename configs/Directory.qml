@@ -42,6 +42,13 @@ Singleton {
     homeDir + "/.var/app/com.visualstudio.code/config/Code/User/settings.json",
     homeDir + "/.var/app/com.vscodium.codium/config/VSCodium/User/settings.json"
   ]
+  readonly property var firefoxProfileRoots: [
+    configBase + "/mozilla/firefox",
+    homeDir + "/.mozilla/firefox",
+    homeDir + "/.var/app/org.mozilla.firefox/.mozilla/firefox",
+    homeDir + "/.var/app/org.mozilla.firefox/config/mozilla/firefox",
+    homeDir + "/snap/firefox/common/.mozilla/firefox"
+  ]
 
   readonly property string settingsFile: cacheDir + "/settings.json"
   readonly property string colorsFile: cacheDir + "/colors.json"

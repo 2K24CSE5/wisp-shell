@@ -51,6 +51,7 @@ Item {
     if (!Config.themeAppsEnabled)
       return "Disabled";
     const apps = [
+      { available: ThemeService.firefoxAvailable, enabled: Config.themeFirefox },
       { available: ThemeService.ghosttyAvailable, enabled: Config.themeGhostty },
       { available: ThemeService.gtkAvailable, enabled: Config.themeGtk },
       { available: ThemeService.neovimAvailable, enabled: Config.themeNeovim },
