@@ -12,7 +12,7 @@
     --headerbar-border-color: {{light.subtle}};
     --headerbar-backdrop-color: {{light.background}};
     --headerbar-shade-color: rgba(0, 0, 0, 0.25);
-    --card-bg-color: {{light.surface}};
+    --card-bg-color: {{light.overlay}};
     --card-fg-color: {{light.text}};
     --card-shade-color: rgba(0, 0, 0, 0.2);
     --dialog-bg-color: {{light.surface}};
@@ -61,7 +61,7 @@
     --headerbar-border-color: {{dark.subtle}};
     --headerbar-backdrop-color: {{dark.background}};
     --headerbar-shade-color: rgba(0, 0, 0, 0.25);
-    --card-bg-color: {{dark.surface}};
+    --card-bg-color: {{dark.overlay}};
     --card-fg-color: {{dark.text}};
     --card-shade-color: rgba(0, 0, 0, 0.2);
     --dialog-bg-color: {{dark.surface}};
@@ -72,7 +72,7 @@
     --sidebar-fg-color: {{dark.text}};
     --sidebar-backdrop-color: {{dark.background}};
     --sidebar-border-color: {{dark.subtle}};
-    --secondary-sidebar-bg-color: {{dark.background}};
+    --secondary-sidebar-bg-color: {{dark.surface}};
     --secondary-sidebar-fg-color: {{dark.text}};
     --destructive-color: {{dark.error}};
     --destructive-bg-color: {{dark.error}};
