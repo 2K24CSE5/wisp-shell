@@ -18,6 +18,8 @@ Singleton {
   readonly property string gtk4Dir: configBase + "/gtk-4.0"
   readonly property string qt5ColorsDir: configBase + "/qt5ct/colors"
   readonly property string qt6ColorsDir: configBase + "/qt6ct/colors"
+  readonly property string qt5ConfigFile: configBase + "/qt5ct/qt5ct.conf"
+  readonly property string qt6ConfigFile: configBase + "/qt6ct/qt6ct.conf"
   readonly property string nvimDir: configBase + "/nvim"
   readonly property string nvimColorsDir: nvimDir + "/colors"
   readonly property string nvimPluginDir: nvimDir + "/plugin"

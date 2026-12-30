@@ -137,6 +137,8 @@ Singleton {
     ].join("\n") + "\n";
     const qt5ColorsDir = Directory.expand(Directory.qt5ColorsDir);
     const qt6ColorsDir = Directory.expand(Directory.qt6ColorsDir);
+    const qt5ConfigPath = Directory.expand(Directory.qt5ConfigFile);
+    const qt6ConfigPath = Directory.expand(Directory.qt6ConfigFile);
     const starshipConfigPath = Directory.expand(Directory.starshipConfigFile);
     const vesktopThemesDir = Directory.expand(Directory.vesktopThemesDir);
     const vesktopNativeThemesDir = Directory.expand(Directory.vesktopNativeThemesDir);
@@ -248,15 +250,25 @@ Singleton {
       }
     }
 
-    if (wantQt) {
+    if (root.qtAvailable) {
       const qt5DirArg = arg(qt5ColorsDir);
       const qt6DirArg = arg(qt6ColorsDir);
-      const qtOutArg = arg(qtOut);
-      cmds.push(
-        "mkdir -p " + qt5DirArg + " " + qt6DirArg,
-        "printf \"%s\" " + qtOutArg + " > " + qt5DirArg + "/wisp.conf.tmp && mv -f " + qt5DirArg + "/wisp.conf.tmp " + qt5DirArg + "/wisp.conf",
-        "printf \"%s\" " + qtOutArg + " > " + qt6DirArg + "/wisp.conf.tmp && mv -f " + qt6DirArg + "/wisp.conf.tmp " + qt6DirArg + "/wisp.conf"
-      );
+      const qt5CfgArg = arg(qt5ConfigPath);
+      const qt6CfgArg = arg(qt6ConfigPath);
+      if (wantQt) {
+        const qtOutArg = arg(qtOut);
+        cmds.push(
+          "mkdir -p " + qt5DirArg + " " + qt6DirArg,
+          "printf \"%s\" " + qtOutArg + " > " + qt5DirArg + "/wisp.conf.tmp && mv -f " + qt5DirArg + "/wisp.conf.tmp " + qt5DirArg + "/wisp.conf",
+          "printf \"%s\" " + qtOutArg + " > " + qt6DirArg + "/wisp.conf.tmp && mv -f " + qt6DirArg + "/wisp.conf.tmp " + qt6DirArg + "/wisp.conf",
+          "python3 -c 'import os, re, shutil, sys\npairs = [(sys.argv[1], sys.argv[2]), (sys.argv[3], sys.argv[4])]\nfor cfg, cdir in pairs:\n  if not os.path.isfile(cfg): continue\n  scheme = cdir + \"/wisp.conf\"\n  bak = cfg + \".wisp-backup\"\n  with open(cfg, \"r\", encoding=\"utf-8\") as f: text = f.read()\n  if not os.path.exists(bak) and \"wisp.conf\" not in text:\n    shutil.copy2(cfg, bak)\n  lines = text.splitlines(True)\n  out, in_app, saw_app, saw_cs, saw_cp = [], False, False, False, False\n  for line in lines:\n    s = line.strip()\n    if s.startswith(\"[\") and s.endswith(\"]\"):\n      if in_app:\n        if not saw_cs: out.append(\"color_scheme_path=\" + scheme + \"\\n\")\n        if not saw_cp: out.append(\"custom_palette=true\\n\")\n      in_app = (s == \"[Appearance]\")\n      if in_app: saw_app = True\n      out.append(line)\n      continue\n    if in_app and re.match(r\"^color_scheme_path\\s*=\", line):\n      out.append(\"color_scheme_path=\" + scheme + \"\\n\"); saw_cs = True; continue\n    if in_app and re.match(r\"^custom_palette\\s*=\", line):\n      out.append(\"custom_palette=true\\n\"); saw_cp = True; continue\n    out.append(line)\n  if in_app:\n    if not saw_cs: out.append(\"color_scheme_path=\" + scheme + \"\\n\")\n    if not saw_cp: out.append(\"custom_palette=true\\n\")\n  if not saw_app:\n    if out and not out[-1].endswith(\"\\n\"): out.append(\"\\n\")\n    out.extend([\"[Appearance]\\n\", \"color_scheme_path=\" + scheme + \"\\n\", \"custom_palette=true\\n\"])\n  new_text = \"\".join(out)\n  if new_text != text:\n    tmp = cfg + \".tmp\"\n    with open(tmp, \"w\", encoding=\"utf-8\") as f: f.write(new_text)\n    os.replace(tmp, cfg)' " + qt5CfgArg + " " + qt5DirArg + " " + qt6CfgArg + " " + qt6DirArg
+        );
+      } else {
+        cmds.push(
+          "rm -f " + qt5DirArg + "/wisp.conf " + qt6DirArg + "/wisp.conf",
+          "python3 -c 'import os, re, sys\nfor cfg in sys.argv[1:]:\n  bak = cfg + \".wisp-backup\"\n  if os.path.isfile(bak):\n    os.replace(bak, cfg); continue\n  if not os.path.isfile(cfg): continue\n  with open(cfg, \"r\", encoding=\"utf-8\") as f: text = f.read()\n  if \"wisp.conf\" not in text: continue\n  out, in_app = [], False\n  for line in text.splitlines(True):\n    s = line.strip()\n    if s.startswith(\"[\") and s.endswith(\"]\"): in_app = (s == \"[Appearance]\"); out.append(line); continue\n    if in_app and re.match(r\"^color_scheme_path\\s*=.*wisp\\.conf\", line):\n      out.append(\"color_scheme_path=\\n\"); continue\n    if in_app and re.match(r\"^custom_palette\\s*=\", line):\n      out.append(\"custom_palette=false\\n\"); continue\n    out.append(line)\n  tmp = cfg + \".tmp\"\n  with open(tmp, \"w\", encoding=\"utf-8\") as f: f.write(\"\".join(out))\n  os.replace(tmp, cfg)' " + qt5CfgArg + " " + qt6CfgArg
+        );
+      }
     }
 
     if (root.starshipAvailable) {
