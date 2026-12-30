@@ -1,0 +1,115 @@
+palette = "wisp"
+add_newline = true
+
+format = """
+[╭─ ](subtle)\
+[](primary)\
+$os\
+$username\
+[](bg:overlay fg:primary)\
+$directory\
+[](fg:overlay bg:surface)\
+$git_branch\
+$git_status\
+[](fg:surface bg:subtle)\
+$c\
+$rust\
+$golang\
+$nodejs\
+$python\
+$java\
+[ ](fg:subtle)\
+$line_break\
+[│](subtle)\
+$line_break\
+[╰─ ](subtle)$character"""
+
+[palettes.wisp]
+background = "{{background}}"
+surface = "{{surface}}"
+overlay = "{{overlay}}"
+muted = "{{muted}}"
+subtle = "{{subtle}}"
+text = "{{text}}"
+primary = "{{primary}}"
+warning = "{{warning}}"
+info = "{{info}}"
+error = "{{error}}"
+
+[os]
+disabled = false
+style = "bg:primary fg:background"
+format = "[ $symbol ]($style)"
+
+[os.symbols]
+Fedora = ""
+Arch = ""
+Ubuntu = ""
+Debian = ""
+NixOS = ""
+Linux = ""
+
+[username]
+show_always = true
+style_user = "bg:primary fg:background bold"
+style_root = "bg:primary fg:background bold"
+format = "[$user ]($style)"
+
+[directory]
+style = "bg:overlay fg:text bold"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[git_branch]
+symbol = ""
+style = "bg:surface fg:primary bold"
+format = "[ $symbol $branch ]($style)"
+
+[git_status]
+style = "bg:surface fg:warning bold"
+format = "[$all_status$ahead_behind ]($style)"
+conflicted = "!"
+ahead = "⇡${count}"
+behind = "⇣${count}"
+diverged = "⇕"
+untracked = "?"
+stashed = "*"
+modified = "~"
+staged = "+"
+deleted = "-"
+
+[nodejs]
+symbol = ""
+style = "bg:subtle fg:text"
+format = "[ $symbol ($version) ]($style)"
+
+[c]
+symbol = ""
+style = "bg:subtle fg:text"
+format = "[ $symbol ($version) ]($style)"
+
+[rust]
+symbol = ""
+style = "bg:subtle fg:text"
+format = "[ $symbol ($version) ]($style)"
+
+[golang]
+symbol = ""
+style = "bg:subtle fg:text"
+format = "[ $symbol ($version) ]($style)"
+
+[python]
+symbol = ""
+style = "bg:subtle fg:text"
+format = "[ $symbol ($version) ]($style)"
+
+[java]
+symbol = ""
+style = "bg:subtle fg:text"
+format = "[ $symbol ($version) ]($style)"
+
+[character]
+success_symbol = "[❯❯](bold primary)"
+error_symbol = "[❯❯](bold error)"
+vimcmd_symbol = "[❮❮](bold info)"

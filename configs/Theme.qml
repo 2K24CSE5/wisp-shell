@@ -11,24 +11,22 @@ Singleton {
   readonly property var defaultPalette: Palettes.defaultPalette
 
   property var colorsData: defaultPalette
-  property string queuedScheme: ""
   property bool hasInitializedColors: false
 
   readonly property bool isDarkMode: Config.paletteMode !== "light"
   readonly property bool useDynamicColors: Config.paletteSource === "matugen"
 
-  readonly property var activeScheme: {
-    const mode = isDarkMode ? "dark" : "light";
-    const fallback = defaultPalette[mode];
-    if (Config.paletteSource === "matugen") {
-      return colorsData[mode] || fallback;
-    }
+  function schemeFor(mode: string): var {
+    const resolvedMode = mode === "light" ? "light" : "dark";
+    const fallback = defaultPalette[resolvedMode];
+    if (Config.paletteSource === "matugen")
+      return colorsData[resolvedMode] || fallback;
     if (Config.paletteSource === "custom") {
-      const overrides = (Config.paletteCustom && typeof Config.paletteCustom === "object" && Config.paletteCustom[mode]) ? Config.paletteCustom[mode] : {};
+      const overrides = (Config.paletteCustom && typeof Config.paletteCustom === "object" && Config.paletteCustom[resolvedMode]) ? Config.paletteCustom[resolvedMode] : {};
       return Object.assign({}, fallback, overrides);
     }
     const preset = Palettes.schemes[Config.palettePreset] || defaultPalette;
-    const base = preset[mode] || fallback;
+    const base = preset[resolvedMode] || fallback;
     if (Config.paletteAccent && /^#[0-9a-fA-F]{6}$/.test(Config.paletteAccent)) {
       return Object.assign({}, base, {
         primary: Config.paletteAccent.toLowerCase()
@@ -36,6 +34,8 @@ Singleton {
     }
     return base;
   }
+
+  readonly property var activeScheme: schemeFor(isDarkMode ? "dark" : "light")
 
   property color background: activeScheme.background
   property color surface: activeScheme.surface
@@ -128,21 +128,6 @@ Singleton {
     colorsFile.setText(content);
   }
 
-  function runColorSchemeCommand(scheme) {
-    colorSchemeProc.command = ["gsettings", "set", "org.gnome.desktop.interface", "color-scheme", scheme];
-    colorSchemeProc.running = true;
-  }
-
-  function syncSystemColorScheme() {
-    const scheme = isDarkMode ? "prefer-dark" : "prefer-light";
-    if (colorSchemeProc.running) {
-      queuedScheme = scheme;
-      return;
-    }
-    queuedScheme = "";
-    runColorSchemeCommand(scheme);
-  }
-
   function normalizeScheme(rawScheme, fallbackScheme) {
     const src = (rawScheme && typeof rawScheme === "object") ? rawScheme : {};
     const out = {};
@@ -202,7 +187,6 @@ Singleton {
   function initWhenReady() {
     if (!Directory.hasValidFileViewPath(colorsFile))
       return;
-    syncSystemColorScheme();
     colorsFile.reload();
   }
 
@@ -215,35 +199,6 @@ Singleton {
     function onReadyChanged() {
       if (Directory.ready) {
         root.initWhenReady();
-      }
-    }
-  }
-
-  Connections {
-    target: Config
-    function onPaletteModeChanged() {
-      root.syncSystemColorScheme();
-    }
-  }
-
-  Process {
-    id: colorSchemeProc
-    running: false
-
-    stderr: SplitParser {
-      splitMarker: ""
-      onRead: data => {
-        const msg = data.trim();
-        if (msg.length > 0)
-          console.warn("Color gsettings stderr:", msg);
-      }
-    }
-
-    onRunningChanged: {
-      if (!running && root.queuedScheme !== "") {
-        const next = root.queuedScheme;
-        root.queuedScheme = "";
-        root.runColorSchemeCommand(next);
       }
     }
   }

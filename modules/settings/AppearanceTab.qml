@@ -47,6 +47,27 @@ Item {
     return SettingsService.findOptionLabel(Palettes.presetOptions, Config.palettePreset, "Default") + (Config.paletteAccent ? " · Custom accent" : "");
   }
 
+  readonly property string appThemingSummary: {
+    const apps = [
+      { available: ThemeService.ghosttyAvailable, enabled: Config.themeGhostty },
+      { available: ThemeService.gtkAvailable, enabled: Config.themeGtk },
+      { available: ThemeService.neovimAvailable, enabled: Config.themeNeovim },
+      { available: ThemeService.qtAvailable, enabled: Config.themeQt },
+      { available: ThemeService.starshipAvailable, enabled: Config.themeStarship },
+      { available: ThemeService.vesktopAvailable, enabled: Config.themeVesktop },
+      { available: ThemeService.vscodeAvailable, enabled: Config.themeVscode }
+    ].filter(a => a.available);
+    const total = apps.length;
+    const enabled = apps.filter(a => a.enabled).length;
+    if (total === 0)
+      return "No supported apps detected";
+    if (enabled === total)
+      return "All " + total + " apps enabled";
+    if (enabled === 0)
+      return "All apps disabled";
+    return enabled + " of " + total + " apps enabled";
+  }
+
   Connections {
     target: SettingsService
     function onTabSubViewsChanged() {
@@ -76,18 +97,21 @@ Item {
       anchors.fill: parent
       spacing: root.layoutSpace
 
-    Item {
-      id: appearanceBody
+    Flickable {
+      id: appearanceFlick
       Layout.fillWidth: true
       Layout.fillHeight: true
+      contentWidth: width
+      contentHeight: sectionsColumn.implicitHeight
+      clip: true
+
+      SmoothScroll {
+        view: appearanceFlick
+      }
 
       ColumnLayout {
         id: sectionsColumn
-        anchors {
-          top: parent.top
-          left: parent.left
-          right: parent.right
-        }
+        width: appearanceFlick.width
         spacing: root.layoutSpace
 
         SettingsSection {
@@ -311,6 +335,47 @@ Item {
               minValue: 0
               maxValue: 28
               onChanged: nextValue => SettingsService.setBaseRadius(nextValue)
+            }
+          }
+
+          Item {
+            id: appThemingRow
+            Layout.fillWidth: true
+            Layout.preferredHeight: root.rowHeight
+
+            InteractiveSurface {
+              anchors {
+                fill: parent
+                leftMargin: -root.sectionSpace
+                rightMargin: -root.sectionSpace
+              }
+              radius: UserInterface.baseRadius
+              color: "transparent"
+              hoverColor: Theme.overlay
+              rippleColor: Theme.primary
+              pressedScale: 0.99
+              interactive: !viewStack.showingSubView
+              onClicked: viewStack.push(Qt.resolvedUrl("AppThemingView.qml"))
+
+              SettingsRow {
+                anchors {
+                  fill: parent
+                  leftMargin: root.sectionSpace
+                  rightMargin: root.sectionSpace
+                }
+                winW: root.winW
+                winH: root.winH
+                icon: "format_paint"
+                title: "App Theming"
+                subtitle: root.appThemingSummary
+
+                Text {
+                  text: "chevron_right"
+                  font.family: UserInterface.iconFont
+                  font.pixelSize: root.rowIconSize
+                  color: Theme.text
+                }
+              }
             }
           }
         }

@@ -48,7 +48,14 @@ Singleton {
       idleAutoLockMinutes: 5,
       idleFadeSeconds: 8,
       idleSuspendMinutes: 0,
-      lockOnSuspend: true
+      lockOnSuspend: true,
+      themeGhostty: true,
+      themeGtk: true,
+      themeNeovim: true,
+      themeQt: true,
+      themeStarship: true,
+      themeVesktop: true,
+      themeVscode: true
     })
 
   property string wallpaper: defaultSettings.wallpaper
@@ -89,6 +96,13 @@ Singleton {
   property int idleFadeSeconds: defaultSettings.idleFadeSeconds
   property int idleSuspendMinutes: defaultSettings.idleSuspendMinutes
   property bool lockOnSuspend: defaultSettings.lockOnSuspend
+  property bool themeGhostty: defaultSettings.themeGhostty
+  property bool themeGtk: defaultSettings.themeGtk
+  property bool themeNeovim: defaultSettings.themeNeovim
+  property bool themeQt: defaultSettings.themeQt
+  property bool themeStarship: defaultSettings.themeStarship
+  property bool themeVesktop: defaultSettings.themeVesktop
+  property bool themeVscode: defaultSettings.themeVscode
 
   readonly property string settingsFileUrl: Directory.ready ? Directory.toFileUrl(Directory.settingsFile) : ""
 

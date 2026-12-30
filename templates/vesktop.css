@@ -1,0 +1,264 @@
+/**
+ * @name Wisp
+ * @description Dynamic Wisp shell theme for Vesktop / Discord
+ */
+
+:root,
+.theme-dark,
+.theme-light,
+.visual-refresh.theme-dark,
+.visual-refresh.theme-light,
+.visual-refresh .theme-dark,
+.visual-refresh .theme-light {
+  --background-base-low: {{background}} !important;
+  --chat-background: {{background}} !important;
+  --chat-background-default: {{background}} !important;
+  --background-primary: {{background}} !important;
+  --bg-base-primary: {{background}} !important;
+  --home-background: {{background}} !important;
+
+  --background-base-lower: {{background}} !important;
+  --background-secondary: {{background}} !important;
+  --bg-base-secondary: {{background}} !important;
+  --custom-channel-members-bg: {{background}} !important;
+  --channeltextarea-background: {{surface}} !important;
+  --input-background: {{surface}} !important;
+
+  --background-base-lowest: {{background}} !important;
+  --app-frame-background: {{background}} !important;
+  --background-tertiary: {{background}} !important;
+  --background-secondary-alt: {{background}} !important;
+  --bg-base-tertiary: {{background}} !important;
+  --__header-bar-background: {{background}} !important;
+
+  --background-surface-high: {{surface}} !important;
+  --bg-surface-raised: {{overlay}} !important;
+  --card-primary-bg: {{surface}} !important;
+  --activity-card-background: {{surface}} !important;
+
+  --background-surface-higher: {{overlay}} !important;
+  --bg-surface-overlay: {{overlay}} !important;
+  --background-floating: {{overlay}} !important;
+  --background-nested-floating: {{overlay}} !important;
+  --autocomplete-bg: {{overlay}} !important;
+
+  --background-surface-highest: {{overlay}} !important;
+  --modal-background: {{surface}} !important;
+  --modal-footer-background: {{surface}} !important;
+  --background-accent: {{overlay}} !important;
+  --card-secondary-bg: {{overlay}} !important;
+  --user-profile-overlay-background: {{overlay}} !important;
+
+  --background-message-hover: color-mix(in srgb, {{text}} 4%, transparent) !important;
+  --background-mentioned: color-mix(in srgb, {{primary}} 10%, transparent) !important;
+  --background-mentioned-hover: color-mix(in srgb, {{primary}} 16%, transparent) !important;
+  --background-modifier-hover: color-mix(in srgb, {{text}} 6%, transparent) !important;
+  --background-modifier-active: color-mix(in srgb, {{text}} 10%, transparent) !important;
+  --background-modifier-selected: {{overlay}} !important;
+  --background-modifier-accent: color-mix(in srgb, {{subtle}} 40%, transparent) !important;
+  --bg-mod-subtle: {{surface}} !important;
+  --bg-mod-normal: {{overlay}} !important;
+  --bg-mod-strong: {{subtle}} !important;
+  --bg-overlay-1: {{background}} !important;
+  --bg-overlay-2: {{surface}} !important;
+  --bg-overlay-3: {{overlay}} !important;
+  --bg-overlay-4: {{overlay}} !important;
+  --bg-overlay-floating: {{overlay}} !important;
+  --chat-border: color-mix(in srgb, {{subtle}} 35%, transparent) !important;
+
+  --text-default: {{text}} !important;
+  --text-normal: {{text}} !important;
+  --text-primary: {{text}} !important;
+  --text-strong: {{text}} !important;
+  --header-primary: {{text}} !important;
+  --embed-title: {{text}} !important;
+  --interactive-active: {{text}} !important;
+  --interactive-hover: {{text}} !important;
+  --input-text-default: {{text}} !important;
+
+  --text-secondary: {{muted}} !important;
+  --text-muted: {{muted}} !important;
+  --text-subtle: {{muted}} !important;
+  --text-tertiary: {{muted}} !important;
+  --chat-text-muted: {{muted}} !important;
+  --header-secondary: {{muted}} !important;
+  --header-muted: {{muted}} !important;
+  --text-muted-on-default: {{muted}} !important;
+  --text-low-contrast: {{muted}} !important;
+  --interactive-normal: {{muted}} !important;
+  --interactive-muted: {{subtle}} !important;
+  --channels-default: {{muted}} !important;
+  --channel-icon: {{muted}} !important;
+  --icon-primary: {{text}} !important;
+  --icon-secondary: {{muted}} !important;
+  --icon-tertiary: {{muted}} !important;
+
+  --text-link: {{primary}} !important;
+  --text-brand: {{primary}} !important;
+  --text-positive: {{primary}} !important;
+  --text-warning: {{warning}} !important;
+  --text-danger: {{error}} !important;
+
+  --brand-100: color-mix(in srgb, {{primary}} 12%, {{text}}) !important;
+  --brand-200: color-mix(in srgb, {{primary}} 25%, {{text}}) !important;
+  --brand-260: color-mix(in srgb, {{primary}} 33%, {{text}}) !important;
+  --brand-300: color-mix(in srgb, {{primary}} 40%, {{text}}) !important;
+  --brand-360: color-mix(in srgb, {{primary}} 55%, {{text}}) !important;
+  --brand-400: color-mix(in srgb, {{primary}} 70%, {{text}}) !important;
+  --brand-500: {{primary}} !important;
+  --brand-560: color-mix(in srgb, {{primary}} 90%, {{background}}) !important;
+  --brand-600: color-mix(in srgb, {{primary}} 85%, {{background}}) !important;
+  --brand-700: color-mix(in srgb, {{primary}} 70%, {{background}}) !important;
+  --brand-800: color-mix(in srgb, {{primary}} 55%, {{background}}) !important;
+  --brand-900: color-mix(in srgb, {{primary}} 40%, {{background}}) !important;
+  --brand-experiment: {{primary}} !important;
+  --brand-experiment-360: {{primary}} !important;
+  --brand-experiment-500: {{primary}} !important;
+  --blurple-50: {{primary}} !important;
+  --bg-brand: {{primary}} !important;
+  --background-brand: {{primary}} !important;
+  --button-filled-brand-background: {{primary}} !important;
+  --button-filled-brand-background-hover: color-mix(in srgb, {{primary}} 90%, {{background}}) !important;
+  --button-filled-brand-background-active: color-mix(in srgb, {{primary}} 80%, {{background}}) !important;
+  --button-filled-brand-text: {{background}} !important;
+  --button-outline-brand-text: {{primary}} !important;
+  --button-outline-brand-background-hover: color-mix(in srgb, {{primary}} 12%, transparent) !important;
+  --badge-text-brand: {{background}} !important;
+  --badge-notification-background: {{primary}} !important;
+  --button-positive-background: {{primary}} !important;
+  --button-danger-background: {{error}} !important;
+  --status-positive: {{primary}} !important;
+  --status-warning: {{warning}} !important;
+  --status-danger: {{error}} !important;
+
+  --scrollbar-auto-thumb: {{overlay}} !important;
+  --scrollbar-auto-track: {{background}} !important;
+  --scrollbar-thin-thumb: {{overlay}} !important;
+  --scrollbar-thin-track: transparent !important;
+  --control-brand-foreground: {{background}} !important;
+  --control-brand-foreground-new: {{background}} !important;
+  --checkbox-background-checked: {{primary}} !important;
+  --checkbox-border-checked: {{primary}} !important;
+  --control-background-primary-default: {{primary}} !important;
+  --control-background-primary-hover: color-mix(in srgb, {{primary}} 90%, {{background}}) !important;
+  --control-background-primary-active: color-mix(in srgb, {{primary}} 80%, {{background}}) !important;
+  --control-connected-background-default: {{primary}} !important;
+  --control-primary-background-default: {{primary}} !important;
+  --control-primary-background-hover: color-mix(in srgb, {{primary}} 90%, {{background}}) !important;
+  --control-primary-background-active: color-mix(in srgb, {{primary}} 80%, {{background}}) !important;
+  --control-primary-text-default: {{background}} !important;
+  --control-primary-text-hover: {{background}} !important;
+  --control-primary-text-active: {{background}} !important;
+  --control-primary-icon-default: {{background}} !important;
+  --control-primary-icon-hover: {{background}} !important;
+  --control-primary-icon-active: {{background}} !important;
+}
+
+[class*="newMessagesBar"] {
+  background-color: {{primary}} !important;
+  color: {{background}} !important;
+}
+
+[class*="newMessagesBar"] * {
+  color: {{background}} !important;
+}
+
+[class*="channelTextArea"] [class*="scrollableContainer"] {
+  background-color: {{surface}} !important;
+  border-color: color-mix(in srgb, {{subtle}} 40%, transparent) !important;
+}
+
+[class*="searchBar"] {
+  background-color: {{surface}} !important;
+  border-color: color-mix(in srgb, {{subtle}} 40%, transparent) !important;
+}
+
+[class*="contentRegionScroller"],
+[class*="contentRegion"] {
+  background-color: {{surface}} !important;
+}
+
+[class*="winButtons"],
+[class*="winButton"] {
+  display: none !important;
+}
+
+[class*="buttonFilledBrand"],
+[class*="buttonFilledBrand"] *,
+[class*="lookFilled"][class*="colorBrand"],
+[class*="lookFilled"][class*="colorBrand"] *,
+[class*="lookFilled"][class*="colorGreen"],
+[class*="lookFilled"][class*="colorGreen"] *,
+[class*="addFriend"],
+[class*="addFriend"] *,
+[data-mana-component="button"][class*="primary"],
+[data-mana-component="button"][class*="primary"] *,
+[class*="numberBadge"],
+[class*="newBadge"],
+[class*="tooltipBrand"],
+[class*="childWrapper"]:hover,
+[data-list-item-id="guildsnav___home"][aria-selected="true"] [class*="childWrapper"] {
+  background-color: {{primary}} !important;
+  color: {{background}} !important;
+}
+
+[class*="childWrapper"]:hover *,
+[data-list-item-id="guildsnav___home"][aria-selected="true"] [class*="childWrapper"] * {
+  color: {{background}} !important;
+}
+
+[class*="circleIconButton"]:hover,
+[class*="circleIconButton"][class*="selected"] {
+  background-color: {{primary}} !important;
+  color: {{background}} !important;
+}
+
+[data-mana-component="switch"][style*="88, 101, 242"],
+[class*="switchIndicator"][style*="88, 101, 242"] {
+  background-color: {{primary}} !important;
+  border-color: {{primary}} !important;
+}
+
+[data-mana-component="switch"][style*="88, 101, 242"] svg rect,
+[class*="switchIndicator"][style*="88, 101, 242"] svg rect {
+  fill: {{background}} !important;
+}
+
+.vc-switch-container:has(.vc-switch-input:checked),
+[class*="vc-switch-container"][style*="88, 101, 242"] {
+  background-color: {{primary}} !important;
+}
+
+.vc-switch-container:has(.vc-switch-input:checked) svg rect,
+[class*="vc-switch-container"][style*="88, 101, 242"] svg rect {
+  fill: {{background}} !important;
+}
+
+.vc-switch-container:not(:has(.vc-switch-input:checked)) {
+  background-color: {{overlay}} !important;
+}
+
+.vc-switch-container:not(:has(.vc-switch-input:checked)) svg rect {
+  fill: {{muted}} !important;
+}
+
+.vc-card-base,
+.vc-card-normal,
+.vc-addon-card {
+  background-color: {{surface}} !important;
+  border-color: color-mix(in srgb, {{subtle}} 40%, transparent) !important;
+}
+
+.vc-special-title,
+.vc-special-text {
+  color: {{text}} !important;
+}
+
+[class*="badge_"][class*="expressive_"] {
+  background-color: {{primary}} !important;
+  color: {{background}} !important;
+}
+
+[class*="badge_"][class*="expressive_"] * {
+  color: {{background}} !important;
+}

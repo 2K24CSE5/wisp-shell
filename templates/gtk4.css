@@ -1,0 +1,97 @@
+@media (prefers-color-scheme: light) {
+  :root {
+    --accent-color: {{light.primary}};
+    --accent-bg-color: {{light.primary}};
+    --accent-fg-color: {{light.background}};
+    --window-bg-color: {{light.background}};
+    --window-fg-color: {{light.text}};
+    --view-bg-color: {{light.background}};
+    --view-fg-color: {{light.text}};
+    --headerbar-bg-color: {{light.surface}};
+    --headerbar-fg-color: {{light.text}};
+    --headerbar-border-color: {{light.subtle}};
+    --headerbar-backdrop-color: {{light.background}};
+    --headerbar-shade-color: rgba(0, 0, 0, 0.25);
+    --card-bg-color: {{light.surface}};
+    --card-fg-color: {{light.text}};
+    --card-shade-color: rgba(0, 0, 0, 0.2);
+    --dialog-bg-color: {{light.surface}};
+    --dialog-fg-color: {{light.text}};
+    --popover-bg-color: {{light.overlay}};
+    --popover-fg-color: {{light.text}};
+    --sidebar-bg-color: {{light.surface}};
+    --sidebar-fg-color: {{light.text}};
+    --sidebar-backdrop-color: {{light.background}};
+    --sidebar-border-color: {{light.subtle}};
+    --secondary-sidebar-bg-color: {{light.background}};
+    --secondary-sidebar-fg-color: {{light.text}};
+    --destructive-color: {{light.error}};
+    --destructive-bg-color: {{light.error}};
+    --destructive-fg-color: {{light.background}};
+    --warning-color: {{light.warning}};
+    --warning-bg-color: {{light.warning}};
+    --warning-fg-color: {{light.background}};
+    --success-color: {{light.primary}};
+    --success-bg-color: {{light.primary}};
+    --success-fg-color: {{light.background}};
+    --shade-color: rgba(0, 0, 0, 0.25);
+    --scrollbar-outline-color: {{light.subtle}};
+  }
+  toast, tooltip, tooltip.background {
+    background-color: {{light.overlay}};
+    color: {{light.text}};
+  }
+  toast button {
+    background-color: {{light.subtle}};
+    color: {{light.text}};
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent-color: {{dark.primary}};
+    --accent-bg-color: {{dark.primary}};
+    --accent-fg-color: {{dark.background}};
+    --window-bg-color: {{dark.background}};
+    --window-fg-color: {{dark.text}};
+    --view-bg-color: {{dark.background}};
+    --view-fg-color: {{dark.text}};
+    --headerbar-bg-color: {{dark.surface}};
+    --headerbar-fg-color: {{dark.text}};
+    --headerbar-border-color: {{dark.subtle}};
+    --headerbar-backdrop-color: {{dark.background}};
+    --headerbar-shade-color: rgba(0, 0, 0, 0.25);
+    --card-bg-color: {{dark.surface}};
+    --card-fg-color: {{dark.text}};
+    --card-shade-color: rgba(0, 0, 0, 0.2);
+    --dialog-bg-color: {{dark.surface}};
+    --dialog-fg-color: {{dark.text}};
+    --popover-bg-color: {{dark.overlay}};
+    --popover-fg-color: {{dark.text}};
+    --sidebar-bg-color: {{dark.surface}};
+    --sidebar-fg-color: {{dark.text}};
+    --sidebar-backdrop-color: {{dark.background}};
+    --sidebar-border-color: {{dark.subtle}};
+    --secondary-sidebar-bg-color: {{dark.background}};
+    --secondary-sidebar-fg-color: {{dark.text}};
+    --destructive-color: {{dark.error}};
+    --destructive-bg-color: {{dark.error}};
+    --destructive-fg-color: {{dark.background}};
+    --warning-color: {{dark.warning}};
+    --warning-bg-color: {{dark.warning}};
+    --warning-fg-color: {{dark.background}};
+    --success-color: {{dark.primary}};
+    --success-bg-color: {{dark.primary}};
+    --success-fg-color: {{dark.background}};
+    --shade-color: rgba(0, 0, 0, 0.25);
+    --scrollbar-outline-color: {{dark.subtle}};
+  }
+  toast, tooltip, tooltip.background {
+    background-color: {{dark.overlay}};
+    color: {{dark.text}};
+  }
+  toast button {
+    background-color: {{dark.subtle}};
+    color: {{dark.text}};
+  }
+}

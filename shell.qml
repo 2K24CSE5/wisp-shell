@@ -19,7 +19,11 @@ import qs.configs
 import qs.services
 
 ShellRoot {
-  Component.onCompleted: Quickshell.watchFiles = false
+  Component.onCompleted: {
+    Quickshell.watchFiles = false;
+    void NiriConfig;
+    void ThemeService;
+  }
 
   Wallpaper {}
   Launcher {}
@@ -36,6 +40,4 @@ ShellRoot {
   Polkit {}
   Lockscreen {}
   Idle {}
-  
-  readonly property var niriConfig: NiriConfig
 }
