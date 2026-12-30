@@ -3,8 +3,10 @@ import qs.configs
 import qs.services
 import qs.components
 
-SegmentedIconGroup {
+SegmentedControl {
   id: root
+
+  actionMode: true
 
   property bool showExtraControls: true
   property bool highlightPlayWhenIdle: true

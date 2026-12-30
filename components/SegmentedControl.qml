@@ -10,13 +10,22 @@ Item {
   property real winW: 0
   property real winH: 0
 
+  property bool actionMode: false
   property var options: []
   property var value: null
   property bool fillWidth: false
   property color segmentColor: Theme.surface
   property color hoverColor: Theme.overlay
 
+  property var items: []
+  property bool fillButtons: false
+  property real buttonSize: UserInterface.size(winW, winH, "titleMedium")
+  property real iconSize: UserInterface.size(winW, winH, "bodyLarge")
+  property color inactiveColor: Theme.surface
+  property color inactiveHoverColor: Theme.overlay
+
   signal selected(var optionValue, int index)
+  signal triggered(string key, int index)
 
   readonly property int sectionSpace: UserInterface.space(root.winW, root.winH, "section")
   readonly property int gutterSpace: UserInterface.space(root.winW, root.winH, "gutter")
@@ -52,16 +61,59 @@ Item {
     return "";
   }
 
-  implicitWidth: rowLayout.implicitWidth
-  implicitHeight: root.controlHeight
+  implicitWidth: root.actionMode ? actionRow.implicitWidth : rowLayout.implicitWidth
+  implicitHeight: root.actionMode ? root.buttonSize : root.controlHeight
+
+  RowLayout {
+    id: actionRow
+    visible: root.actionMode
+    anchors.fill: parent
+    spacing: root.gutterSpace
+
+    Repeater {
+      model: root.actionMode ? root.items : []
+
+      delegate: IconButton {
+        id: segBtn
+        required property var modelData
+        required property int index
+
+        readonly property bool isFirst: index === 0
+        readonly property bool isLast: index === root.items.length - 1
+        readonly property bool isActive: Boolean(modelData && modelData.active)
+
+        Layout.fillWidth: root.fillButtons
+        Layout.preferredWidth: root.buttonSize
+        Layout.preferredHeight: root.buttonSize
+        winW: root.winW
+        winH: root.winH
+        icon: (modelData && modelData.icon) ? String(modelData.icon) : ""
+        buttonSize: root.buttonSize
+        iconSize: root.iconSize
+        topLeftRadius: isFirst ? root.outerRadius : root.innerRadius
+        bottomLeftRadius: isFirst ? root.outerRadius : root.innerRadius
+        topRightRadius: isLast ? root.outerRadius : root.innerRadius
+        bottomRightRadius: isLast ? root.outerRadius : root.innerRadius
+        active: isActive
+        activeColor: Theme.primary
+        activeHoverColor: Qt.lighter(Theme.primary, 1.1)
+        activeIconColor: Theme.background
+        backgroundColor: root.inactiveColor
+        inactiveHoverColor: root.inactiveHoverColor
+        interactive: true
+        onClicked: root.triggered((segBtn.modelData && segBtn.modelData.key) ? String(segBtn.modelData.key) : String(segBtn.index), segBtn.index)
+      }
+    }
+  }
 
   RowLayout {
     id: rowLayout
+    visible: !root.actionMode
     anchors.fill: parent
     spacing: root.segmentGap
 
     Repeater {
-      model: root.options
+      model: root.actionMode ? [] : root.options
 
       delegate: InteractiveSurface {
         id: segment
