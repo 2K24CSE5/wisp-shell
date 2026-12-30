@@ -14,6 +14,7 @@ import qs.modules.media
 import qs.modules.privacy
 import qs.modules.polkit
 import qs.modules.lockscreen
+import qs.modules.idle
 import qs.configs
 import qs.services
 
@@ -34,7 +35,7 @@ ShellRoot {
   Privacy {}
   Polkit {}
   Lockscreen {}
+  Idle {}
   
   readonly property var niriConfig: NiriConfig
-  readonly property var idleService: IdleService
 }
