@@ -48,6 +48,8 @@ Item {
   }
 
   readonly property string appThemingSummary: {
+    if (!Config.themeAppsEnabled)
+      return "Disabled";
     const apps = [
       { available: ThemeService.ghosttyAvailable, enabled: Config.themeGhostty },
       { available: ThemeService.gtkAvailable, enabled: Config.themeGtk },

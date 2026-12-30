@@ -120,6 +120,7 @@ Singleton {
     { tabIndex: 0, icon: "palette", title: "Palette Source", subtitle: "Choose where colors come from", keywords: "theme accent scheme matugen dynamic preset custom colors", match: "Palette Source", available: true },
     { tabIndex: 0, icon: "dark_mode", title: "Palette Mode", subtitle: "Switch between dark and light palette", keywords: "dark light appearance theme mode", match: "Palette Mode", available: true },
     { tabIndex: 0, icon: "rounded_corner", title: "Corner Radius", subtitle: "Choose a roundness for the shell", keywords: "roundness corners shell", match: "Corner Radius", available: true },
+    { tabIndex: 0, icon: "format_paint", title: "App Theming", subtitle: "Apply shell colors to all supported apps", keywords: "app theming master toggle enable disable templates", match: "App Theming", available: true },
     { tabIndex: 0, icon: "terminal", title: "Ghostty", subtitle: "Apply shell colors to Ghostty terminal", keywords: "app theming template terminal ghostty colors", match: "Ghostty", available: ThemeService.ghosttyAvailable },
     { tabIndex: 0, icon: "palette", title: "GTK", subtitle: "Apply shell colors to GTK 3 & GTK 4 apps", keywords: "app theming template gtk libadwaita colors", match: "GTK", available: ThemeService.gtkAvailable },
     { tabIndex: 0, icon: "edit_note", title: "Neovim", subtitle: "Apply shell colors to Neovim (works with any setup)", keywords: "app theming template neovim nvim editor colors", match: "Neovim", available: ThemeService.neovimAvailable },

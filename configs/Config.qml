@@ -49,13 +49,14 @@ Singleton {
       idleFadeSeconds: 8,
       idleSuspendMinutes: 0,
       lockOnSuspend: true,
-      themeGhostty: true,
-      themeGtk: true,
-      themeNeovim: true,
-      themeQt: true,
-      themeStarship: true,
-      themeVesktop: true,
-      themeVscode: true
+      themeAppsEnabled: false,
+      themeGhostty: false,
+      themeGtk: false,
+      themeNeovim: false,
+      themeQt: false,
+      themeStarship: false,
+      themeVesktop: false,
+      themeVscode: false
     })
 
   property string wallpaper: defaultSettings.wallpaper
@@ -96,6 +97,7 @@ Singleton {
   property int idleFadeSeconds: defaultSettings.idleFadeSeconds
   property int idleSuspendMinutes: defaultSettings.idleSuspendMinutes
   property bool lockOnSuspend: defaultSettings.lockOnSuspend
+  property bool themeAppsEnabled: defaultSettings.themeAppsEnabled
   property bool themeGhostty: defaultSettings.themeGhostty
   property bool themeGtk: defaultSettings.themeGtk
   property bool themeNeovim: defaultSettings.themeNeovim

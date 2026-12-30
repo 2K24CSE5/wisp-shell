@@ -789,6 +789,12 @@ Singleton {
     });
   }
 
+  function toggleThemeAppsEnabled() {
+    Config.saveSettings({
+      themeAppsEnabled: !Config.themeAppsEnabled
+    });
+  }
+
   function toggleThemeGhostty() {
     Config.saveSettings({
       themeGhostty: !Config.themeGhostty

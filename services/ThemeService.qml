@@ -55,13 +55,14 @@ Singleton {
     if (!Directory.ready || !root.templatesLoaded || !root.activeScheme || !root.lightScheme || !root.darkScheme)
       return;
 
-    const wantGhostty = root.ghosttyAvailable && Config.themeGhostty;
-    const wantGtk = root.gtkAvailable && Config.themeGtk;
-    const wantNeovim = root.neovimAvailable && Config.themeNeovim;
-    const wantQt = root.qtAvailable && Config.themeQt;
-    const wantStarship = root.starshipAvailable && Config.themeStarship;
-    const wantVesktop = root.vesktopAvailable && Config.themeVesktop;
-    const wantVscode = root.vscodeAvailable && Config.themeVscode;
+    const wantAll = Config.themeAppsEnabled;
+    const wantGhostty = wantAll && root.ghosttyAvailable && Config.themeGhostty;
+    const wantGtk = wantAll && root.gtkAvailable && Config.themeGtk;
+    const wantNeovim = wantAll && root.neovimAvailable && Config.themeNeovim;
+    const wantQt = wantAll && root.qtAvailable && Config.themeQt;
+    const wantStarship = wantAll && root.starshipAvailable && Config.themeStarship;
+    const wantVesktop = wantAll && root.vesktopAvailable && Config.themeVesktop;
+    const wantVscode = wantAll && root.vscodeAvailable && Config.themeVscode;
 
     const ghosttyOut = wantGhostty ? renderTemplate(ghosttyTpl.text(), root.activeScheme, root.lightScheme, root.darkScheme) : "";
     const gtk3Out = wantGtk ? renderTemplate(gtk3Tpl.text(), root.activeScheme, root.lightScheme, root.darkScheme) : "";
@@ -490,6 +491,10 @@ Singleton {
 
   Connections {
     target: Config
+    function onThemeAppsEnabledChanged() {
+      if (Directory.ready)
+        syncTimer.restart();
+    }
     function onThemeGhosttyChanged() {
       if (Directory.ready)
         syncTimer.restart();

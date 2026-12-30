@@ -46,7 +46,40 @@ Item {
           winW: root.winW
           winH: root.winH
           icon: "format_paint"
+          title: "General"
+
+          SettingsRow {
+            winW: root.winW
+            winH: root.winH
+            icon: "color_lens"
+            title: "Enable App Theming"
+            subtitle: "Apply shell colors to all supported apps"
+
+            Toggle {
+              winW: root.winW
+              winH: root.winH
+              leftText: "Off"
+              rightText: "On"
+              checked: Config.themeAppsEnabled
+              onToggled: SettingsService.toggleThemeAppsEnabled()
+            }
+          }
+        }
+
+        SettingsSection {
+          winW: root.winW
+          winH: root.winH
+          icon: "apps"
           title: "Apps"
+          enabled: Config.themeAppsEnabled
+          opacity: Config.themeAppsEnabled ? 1.0 : 0.45
+
+          Behavior on opacity {
+            NumberAnimation {
+              duration: Motion.durationShort
+              easing.type: Easing.OutCubic
+            }
+          }
 
           SettingsRow {
             visible: ThemeService.ghosttyAvailable
