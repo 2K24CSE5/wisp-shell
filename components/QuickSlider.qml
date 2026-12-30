@@ -116,46 +116,19 @@ Rectangle {
       }
     }
 
-    Item {
+    CapsuleBar {
       id: sliderArea
       Layout.fillWidth: true
       Layout.preferredHeight: root.trackHeight
-
-      readonly property real rawFillWidth: sliderArea.width * root.clampedValue
-      readonly property real effectiveGap: (root.clampedValue > 0.001 && root.clampedValue < 0.999) ? root.gutterSpace : 0
-
-      property real fillWidth: rawFillWidth
-
-      Behavior on fillWidth {
-        enabled: !sliderMouse.pressed
-        SpatialAnimation {
-          duration: Motion.durationMicro
-        }
-      }
+      value: root.clampedValue
+      gap: root.gutterSpace
+      fillColor: root.muted ? Theme.subtle : Theme.primary
+      trackColor: Theme.overlay
+      animate: !sliderMouse.pressed
 
       function emitFromX(xPos: real): void {
         const ratio = Math.max(0.0, Math.min(1.0, xPos / Math.max(1, sliderArea.width)));
         root.moved(ratio);
-      }
-
-      Rectangle {
-        anchors.verticalCenter: parent.verticalCenter
-        x: 0
-        width: Math.max(0, sliderArea.fillWidth - (sliderArea.effectiveGap * 0.5))
-        height: parent.height
-        radius: height * 0.5
-        visible: width > 1
-        color: root.muted ? Theme.subtle : Theme.primary
-      }
-
-      Rectangle {
-        anchors.verticalCenter: parent.verticalCenter
-        x: Math.min(sliderArea.width, sliderArea.fillWidth + (sliderArea.effectiveGap * 0.5))
-        width: Math.max(0, sliderArea.width - x)
-        height: parent.height
-        radius: height * 0.5
-        visible: width > 1
-        color: Theme.overlay
       }
 
       MouseArea {

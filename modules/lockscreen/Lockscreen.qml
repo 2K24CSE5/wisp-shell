@@ -557,42 +557,14 @@ Scope {
             }
           }
 
-          Item {
-            id: lockProgressTrack
+          CapsuleBar {
             visible: MediaService.length > 0
             Layout.fillWidth: true
             Layout.preferredHeight: lockMediaPill.progressHeight
-
-            property real animValue: MediaService.progress
-            readonly property real effectiveGap: (animValue > 0.001 && animValue < 0.999) ? lockMediaPill.progressGap : 0
-            readonly property real fillWidth: width * animValue
-
-            Behavior on animValue {
-              NumberAnimation {
-                duration: Motion.durationMicro
-                easing.type: Easing.OutCubic
-              }
-            }
-
-            Rectangle {
-              anchors.verticalCenter: parent.verticalCenter
-              x: 0
-              width: Math.max(0, lockProgressTrack.fillWidth - (lockProgressTrack.effectiveGap * 0.5))
-              height: parent.height
-              radius: height * 0.5
-              visible: width > 1
-              color: Theme.primary
-            }
-
-            Rectangle {
-              anchors.verticalCenter: parent.verticalCenter
-              x: Math.min(lockProgressTrack.width, lockProgressTrack.fillWidth + (lockProgressTrack.effectiveGap * 0.5))
-              width: Math.max(0, lockProgressTrack.width - x)
-              height: parent.height
-              radius: height * 0.5
-              visible: width > 1
-              color: Theme.overlay
-            }
+            value: MediaService.progress
+            gap: lockMediaPill.progressGap
+            fillColor: Theme.primary
+            trackColor: Theme.overlay
           }
         }
       }

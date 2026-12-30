@@ -222,39 +222,14 @@ Modal {
             }
           }
 
-          Item {
-            id: batteryTrack
+          CapsuleBar {
             Layout.fillWidth: true
             Layout.preferredHeight: heroCard.barHeight
-
-            readonly property real effectiveGap: (heroCard.ratio > 0.001 && heroCard.ratio < 0.999) ? root.gutterSpace : 0
-            property real fillWidth: width * heroCard.ratio
-
-            Behavior on fillWidth {
-              SpatialAnimation {
-                duration: Motion.durationMedium
-              }
-            }
-
-            Rectangle {
-              anchors.verticalCenter: parent.verticalCenter
-              x: 0
-              width: Math.max(0, batteryTrack.fillWidth - (batteryTrack.effectiveGap * 0.5))
-              height: parent.height
-              radius: height * 0.5
-              visible: width > 1
-              color: root.accentColor
-            }
-
-            Rectangle {
-              anchors.verticalCenter: parent.verticalCenter
-              x: Math.min(batteryTrack.width, batteryTrack.fillWidth + (batteryTrack.effectiveGap * 0.5))
-              width: Math.max(0, batteryTrack.width - x)
-              height: parent.height
-              radius: height * 0.5
-              visible: width > 1
-              color: Theme.overlay
-            }
+            value: heroCard.ratio
+            gap: root.gutterSpace
+            fillColor: root.accentColor
+            trackColor: Theme.overlay
+            duration: Motion.durationMedium
           }
         }
       }
@@ -392,39 +367,14 @@ Modal {
                   }
                 }
 
-                Item {
-                  id: deviceTrack
+                CapsuleBar {
                   Layout.fillWidth: true
                   Layout.preferredHeight: UserInterface.size(root.winW, root.winH, "micro")
-
-                  readonly property real effectiveGap: (deviceTile.ratio > 0.001 && deviceTile.ratio < 0.999) ? root.gutterSpace : 0
-                  property real fillWidth: width * deviceTile.ratio
-
-                  Behavior on fillWidth {
-                    SpatialAnimation {
-                      duration: Motion.durationMedium
-                    }
-                  }
-
-                  Rectangle {
-                    anchors.verticalCenter: parent.verticalCenter
-                    x: 0
-                    width: Math.max(0, deviceTrack.fillWidth - (deviceTrack.effectiveGap * 0.5))
-                    height: parent.height
-                    radius: height * 0.5
-                    visible: width > 1
-                    color: deviceTile.deviceAccent
-                  }
-
-                  Rectangle {
-                    anchors.verticalCenter: parent.verticalCenter
-                    x: Math.min(deviceTrack.width, deviceTrack.fillWidth + (deviceTrack.effectiveGap * 0.5))
-                    width: Math.max(0, deviceTrack.width - x)
-                    height: parent.height
-                    radius: height * 0.5
-                    visible: width > 1
-                    color: Theme.overlay
-                  }
+                  value: deviceTile.ratio
+                  gap: root.gutterSpace
+                  fillColor: deviceTile.deviceAccent
+                  trackColor: Theme.overlay
+                  duration: Motion.durationMedium
                 }
               }
             }

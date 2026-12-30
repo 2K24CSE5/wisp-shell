@@ -95,44 +95,17 @@ Scope {
             color: OsdService.muted ? Theme.muted : Theme.text
           }
 
-          Item {
-            id: osdTrack
+          CapsuleBar {
             Layout.fillHeight: true
             Layout.preferredWidth: osdWindow.trackThickness
             Layout.alignment: Qt.AlignHCenter
             implicitWidth: osdWindow.trackThickness
-            width: osdWindow.trackThickness
-
-            property real animValue: OsdService.value
-            readonly property real effectiveGap: (animValue > 0.001 && animValue < 0.999) ? osdWindow.gutterSpace : 0
-            readonly property real fillHeight: height * animValue
-
-            Behavior on animValue {
-              NumberAnimation {
-                duration: Motion.durationMicro
-                easing.type: Easing.OutCubic
-              }
-            }
-
-            Rectangle {
-              anchors.horizontalCenter: parent.horizontalCenter
-              width: osdWindow.trackThickness
-              height: Math.max(0, osdTrack.height - osdTrack.fillHeight - (osdTrack.effectiveGap * 0.5))
-              y: 0
-              radius: width * 0.5
-              visible: height > 1
-              color: Theme.overlay
-            }
-
-            Rectangle {
-              anchors.horizontalCenter: parent.horizontalCenter
-              width: osdWindow.trackThickness
-              height: Math.max(0, osdTrack.fillHeight - (osdTrack.effectiveGap * 0.5))
-              y: osdTrack.height - height
-              radius: width * 0.5
-              visible: height > 1
-              color: OsdService.muted ? Theme.subtle : Theme.primary
-            }
+            orientation: Qt.Vertical
+            value: OsdService.value
+            gap: osdWindow.gutterSpace
+            thickness: osdWindow.trackThickness
+            fillColor: OsdService.muted ? Theme.subtle : Theme.primary
+            trackColor: Theme.overlay
           }
 
           Text {

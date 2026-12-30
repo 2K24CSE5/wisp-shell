@@ -334,42 +334,16 @@ Modal {
           id: seekTranslate
         }
 
-        Item {
+        CapsuleBar {
           id: seekTrack
           Layout.fillWidth: true
           Layout.alignment: Qt.AlignVCenter
           Layout.preferredHeight: Math.max(root.trackHeight, root.iconSize)
-
-          property real animValue: MediaService.progress
-          readonly property real effectiveGap: (animValue > 0.001 && animValue < 0.999) ? (root.gutterSpace * 2) : 0
-          readonly property real fillWidth: width * animValue
-
-          Behavior on animValue {
-            NumberAnimation {
-              duration: Motion.durationMicro
-              easing.type: Easing.OutCubic
-            }
-          }
-
-          Rectangle {
-            anchors.verticalCenter: parent.verticalCenter
-            x: 0
-            width: Math.max(0, seekTrack.fillWidth - (seekTrack.effectiveGap * 0.5))
-            height: root.trackHeight
-            radius: height * 0.5
-            visible: width > 1
-            color: MediaService.hasPlayer ? Theme.primary : Theme.subtle
-          }
-
-          Rectangle {
-            anchors.verticalCenter: parent.verticalCenter
-            x: Math.min(seekTrack.width, seekTrack.fillWidth + (seekTrack.effectiveGap * 0.5))
-            width: Math.max(0, seekTrack.width - x)
-            height: root.trackHeight
-            radius: height * 0.5
-            visible: width > 1
-            color: Theme.overlay
-          }
+          value: MediaService.progress
+          gap: root.gutterSpace * 2
+          thickness: root.trackHeight
+          fillColor: MediaService.hasPlayer ? Theme.primary : Theme.subtle
+          trackColor: Theme.overlay
 
           MouseArea {
             anchors.fill: parent
