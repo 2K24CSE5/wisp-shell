@@ -31,23 +31,54 @@ Singleton {
   property bool vesktopAvailable: true
   property bool vscodeAvailable: true
 
+  function mixHex(a: string, b: string, t: real): string {
+    const parse = hex => {
+      const h = String(hex || "").replace(/^#/, "");
+      if (h.length !== 6)
+        return [0, 0, 0];
+      return [
+        parseInt(h.slice(0, 2), 16),
+        parseInt(h.slice(2, 4), 16),
+        parseInt(h.slice(4, 6), 16)
+      ];
+    };
+    const c1 = parse(a);
+    const c2 = parse(b);
+    const ch = i => Math.max(0, Math.min(255, Math.round(c1[i] + (c2[i] - c1[i]) * t))).toString(16).padStart(2, "0");
+    return "#" + ch(0) + ch(1) + ch(2);
+  }
+
+  function withDerivedTokens(scheme) {
+    if (!scheme)
+      return scheme;
+    return Object.assign({}, scheme, {
+      orange: mixHex(scheme.error, scheme.warning, 0.5),
+      cyan: mixHex(scheme.primary, scheme.info, 0.5),
+      violet: mixHex(scheme.info, scheme.error, 0.5),
+      sage: mixHex(scheme.primary, scheme.warning, 0.45)
+    });
+  }
+
   function renderTemplate(tpl: string, active, light, dark): string {
     if (!tpl)
       return "";
+    const a = withDerivedTokens(active);
+    const l = withDerivedTokens(light);
+    const d = withDerivedTokens(dark);
     return tpl.replace(/\{\{([a-zA-Z0-9_.]+)\}\}/g, (match, key) => {
       if (key.startsWith("hex.")) {
         const token = key.slice(4);
-        return (active && active[token] !== undefined) ? String(active[token]).replace(/^#/, "") : match;
+        return (a && a[token] !== undefined) ? String(a[token]).replace(/^#/, "") : match;
       }
       if (key.startsWith("light.")) {
         const token = key.slice(6);
-        return (light && light[token] !== undefined) ? String(light[token]) : match;
+        return (l && l[token] !== undefined) ? String(l[token]) : match;
       }
       if (key.startsWith("dark.")) {
         const token = key.slice(5);
-        return (dark && dark[token] !== undefined) ? String(dark[token]) : match;
+        return (d && d[token] !== undefined) ? String(d[token]) : match;
       }
-      return (active && active[key] !== undefined) ? String(active[key]) : match;
+      return (a && a[key] !== undefined) ? String(a[key]) : match;
     });
   }
 

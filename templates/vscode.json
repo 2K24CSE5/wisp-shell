@@ -517,7 +517,7 @@
     },
     {
       "settings": {
-        "foreground": "{{info}}"
+        "foreground": "{{orange}}"
       },
       "scope": [
         "constant"
@@ -525,11 +525,21 @@
     },
     {
       "settings": {
-        "foreground": "{{primary}}"
+        "foreground": "{{orange}}"
       },
       "scope": [
         "constant.numeric",
         "constant.language"
+      ]
+    },
+    {
+      "settings": {
+        "foreground": "{{cyan}}",
+        "fontStyle": "bold"
+      },
+      "scope": [
+        "entity.name.function",
+        "variable.function"
       ]
     },
     {
@@ -542,22 +552,38 @@
     },
     {
       "settings": {
-        "foreground": "{{info}}"
+        "foreground": "{{warning}}",
+        "fontStyle": "bold"
       },
       "scope": [
         "entity.name.section",
-        "entity.name.tag",
         "entity.name.namespace",
         "entity.name.type"
       ]
     },
     {
       "settings": {
-        "foreground": "{{primary}}",
+        "foreground": "{{info}}"
+      },
+      "scope": [
+        "entity.name.tag"
+      ]
+    },
+    {
+      "settings": {
+        "foreground": "{{info}}",
         "fontStyle": "italic"
       },
       "scope": [
-        "entity.other.attribute-name",
+        "entity.other.attribute-name"
+      ]
+    },
+    {
+      "settings": {
+        "foreground": "{{warning}}",
+        "fontStyle": "italic"
+      },
+      "scope": [
         "entity.other.inherited-class"
       ]
     },
@@ -579,10 +605,19 @@
     },
     {
       "settings": {
-        "foreground": "{{info}}"
+        "foreground": "{{violet}}",
+        "fontStyle": "bold"
       },
       "scope": [
-        "keyword",
+        "keyword"
+      ]
+    },
+    {
+      "settings": {
+        "foreground": "{{error}}",
+        "fontStyle": "italic"
+      },
+      "scope": [
         "variable.language.this"
       ]
     },
@@ -639,7 +674,7 @@
     },
     {
       "settings": {
-        "foreground": "{{info}}"
+        "foreground": "{{violet}}"
       },
       "scope": [
         "meta.import",
@@ -689,7 +724,7 @@
     },
     {
       "settings": {
-        "foreground": "{{warning}}"
+        "foreground": "{{sage}}"
       },
       "scope": [
         "punctuation.definition.string"
@@ -705,7 +740,8 @@
     },
     {
       "settings": {
-        "foreground": "{{info}}"
+        "foreground": "{{violet}}",
+        "fontStyle": "bold"
       },
       "scope": [
         "storage.type",
@@ -714,7 +750,7 @@
     },
     {
       "settings": {
-        "foreground": "{{warning}}"
+        "foreground": "{{sage}}"
       },
       "scope": [
         "string"
@@ -730,7 +766,7 @@
     },
     {
       "settings": {
-        "foreground": "{{warning}}"
+        "foreground": "{{orange}}"
       },
       "scope": [
         "support.constant"
@@ -738,7 +774,7 @@
     },
     {
       "settings": {
-        "foreground": "{{error}}",
+        "foreground": "{{cyan}}",
         "fontStyle": "italic"
       },
       "scope": [
@@ -747,8 +783,7 @@
     },
     {
       "settings": {
-        "foreground": "{{primary}}",
-        "fontStyle": "italic"
+        "foreground": "{{text}}"
       },
       "scope": [
         "variable"
@@ -761,13 +796,13 @@
       "scope": [
         "variable.other",
         "variable.language",
-        "variable.function",
         "variable.argument"
       ]
     },
     {
       "settings": {
-        "foreground": "{{primary}}"
+        "foreground": "{{orange}}",
+        "fontStyle": "italic"
       },
       "scope": [
         "variable.parameter"
