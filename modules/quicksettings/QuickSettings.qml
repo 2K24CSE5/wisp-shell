@@ -42,6 +42,8 @@ Item {
           return Qt.resolvedUrl("BrightnessView.qml");
         if (QuickSettingsService.activePopup === "nightlight")
           return Qt.resolvedUrl("NightLightView.qml");
+        if (QuickSettingsService.activePopup === "power")
+          return Qt.resolvedUrl("PowerView.qml");
         return "";
       }
 
@@ -82,6 +84,15 @@ Item {
             winH: root.winH
             title: "Quick Settings"
             fontSize: root.headerFontSize
+
+            IconButton {
+              winW: root.winW
+              winH: root.winH
+              icon: "power_settings_new"
+              buttonSize: UserInterface.size(root.winW, root.winH, "titleLarge")
+              iconSize: UserInterface.size(root.winW, root.winH, "bodyMedium")
+              onClicked: QuickSettingsService.openPopup("power")
+            }
           }
 
           GridLayout {

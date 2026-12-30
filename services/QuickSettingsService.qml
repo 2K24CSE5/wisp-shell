@@ -39,6 +39,8 @@ Singleton {
       BluetoothService.stopScan();
     if (activePopup === "wifi")
       NetworkService.stopScan();
+    if (activePopup === "power")
+      activePopup = "";
   }
 
   function toggle(): void {
