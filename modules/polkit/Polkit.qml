@@ -103,7 +103,8 @@ Modal {
         fontSize: root.headerFontSize
       }
 
-      TonalCard {
+      SurfacePlate {
+        card: true
         winW: root.winW
         winH: root.winH
         contentSpacing: Math.max(2, Math.round(root.sectionSpace * 0.25))

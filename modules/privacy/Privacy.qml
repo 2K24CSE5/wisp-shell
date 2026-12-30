@@ -146,9 +146,10 @@ Scope {
           Repeater {
             model: PrivacyService.activeEntries
 
-            delegate: TonalCard {
+            delegate: SurfacePlate {
               id: entryCard
               required property var modelData
+              card: true
               winW: root.winW
               winH: root.winH
 

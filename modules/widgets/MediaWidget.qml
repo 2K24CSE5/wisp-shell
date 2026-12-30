@@ -66,7 +66,7 @@ Widget {
       }
     }
 
-    WidgetPlate {
+    SurfacePlate {
       surfaceColor: Theme.surface
       inset: 0
       active: MediaService.isOpen

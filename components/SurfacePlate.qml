@@ -1,10 +1,18 @@
 import QtQuick
+import QtQuick.Layouts
 import qs.configs
 import qs.components
 import qs.services
 
 Item {
   id: root
+
+  property bool card: false
+  property real winW: 0
+  property real winH: 0
+  property real padX: UserInterface.space(winW, winH, "layout")
+  property real padY: UserInterface.space(winW, winH, "section")
+  property real contentSpacing: UserInterface.space(winW, winH, "gutter")
 
   property bool active: false
   property bool hovered: false
@@ -18,16 +26,18 @@ Item {
   property real pressedScale: 0.98
   property real activeOpacity: 1.0
 
-  anchors {
-    fill: parent
-    margins: -root.inset
-  }
+  default property alias content: body.data
+
+  Layout.fillWidth: root.card
+  implicitHeight: root.card ? (body.implicitHeight + (root.padY * 2)) : 0
+  anchors.fill: root.card ? undefined : parent
+  anchors.margins: root.card ? 0 : -root.inset
 
   Rectangle {
     anchors.fill: parent
     radius: root.radius
-    color: root.restingColor
-    opacity: WidgetsService.overviewSettled ? 1.0 : 0.0
+    color: root.card ? root.surfaceColor : root.restingColor
+    opacity: (root.card || WidgetsService.overviewSettled) ? 1.0 : 0.0
 
     Behavior on opacity {
       EffectAnimation {
@@ -37,6 +47,7 @@ Item {
   }
 
   HoverPlate {
+    visible: !root.card
     surfaceColor: root.surfaceColor
     inset: 0
     radius: root.radius
@@ -47,5 +58,18 @@ Item {
     activeScale: root.activeScale
     pressedScale: root.pressedScale
     activeOpacity: root.activeOpacity
+  }
+
+  ColumnLayout {
+    id: body
+    visible: root.card
+    anchors {
+      left: parent.left
+      right: parent.right
+      verticalCenter: parent.verticalCenter
+      leftMargin: root.padX
+      rightMargin: root.padX
+    }
+    spacing: root.contentSpacing
   }
 }
