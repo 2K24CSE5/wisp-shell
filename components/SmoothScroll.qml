@@ -1,4 +1,5 @@
 import QtQuick
+import qs.configs
 
 WheelHandler {
   id: root
@@ -53,13 +54,13 @@ WheelHandler {
 
   Behavior on edgeOffset {
     NumberAnimation {
-      duration: 160
+      duration: Motion.durationMicro
       easing.type: Easing.OutCubic
     }
   }
 
   property Timer edgeReleaseTimer: Timer {
-    interval: 140
+    interval: Motion.durationMicro
     repeat: false
     onTriggered: root.edgeOffset = 0
   }

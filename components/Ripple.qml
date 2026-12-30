@@ -99,7 +99,7 @@ Item {
     }
 
     SequentialAnimation {
-      NumberAnimation {
+      EffectAnimation {
         target: wave
         property: "opacity"
         from: 0.0
@@ -107,7 +107,7 @@ Item {
         duration: Motion.durationMicro
       }
 
-      NumberAnimation {
+      EffectAnimation {
         id: fadeAnim
         target: wave
         property: "opacity"
