@@ -93,16 +93,35 @@ Item {
       }
     }
 
-    Text {
+    ColumnLayout {
       visible: BluetoothService.powered && BluetoothService.devices.length === 0 && BluetoothService.scanning
       Layout.fillWidth: true
       Layout.fillHeight: true
-      horizontalAlignment: Text.AlignHCenter
-      verticalAlignment: Text.AlignVCenter
-      text: "Scanning..."
-      font.family: UserInterface.textFont
-      font.pixelSize: btRoot.labelFontSize
-      color: Theme.muted
+      spacing: btRoot.sectionSpace
+
+      Item {
+        Layout.fillHeight: true
+      }
+
+      LoadingIndicator {
+        Layout.alignment: Qt.AlignHCenter
+        iconSize: UserInterface.size(btRoot.winW, btRoot.winH, "titleLarge")
+        running: BluetoothService.scanning
+      }
+
+      EmptyState {
+        Layout.fillWidth: true
+        Layout.alignment: Qt.AlignHCenter
+        winW: btRoot.winW
+        winH: btRoot.winH
+        title: "Scanning..."
+        titleSize: btRoot.labelFontSize
+        titleColor: Theme.muted
+      }
+
+      Item {
+        Layout.fillHeight: true
+      }
     }
 
     AnimatedListView {
