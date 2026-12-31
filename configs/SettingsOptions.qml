@@ -65,6 +65,12 @@ Singleton {
       title: "Power",
       icon: "bolt",
       source: Qt.resolvedUrl("../modules/settings/PowerTab.qml")
+    },
+    {
+      id: "about",
+      title: "About",
+      icon: "info",
+      source: Qt.resolvedUrl("../modules/settings/AboutTab.qml")
     }
   ]
 
@@ -204,6 +210,7 @@ Singleton {
     { tabIndex: 9, icon: "timer", title: "Auto Lock Timer", subtitle: "Lock the screen after a period of inactivity", keywords: "idle timeout screen", match: "Auto Lock Timer", available: true },
     { tabIndex: 9, icon: "timelapse", title: "Lock Fade Period", subtitle: "Fade to black before locking the screen", keywords: "idle dim animation", match: "Lock Fade Period", available: Config.idleAutoLockMinutes > 0 },
     { tabIndex: 9, icon: "bedtime", title: "Auto Suspend", subtitle: "Suspend the system after a period of inactivity", keywords: "idle sleep", match: "Auto Suspend", available: true },
-    { tabIndex: 9, icon: "lock_person", title: "Lock on Suspend", subtitle: "Lock the screen before suspending or closing the lid", keywords: "lid sleep hibernate", match: "Lock on Suspend", available: true }
+    { tabIndex: 9, icon: "lock_person", title: "Lock on Suspend", subtitle: "Lock the screen before suspending or closing the lid", keywords: "lid sleep hibernate", match: "Lock on Suspend", available: true },
+    { tabIndex: 10, icon: "info", title: "About", subtitle: "System, hardware, and version details", keywords: "about os kernel hostname uptime cpu ram memory gpu niri quickshell version", match: "System", available: true }
   ]
 }
