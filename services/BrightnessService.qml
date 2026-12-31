@@ -22,6 +22,18 @@ Singleton {
   property bool nightLightAvailable: false
   readonly property bool nightLightEnabled: Boolean(Config.nightLightEnabled)
   readonly property int nightLightTemp: Math.max(2500, Math.min(6000, Config.nightLightTemp || 4000))
+  readonly property bool nightLightScheduleEnabled: Boolean(Config.nightLightScheduleEnabled)
+  readonly property string nightLightStartTime: /^\d{2}:\d{2}$/.test(Config.nightLightStartTime || "") ? Config.nightLightStartTime : "20:00"
+  readonly property string nightLightEndTime: /^\d{2}:\d{2}$/.test(Config.nightLightEndTime || "") ? Config.nightLightEndTime : "07:00"
+  readonly property var nightLightTimeOptions: {
+    const out = [];
+    for (let h = 0; h < 24; h++) {
+      const hh = (h < 10 ? "0" : "") + h;
+      const val = hh + ":00";
+      out.push({ value: val, label: val });
+    }
+    return out;
+  }
   readonly property real nightLightRatio: Math.max(0.0, Math.min(1.0, (6000 - nightLightTemp) / 3500.0))
   readonly property int brightnessPercent: Math.round(brightness * 100)
 
@@ -93,11 +105,44 @@ Singleton {
       return;
     }
     const low = root.nightLightTemp;
-    const high = low + 1;
     if (nightLightProc.running)
       nightLightProc.running = false;
-    nightLightProc.command = ["wlsunset", "-t", String(low), "-T", String(high)];
+    if (root.nightLightScheduleEnabled) {
+      nightLightProc.command = ["wlsunset", "-t", String(low), "-T", "6500", "-s", root.nightLightStartTime, "-S", root.nightLightEndTime];
+    } else {
+      nightLightProc.command = ["wlsunset", "-t", String(low), "-T", String(low + 1)];
+    }
     nightLightProc.running = true;
+  }
+
+  function toggleNightLightSchedule(): void {
+    if (!root.nightLightAvailable)
+      return;
+    Config.saveSettings({
+      nightLightScheduleEnabled: !root.nightLightScheduleEnabled
+    });
+    if (root.nightLightEnabled)
+      nightLightApplyTimer.restart();
+  }
+
+  function setNightLightStartTime(timeStr: string): void {
+    if (!/^\d{2}:\d{2}$/.test(String(timeStr || "")))
+      return;
+    Config.saveSettings({
+      nightLightStartTime: String(timeStr)
+    });
+    if (root.nightLightEnabled && root.nightLightScheduleEnabled)
+      nightLightApplyTimer.restart();
+  }
+
+  function setNightLightEndTime(timeStr: string): void {
+    if (!/^\d{2}:\d{2}$/.test(String(timeStr || "")))
+      return;
+    Config.saveSettings({
+      nightLightEndTime: String(timeStr)
+    });
+    if (root.nightLightEnabled && root.nightLightScheduleEnabled)
+      nightLightApplyTimer.restart();
   }
 
   function toggleNightLight(): void {
@@ -111,6 +156,17 @@ Singleton {
       applyNightLight();
     else if (nightLightProc.running)
       nightLightProc.running = false;
+  }
+
+  function setNightLightTemp(temp: int): void {
+    const parsed = Math.round(Number(temp));
+    if (!Number.isFinite(parsed))
+      return;
+    Config.saveSettings({
+      nightLightTemp: Math.max(2500, Math.min(6000, parsed))
+    });
+    if (root.nightLightEnabled)
+      nightLightApplyTimer.restart();
   }
 
   function setNightLightRatio(ratio: real): void {

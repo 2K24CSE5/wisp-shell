@@ -27,6 +27,7 @@ Singleton {
       openWindowMaximized: true,
       focusRingEnabled: false,
       focusRingWidth: 2,
+      displayOverrides: ({}),
       keybinds: ({}),
       launcherUsage: ({}),
       launcherLayout: "grid",
@@ -43,6 +44,9 @@ Singleton {
       unsupportedAuxLights: ({}),
       nightLightEnabled: false,
       nightLightTemp: 4000,
+      nightLightScheduleEnabled: false,
+      nightLightStartTime: "20:00",
+      nightLightEndTime: "07:00",
       deviceAudioVolumes: ({}),
       filePickerGridMode: true,
       idleAutoLockMinutes: 5,
@@ -76,6 +80,7 @@ Singleton {
   property bool openWindowMaximized: defaultSettings.openWindowMaximized
   property bool focusRingEnabled: defaultSettings.focusRingEnabled
   property int focusRingWidth: defaultSettings.focusRingWidth
+  property var displayOverrides: defaultSettings.displayOverrides
   property var keybinds: defaultSettings.keybinds
   property var launcherUsage: defaultSettings.launcherUsage
   property string launcherLayout: defaultSettings.launcherLayout
@@ -92,6 +97,9 @@ Singleton {
   property var unsupportedAuxLights: defaultSettings.unsupportedAuxLights
   property bool nightLightEnabled: defaultSettings.nightLightEnabled
   property int nightLightTemp: defaultSettings.nightLightTemp
+  property bool nightLightScheduleEnabled: defaultSettings.nightLightScheduleEnabled
+  property string nightLightStartTime: defaultSettings.nightLightStartTime
+  property string nightLightEndTime: defaultSettings.nightLightEndTime
   property var deviceAudioVolumes: defaultSettings.deviceAudioVolumes
   property bool filePickerGridMode: defaultSettings.filePickerGridMode
   property int idleAutoLockMinutes: defaultSettings.idleAutoLockMinutes

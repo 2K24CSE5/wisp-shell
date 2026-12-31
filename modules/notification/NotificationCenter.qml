@@ -95,7 +95,7 @@ ColumnLayout {
       Layout.alignment: Qt.AlignVCenter
       spacing: root.gutterSpace
 
-      ConfirmActionButton {
+      ConfirmPair {
         id: clearAllBtn
         visible: opacity > 0.01
         opacity: headerActions.showClear ? 1.0 : 0.0

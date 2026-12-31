@@ -22,7 +22,7 @@ Singleton {
   readonly property bool capsLockOn: lastCapsState === 1
 
   function show(nextKind: string, nextIcon: string, nextValue: real, nextMuted: bool, nextText: string): void {
-    if (!root.ready || QuickSettingsService.isOpen)
+    if (!root.ready || QuickSettingsService.isOpen || SettingsService.isOpen)
       return;
     root.kind = nextKind;
     root.icon = nextIcon;

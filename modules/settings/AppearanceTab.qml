@@ -331,7 +331,7 @@ Item {
             title: "Corner Radius"
             subtitle: "Choose a roundness for the shell"
 
-            NumberStepper {
+            Stepper {
               winW: root.winW
               winH: root.winH
               value: Config.baseRadius

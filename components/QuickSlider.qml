@@ -19,6 +19,7 @@ Rectangle {
   property bool interactive: true
   property string valueText: Math.round(clampedValue * 100) + "%"
   property color cardColor: Theme.surface
+  property color trackColor: Theme.overlay
 
   signal moved(real newValue)
   signal iconClicked
@@ -123,7 +124,7 @@ Rectangle {
       value: root.clampedValue
       gap: root.gutterSpace
       fillColor: root.muted ? Theme.subtle : Theme.primary
-      trackColor: Theme.overlay
+      trackColor: root.trackColor
       animate: !sliderMouse.pressed
 
       function emitFromX(xPos: real): void {

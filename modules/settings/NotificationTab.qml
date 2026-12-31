@@ -111,7 +111,7 @@ Item {
             title: "History Limit"
             subtitle: "Maximum dismissed notifications to keep"
 
-            NumberStepper {
+            Stepper {
               winW: root.winW
               winH: root.winH
               value: Config.notificationHistoryLimit
@@ -131,7 +131,7 @@ Item {
             subtitle: clearHistoryBtn.confirming ? "Confirm clearing saved notifications?" : (root.historyCount > 0 ? (root.historyCount + " saved notification" + (root.historyCount === 1 ? "" : "s")) : "No notification history yet")
             subtitleColor: clearHistoryBtn.confirming ? Theme.error : Theme.muted
 
-            ConfirmActionButton {
+            ConfirmPair {
               id: clearHistoryBtn
               winW: root.winW
               winH: root.winH

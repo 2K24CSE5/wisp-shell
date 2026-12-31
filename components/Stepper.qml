@@ -9,7 +9,7 @@ RowLayout {
   property real winW: 0
   property real winH: 0
 
-  property int value: 0
+  property var value: 0
   property int minValue: 0
   property int maxValue: 100
   property int step: 1
@@ -19,7 +19,7 @@ RowLayout {
 
   signal decrement
   signal increment
-  signal changed(int nextValue)
+  signal changed(var nextValue)
 
   readonly property bool hasOptions: Array.isArray(root.options) && root.options.length > 0
   readonly property int currentIndex: {
@@ -27,14 +27,17 @@ RowLayout {
       return -1;
     let bestIdx = 0;
     let bestDiff = Infinity;
+    const isNumeric = typeof root.value === "number";
     for (let i = 0; i < root.options.length; i++) {
-      const v = Number(root.options[i].value);
-      if (v === root.value)
+      const raw = root.options[i].value;
+      if (raw === root.value || String(raw) === String(root.value))
         return i;
-      const diff = Math.abs(v - root.value);
-      if (diff < bestDiff) {
-        bestDiff = diff;
-        bestIdx = i;
+      if (isNumeric) {
+        const diff = Math.abs(Number(raw) - root.value);
+        if (Number.isFinite(diff) && diff < bestDiff) {
+          bestDiff = diff;
+          bestIdx = i;
+        }
       }
     }
     return bestIdx;
@@ -65,7 +68,7 @@ RowLayout {
   readonly property int actionIconSize: UserInterface.size(root.winW, root.winH, "bodySmall")
   readonly property int valueFontSize: UserInterface.size(root.winW, root.winH, "labelLarge")
 
-  property int liveValue: value
+  property var liveValue: value
   property bool heldStepping: false
   property int swapDirection: 1
   property bool initialized: false
@@ -114,7 +117,7 @@ RowLayout {
       const nextIdx = Math.max(0, Math.min(root.options.length - 1, root.currentIndex + dir));
       if (nextIdx === root.currentIndex)
         return false;
-      const nextVal = Number(root.options[nextIdx].value);
+      const nextVal = root.options[nextIdx].value;
       root.liveValue = nextVal;
       if (dir < 0)
         root.decrement();
@@ -210,7 +213,7 @@ RowLayout {
 
     Text {
       anchors.centerIn: parent
-      text: "remove"
+      text: "chevron_left"
       font.family: UserInterface.iconFont
       font.pixelSize: root.actionIconSize
       color: Theme.text
@@ -309,7 +312,7 @@ RowLayout {
 
     Text {
       anchors.centerIn: parent
-      text: "add"
+      text: "chevron_right"
       font.family: UserInterface.iconFont
       font.pixelSize: root.actionIconSize
       color: Theme.text

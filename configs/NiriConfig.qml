@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import qs.configs
+import qs.services
 
 Singleton {
   id: root
@@ -118,7 +119,7 @@ recent-windows {
   }
 }
 
-binds {
+${DisplayService.kdlLines().length > 0 ? DisplayService.kdlLines() + "\n\n" : ""}binds {
 ${Keybinds.kdlLines()}
   XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"; }
   XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"; }

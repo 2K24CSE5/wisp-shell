@@ -23,12 +23,16 @@ RowLayout {
   property color idleIconColor: Theme.text
   property color idleHoverIconColor: Theme.error
   property color idleRippleColor: Theme.primary
+  property color confirmColor: Theme.error
+  property bool reverseOrder: false
   property real idleTopRightRadius: UserInterface.baseRadius
   property real idleBottomRightRadius: UserInterface.baseRadius
 
   signal confirmed()
+  signal cancelled()
   readonly property int gap: Math.max(2, UserInterface.space(winW, winH, "gutter"))
 
+  layoutDirection: root.reverseOrder ? Qt.RightToLeft : Qt.LeftToRight
   spacing: confirming ? gap : 0
 
   onActionEnabledChanged: {
@@ -61,16 +65,17 @@ RowLayout {
     icon: root.confirmIcon
     buttonSize: root.btnSize
     iconSize: root.confirmIconPx
-    topLeftRadius: UserInterface.baseRadius
-    bottomLeftRadius: UserInterface.baseRadius
-    topRightRadius: UserInterface.innerRadius
-    bottomRightRadius: UserInterface.innerRadius
+    topLeftRadius: root.reverseOrder ? UserInterface.innerRadius : UserInterface.baseRadius
+    bottomLeftRadius: root.reverseOrder ? UserInterface.innerRadius : UserInterface.baseRadius
+    topRightRadius: root.reverseOrder ? UserInterface.baseRadius : UserInterface.innerRadius
+    bottomRightRadius: root.reverseOrder ? UserInterface.baseRadius : UserInterface.innerRadius
     active: true
-    activeColor: Theme.error
-    activeHoverColor: Qt.lighter(Theme.error, 1.12)
+    activeColor: root.confirmColor
+    activeHoverColor: Qt.lighter(root.confirmColor, 1.12)
     activeIconColor: Theme.background
     onClicked: {
-      root.cancel();
+      if (root.confirmTimeoutMs > 0)
+        root.cancel();
       root.confirmed();
     }
 
@@ -93,10 +98,10 @@ RowLayout {
     icon: showLabel ? "" : (root.confirming ? root.cancelIcon : root.idleIcon)
     buttonSize: root.btnSize
     iconSize: root.confirming ? root.confirmIconPx : root.iconPx
-    topLeftRadius: root.confirming ? UserInterface.innerRadius : UserInterface.baseRadius
-    bottomLeftRadius: root.confirming ? UserInterface.innerRadius : UserInterface.baseRadius
-    topRightRadius: root.idleTopRightRadius
-    bottomRightRadius: root.idleBottomRightRadius
+    topLeftRadius: root.confirming ? (root.reverseOrder ? UserInterface.baseRadius : UserInterface.innerRadius) : UserInterface.baseRadius
+    bottomLeftRadius: root.confirming ? (root.reverseOrder ? UserInterface.baseRadius : UserInterface.innerRadius) : UserInterface.baseRadius
+    topRightRadius: (root.confirming && root.reverseOrder) ? UserInterface.innerRadius : root.idleTopRightRadius
+    bottomRightRadius: (root.confirming && root.reverseOrder) ? UserInterface.innerRadius : root.idleBottomRightRadius
     backgroundColor: root.idleBackgroundColor
     inactiveHoverColor: root.idleHoverColor
     inactiveRippleColor: root.idleRippleColor
@@ -105,10 +110,13 @@ RowLayout {
     interactive: root.actionEnabled
     onClicked: {
       if (root.confirming) {
-        root.cancel();
+        if (root.confirmTimeoutMs > 0)
+          root.cancel();
+        root.cancelled();
       } else {
         root.confirming = true;
-        confirmTimer.restart();
+        if (root.confirmTimeoutMs > 0)
+          confirmTimer.restart();
       }
     }
 

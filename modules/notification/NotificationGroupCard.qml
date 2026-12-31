@@ -132,7 +132,7 @@ Rectangle {
         }
       }
 
-      ConfirmActionButton {
+      ConfirmPair {
         Layout.alignment: Qt.AlignVCenter
         actionEnabled: !root.cardDismissing
         winW: root.winW

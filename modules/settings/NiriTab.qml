@@ -88,7 +88,7 @@ Item {
               title: "Gaps"
               subtitle: "Adjust the spacing around windows"
 
-              NumberStepper {
+              Stepper {
                 winW: root.winW
                 winH: root.winH
                 value: Config.layoutGap
@@ -106,7 +106,7 @@ Item {
               title: "Corner Radius"
               subtitle: "Adjust the corner radius of windows"
 
-              NumberStepper {
+              Stepper {
                 winW: root.winW
                 winH: root.winH
                 value: Config.windowRadius
@@ -150,7 +150,7 @@ Item {
                 }
               }
 
-              NumberStepper {
+              Stepper {
                 winW: root.winW
                 winH: root.winH
                 value: Config.focusRingWidth

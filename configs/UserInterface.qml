@@ -7,6 +7,7 @@ import qs.services
 Singleton {
   id: root
 
+  readonly property int referenceEdge: 864
   readonly property string iconFont: Config.iconFont
   readonly property string textFont: Config.textFont
   readonly property int baseRadius: Config.baseRadius
@@ -76,7 +77,7 @@ Singleton {
     if (width <= 0 || height <= 0)
       return entry.min;
 
-    return Math.max(entry.min, percentValue(minScreenEdge(width, height), entry.pct * scaleFactor(scale, 1.0)));
+    return Math.max(entry.min, percentValue(root.referenceEdge, entry.pct * scaleFactor(scale, 1.0)));
   }
 
   function size(width, height, name, scale) {
@@ -299,11 +300,10 @@ Singleton {
 
     if (entry.axis === "h") {
       const floor = Math.min(height, entry.min);
-      return Math.max(floor, percentValue(height, entry.pct));
+      return Math.min(height, Math.max(floor, percentValue(root.referenceEdge, entry.pct)));
     }
 
-    const baseDim = portrait ? minScreenEdge(width, height) : height;
-    const raw = percentValue(baseDim, entry.pct) * scaleFactor(scale, 1.0);
+    const raw = percentValue(root.referenceEdge, entry.pct) * scaleFactor(scale, 1.0);
     return Math.max(entry.min, Math.round(raw));
   }
 }

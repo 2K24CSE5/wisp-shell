@@ -86,7 +86,7 @@ Item {
             title: "Low Battery Threshold"
             subtitle: "Percentage where battery shows as low"
 
-            NumberStepper {
+            Stepper {
               winW: root.winW
               winH: root.winH
               value: Config.batteryLowThreshold
@@ -104,7 +104,7 @@ Item {
             title: "Warning Threshold"
             subtitle: "Percentage where battery shows as warning"
 
-            NumberStepper {
+            Stepper {
               winW: root.winW
               winH: root.winH
               value: Config.batteryWarningThreshold
@@ -128,7 +128,7 @@ Item {
             title: "Auto Lock Timer"
             subtitle: "Lock the screen after a period of inactivity"
 
-            NumberStepper {
+            Stepper {
               winW: root.winW
               winH: root.winH
               options: SettingsService.idleAutoLockOptions
@@ -152,7 +152,7 @@ Item {
               }
             }
 
-            NumberStepper {
+            Stepper {
               winW: root.winW
               winH: root.winH
               options: SettingsService.idleFadePeriodOptions
@@ -168,7 +168,7 @@ Item {
             title: "Auto Suspend"
             subtitle: "Suspend the system after a period of inactivity"
 
-            NumberStepper {
+            Stepper {
               winW: root.winW
               winH: root.winH
               options: SettingsService.idleAutoSuspendOptions

@@ -12,6 +12,7 @@ ColumnLayout {
   property string icon: ""
   property string title: ""
   property bool highlightable: false
+  property Component headerAction: null
 
   default property alias content: cardContent.data
 
@@ -54,6 +55,12 @@ ColumnLayout {
       font.pixelSize: root.sectionTitleFontSize
       font.weight: Font.DemiBold
       color: Theme.text
+    }
+
+    Loader {
+      active: root.headerAction !== null
+      visible: active
+      sourceComponent: root.headerAction
     }
   }
 
