@@ -10,11 +10,25 @@ Singleton {
   property var activeModal: null
   property int enterDelay: 0
   property bool readyToDismissOnFocusChange: false
+  property bool nonExclusiveOpen: false
   readonly property bool hasOpenModal: activeModal !== null && Boolean(activeModal.open)
+
+  signal refocusActiveModal
+
+  function syncNonExclusive(): void {
+    const wasOpen = nonExclusiveOpen;
+    const any = modals.some(m => m && !m.exclusive && m.open);
+    nonExclusiveOpen = any;
+    if (wasOpen !== any) {
+      restartFocusGuard();
+      if (!any && activeModal && activeModal.open)
+        refocusActiveModal();
+    }
+  }
 
   function restartFocusGuard() {
     readyToDismissOnFocusChange = false;
-    if (activeModal)
+    if (activeModal || nonExclusiveOpen)
       focusGuardTimer.restart();
     else
       focusGuardTimer.stop();
@@ -27,7 +41,7 @@ Singleton {
   function findNextOpenModal(excludeModal) {
     for (let i = modals.length - 1; i >= 0; i--) {
       const candidate = modals[i];
-      if (candidate && candidate !== excludeModal && candidate.open)
+      if (candidate && candidate !== excludeModal && candidate.exclusive && candidate.open)
         return candidate;
     }
     return null;
@@ -42,7 +56,8 @@ Singleton {
     if (!modal || indexOfModal(modal) !== -1)
       return;
     modals.push(modal);
-    if (modal.open)
+    syncNonExclusive();
+    if (modal.open && modal.exclusive)
       claim(modal);
   }
 
@@ -50,6 +65,7 @@ Singleton {
     const idx = indexOfModal(modal);
     if (idx !== -1)
       modals.splice(idx, 1);
+    syncNonExclusive();
     if (activeModal === modal) {
       activeModal = findNextOpenModal(null);
       restartFocusGuard();
@@ -89,6 +105,14 @@ Singleton {
       activeModal.dismissed();
   }
 
+  function dismissNonExclusive() {
+    for (let i = 0; i < modals.length; i++) {
+      const m = modals[i];
+      if (m && !m.exclusive && m.open)
+        m.dismissed();
+    }
+  }
+
   Timer {
     id: focusGuardTimer
     interval: 150
@@ -99,7 +123,7 @@ Singleton {
   Connections {
     target: WidgetsService
     function onPointerOverWidgetChanged() {
-      if (root.activeModal && root.activeModal.open)
+      if ((root.activeModal && root.activeModal.open) || root.nonExclusiveOpen)
         root.restartFocusGuard();
     }
   }
@@ -109,6 +133,13 @@ Singleton {
     function onActiveWindowChanged() {
       if (WidgetsService.pointerOverWidget)
         return;
+      if (root.nonExclusiveOpen) {
+        if (root.readyToDismissOnFocusChange) {
+          root.dismissNonExclusive();
+          root.restartFocusGuard();
+        }
+        return;
+      }
       if (root.activeModal && root.activeModal.open && root.activeModal.closeOnBackdropClick && root.readyToDismissOnFocusChange) {
         root.dismissActive();
       }

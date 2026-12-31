@@ -10,6 +10,7 @@ Scope {
   id: root
 
   property bool open: false
+  property bool exclusive: true
   property string namespace: "wisp-modal"
   property bool closeOnBackdropClick: true
   property bool closeOnEscape: true
@@ -36,7 +37,7 @@ Scope {
   signal openedOnPrimary(var item)
 
   readonly property bool useAnchor: root.anchoredToRect
-  readonly property bool isActive: open && ModalService.activeModal === root
+  readonly property bool isActive: open && (!root.exclusive || ModalService.activeModal === root)
   readonly property bool wantsKeyboard: root.needsKeyboard || root.closeOnEscape
   readonly property bool presented: isActive || cardOpacity > 0
 
@@ -47,6 +48,9 @@ Scope {
   Component.onDestruction: ModalService.unregister(root)
 
   onOpenChanged: {
+    ModalService.syncNonExclusive();
+    if (!root.exclusive)
+      return;
     if (open)
       ModalService.claim(root);
     else
@@ -139,8 +143,14 @@ Scope {
         MouseArea {
           anchors.fill: parent
           onPressed: {
-            if (root.closeOnBackdropClick)
-              ModalService.dismissActive();
+            if (root.closeOnBackdropClick) {
+              if (!root.exclusive)
+                root.dismissed();
+              else if (ModalService.nonExclusiveOpen)
+                ModalService.dismissNonExclusive();
+              else
+                ModalService.dismissActive();
+            }
           }
         }
       }
@@ -192,6 +202,14 @@ Scope {
           target: root
           function onIsActiveChanged() {
             Qt.callLater(window.focusContent);
+          }
+        }
+
+        Connections {
+          target: ModalService
+          function onRefocusActiveModal() {
+            if (root.isActive && window.isPrimaryScreen)
+              Qt.callLater(window.focusContent);
           }
         }
 
@@ -254,8 +272,15 @@ Scope {
           transformOrigin: Item.Center
           scale: root.cardScale
           opacity: root.cardOpacity
+          layer.enabled: root.cardOpacity > 0 && root.cardOpacity < 1
+          layer.smooth: true
 
           Keys.onEscapePressed: event => {
+            if (root.exclusive && ModalService.nonExclusiveOpen) {
+              ModalService.dismissNonExclusive();
+              event.accepted = true;
+              return;
+            }
             if (root.popupOpen) {
               root.popupDismissed();
               event.accepted = true;
@@ -267,9 +292,25 @@ Scope {
               return;
             }
             if (root.closeOnEscape) {
-              ModalService.dismissActive();
+              if (!root.exclusive)
+                root.dismissed();
+              else
+                ModalService.dismissActive();
               event.accepted = true;
             }
+          }
+
+          MouseArea {
+            anchors.fill: parent
+            z: 1000
+            enabled: root.exclusive && ModalService.nonExclusiveOpen
+            acceptedButtons: Qt.AllButtons
+            hoverEnabled: true
+            onPressed: mouse => {
+              ModalService.dismissNonExclusive();
+              mouse.accepted = true;
+            }
+            onWheel: wheel => wheel.accepted = true
           }
 
           MouseArea {

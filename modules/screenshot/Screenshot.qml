@@ -14,6 +14,7 @@ Scope {
     id: screenshotModal
     namespace: "wisp-screenshot"
     open: ScreenshotService.isOpen
+    exclusive: false
     needsKeyboard: true
     anchoredToRect: ScreenshotService.anchorRect.width > 0
     anchorRect: ScreenshotService.anchorRect
@@ -294,7 +295,7 @@ Scope {
         anchors.fill: parent
         source: ScreenshotService.regionImagePath
         fillMode: Image.Stretch
-        cache: false
+        cache: true
       }
 
       Image {
@@ -302,7 +303,7 @@ Scope {
         x: -10000
         y: -10000
         source: ScreenshotService.regionImagePath
-        cache: false
+        cache: true
         smooth: false
         visible: true
       }
