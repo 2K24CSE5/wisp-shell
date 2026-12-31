@@ -12,6 +12,7 @@ Rectangle {
   property string icon: ""
   property string label: ""
   property real value: 0.0
+  property real maxValue: 1.0
   property bool muted: false
   property bool iconInteractive: false
   property bool expandable: false
@@ -25,7 +26,8 @@ Rectangle {
   signal iconClicked
   signal expandClicked
 
-  readonly property real clampedValue: Math.max(0.0, Math.min(1.0, value))
+  readonly property real clampedValue: Math.max(0.0, Math.min(maxValue, value))
+  readonly property real normalizedValue: maxValue > 0 ? Math.max(0.0, Math.min(1.0, clampedValue / maxValue)) : 0.0
   readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
   readonly property int gutterSpace: UserInterface.space(winW, winH, "gutter")
   readonly property int actionSize: UserInterface.size(winW, winH, "titleMedium")
@@ -121,7 +123,7 @@ Rectangle {
       id: sliderArea
       Layout.fillWidth: true
       Layout.preferredHeight: root.trackHeight
-      value: root.clampedValue
+      value: root.normalizedValue
       gap: root.gutterSpace
       fillColor: root.muted ? Theme.subtle : Theme.primary
       trackColor: root.trackColor
@@ -129,7 +131,7 @@ Rectangle {
 
       function emitFromX(xPos: real): void {
         const ratio = Math.max(0.0, Math.min(1.0, xPos / Math.max(1, sliderArea.width)));
-        root.moved(ratio);
+        root.moved(ratio * root.maxValue);
       }
 
       MouseArea {
@@ -164,7 +166,7 @@ Rectangle {
             return;
           wheelAccum -= notches * 120;
 
-          const next = Math.max(0.0, Math.min(1.0, Math.round((root.clampedValue + notches * 0.05) * 20) / 20));
+          const next = Math.max(0.0, Math.min(root.maxValue, Math.round((root.clampedValue + notches * 0.05) * 20) / 20));
           if (next !== root.clampedValue)
             root.moved(next);
         }

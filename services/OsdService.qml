@@ -34,7 +34,8 @@ Singleton {
   }
 
   function showVolume(): void {
-    root.show("volume", AudioService.iconName, AudioService.volume, AudioService.muted, AudioService.muted ? "Muted" : (AudioService.volumePercent + "%"));
+    const normalized = AudioService.maxVolume > 0 ? (AudioService.volume / AudioService.maxVolume) : 0.0;
+    root.show("volume", AudioService.iconName, normalized, AudioService.muted, AudioService.muted ? "Muted" : (AudioService.volumePercent + "%"));
   }
 
   function showMic(): void {

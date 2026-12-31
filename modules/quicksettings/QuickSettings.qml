@@ -186,6 +186,7 @@ Item {
             icon: AudioService.iconName
             label: "Volume"
             value: AudioService.volume
+            maxValue: AudioService.maxVolume
             muted: AudioService.muted
             iconInteractive: true
             expandable: true
