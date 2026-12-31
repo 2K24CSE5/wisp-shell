@@ -41,6 +41,8 @@ Singleton {
       batteryLowThreshold: 15,
       batteryWarningThreshold: 30,
       lowBatteryNotification: true,
+      autoPowerSaverEnabled: false,
+      autoPowerSaverThreshold: 20,
       unsupportedAuxLights: ({}),
       nightLightEnabled: false,
       nightLightTemp: 4000,
@@ -52,7 +54,12 @@ Singleton {
       filePickerGridMode: true,
       idleAutoLockMinutes: 5,
       idleFadeSeconds: 8,
+      idleDimBeforeLock: false,
       idleSuspendMinutes: 0,
+      idleBatteryAutoLockMinutes: 0,
+      idleBatterySuspendMinutes: 0,
+      lidCloseAction: "suspend",
+      powerButtonAction: "suspend",
       lockOnSuspend: true,
       themeAppsEnabled: false,
       themeFirefox: false,
@@ -95,6 +102,8 @@ Singleton {
   property int batteryLowThreshold: defaultSettings.batteryLowThreshold
   property int batteryWarningThreshold: defaultSettings.batteryWarningThreshold
   property bool lowBatteryNotification: defaultSettings.lowBatteryNotification
+  property bool autoPowerSaverEnabled: defaultSettings.autoPowerSaverEnabled
+  property int autoPowerSaverThreshold: defaultSettings.autoPowerSaverThreshold
   property var unsupportedAuxLights: defaultSettings.unsupportedAuxLights
   property bool nightLightEnabled: defaultSettings.nightLightEnabled
   property int nightLightTemp: defaultSettings.nightLightTemp
@@ -106,7 +115,12 @@ Singleton {
   property bool filePickerGridMode: defaultSettings.filePickerGridMode
   property int idleAutoLockMinutes: defaultSettings.idleAutoLockMinutes
   property int idleFadeSeconds: defaultSettings.idleFadeSeconds
+  property bool idleDimBeforeLock: defaultSettings.idleDimBeforeLock
   property int idleSuspendMinutes: defaultSettings.idleSuspendMinutes
+  property int idleBatteryAutoLockMinutes: defaultSettings.idleBatteryAutoLockMinutes
+  property int idleBatterySuspendMinutes: defaultSettings.idleBatterySuspendMinutes
+  property string lidCloseAction: defaultSettings.lidCloseAction
+  property string powerButtonAction: defaultSettings.powerButtonAction
   property bool lockOnSuspend: defaultSettings.lockOnSuspend
   property bool themeAppsEnabled: defaultSettings.themeAppsEnabled
   property bool themeFirefox: defaultSettings.themeFirefox

@@ -10,7 +10,6 @@ Scope {
   id: root
 
   property bool open: false
-  property bool exclusive: true
   property string namespace: "wisp-modal"
   property bool closeOnBackdropClick: true
   property bool closeOnEscape: true
@@ -37,7 +36,7 @@ Scope {
   signal openedOnPrimary(var item)
 
   readonly property bool useAnchor: root.anchoredToRect
-  readonly property bool isActive: open && (!root.exclusive || ModalService.activeModal === root)
+  readonly property bool isActive: open && ModalService.activeModal === root
   readonly property bool wantsKeyboard: root.needsKeyboard || root.closeOnEscape
   readonly property bool presented: isActive || cardOpacity > 0
 
@@ -48,9 +47,6 @@ Scope {
   Component.onDestruction: ModalService.unregister(root)
 
   onOpenChanged: {
-    ModalService.syncNonExclusive();
-    if (!root.exclusive)
-      return;
     if (open)
       ModalService.claim(root);
     else
@@ -124,9 +120,10 @@ Scope {
       required property var modelData
 
       PanelWindow {
+        id: scrimWindow
         screen: perScreen.modelData
         color: "transparent"
-        visible: root.isActive
+        visible: root.isActive && !NiriService.isFocusedScreen(perScreen.modelData)
         exclusionMode: ExclusionMode.Ignore
 
         anchors {
@@ -143,14 +140,8 @@ Scope {
         MouseArea {
           anchors.fill: parent
           onPressed: {
-            if (root.closeOnBackdropClick) {
-              if (!root.exclusive)
-                root.dismissed();
-              else if (ModalService.nonExclusiveOpen)
-                ModalService.dismissNonExclusive();
-              else
-                ModalService.dismissActive();
-            }
+            if (root.closeOnBackdropClick)
+              ModalService.dismissActive();
           }
         }
       }
@@ -166,17 +157,17 @@ Scope {
         readonly property int maxW: Math.max(260, width - outerPad * 2)
         readonly property int maxH: Math.max(200, height - outerPad * 2)
 
-        visible: root.presented
+        visible: root.presented && isPrimaryScreen
         exclusionMode: ExclusionMode.Ignore
-        mask: (root.isActive && isPrimaryScreen) ? cardRegion : noInput
+        mask: root.isActive ? fullRegion : noInput
 
         Region {
           id: noInput
         }
 
         Region {
-          id: cardRegion
-          item: card
+          id: fullRegion
+          item: backdropMouseArea
         }
 
         anchors {
@@ -186,7 +177,7 @@ Scope {
           right: true
         }
 
-        WlrLayershell.layer: WlrLayer.Overlay
+        WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.keyboardFocus: (root.isActive && isPrimaryScreen && root.wantsKeyboard && !WidgetsService.pointerOverWidget) ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
         WlrLayershell.namespace: root.namespace
 
@@ -205,11 +196,13 @@ Scope {
           }
         }
 
-        Connections {
-          target: ModalService
-          function onRefocusActiveModal() {
-            if (root.isActive && window.isPrimaryScreen)
-              Qt.callLater(window.focusContent);
+        MouseArea {
+          id: backdropMouseArea
+          anchors.fill: parent
+          enabled: root.isActive && window.isPrimaryScreen
+          onPressed: {
+            if (root.closeOnBackdropClick)
+              ModalService.dismissActive();
           }
         }
 
@@ -276,11 +269,6 @@ Scope {
           layer.smooth: true
 
           Keys.onEscapePressed: event => {
-            if (root.exclusive && ModalService.nonExclusiveOpen) {
-              ModalService.dismissNonExclusive();
-              event.accepted = true;
-              return;
-            }
             if (root.popupOpen) {
               root.popupDismissed();
               event.accepted = true;
@@ -292,25 +280,9 @@ Scope {
               return;
             }
             if (root.closeOnEscape) {
-              if (!root.exclusive)
-                root.dismissed();
-              else
-                ModalService.dismissActive();
+              ModalService.dismissActive();
               event.accepted = true;
             }
-          }
-
-          MouseArea {
-            anchors.fill: parent
-            z: 1000
-            enabled: root.exclusive && ModalService.nonExclusiveOpen
-            acceptedButtons: Qt.AllButtons
-            hoverEnabled: true
-            onPressed: mouse => {
-              ModalService.dismissNonExclusive();
-              mouse.accepted = true;
-            }
-            onWheel: wheel => wheel.accepted = true
           }
 
           MouseArea {

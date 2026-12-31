@@ -16,13 +16,33 @@ Singleton {
   property bool screenBlanked: false
   property bool monitorsPoweredOff: false
   property bool blankWakeArmed: false
-  readonly property bool active: Config.idleAutoLockMinutes > 0 && !keepAwake && monitorsReady
-  readonly property int autoLockSeconds: Math.max(30, Config.idleAutoLockMinutes * 60)
+  property real preDimBrightness: -1
+  readonly property int effectiveAutoLockMinutes: (BatteryService.onBattery && Config.idleBatteryAutoLockMinutes > 0) ? Config.idleBatteryAutoLockMinutes : Config.idleAutoLockMinutes
+  readonly property int effectiveSuspendMinutes: (BatteryService.onBattery && Config.idleBatterySuspendMinutes > 0) ? Config.idleBatterySuspendMinutes : Config.idleSuspendMinutes
+  readonly property bool active: effectiveAutoLockMinutes > 0 && !keepAwake && monitorsReady
+  readonly property int autoLockSeconds: Math.max(30, effectiveAutoLockMinutes * 60)
   readonly property int fadeDurationMs: Math.max(0, Config.idleFadeSeconds) * 1000
   readonly property int dpmsDelayMs: 1500
-  readonly property int baseSuspendSeconds: Math.max(60, Config.idleSuspendMinutes * 60)
+  readonly property int baseSuspendSeconds: Math.max(60, effectiveSuspendMinutes * 60)
   readonly property int minSuspendAfterLockSeconds: autoLockSeconds + Math.max(0, Config.idleFadeSeconds) + Math.ceil(dpmsDelayMs / 1000) + 5
-  readonly property int effectiveSuspendSeconds: Config.idleAutoLockMinutes > 0 ? Math.max(baseSuspendSeconds, minSuspendAfterLockSeconds) : baseSuspendSeconds
+  readonly property int effectiveSuspendSeconds: effectiveAutoLockMinutes > 0 ? Math.max(baseSuspendSeconds, minSuspendAfterLockSeconds) : baseSuspendSeconds
+
+  function applyPreLockDim(): void {
+    if (!Config.idleDimBeforeLock || !BrightnessService.available || preDimBrightness >= 0)
+      return;
+    preDimBrightness = BrightnessService.brightness;
+    if (preDimBrightness > 0.12)
+      BrightnessService.setBrightness(0.12);
+  }
+
+  function restorePreLockDim(): void {
+    if (preDimBrightness < 0)
+      return;
+    const target = preDimBrightness;
+    preDimBrightness = -1;
+    if (BrightnessService.available)
+      BrightnessService.setBrightness(target);
+  }
 
   function stopTimers(): void {
     lockAfterFadeTimer.stop();
@@ -66,6 +86,7 @@ Singleton {
   function wake(): void {
     if (screenBlanked && !blankWakeArmed)
       return;
+    restorePreLockDim();
     clearIdleState();
     powerOnMonitors();
   }
@@ -79,6 +100,7 @@ Singleton {
   }
 
   function wakeFromSuspend(): void {
+    restorePreLockDim();
     clearIdleState();
     powerOnMonitors();
   }
@@ -98,6 +120,17 @@ Singleton {
     }
   }
 
+  function setPowerButtonAction(action: string): void {
+    const allowed = ["suspend", "lock", "poweroff", "ignore"];
+    if (allowed.indexOf(action) === -1 || powerKeyProc.running || action === Config.powerButtonAction)
+      return;
+    powerKeyProc.pendingAction = action;
+    ModalService.beginFocusSuppress();
+    const content = "[Login]\nHandlePowerKey=" + action + "\n";
+    powerKeyProc.command = ["pkexec", "sh", "-c", "mkdir -p /etc/systemd/logind.conf.d && printf '%s' \"$1\" > /etc/systemd/logind.conf.d/wisp-power.conf && systemctl reload-or-restart systemd-logind", "sh", content];
+    powerKeyProc.running = true;
+  }
+
   Process {
     id: dpmsOffProc
     command: ["niri", "msg", "action", "power-off-monitors"]
@@ -114,8 +147,20 @@ Singleton {
   }
 
   Process {
+    id: powerKeyProc
+    property string pendingAction: ""
+    running: false
+    onExited: exitCode => {
+      ModalService.endFocusSuppress();
+      if (exitCode === 0 && powerKeyProc.pendingAction.length > 0)
+        Config.saveSettings({ powerButtonAction: powerKeyProc.pendingAction });
+      powerKeyProc.pendingAction = "";
+    }
+  }
+
+  Process {
     id: logindMonitor
-    running: Config.lockOnSuspend
+    running: Config.lockOnSuspend || (BatteryService.available && Config.lidCloseAction !== "nothing")
     command: ["gdbus", "monitor", "--system", "--dest", "org.freedesktop.login1", "--object-path", "/org/freedesktop/login1"]
     stdout: SplitParser {
       onRead: data => {
@@ -127,9 +172,19 @@ Singleton {
             root.wakeFromSuspend();
         } else if (line.indexOf("LidClosed") !== -1) {
           if (line.indexOf("true") !== -1) {
-            root.lockForSuspend();
-            if (Quickshell.screens.length <= 1)
-              root.powerOffMonitors();
+            if (Config.lidCloseAction === "nothing")
+              return;
+            if (Config.lidCloseAction === "lock") {
+              root.lockForSuspend();
+              if (Quickshell.screens.length <= 1)
+                root.powerOffMonitors();
+            } else {
+              root.lockForSuspend();
+              if (Quickshell.screens.length <= 1)
+                root.powerOffMonitors();
+              if (!root.keepAwake)
+                suspendDelayTimer.restart();
+            }
           } else if (line.indexOf("false") !== -1) {
             root.wakeFromSuspend();
           }
@@ -191,10 +246,16 @@ Singleton {
       root.resetMonitors();
     }
     function onIdleFadeSecondsChanged() {
-      if (Config.idleSuspendMinutes > 0)
+      if (root.effectiveSuspendMinutes > 0)
         root.resetMonitors();
     }
     function onIdleSuspendMinutesChanged() {
+      root.resetMonitors();
+    }
+    function onIdleBatteryAutoLockMinutesChanged() {
+      root.resetMonitors();
+    }
+    function onIdleBatterySuspendMinutesChanged() {
       root.resetMonitors();
     }
   }
@@ -208,6 +269,7 @@ Singleton {
       if (isIdle && !LockscreenService.locked) {
         if (Config.idleFadeSeconds > 0) {
           root.dimming = true;
+          root.applyPreLockDim();
           lockAfterFadeTimer.restart();
         } else {
           root.enterBlankedLocked();
@@ -231,7 +293,7 @@ Singleton {
 
   IdleMonitor {
     id: suspendMonitor
-    enabled: Config.idleSuspendMinutes > 0 && !root.keepAwake && root.monitorsReady
+    enabled: root.effectiveSuspendMinutes > 0 && !root.keepAwake && root.monitorsReady
     timeout: root.effectiveSuspendSeconds
     respectInhibitors: true
     onIsIdleChanged: {

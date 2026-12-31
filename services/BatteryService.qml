@@ -105,6 +105,57 @@ Singleton {
   readonly property bool isWarning: available && !charging && percentage > Config.batteryLowThreshold && percentage <= Config.batteryWarningThreshold
   property bool lowNotified: false
   property var notifiedPeripheralKeys: ({})
+  property string upowerBatteryPath: ""
+  property bool chargeLimitSupported: false
+  property bool chargeLimitEnabled: false
+  property int chargeLimitEnd: 80
+  property string chargeLimitError: ""
+  property var queuedChargeLimitEnabled: null
+  property int previousProfileBeforeAutoSaver: -1
+
+  function evaluateAutoPowerSaver(): void {
+    if (!available || !Config.autoPowerSaverEnabled)
+      return;
+    if (discharging && percentage > 0 && percentage <= Config.autoPowerSaverThreshold) {
+      if (powerProfile !== PowerProfile.PowerSaver) {
+        previousProfileBeforeAutoSaver = powerProfile;
+        setPowerProfile(PowerProfile.PowerSaver);
+      }
+    } else if (charging && previousProfileBeforeAutoSaver !== -1) {
+      setPowerProfile(previousProfileBeforeAutoSaver);
+      previousProfileBeforeAutoSaver = -1;
+    }
+  }
+
+  function setChargeLimitEnabled(enabled: bool): void {
+    if (!chargeLimitSupported || upowerBatteryPath.length === 0)
+      return;
+    chargeLimitError = "";
+    if (chargeLimitSetProc.running) {
+      root.chargeLimitEnabled = enabled;
+      root.queuedChargeLimitEnabled = enabled;
+      return;
+    }
+    chargeLimitSetProc.previousEnabled = root.chargeLimitEnabled;
+    chargeLimitSetProc.pendingEnabled = enabled;
+    root.chargeLimitEnabled = enabled;
+    root.queuedChargeLimitEnabled = null;
+    chargeLimitSetProc.command = ["busctl", "call", "org.freedesktop.UPower", upowerBatteryPath, "org.freedesktop.UPower.Device", "EnableChargeThreshold", "b", enabled ? "true" : "false"];
+    chargeLimitSetProc.running = true;
+  }
+
+  function refreshChargeLimit(): void {
+    if (chargeLimitDetectProc.running || chargeLimitSetProc.running || root.queuedChargeLimitEnabled !== null)
+      return;
+    if (root.upowerBatteryPath.length > 0) {
+      chargeLimitDetectProc.command = ["sh", "-c", "printf 'PATH=%s\\n' \"$1\"; busctl --no-pager get-property org.freedesktop.UPower \"$1\" org.freedesktop.UPower.Device ChargeThresholdSupported ChargeThresholdEnabled ChargeEndThreshold 2>/dev/null", "sh", root.upowerBatteryPath];
+    } else {
+      chargeLimitDetectProc.command = ["sh", "-c", "path=$(busctl --no-pager call org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower EnumerateDevices 2>/dev/null | grep -oE '/org/freedesktop/UPower/devices/battery_[^\" ]+' | head -n1); [ -n \"$path\" ] && { printf 'PATH=%s\\n' \"$path\"; busctl --no-pager get-property org.freedesktop.UPower \"$path\" org.freedesktop.UPower.Device ChargeThresholdSupported ChargeThresholdEnabled ChargeEndThreshold 2>/dev/null; }"];
+    }
+    chargeLimitDetectProc.running = true;
+  }
+
+  onPercentageChanged: evaluateAutoPowerSaver()
 
   onPeripheralDevicesChanged: {
     const devs = root.peripheralDevices;
@@ -148,6 +199,7 @@ Singleton {
   onChargingChanged: {
     if (charging)
       lowNotified = false;
+    evaluateAutoPowerSaver();
   }
 
   readonly property string statusText: {
@@ -338,6 +390,7 @@ Singleton {
   function refreshBatteryInfo(): void {
     if (!healthProc.running)
       healthProc.running = true;
+    refreshChargeLimit();
   }
 
   function open(): void {
@@ -376,6 +429,55 @@ Singleton {
   Process {
     id: lowBatteryNotifyProc
     running: false
+  }
+
+  Process {
+    id: chargeLimitDetectProc
+    running: true
+    command: ["sh", "-c", "path=$(busctl --no-pager call org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower EnumerateDevices 2>/dev/null | grep -oE '/org/freedesktop/UPower/devices/battery_[^\" ]+' | head -n1); [ -n \"$path\" ] && { printf 'PATH=%s\\n' \"$path\"; busctl --no-pager get-property org.freedesktop.UPower \"$path\" org.freedesktop.UPower.Device ChargeThresholdSupported ChargeThresholdEnabled ChargeEndThreshold 2>/dev/null; }"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const out = text.split("\n").map(line => line.trim()).filter(line => line.length > 0);
+        if (out.length === 0)
+          return;
+        if (out[0].startsWith("PATH="))
+          root.upowerBatteryPath = out[0].slice(5);
+        if (out.length >= 4) {
+          root.chargeLimitSupported = out[1] === "b true";
+          if (!chargeLimitSetProc.running && root.queuedChargeLimitEnabled === null)
+            root.chargeLimitEnabled = out[2] === "b true";
+          const endVal = parseInt(out[3].replace(/^u\s+/, ""), 10);
+          if (!Number.isNaN(endVal) && endVal > 0)
+            root.chargeLimitEnd = endVal;
+        }
+      }
+    }
+  }
+
+  Process {
+    id: chargeLimitSetProc
+    property bool previousEnabled: false
+    property bool pendingEnabled: false
+    running: false
+    onExited: exitCode => {
+      const queued = root.queuedChargeLimitEnabled;
+      root.queuedChargeLimitEnabled = null;
+      if (queued !== null && queued !== chargeLimitSetProc.pendingEnabled) {
+        chargeLimitSetProc.previousEnabled = exitCode === 0 ? chargeLimitSetProc.pendingEnabled : chargeLimitSetProc.previousEnabled;
+        chargeLimitSetProc.pendingEnabled = queued;
+        root.chargeLimitEnabled = queued;
+        chargeLimitSetProc.command = ["busctl", "call", "org.freedesktop.UPower", root.upowerBatteryPath, "org.freedesktop.UPower.Device", "EnableChargeThreshold", "b", queued ? "true" : "false"];
+        chargeLimitSetProc.running = true;
+        return;
+      }
+      if (exitCode === 0) {
+        root.chargeLimitEnabled = chargeLimitSetProc.pendingEnabled;
+        root.chargeLimitError = "";
+      } else {
+        root.chargeLimitEnabled = chargeLimitSetProc.previousEnabled;
+        root.chargeLimitError = "Failed to update charge limit";
+      }
+    }
   }
 
   Process {

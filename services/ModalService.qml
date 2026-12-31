@@ -10,25 +10,25 @@ Singleton {
   property var activeModal: null
   property int enterDelay: 0
   property bool readyToDismissOnFocusChange: false
-  property bool nonExclusiveOpen: false
+  property int focusSuppressCount: 0
   readonly property bool hasOpenModal: activeModal !== null && Boolean(activeModal.open)
 
-  signal refocusActiveModal
+  function beginFocusSuppress(): void {
+    focusSuppressCount += 1;
+    restartFocusGuard();
+  }
 
-  function syncNonExclusive(): void {
-    const wasOpen = nonExclusiveOpen;
-    const any = modals.some(m => m && !m.exclusive && m.open);
-    nonExclusiveOpen = any;
-    if (wasOpen !== any) {
+  function endFocusSuppress(): void {
+    focusSuppressCount = Math.max(0, focusSuppressCount - 1);
+    if (focusSuppressCount === 0) {
+      postSuppressGuard.restart();
       restartFocusGuard();
-      if (!any && activeModal && activeModal.open)
-        refocusActiveModal();
     }
   }
 
   function restartFocusGuard() {
     readyToDismissOnFocusChange = false;
-    if (activeModal || nonExclusiveOpen)
+    if (activeModal)
       focusGuardTimer.restart();
     else
       focusGuardTimer.stop();
@@ -41,7 +41,7 @@ Singleton {
   function findNextOpenModal(excludeModal) {
     for (let i = modals.length - 1; i >= 0; i--) {
       const candidate = modals[i];
-      if (candidate && candidate !== excludeModal && candidate.exclusive && candidate.open)
+      if (candidate && candidate !== excludeModal && candidate.open)
         return candidate;
     }
     return null;
@@ -56,8 +56,7 @@ Singleton {
     if (!modal || indexOfModal(modal) !== -1)
       return;
     modals.push(modal);
-    syncNonExclusive();
-    if (modal.open && modal.exclusive)
+    if (modal.open)
       claim(modal);
   }
 
@@ -65,7 +64,6 @@ Singleton {
     const idx = indexOfModal(modal);
     if (idx !== -1)
       modals.splice(idx, 1);
-    syncNonExclusive();
     if (activeModal === modal) {
       activeModal = findNextOpenModal(null);
       restartFocusGuard();
@@ -105,14 +103,6 @@ Singleton {
       activeModal.dismissed();
   }
 
-  function dismissNonExclusive() {
-    for (let i = 0; i < modals.length; i++) {
-      const m = modals[i];
-      if (m && !m.exclusive && m.open)
-        m.dismissed();
-    }
-  }
-
   Timer {
     id: focusGuardTimer
     interval: 150
@@ -120,26 +110,45 @@ Singleton {
     onTriggered: root.readyToDismissOnFocusChange = true
   }
 
+  Timer {
+    id: postSuppressGuard
+    interval: 450
+    repeat: false
+  }
+
   Connections {
     target: WidgetsService
     function onPointerOverWidgetChanged() {
-      if ((root.activeModal && root.activeModal.open) || root.nonExclusiveOpen)
+      if (root.activeModal && root.activeModal.open)
         root.restartFocusGuard();
+    }
+  }
+
+  Connections {
+    target: ScreenshotService
+    function onIsOpenChanged() {
+      if (!ScreenshotService.isOpen)
+        postSuppressGuard.restart();
+      root.restartFocusGuard();
+    }
+  }
+
+  Connections {
+    target: PolkitService
+    function onIsOpenChanged() {
+      if (!PolkitService.isOpen)
+        postSuppressGuard.restart();
+      root.restartFocusGuard();
     }
   }
 
   Connections {
     target: NiriService
     function onActiveWindowChanged() {
-      if (WidgetsService.pointerOverWidget)
+      if (WidgetsService.pointerOverWidget || root.focusSuppressCount > 0 || postSuppressGuard.running)
         return;
-      if (root.nonExclusiveOpen) {
-        if (root.readyToDismissOnFocusChange) {
-          root.dismissNonExclusive();
-          root.restartFocusGuard();
-        }
+      if (ScreenshotService.isOpen || PolkitService.isOpen)
         return;
-      }
       if (root.activeModal && root.activeModal.open && root.activeModal.closeOnBackdropClick && root.readyToDismissOnFocusChange) {
         root.dismissActive();
       }

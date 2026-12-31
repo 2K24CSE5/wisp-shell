@@ -1,35 +1,37 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.components
 import qs.services
 import qs.configs
 
-Modal {
-  id: polkitModal
-  namespace: "wisp-polkit"
+OverlayPanel {
+  id: polkitOverlay
+
   open: PolkitService.isOpen
-  needsKeyboard: true
+  namespace: "wisp-polkit"
   closeOnBackdropClick: false
   closeOnEscape: true
+  closeOnOverview: false
   cardWidthFor: (w, h) => UserInterface.size(w, h, "polkitWidth")
-  cardHeightFor: (w, h) => 0
+
   onDismissed: PolkitService.cancel()
   onOpenedOnPrimary: item => {
     if (item && typeof item.focusInput === "function")
-      Qt.callLater(() => item.focusInput());
+      item.focusInput();
   }
 
-  Item {
-    id: root
-
+  ColumnLayout {
+    id: bodyLayout
     property real winW: 0
     property real winH: 0
+
+    spacing: sectionSpace
+
     property bool showPassword: false
     property bool errorDismissed: false
 
-    readonly property int layoutSpace: UserInterface.space(winW, winH, "layout")
     readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
-
     readonly property int headerFontSize: UserInterface.size(winW, winH, "bodyLarge")
     readonly property int bodyFontSize: UserInterface.size(winW, winH, "bodySmall")
     readonly property int subFontSize: UserInterface.size(winW, winH, "labelMedium")
@@ -51,7 +53,7 @@ Modal {
     Timer {
       id: dismissErrorTimer
       interval: Motion.durationLong
-      onTriggered: root.errorDismissed = true
+      onTriggered: bodyLayout.errorDismissed = true
     }
 
     Connections {
@@ -59,97 +61,84 @@ Modal {
       function onRequestVersionChanged() {
         dismissErrorTimer.stop();
         passwordInput.clear();
-        root.showPassword = false;
-        root.errorDismissed = false;
-        Qt.callLater(() => root.focusInput());
+        bodyLayout.showPassword = false;
+        bodyLayout.errorDismissed = false;
+        Qt.callLater(() => bodyLayout.focusInput());
       }
       function onSupplementaryIsErrorChanged() {
         if (PolkitService.supplementaryIsError) {
           dismissErrorTimer.stop();
-          root.errorDismissed = false;
+          bodyLayout.errorDismissed = false;
         }
       }
       function onFailedChanged() {
         if (PolkitService.failed) {
           dismissErrorTimer.stop();
-          root.errorDismissed = false;
+          bodyLayout.errorDismissed = false;
           passwordInput.clear();
-          Qt.callLater(() => root.focusInput());
+          Qt.callLater(() => bodyLayout.focusInput());
         }
       }
       function onIsResponseRequiredChanged() {
         if (PolkitService.isResponseRequired)
-          Qt.callLater(() => root.focusInput());
+          Qt.callLater(() => bodyLayout.focusInput());
       }
     }
 
-    implicitHeight: bodyLayout.implicitHeight + (layoutSpace * 2)
+    Header {
+      showBack: false
+      winW: bodyLayout.winW
+      winH: bodyLayout.winH
+      title: "Authorize"
+      fontSize: bodyLayout.headerFontSize
+    }
 
-    ColumnLayout {
-      id: bodyLayout
-      anchors {
-        left: parent.left
-        right: parent.right
-        top: parent.top
-        margins: root.layoutSpace
-      }
-      spacing: root.sectionSpace
+    SurfacePlate {
+      card: true
+      winW: bodyLayout.winW
+      winH: bodyLayout.winH
+      contentSpacing: Math.max(2, Math.round(bodyLayout.sectionSpace * 0.25))
 
-      Header {
-        showBack: false
-        winW: root.winW
-        winH: root.winH
-        title: "Authorize"
-        fontSize: root.headerFontSize
-      }
-
-      SurfacePlate {
-        card: true
-        winW: root.winW
-        winH: root.winH
-        contentSpacing: Math.max(2, Math.round(root.sectionSpace * 0.25))
-
-        Text {
-          Layout.fillWidth: true
-          text: PolkitService.message
-          font.family: UserInterface.textFont
-          font.pixelSize: root.bodyFontSize
-          font.weight: Font.Medium
-          color: Theme.text
-          wrapMode: Text.WordWrap
-        }
-
-        Text {
-          visible: PolkitService.actionId.length > 0
-          Layout.fillWidth: true
-          text: PolkitService.actionId
-          font.family: UserInterface.textFont
-          font.pixelSize: root.subFontSize
-          color: Theme.muted
-          elide: Text.ElideRight
-        }
-      }
-
-      PasswordInput {
-        id: passwordInput
-        visible: PolkitService.displayResponseRequired
+      Text {
         Layout.fillWidth: true
-        winW: root.winW
-        winH: root.winH
-        placeholderText: root.hasError ? "Incorrect password" : PolkitService.inputPrompt
-        placeholderSize: UserInterface.size(root.winW, root.winH, "labelLarge")
-        showPassword: root.showPassword
-        forceVisible: PolkitService.responseVisible
-        inputEnabled: PolkitService.isResponseRequired && !PolkitService.isSubmitting
-        submitEnabled: PolkitService.isResponseRequired && !PolkitService.isSubmitting
-        loading: PolkitService.isSubmitting
-        hasError: root.hasError
-        onTextEdited: value => {
-          if (value.length > 0 && !root.errorDismissed && !dismissErrorTimer.running)
-            dismissErrorTimer.start();
-        }
-        onSubmitted: root.submitInput()
+        text: PolkitService.message
+        font.family: UserInterface.textFont
+        font.pixelSize: bodyLayout.bodyFontSize
+        font.weight: Font.Medium
+        color: Theme.text
+        wrapMode: Text.WordWrap
       }
+
+      Text {
+        visible: PolkitService.actionId.length > 0
+        Layout.fillWidth: true
+        text: PolkitService.actionId
+        font.family: UserInterface.textFont
+        font.pixelSize: bodyLayout.subFontSize
+        color: Theme.muted
+        elide: Text.ElideRight
+      }
+    }
+
+    PasswordInput {
+      id: passwordInput
+      visible: PolkitService.displayResponseRequired
+      Layout.fillWidth: true
+      winW: bodyLayout.winW
+      winH: bodyLayout.winH
+      placeholderText: bodyLayout.hasError ? "Incorrect password" : PolkitService.inputPrompt
+      placeholderSize: UserInterface.size(bodyLayout.winW, bodyLayout.winH, "labelLarge")
+      showPassword: bodyLayout.showPassword
+      forceVisible: PolkitService.responseVisible
+      inputEnabled: PolkitService.isResponseRequired && !PolkitService.isSubmitting
+      submitEnabled: PolkitService.isResponseRequired && !PolkitService.isSubmitting
+      loading: PolkitService.isSubmitting
+      hasError: bodyLayout.hasError
+      onTextEdited: value => {
+        if (value.length > 0 && !bodyLayout.errorDismissed && !dismissErrorTimer.running)
+          dismissErrorTimer.start();
+      }
+      onSubmitted: bodyLayout.submitInput()
     }
   }
 }

@@ -10,22 +10,22 @@ import qs.configs
 Scope {
   id: screenshotScope
 
-  Modal {
-    id: screenshotModal
-    namespace: "wisp-screenshot"
+  OverlayPanel {
+    id: screenshotOverlay
+
     open: ScreenshotService.isOpen
-    exclusive: false
-    needsKeyboard: true
+    namespace: "wisp-screenshot"
+    closeOnBackdropClick: true
+    closeOnEscape: true
+    closeOnOverview: false
     anchoredToRect: ScreenshotService.anchorRect.width > 0
     anchorRect: ScreenshotService.anchorRect
-    anchorAbove: true
     cardWidthFor: (w, h) => UserInterface.size(w, h, "batteryWidth")
-    cardHeightFor: (w, h) => 0
+
     onDismissed: ScreenshotService.close()
 
-    Item {
-      id: root
-
+    ColumnLayout {
+      id: bodyLayout
       property real winW: 0
       property real winH: 0
 
@@ -57,107 +57,96 @@ Scope {
         }
       ]
 
-      implicitHeight: bodyLayout.implicitHeight + (layoutSpace * 2)
+      spacing: bodyLayout.sectionSpace
 
-      ColumnLayout {
-        id: bodyLayout
-        anchors {
-          left: parent.left
-          right: parent.right
-          top: parent.top
-          margins: root.layoutSpace
-        }
-        spacing: root.sectionSpace
+      RowLayout {
+        Layout.fillWidth: true
+        spacing: bodyLayout.sectionSpace
 
-        RowLayout {
+        Text {
           Layout.fillWidth: true
-          spacing: root.sectionSpace
+          text: "Screenshot"
+          font.family: UserInterface.textFont
+          font.pixelSize: bodyLayout.headerFontSize
+          font.weight: Font.Bold
+          color: Theme.text
+          verticalAlignment: Text.AlignVCenter
+        }
 
-          Text {
-            Layout.fillWidth: true
-            text: "Screenshot"
-            font.family: UserInterface.textFont
-            font.pixelSize: root.headerFontSize
-            font.weight: Font.Bold
-            color: Theme.text
-            verticalAlignment: Text.AlignVCenter
-          }
+        InteractiveSurface {
+          Layout.preferredWidth: pointerRow.implicitWidth + (bodyLayout.sectionSpace * 2)
+          Layout.preferredHeight: UserInterface.size(bodyLayout.winW, bodyLayout.winH, "titleLarge")
+          Layout.alignment: Qt.AlignVCenter
+          radius: UserInterface.baseRadius
+          color: ScreenshotService.showPointer ? Theme.primary : Theme.surface
+          hoverColor: ScreenshotService.showPointer ? Theme.primary : Theme.overlay
+          rippleColor: ScreenshotService.showPointer ? Theme.background : Theme.primary
+          pressedScale: 0.94
+          onClicked: ScreenshotService.toggleShowPointer()
 
-          InteractiveSurface {
-            Layout.preferredWidth: pointerRow.implicitWidth + (root.sectionSpace * 2)
-            Layout.preferredHeight: UserInterface.size(root.winW, root.winH, "titleLarge")
-            Layout.alignment: Qt.AlignVCenter
-            radius: UserInterface.baseRadius
-            color: ScreenshotService.showPointer ? Theme.primary : Theme.surface
-            hoverColor: ScreenshotService.showPointer ? Theme.primary : Theme.overlay
-            rippleColor: ScreenshotService.showPointer ? Theme.background : Theme.primary
-            pressedScale: 0.94
-            onClicked: ScreenshotService.toggleShowPointer()
+          RowLayout {
+            id: pointerRow
+            anchors.centerIn: parent
+            spacing: bodyLayout.gutterSpace
 
-            RowLayout {
-              id: pointerRow
-              anchors.centerIn: parent
-              spacing: root.gutterSpace
+            Text {
+              text: "mouse"
+              font.family: UserInterface.iconFont
+              font.pixelSize: bodyLayout.iconSize
+              color: ScreenshotService.showPointer ? Theme.background : Theme.muted
+            }
 
-              Text {
-                text: "mouse"
-                font.family: UserInterface.iconFont
-                font.pixelSize: root.iconSize
-                color: ScreenshotService.showPointer ? Theme.background : Theme.muted
-              }
-
-              Text {
-                text: "Pointer"
-                font.family: UserInterface.textFont
-                font.pixelSize: root.subLabelFontSize
-                font.weight: Font.DemiBold
-                color: ScreenshotService.showPointer ? Theme.background : Theme.text
-              }
+            Text {
+              text: "Pointer"
+              font.family: UserInterface.textFont
+              font.pixelSize: bodyLayout.subLabelFontSize
+              font.weight: Font.DemiBold
+              color: ScreenshotService.showPointer ? Theme.background : Theme.text
             }
           }
         }
+      }
 
-        RowLayout {
-          Layout.fillWidth: true
-          spacing: root.sectionSpace
+      RowLayout {
+        Layout.fillWidth: true
+        spacing: bodyLayout.sectionSpace
 
-          Repeater {
-            model: root.captureModes
+        Repeater {
+          model: bodyLayout.captureModes
 
-            delegate: InteractiveSurface {
-              id: modeBtn
-              required property var modelData
+          delegate: InteractiveSurface {
+            id: modeBtn
+            required property var modelData
 
-              Layout.fillWidth: true
-              implicitHeight: modeCol.implicitHeight + (root.layoutSpace * 2)
-              radius: UserInterface.baseRadius
-              color: Theme.surface
-              hoverColor: Theme.overlay
-              rippleColor: Theme.primary
-              pressedScale: 0.96
-              onClicked: ScreenshotService.capture(modeBtn.modelData.id)
+            Layout.fillWidth: true
+            implicitHeight: modeCol.implicitHeight + (bodyLayout.layoutSpace * 2)
+            radius: UserInterface.baseRadius
+            color: Theme.surface
+            hoverColor: Theme.overlay
+            rippleColor: Theme.primary
+            pressedScale: 0.96
+            onClicked: ScreenshotService.capture(modeBtn.modelData.id)
 
-              ColumnLayout {
-                id: modeCol
-                anchors.centerIn: parent
-                spacing: root.gutterSpace
+            ColumnLayout {
+              id: modeCol
+              anchors.centerIn: parent
+              spacing: bodyLayout.gutterSpace
 
-                Text {
-                  Layout.alignment: Qt.AlignHCenter
-                  text: modeBtn.modelData.icon
-                  font.family: UserInterface.iconFont
-                  font.pixelSize: root.modeIconSize
-                  color: Theme.text
-                }
+              Text {
+                Layout.alignment: Qt.AlignHCenter
+                text: modeBtn.modelData.icon
+                font.family: UserInterface.iconFont
+                font.pixelSize: bodyLayout.modeIconSize
+                color: Theme.text
+              }
 
-                Text {
-                  Layout.alignment: Qt.AlignHCenter
-                  text: modeBtn.modelData.label
-                  font.family: UserInterface.textFont
-                  font.pixelSize: root.labelFontSize
-                  font.weight: Font.Medium
-                  color: Theme.text
-                }
+              Text {
+                Layout.alignment: Qt.AlignHCenter
+                text: modeBtn.modelData.label
+                font.family: UserInterface.textFont
+                font.pixelSize: bodyLayout.labelFontSize
+                font.weight: Font.Medium
+                color: Theme.text
               }
             }
           }
