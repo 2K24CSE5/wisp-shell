@@ -52,7 +52,7 @@ RowLayout {
     topRightRadius: root.expandable ? root.innerRadius : root.outerRadius
     bottomRightRadius: root.expandable ? root.innerRadius : root.outerRadius
     color: root.active ? Theme.primary : Theme.surface
-    hoverColor: root.active ? Qt.lighter(Theme.primary, 1.08) : Theme.overlay
+    hoverColor: root.active ? Qt.lighter(Theme.primary, 1.08) : Theme.subtleTint
     rippleColor: root.active ? Theme.background : Theme.primary
     pressedScale: 0.97
     onClicked: root.clicked()
@@ -145,7 +145,7 @@ RowLayout {
     iconSize: root.expandIconPx
     active: root.active
     backgroundColor: Theme.surface
-    inactiveHoverColor: Theme.overlay
+    inactiveHoverColor: Theme.subtleTint
     inactiveRippleColor: Theme.primary
     iconColor: Theme.muted
     hoverIconColor: Theme.text

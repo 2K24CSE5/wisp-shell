@@ -8,6 +8,7 @@ Item {
   id: root
 
   property bool card: false
+  property bool showResting: true
   property real winW: 0
   property real winH: 0
   property real padX: UserInterface.space(winW, winH, "layout")
@@ -21,10 +22,16 @@ Item {
   property color surfaceColor: Theme.surface
   property int inset: 0
   property real radius: UserInterface.baseRadius
+  property real plateTopLeftRadius: root.radius
+  property real plateTopRightRadius: root.radius
+  property real plateBottomLeftRadius: root.radius
+  property real plateBottomRightRadius: root.radius
   property real inactiveScale: 0.96
   property real activeScale: 1.0
   property real pressedScale: 0.98
   property real activeOpacity: 1.0
+
+  readonly property bool highlighted: active || hovered
 
   default property alias content: body.data
 
@@ -34,6 +41,7 @@ Item {
   anchors.margins: root.card ? 0 : -root.inset
 
   Rectangle {
+    visible: root.card || root.showResting
     anchors.fill: parent
     radius: root.radius
     color: root.card ? root.surfaceColor : root.restingColor
@@ -46,18 +54,24 @@ Item {
     }
   }
 
-  HoverPlate {
+  Rectangle {
     visible: !root.card
-    surfaceColor: root.surfaceColor
-    inset: 0
-    radius: root.radius
-    active: root.active
-    hovered: root.hovered
-    pressed: root.pressed
-    inactiveScale: root.inactiveScale
-    activeScale: root.activeScale
-    pressedScale: root.pressedScale
-    activeOpacity: root.activeOpacity
+    anchors.fill: parent
+    topLeftRadius: root.plateTopLeftRadius
+    topRightRadius: root.plateTopRightRadius
+    bottomLeftRadius: root.plateBottomLeftRadius
+    bottomRightRadius: root.plateBottomRightRadius
+    color: root.surfaceColor
+    opacity: root.highlighted ? root.activeOpacity : 0.0
+    scale: !root.highlighted ? root.inactiveScale : (root.pressed ? root.pressedScale : root.activeScale)
+
+    Behavior on opacity {
+      EffectAnimation {}
+    }
+
+    Behavior on scale {
+      SpatialAnimation {}
+    }
   }
 
   ColumnLayout {

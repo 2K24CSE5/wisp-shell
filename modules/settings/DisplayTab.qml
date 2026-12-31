@@ -288,7 +288,7 @@ Item {
                 winW: root.winW
                 winH: root.winH
                 segmentColor: Theme.overlay
-                hoverColor: Theme.subtle
+                hoverColor: Theme.subtleTint
                 options: DisplayService.positionOptions
                 value: root.selectedOutput ? DisplayService.positionRelativeTo(root.selectedOutput) : "right"
                 onSelected: nextValue => {
@@ -310,7 +310,7 @@ Item {
               winW: root.winW
               winH: root.winH
               segmentColor: Theme.overlay
-              hoverColor: Theme.subtle
+              hoverColor: Theme.subtleTint
               options: DisplayService.transformOptions
               value: root.selectedOutput ? DisplayService.effectiveTransform(root.selectedOutput) : "normal"
               onSelected: nextValue => {
@@ -348,7 +348,7 @@ Item {
               title: "Resolution"
               subtitle: "Choose resolution and refresh rate"
 
-              Stepper {
+              Selector {
                 winW: root.winW
                 winH: root.winH
                 options: root.selectedOutput ? root.selectedOutput.modeOptions : []
@@ -393,7 +393,7 @@ Item {
                 winW: root.winW
                 winH: root.winH
                 segmentColor: Theme.overlay
-                hoverColor: Theme.subtle
+                hoverColor: Theme.subtleTint
                 options: DisplayService.vrrOptions
                 value: root.selectedOutput ? DisplayService.effectiveVrr(root.selectedOutput) : "off"
                 onSelected: nextValue => {
@@ -424,7 +424,7 @@ Item {
               }
               radius: UserInterface.baseRadius
               color: "transparent"
-              hoverColor: Theme.overlay
+              hoverColor: Theme.subtleTint
               rippleColor: Theme.primary
               pressedScale: 0.99
               interactive: !viewStack.showingSubView
@@ -472,7 +472,7 @@ Item {
               }
               radius: UserInterface.baseRadius
               color: "transparent"
-              hoverColor: Theme.overlay
+              hoverColor: Theme.subtleTint
               rippleColor: Theme.primary
               pressedScale: 0.99
               interactive: !viewStack.showingSubView

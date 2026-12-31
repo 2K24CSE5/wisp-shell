@@ -169,16 +169,6 @@ Singleton {
       nightLightApplyTimer.restart();
   }
 
-  function setNightLightRatio(ratio: real): void {
-    const clamped = Math.max(0.0, Math.min(1.0, ratio));
-    const temp = Math.round((6000 - (clamped * 3500)) / 50) * 50;
-    Config.saveSettings({
-      nightLightTemp: Math.max(2500, Math.min(6000, temp))
-    });
-    if (root.nightLightEnabled)
-      nightLightApplyTimer.restart();
-  }
-
   function refreshAll(): void {
     refresh();
     scanExternalDisplays();

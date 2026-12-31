@@ -280,7 +280,7 @@ Modal {
               height: sidebarHeaderSlot.headerBtnSize
               radius: UserInterface.baseRadius
               color: SettingsService.searchOpen ? "transparent" : Theme.surface
-              hoverColor: Theme.overlay
+              hoverColor: Theme.subtleTint
               rippleColor: Theme.primary
               pressedScale: 0.94
               onClicked: {

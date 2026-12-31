@@ -26,11 +26,13 @@ Item {
 
     const dx = Math.max(cx, width - cx);
     const dy = Math.max(cy, height - cy);
-    const targetRadius = Math.hypot(dx, dy);
+    const targetDiameter = Math.max(1, Math.hypot(dx, dy) * 2);
 
     wave.centerX = cx;
     wave.centerY = cy;
-    scaleAnim.to = Math.max(1, targetRadius * 2);
+    wave.targetDiameter = targetDiameter;
+    wave.scale = 0;
+    wave.opacity = 0;
     rippleAnim.restart();
   }
 
@@ -48,12 +50,14 @@ Item {
       id: wave
       property real centerX: 0
       property real centerY: 0
+      property real targetDiameter: 100
 
-      x: centerX - width / 2
-      y: centerY - height / 2
-      width: 0
-      height: width
-      radius: width / 2
+      x: centerX - targetDiameter / 2
+      y: centerY - targetDiameter / 2
+      width: targetDiameter
+      height: targetDiameter
+      radius: targetDiameter / 2
+      scale: 0
       color: root.rippleColor
       opacity: 0.0
     }
@@ -89,12 +93,17 @@ Item {
   ParallelAnimation {
     id: rippleAnim
 
+    onStopped: {
+      wave.opacity = 0;
+      wave.scale = 0;
+    }
+
     NumberAnimation {
       id: scaleAnim
       target: wave
-      property: "width"
+      property: "scale"
       from: 0
-      to: 100
+      to: 1
       duration: Motion.durationMedium
     }
 
@@ -104,7 +113,11 @@ Item {
         property: "opacity"
         from: 0.0
         to: root.maxOpacity
-        duration: Motion.durationMicro
+        duration: Math.max(40, Math.round(Motion.durationMicro * 0.7))
+      }
+
+      PauseAnimation {
+        duration: Math.round(Motion.durationMicro * 0.6)
       }
 
       EffectAnimation {

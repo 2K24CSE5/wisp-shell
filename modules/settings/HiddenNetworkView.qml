@@ -171,7 +171,7 @@ Item {
               winW: root.winW
               winH: root.winH
               segmentColor: Theme.overlay
-              hoverColor: Theme.subtle
+              hoverColor: Theme.subtleTint
               options: root.securityOptions
               value: root.securityMode
               onSelected: nextVal => {

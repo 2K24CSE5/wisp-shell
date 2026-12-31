@@ -61,8 +61,8 @@ Rectangle {
         Layout.alignment: Qt.AlignVCenter
         radius: UserInterface.baseRadius
         color: "transparent"
-        hoverColor: Theme.overlay
-        rippleColor: Theme.primary
+        hoverColor: root.muted ? Theme.mutedTint : Theme.subtleTint
+        rippleColor: root.muted ? Theme.muted : Theme.primary
         interactive: root.iconInteractive && root.interactive
         showHover: interactive
         showRipple: interactive
@@ -110,7 +110,7 @@ Rectangle {
         radius: UserInterface.baseRadius
         icon: "chevron_right"
         backgroundColor: "transparent"
-        inactiveHoverColor: Theme.overlay
+        inactiveHoverColor: Theme.subtleTint
         inactiveRippleColor: Theme.primary
         iconColor: Theme.muted
         hoverIconColor: Theme.text

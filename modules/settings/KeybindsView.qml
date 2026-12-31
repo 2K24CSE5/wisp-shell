@@ -113,7 +113,7 @@ Item {
                     buttonSize: root.keyHeight
                     iconSize: root.actionIconSize
                     backgroundColor: Theme.overlay
-                    hoverColor: Theme.subtle
+                    hoverColor: Theme.subtleTint
                     iconColor: Theme.muted
                     hoverIconColor: Theme.text
                     onClicked: SettingsService.resetKeybind(keybindEntry.actionId)
@@ -226,7 +226,7 @@ Item {
                         topRightRadius: active || isLast ? UserInterface.baseRadius : UserInterface.innerRadius
                         bottomRightRadius: active || isLast ? UserInterface.baseRadius : UserInterface.innerRadius
                         color: active ? Theme.primary : Theme.overlay
-                        hoverColor: modPill.active ? Qt.lighter(Theme.primary, 1.12) : Theme.subtle
+                        hoverColor: modPill.active ? Qt.lighter(Theme.primary, 1.12) : Theme.subtleTint
                         rippleColor: modPill.active ? Theme.background : Theme.primary
                         pressedScale: 0.94
                         interactive: keybindEntry.isEditing
@@ -357,7 +357,7 @@ Item {
                       buttonSize: root.keyHeight
                       iconSize: root.actionIconSize
                       backgroundColor: Theme.overlay
-                      hoverColor: Theme.subtle
+                      hoverColor: Theme.subtleTint
                       iconColor: Theme.muted
                       hoverIconColor: Theme.text
                       onClicked: SettingsService.closeKeybindEditor()

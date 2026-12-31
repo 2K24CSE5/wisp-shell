@@ -50,7 +50,7 @@ ColumnLayout {
           Layout.preferredHeight: UserInterface.size(root.winW, root.winH, "headlineMedium")
           radius: UserInterface.baseRadius
           color: Theme.surface
-          hoverColor: Theme.overlay
+          hoverColor: Theme.subtleTint
           rippleColor: Theme.primary
           pressedScale: 0.985
           onClicked: SettingsService.openSearchResult(modelData)

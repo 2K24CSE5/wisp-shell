@@ -185,7 +185,7 @@ Item {
             winH: root.winH
             fillWidth: true
             segmentColor: Theme.overlay
-            hoverColor: Theme.subtle
+            hoverColor: Theme.subtleTint
             options: Palettes.matugenSchemeOptions.slice(0, 5)
             value: Config.paletteScheme
             onSelected: nextValue => SettingsService.setPaletteScheme(nextValue)
@@ -197,7 +197,7 @@ Item {
             winH: root.winH
             fillWidth: true
             segmentColor: Theme.overlay
-            hoverColor: Theme.subtle
+            hoverColor: Theme.subtleTint
             options: Palettes.matugenSchemeOptions.slice(5, 10)
             value: Config.paletteScheme
             onSelected: nextValue => SettingsService.setPaletteScheme(nextValue)
@@ -234,7 +234,7 @@ Item {
             winH: root.winH
             fillWidth: true
             segmentColor: Theme.overlay
-            hoverColor: Theme.subtle
+            hoverColor: Theme.subtleTint
             options: Palettes.presetOptions.slice(0, 4)
             value: Config.palettePreset
             onSelected: nextValue => SettingsService.setPalettePreset(nextValue)
@@ -246,7 +246,7 @@ Item {
             winH: root.winH
             fillWidth: true
             segmentColor: Theme.overlay
-            hoverColor: Theme.subtle
+            hoverColor: Theme.subtleTint
             options: Palettes.presetOptions.slice(4, 8)
             value: Config.palettePreset
             onSelected: nextValue => SettingsService.setPalettePreset(nextValue)
@@ -300,7 +300,7 @@ Item {
             winH: root.winH
             fillWidth: true
             segmentColor: Theme.overlay
-            hoverColor: Theme.subtle
+            hoverColor: Theme.subtleTint
             options: Palettes.presetOptions.slice(0, 4)
             value: ""
             onSelected: nextValue => SettingsService.copyPresetToCustom(nextValue)
@@ -312,7 +312,7 @@ Item {
             winH: root.winH
             fillWidth: true
             segmentColor: Theme.overlay
-            hoverColor: Theme.subtle
+            hoverColor: Theme.subtleTint
             options: Palettes.presetOptions.slice(4, 8)
             value: ""
             onSelected: nextValue => SettingsService.copyPresetToCustom(nextValue)
@@ -363,7 +363,7 @@ Item {
                     buttonSize: root.controlHeight
                     iconSize: root.resetIconSize
                     backgroundColor: Theme.overlay
-                    hoverColor: Theme.subtle
+                    hoverColor: Theme.subtleTint
                     iconColor: Theme.muted
                     hoverIconColor: Theme.text
                     onClicked: SettingsService.resetCustomColor(tokenEntry.tokenKey)

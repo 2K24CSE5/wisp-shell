@@ -111,7 +111,7 @@ Item {
             title: "History Limit"
             subtitle: "Maximum dismissed notifications to keep"
 
-            Stepper {
+            Selector {
               winW: root.winW
               winH: root.winH
               value: Config.notificationHistoryLimit

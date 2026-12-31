@@ -119,7 +119,7 @@ Item {
               }
             }
 
-            Stepper {
+            Selector {
               winW: root.winW
               winH: root.winH
               value: Config.autoPowerSaverThreshold
@@ -162,7 +162,7 @@ Item {
             title: "Low Battery Threshold"
             subtitle: "Percentage where battery shows as low"
 
-            Stepper {
+            Selector {
               winW: root.winW
               winH: root.winH
               value: Config.batteryLowThreshold
@@ -179,7 +179,7 @@ Item {
             title: "Warning Threshold"
             subtitle: "Percentage where battery shows as warning"
 
-            Stepper {
+            Selector {
               winW: root.winW
               winH: root.winH
               value: Config.batteryWarningThreshold

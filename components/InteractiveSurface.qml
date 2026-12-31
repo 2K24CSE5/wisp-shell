@@ -6,7 +6,7 @@ Rectangle {
   id: root
 
   property bool interactive: true
-  property color hoverColor: Theme.overlay
+  property color hoverColor: Theme.subtleTint
   property color rippleColor: Theme.primary
   property real rippleMaxOpacity: 0.14
   property real pressedScale: 0.96
@@ -33,8 +33,9 @@ Rectangle {
     }
   }
 
-  HoverPlate {
+  SurfacePlate {
     visible: root.showHover
+    showResting: false
     plateTopLeftRadius: root.topLeftRadius
     plateBottomLeftRadius: root.bottomLeftRadius
     plateTopRightRadius: root.topRightRadius

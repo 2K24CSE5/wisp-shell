@@ -112,7 +112,7 @@ Item {
         buttonSize: root.actionButtonSize
         iconSize: UserInterface.size(root.winW, root.winH, "bodyMedium")
         backgroundColor: Theme.overlay
-        inactiveHoverColor: Theme.subtleTint
+        inactiveHoverColor: sRow.muted ? Theme.mutedTint : Theme.subtleTint
         iconColor: sRow.muted ? Theme.muted : Theme.text
         onClicked: sRow.iconClicked()
       }
@@ -216,7 +216,7 @@ Item {
               }
               radius: UserInterface.baseRadius
               color: "transparent"
-              hoverColor: Theme.overlay
+              hoverColor: Theme.subtleTint
               interactive: !sinkItem.isActive
               rippleColor: Theme.primary
               pressedScale: 0.99
@@ -314,7 +314,7 @@ Item {
               }
               radius: UserInterface.baseRadius
               color: "transparent"
-              hoverColor: Theme.overlay
+              hoverColor: Theme.subtleTint
               interactive: !sourceItem.isActive
               rippleColor: Theme.primary
               pressedScale: 0.99

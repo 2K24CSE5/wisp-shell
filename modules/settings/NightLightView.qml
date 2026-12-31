@@ -79,7 +79,7 @@ Item {
               EffectAnimation {}
             }
 
-            Stepper {
+            Selector {
               winW: root.winW
               winH: root.winH
               value: BrightnessService.nightLightTemp
@@ -133,7 +133,7 @@ Item {
               EffectAnimation {}
             }
 
-            Stepper {
+            Selector {
               winW: root.winW
               winH: root.winH
               options: BrightnessService.nightLightTimeOptions
@@ -155,7 +155,7 @@ Item {
               EffectAnimation {}
             }
 
-            Stepper {
+            Selector {
               winW: root.winW
               winH: root.winH
               options: BrightnessService.nightLightTimeOptions

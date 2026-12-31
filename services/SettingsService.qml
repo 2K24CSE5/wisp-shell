@@ -184,13 +184,6 @@ Singleton {
     searchQuery = "";
   }
 
-  function toggleSearch() {
-    if (searchOpen)
-      closeSearch();
-    else
-      openSearch();
-  }
-
   function setSearchQuery(query) {
     searchQuery = String(query || "");
   }

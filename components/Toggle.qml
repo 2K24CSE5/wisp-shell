@@ -24,10 +24,12 @@ Item {
   readonly property int maxTextWidth: Math.max(leftMetrics.advanceWidth, rightMetrics.advanceWidth)
   readonly property int slotWidth: root.maxTextWidth + (root.sectionSpace + root.gutterSpace * 3) * 2
   readonly property int toggleWidth: Math.round(root.slotWidth * 2)
+  readonly property int outerRadius: UserInterface.baseRadius
+  readonly property int thumbRadius: Math.max(UserInterface.innerRadius, root.outerRadius - root.thumbInset)
 
   implicitWidth: toggleWidth
   implicitHeight: toggleHeight
-  scale: clickArea.pressed ? 0.97 : 1.0
+  scale: clickArea.pressed ? 0.96 : 1.0
 
   TextMetrics {
     id: leftMetrics
@@ -54,14 +56,33 @@ Item {
   Rectangle {
     id: track
     anchors.fill: parent
-    radius: UserInterface.baseRadius
+    radius: root.outerRadius
     color: Theme.overlay
+    clip: true
+
+    SurfacePlate {
+      showResting: false
+      radius: track.radius
+      surfaceColor: Theme.subtleTint
+      hovered: clickArea.containsMouse
+      pressed: clickArea.pressed
+      pressedScale: 1.0
+    }
+
+    Ripple {
+      id: toggleRipple
+      topLeftRadius: track.radius
+      bottomLeftRadius: track.radius
+      topRightRadius: track.radius
+      bottomRightRadius: track.radius
+      rippleColor: Theme.primary
+    }
 
     Rectangle {
       id: thumb
       width: (parent.width / 2) - root.thumbInset
       height: parent.height - (root.thumbInset * 2)
-      radius: UserInterface.baseRadius
+      radius: root.thumbRadius
       anchors.verticalCenter: parent.verticalCenter
       x: root.checked ? (parent.width / 2) : root.thumbInset
       scale: clickArea.pressed ? 0.94 : 1.0
@@ -75,7 +96,7 @@ Item {
       Behavior on scale {
         SpatialAnimation {
           duration: Motion.durationMicro
-}
+        }
       }
     }
 
@@ -91,9 +112,9 @@ Item {
           text: root.leftText
           font.family: UserInterface.textFont
           font.pixelSize: root.labelFontSize
-          font.weight: Font.DemiBold
+          font.weight: !root.checked ? Font.Bold : Font.Medium
           color: !root.checked ? Theme.background : Theme.text
-          opacity: !root.checked ? 1.0 : (clickArea.containsMouse ? 0.95 : 0.65)
+          opacity: !root.checked ? 1.0 : (clickArea.containsMouse ? 0.92 : 0.6)
 
           Behavior on opacity {
             EffectAnimation {}
@@ -110,9 +131,9 @@ Item {
           text: root.rightText
           font.family: UserInterface.textFont
           font.pixelSize: root.labelFontSize
-          font.weight: Font.DemiBold
+          font.weight: root.checked ? Font.Bold : Font.Medium
           color: root.checked ? Theme.background : Theme.text
-          opacity: root.checked ? 1.0 : (clickArea.containsMouse ? 0.95 : 0.65)
+          opacity: root.checked ? 1.0 : (clickArea.containsMouse ? 0.92 : 0.6)
 
           Behavior on opacity {
             EffectAnimation {}
@@ -126,6 +147,7 @@ Item {
       anchors.fill: parent
       hoverEnabled: true
       cursorShape: Qt.PointingHandCursor
+      onPressed: mouse => toggleRipple.trigger(mouse.x, mouse.y)
       onClicked: {
         root.toggled(!root.checked);
       }

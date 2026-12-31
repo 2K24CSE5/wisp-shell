@@ -88,7 +88,7 @@ Item {
               title: "Gaps"
               subtitle: "Adjust the spacing around windows"
 
-              Stepper {
+              Selector {
                 winW: root.winW
                 winH: root.winH
                 value: Config.layoutGap
@@ -106,7 +106,7 @@ Item {
               title: "Corner Radius"
               subtitle: "Adjust the corner radius of windows"
 
-              Stepper {
+              Selector {
                 winW: root.winW
                 winH: root.winH
                 value: Config.windowRadius
@@ -150,7 +150,7 @@ Item {
                 }
               }
 
-              Stepper {
+              Selector {
                 winW: root.winW
                 winH: root.winH
                 value: Config.focusRingWidth
@@ -179,7 +179,7 @@ Item {
                 }
                 radius: UserInterface.baseRadius
                 color: "transparent"
-                hoverColor: Theme.overlay
+                hoverColor: Theme.subtleTint
                 rippleColor: Theme.primary
                 pressedScale: 0.99
                 interactive: !viewStack.showingSubView

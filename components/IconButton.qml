@@ -22,7 +22,7 @@ InteractiveSurface {
   property color activeIconColor: Theme.background
   property color activeRippleColor: Theme.background
 
-  property color inactiveHoverColor: Theme.overlay
+  property color inactiveHoverColor: Theme.subtleTint
   property color inactiveRippleColor: Theme.primary
 
   readonly property bool effectiveLoading: root.loading || minSpinTimer.running

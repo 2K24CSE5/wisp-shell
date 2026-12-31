@@ -165,7 +165,7 @@ Item {
               }
               radius: UserInterface.baseRadius
               color: "transparent"
-              hoverColor: Theme.overlay
+              hoverColor: Theme.subtleTint
               rippleColor: Theme.primary
               pressedScale: 0.99
               onClicked: {
@@ -219,7 +219,7 @@ Item {
               winW: root.winW
               winH: root.winH
               segmentColor: Theme.overlay
-              hoverColor: Theme.subtle
+              hoverColor: Theme.subtleTint
               options: SettingsService.paletteSourceOptions
               value: Config.paletteSource
               onSelected: nextValue => SettingsService.setPaletteSource(nextValue)
@@ -239,7 +239,7 @@ Item {
               }
               radius: UserInterface.baseRadius
               color: "transparent"
-              hoverColor: Theme.overlay
+              hoverColor: Theme.subtleTint
               rippleColor: Theme.primary
               pressedScale: 0.99
               interactive: !viewStack.showingSubView
@@ -331,7 +331,7 @@ Item {
             title: "Corner Radius"
             subtitle: "Choose a roundness for the shell"
 
-            Stepper {
+            Selector {
               winW: root.winW
               winH: root.winH
               value: Config.baseRadius
@@ -354,7 +354,7 @@ Item {
               }
               radius: UserInterface.baseRadius
               color: "transparent"
-              hoverColor: Theme.overlay
+              hoverColor: Theme.subtleTint
               rippleColor: Theme.primary
               pressedScale: 0.99
               interactive: !viewStack.showingSubView

@@ -185,7 +185,7 @@ Item {
                 }
                 radius: UserInterface.baseRadius
                 color: "transparent"
-                hoverColor: Theme.overlay
+                hoverColor: Theme.subtleTint
                 interactive: !profileItem.isActive
                 rippleColor: Theme.primary
                 pressedScale: 0.99
@@ -247,7 +247,7 @@ Item {
               }
               radius: UserInterface.baseRadius
               color: "transparent"
-              hoverColor: Theme.overlay
+              hoverColor: Theme.subtleTint
               rippleColor: Theme.primary
               pressedScale: 0.99
               interactive: !viewStack.showingSubView
@@ -294,7 +294,7 @@ Item {
               }
               radius: UserInterface.baseRadius
               color: "transparent"
-              hoverColor: Theme.overlay
+              hoverColor: Theme.subtleTint
               rippleColor: Theme.primary
               pressedScale: 0.99
               interactive: !viewStack.showingSubView

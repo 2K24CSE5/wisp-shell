@@ -560,7 +560,7 @@ Item {
               winW: root.winW
               winH: root.winH
               segmentColor: Theme.overlay
-              hoverColor: Theme.subtle
+              hoverColor: Theme.subtleTint
               options: root.meteredOptions
               value: root.meteredMode
               onSelected: nextVal => root.setMeteredMode(nextVal)
@@ -584,7 +584,7 @@ Item {
               winW: root.winW
               winH: root.winH
               segmentColor: Theme.overlay
-              hoverColor: Theme.subtle
+              hoverColor: Theme.subtleTint
               options: root.macModeOptions
               value: root.macMode
               onSelected: nextVal => root.setMacMode(nextVal)
@@ -599,7 +599,7 @@ Item {
             title: "Device MAC"
             subtitle: "Bind this profile to a specific interface"
 
-            Stepper {
+            Selector {
               winW: root.winW
               winH: root.winH
               options: root.availableMacOptions
@@ -627,7 +627,7 @@ Item {
               winW: root.winW
               winH: root.winH
               segmentColor: Theme.overlay
-              hoverColor: Theme.subtle
+              hoverColor: Theme.subtleTint
               options: root.ipv4MethodOptions
               value: root.ipv4Method
               onSelected: nextVal => root.setIpv4Method(nextVal)
@@ -811,7 +811,7 @@ Item {
               winW: root.winW
               winH: root.winH
               segmentColor: Theme.overlay
-              hoverColor: Theme.subtle
+              hoverColor: Theme.subtleTint
               options: root.ipv6MethodOptions
               value: root.ipv6Method
               onSelected: nextVal => root.setIpv6Method(nextVal)

@@ -52,7 +52,7 @@ Item {
               winW: root.winW
               winH: root.winH
               segmentColor: Theme.overlay
-              hoverColor: Theme.subtle
+              hoverColor: Theme.subtleTint
               options: SettingsService.launcherLayoutOptions
               value: Config.launcherLayout
               onSelected: nextValue => SettingsService.setLauncherLayout(nextValue)
@@ -74,7 +74,7 @@ Item {
               }
             }
 
-            Stepper {
+            Selector {
               winW: root.winW
               winH: root.winH
               value: Config.launcherColumns

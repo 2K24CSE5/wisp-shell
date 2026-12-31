@@ -15,14 +15,14 @@ Item {
   property var value: null
   property bool fillWidth: false
   property color segmentColor: Theme.surface
-  property color hoverColor: Theme.overlay
+  property color hoverColor: Theme.subtleTint
 
   property var items: []
   property bool fillButtons: false
   property real buttonSize: UserInterface.size(winW, winH, "titleMedium")
   property real iconSize: UserInterface.size(winW, winH, "bodyLarge")
   property color inactiveColor: Theme.surface
-  property color inactiveHoverColor: Theme.overlay
+  property color inactiveHoverColor: Theme.subtleTint
 
   signal selected(var optionValue, int index)
   signal triggered(string key, int index)

@@ -117,7 +117,7 @@ Item {
             title: "Auto Lock Timer"
             subtitle: "Lock the screen after a period of inactivity"
 
-            Stepper {
+            Selector {
               winW: root.winW
               winH: root.winH
               options: SettingsService.idleAutoLockOptions
@@ -141,7 +141,7 @@ Item {
               }
             }
 
-            Stepper {
+            Selector {
               winW: root.winW
               winH: root.winH
               options: SettingsService.idleFadePeriodOptions
@@ -157,7 +157,7 @@ Item {
             title: "Auto Suspend"
             subtitle: "Suspend the system after a period of inactivity"
 
-            Stepper {
+            Selector {
               winW: root.winW
               winH: root.winH
               options: SettingsService.idleAutoSuspendOptions
@@ -177,7 +177,7 @@ Item {
               winW: root.winW
               winH: root.winH
               segmentColor: Theme.overlay
-              hoverColor: Theme.subtle
+              hoverColor: Theme.subtleTint
               options: [
                 { value: "suspend", label: "Suspend" },
                 { value: "lock", label: "Lock" },
@@ -205,7 +205,7 @@ Item {
             title: "Auto Lock on Battery"
             subtitle: "Override lock timer while unplugged (Off = same as AC)"
 
-            Stepper {
+            Selector {
               winW: root.winW
               winH: root.winH
               options: SettingsService.idleAutoLockOptions
@@ -221,7 +221,7 @@ Item {
             title: "Auto Suspend on Battery"
             subtitle: "Override suspend timer while unplugged (Off = same as AC)"
 
-            Stepper {
+            Selector {
               winW: root.winW
               winH: root.winH
               options: SettingsService.idleAutoSuspendOptions
@@ -241,7 +241,7 @@ Item {
               winW: root.winW
               winH: root.winH
               segmentColor: Theme.overlay
-              hoverColor: Theme.subtle
+              hoverColor: Theme.subtleTint
               options: [
                 { value: "suspend", label: "Suspend" },
                 { value: "lock", label: "Lock" },
