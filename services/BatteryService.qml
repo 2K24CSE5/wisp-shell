@@ -485,9 +485,9 @@ Singleton {
     running: true
     command: ["sh", "-c", "ef=0; ed=0; cf=0; cd=0; mc=0; mt=0; for d in /sys/class/power_supply/BAT*; do [ -d \"$d\" ] || continue; if [ -r \"$d/energy_full\" ] && [ -r \"$d/energy_full_design\" ]; then f=$(cat \"$d/energy_full\"); df=$(cat \"$d/energy_full_design\"); [ \"$df\" -gt 0 ] 2>/dev/null && ef=$((ef + f)) && ed=$((ed + df)); elif [ -r \"$d/charge_full\" ] && [ -r \"$d/charge_full_design\" ]; then f=$(cat \"$d/charge_full\"); df=$(cat \"$d/charge_full_design\"); [ \"$df\" -gt 0 ] 2>/dev/null && cf=$((cf + f)) && cd=$((cd + df)); fi; if [ -r \"$d/cycle_count\" ]; then c=$(cat \"$d/cycle_count\"); [ \"$c\" -gt \"$mc\" ] 2>/dev/null && mc=$c; fi; if [ -r \"$d/temp\" ]; then t=$(cat \"$d/temp\"); [ \"$t\" -gt \"$mt\" ] 2>/dev/null && mt=$t; fi; done; h=0; if [ \"$ed\" -gt 0 ] 2>/dev/null; then h=$(awk -v f=\"$ef\" -v df=\"$ed\" 'BEGIN { printf \"%d\", (f * 100 / df) + 0.5 }'); elif [ \"$cd\" -gt 0 ] 2>/dev/null; then h=$(awk -v f=\"$cf\" -v df=\"$cd\" 'BEGIN { printf \"%d\", (f * 100 / df) + 0.5 }'); fi; printf \"%s %s %s\\n\" \"$h\" \"$mc\" \"$mt\""]
 
-    stdout: SplitParser {
-      onRead: data => {
-        const parts = data.trim().split(/\s+/);
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const parts = text.trim().split(/\s+/);
         if (parts.length < 3)
           return;
         const h = parseInt(parts[0], 10);

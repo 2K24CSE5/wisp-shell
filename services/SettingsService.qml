@@ -126,7 +126,7 @@ Singleton {
     }
 
     function toggleLowBatteryNotification(): void {
-      root.toggleLowBatteryNotification();
+      Config.toggle("lowBatteryNotification");
     }
 
     function reset(): void {
@@ -743,12 +743,6 @@ Singleton {
     Config.saveSettings(update);
   }
 
-  function toggleLowBatteryNotification() {
-    Config.saveSettings({
-      lowBatteryNotification: !Config.lowBatteryNotification
-    });
-  }
-
   function setIdleAutoLockMinutes(value) {
     const parsed = Math.round(Number(value));
     if (!Number.isFinite(parsed))
@@ -773,66 +767,6 @@ Singleton {
       return;
     Config.saveSettings({
       idleSuspendMinutes: Math.max(0, Math.min(180, parsed))
-    });
-  }
-
-  function toggleLockOnSuspend() {
-    Config.saveSettings({
-      lockOnSuspend: !Config.lockOnSuspend
-    });
-  }
-
-  function toggleThemeAppsEnabled() {
-    Config.saveSettings({
-      themeAppsEnabled: !Config.themeAppsEnabled
-    });
-  }
-
-  function toggleThemeFirefox() {
-    Config.saveSettings({
-      themeFirefox: !Config.themeFirefox
-    });
-  }
-
-  function toggleThemeGhostty() {
-    Config.saveSettings({
-      themeGhostty: !Config.themeGhostty
-    });
-  }
-
-  function toggleThemeGtk() {
-    Config.saveSettings({
-      themeGtk: !Config.themeGtk
-    });
-  }
-
-  function toggleThemeNeovim() {
-    Config.saveSettings({
-      themeNeovim: !Config.themeNeovim
-    });
-  }
-
-  function toggleThemeQt() {
-    Config.saveSettings({
-      themeQt: !Config.themeQt
-    });
-  }
-
-  function toggleThemeStarship() {
-    Config.saveSettings({
-      themeStarship: !Config.themeStarship
-    });
-  }
-
-  function toggleThemeVesktop() {
-    Config.saveSettings({
-      themeVesktop: !Config.themeVesktop
-    });
-  }
-
-  function toggleThemeVscode() {
-    Config.saveSettings({
-      themeVscode: !Config.themeVscode
     });
   }
 

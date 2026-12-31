@@ -106,7 +106,7 @@ Item {
               leftText: "Off"
               rightText: "On"
               checked: Config.lockOnSuspend
-              onToggled: SettingsService.toggleLockOnSuspend()
+              onToggled: Config.toggle("lockOnSuspend")
             }
           }
 

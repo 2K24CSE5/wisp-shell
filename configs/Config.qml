@@ -167,6 +167,20 @@ Singleton {
     }
   }
 
+  function set(key, value) {
+    if (!(key in defaultSettings))
+      return;
+    const patch = {};
+    patch[key] = value;
+    saveSettings(patch);
+  }
+
+  function toggle(key) {
+    if (!(key in defaultSettings))
+      return;
+    set(key, !root[key]);
+  }
+
   function loadSettingsFromJson() {
     if (!Directory.hasValidFileViewPath(settingsFile))
       return;

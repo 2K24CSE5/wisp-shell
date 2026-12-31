@@ -61,7 +61,7 @@ Item {
               leftText: "Off"
               rightText: "On"
               checked: Config.themeAppsEnabled
-              onToggled: SettingsService.toggleThemeAppsEnabled()
+              onToggled: Config.toggle("themeAppsEnabled")
             }
           }
         }
@@ -92,7 +92,7 @@ Item {
               leftText: "Off"
               rightText: "On"
               checked: Config.themeFirefox
-              onToggled: SettingsService.toggleThemeFirefox()
+              onToggled: Config.toggle("themeFirefox")
             }
           }
 
@@ -110,7 +110,7 @@ Item {
               leftText: "Off"
               rightText: "On"
               checked: Config.themeGhostty
-              onToggled: SettingsService.toggleThemeGhostty()
+              onToggled: Config.toggle("themeGhostty")
             }
           }
 
@@ -128,7 +128,7 @@ Item {
               leftText: "Off"
               rightText: "On"
               checked: Config.themeGtk
-              onToggled: SettingsService.toggleThemeGtk()
+              onToggled: Config.toggle("themeGtk")
             }
           }
 
@@ -146,7 +146,7 @@ Item {
               leftText: "Off"
               rightText: "On"
               checked: Config.themeNeovim
-              onToggled: SettingsService.toggleThemeNeovim()
+              onToggled: Config.toggle("themeNeovim")
             }
           }
 
@@ -164,7 +164,7 @@ Item {
               leftText: "Off"
               rightText: "On"
               checked: Config.themeQt
-              onToggled: SettingsService.toggleThemeQt()
+              onToggled: Config.toggle("themeQt")
             }
           }
 
@@ -182,7 +182,7 @@ Item {
               leftText: "Off"
               rightText: "On"
               checked: Config.themeStarship
-              onToggled: SettingsService.toggleThemeStarship()
+              onToggled: Config.toggle("themeStarship")
             }
           }
 
@@ -200,7 +200,7 @@ Item {
               leftText: "Off"
               rightText: "On"
               checked: Config.themeVesktop
-              onToggled: SettingsService.toggleThemeVesktop()
+              onToggled: Config.toggle("themeVesktop")
             }
           }
 
@@ -218,7 +218,7 @@ Item {
               leftText: "Off"
               rightText: "On"
               checked: Config.themeVscode
-              onToggled: SettingsService.toggleThemeVscode()
+              onToggled: Config.toggle("themeVscode")
             }
           }
         }

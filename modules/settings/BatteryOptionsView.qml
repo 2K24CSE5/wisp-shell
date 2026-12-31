@@ -151,7 +151,7 @@ Item {
               leftText: "Off"
               rightText: "On"
               checked: Config.lowBatteryNotification
-              onToggled: SettingsService.toggleLowBatteryNotification()
+              onToggled: Config.toggle("lowBatteryNotification")
             }
           }
 
