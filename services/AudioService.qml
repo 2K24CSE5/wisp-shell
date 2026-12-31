@@ -14,7 +14,8 @@ Singleton {
   property var knownBluetoothSinks: ({})
   property string pendingRestoreName: ""
   property real pendingRestoreVolume: -1
-  readonly property real volume: (defaultSink && defaultSink.audio) ? Math.max(0.0, Math.min(1.0, defaultSink.audio.volume)) : 0.0
+  readonly property real maxVolume: Config.volumeBoost ? 1.5 : 1.0
+  readonly property real volume: (defaultSink && defaultSink.audio) ? Math.max(0.0, Math.min(root.maxVolume, defaultSink.audio.volume)) : 0.0
   readonly property bool muted: (defaultSink && defaultSink.audio) ? Boolean(defaultSink.audio.muted) : false
   readonly property int volumePercent: Math.round(volume * 100)
 
@@ -91,6 +92,9 @@ Singleton {
       const n = streamNodes[i];
       const props = n.properties || ({});
       const label = (props["application.name"] || n.nickname || n.description || n.name || "App").toString();
+      const lower = label.toLowerCase();
+      if (lower.indexOf("canberra") !== -1 || lower === "pw-play" || lower === "paplay")
+        continue;
       const vol = n.audio ? Math.max(0.0, Math.min(1.0, n.audio.volume)) : 0.0;
       const isMuted = n.audio ? Boolean(n.audio.muted) : false;
       out.push({
@@ -119,7 +123,16 @@ Singleton {
   }
 
   function sinkIconFor(name: string): string {
-    return isHeadsetText(name) ? "headphones" : "speaker";
+    const info = (name || "").toLowerCase();
+    if (isHeadsetText(info))
+      return "headphones";
+    if (info.indexOf("hdmi") !== -1 || info.indexOf("displayport") !== -1)
+      return "monitor";
+    return "speaker";
+  }
+
+  function sourceIconFor(name: string): string {
+    return isHeadsetText(name) ? "headset_mic" : "mic";
   }
 
   function isBluetoothNode(node): bool {
@@ -141,10 +154,12 @@ Singleton {
         continue;
 
       const displayName = (n.nickname && n.nickname.length > 0) ? n.nickname : ((n.description && n.description.length > 0) ? n.description : (n.name || "Unknown device"));
+      const fullInfo = (n.name || "") + " " + (n.nickname || "") + " " + (n.description || "");
 
       out.push({
         id: n.id,
         name: displayName,
+        icon: n.isSink ? sinkIconFor(fullInfo) : sourceIconFor(fullInfo),
         isDefault: isDefault
       });
     }
@@ -177,10 +192,18 @@ Singleton {
     root.knownBluetoothSinks = current;
   }
 
+  function toggleVolumeBoost(): void {
+    const next = !Config.volumeBoost;
+    Config.saveSettings({ volumeBoost: next });
+    if (!next && defaultSink && defaultSink.audio && defaultSink.audio.volume > 1.0)
+      setNodeVolume(defaultSink, 1.0);
+  }
+
   function setNodeVolume(node, value: real): void {
     if (!node || !node.audio)
       return;
-    const clamped = Math.max(0.0, Math.min(1.0, value));
+    const cap = node.isSink ? root.maxVolume : 1.0;
+    const clamped = Math.max(0.0, Math.min(cap, value));
     node.audio.volume = clamped;
     if (node.audio.muted && clamped > 0)
       node.audio.muted = false;
@@ -304,7 +327,7 @@ Singleton {
       if (!root.pendingRestoreName || root.pendingRestoreVolume < 0)
         return;
       const targetName = root.pendingRestoreName;
-      const targetVol = Math.max(0.0, Math.min(1.0, root.pendingRestoreVolume));
+      const targetVol = Math.max(0.0, Math.min(root.maxVolume, root.pendingRestoreVolume));
       root.pendingRestoreName = "";
       root.pendingRestoreVolume = -1;
       for (let i = 0; i < root.sinkNodes.length; i++) {

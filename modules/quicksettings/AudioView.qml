@@ -109,7 +109,7 @@ Item {
               spacing: audioRoot.sectionSpace
 
               Text {
-                text: AudioService.sinkIconFor(sinkRow.modelData.name)
+                text: sinkRow.modelData.icon || AudioService.sinkIconFor(sinkRow.modelData.name)
                 font.family: UserInterface.iconFont
                 font.pixelSize: audioRoot.iconSize
                 color: sinkRow.fgColor
@@ -221,7 +221,7 @@ Item {
               spacing: audioRoot.sectionSpace
 
               Text {
-                text: "mic"
+                text: sourceRow.modelData.icon || AudioService.sourceIconFor(sourceRow.modelData.name)
                 font.family: UserInterface.iconFont
                 font.pixelSize: audioRoot.iconSize
                 color: sourceRow.fgColor

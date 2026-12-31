@@ -607,11 +607,10 @@ Singleton {
         const lines = block.split("\n");
         let inProfiles = false;
         let active = "";
-        const found = [];
-        const seenLabels = {};
+        const bestByLabel = {};
+        const order = [];
         for (let j = 0; j < lines.length; j++) {
-          const raw = lines[j];
-          const trimmed = raw.trim();
+          const trimmed = lines[j].trim();
           if (trimmed === "Profiles:") {
             inProfiles = true;
             continue;
@@ -632,14 +631,22 @@ Singleton {
             if (match) {
               const pName = match[1];
               const pDesc = match[2];
+              const prioMatch = trimmed.match(/priority:\s*(\d+)/);
+              const prio = prioMatch ? parseInt(prioMatch[1], 10) : 0;
               const label = root.formatAudioProfile(pName, pDesc);
-              if (seenLabels[label] && pName !== active)
-                continue;
-              seenLabels[label] = true;
-              found.push({ name: pName, label: label });
+              const existing = bestByLabel[label];
+              if (!existing) {
+                bestByLabel[label] = { name: pName, label: label, prio: prio };
+                order.push(label);
+              } else if (pName === active || (existing.name !== active && prio > existing.prio)) {
+                bestByLabel[label] = { name: pName, label: label, prio: prio };
+              }
             }
           }
         }
+        const found = [];
+        for (let k = 0; k < order.length; k++)
+          found.push({ name: bestByLabel[order[k]].name, label: bestByLabel[order[k]].label });
         root.audioCardName = audioCardProc.targetCard;
         root.activeAudioProfile = active;
         root.audioProfiles = found;

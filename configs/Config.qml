@@ -48,6 +48,7 @@ Singleton {
       nightLightStartTime: "20:00",
       nightLightEndTime: "07:00",
       deviceAudioVolumes: ({}),
+      volumeBoost: false,
       filePickerGridMode: true,
       idleAutoLockMinutes: 5,
       idleFadeSeconds: 8,
@@ -101,6 +102,7 @@ Singleton {
   property string nightLightStartTime: defaultSettings.nightLightStartTime
   property string nightLightEndTime: defaultSettings.nightLightEndTime
   property var deviceAudioVolumes: defaultSettings.deviceAudioVolumes
+  property bool volumeBoost: defaultSettings.volumeBoost
   property bool filePickerGridMode: defaultSettings.filePickerGridMode
   property int idleAutoLockMinutes: defaultSettings.idleAutoLockMinutes
   property int idleFadeSeconds: defaultSettings.idleFadeSeconds
