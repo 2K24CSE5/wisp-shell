@@ -182,7 +182,7 @@ Widget {
         width: root.slotSize
         height: root.slotSize
 
-        SurfacePlate {
+        Surface {
           surfaceColor: Theme.surface
           inset: root.surfaceInset
           hovered: trayMouse.containsMouse || (TrayService.menuOpen && TrayService.activeMenuItem === traySlot.modelData)

@@ -154,7 +154,7 @@ Item {
           color: Theme.muted
         }
 
-        QuickSlider {
+        SliderCard {
           visible: AudioService.defaultSource !== null
           Layout.fillWidth: true
           winW: audioRoot.winW
@@ -302,7 +302,7 @@ Item {
               width: streamList.width
               spacing: audioRoot.gutterSpace
 
-              QuickSlider {
+              SliderCard {
                 Layout.fillWidth: true
                 winW: audioRoot.winW
                 winH: audioRoot.winH

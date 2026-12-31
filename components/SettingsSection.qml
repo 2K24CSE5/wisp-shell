@@ -30,7 +30,7 @@ ColumnLayout {
     visible: root.icon.length > 0 || root.title.length > 0
     spacing: root.sectionSpace
 
-    WispIcon {
+    WispLogo {
       visible: root.icon === "wisp"
       screenWidth: root.winW
       screenHeight: root.winH

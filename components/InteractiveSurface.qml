@@ -33,7 +33,7 @@ Rectangle {
     }
   }
 
-  SurfacePlate {
+  Surface {
     visible: root.showHover
     showResting: false
     plateTopLeftRadius: root.topLeftRadius

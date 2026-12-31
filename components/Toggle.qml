@@ -60,7 +60,7 @@ Item {
     color: Theme.overlay
     clip: true
 
-    SurfacePlate {
+    Surface {
       showResting: false
       radius: track.radius
       surfaceColor: Theme.subtleTint

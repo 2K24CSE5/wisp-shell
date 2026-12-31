@@ -198,7 +198,7 @@ Item {
             }
           }
 
-          ConfirmPair {
+          ConfirmActions {
             visible: Boolean(btRow.modelData.paired)
             winW: btRoot.winW
             winH: btRoot.winH

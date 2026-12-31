@@ -127,50 +127,9 @@ Rectangle {
       gap: root.gutterSpace
       fillColor: root.muted ? Theme.subtle : Theme.primary
       trackColor: root.trackColor
-      animate: !sliderMouse.pressed
-
-      function emitFromX(xPos: real): void {
-        const ratio = Math.max(0.0, Math.min(1.0, xPos / Math.max(1, sliderArea.width)));
-        root.moved(ratio * root.maxValue);
-      }
-
-      MouseArea {
-        id: sliderMouse
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-        enabled: root.interactive
-
-        property real wheelAccum: 0
-
-        onPressed: mouse => sliderArea.emitFromX(mouse.x)
-        onPositionChanged: mouse => {
-          if (pressed)
-            sliderArea.emitFromX(mouse.x);
-        }
-
-        onWheel: wheel => {
-          if (!root.interactive)
-            return;
-          wheel.accepted = true;
-
-          const dy = wheel.angleDelta.y;
-          if (dy === 0)
-            return;
-
-          if (wheelAccum * dy < 0)
-            wheelAccum = 0;
-          wheelAccum += dy;
-
-          const notches = Math.trunc(wheelAccum / 120);
-          if (notches === 0)
-            return;
-          wheelAccum -= notches * 120;
-
-          const next = Math.max(0.0, Math.min(root.maxValue, Math.round((root.clampedValue + notches * 0.05) * 20) / 20));
-          if (next !== root.clampedValue)
-            root.moved(next);
-        }
-      }
+      interactive: root.interactive
+      maxValue: root.maxValue
+      onMoved: newValue => root.moved(newValue)
     }
   }
 }

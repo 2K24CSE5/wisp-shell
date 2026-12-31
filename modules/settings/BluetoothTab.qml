@@ -210,7 +210,7 @@ Item {
             }
           }
 
-          ConfirmPair {
+          ConfirmActions {
             visible: btRowWrap.paired && !btRowWrap.isConfirmPrompt && !btRowWrap.isPinPrompt
             actionEnabled: !BluetoothService.pendingConnectAction
             opacity: BluetoothService.pendingConnectAction ? 0.45 : 1.0

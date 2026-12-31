@@ -93,7 +93,7 @@ OverlayPanel {
       fontSize: bodyLayout.headerFontSize
     }
 
-    SurfacePlate {
+    Surface {
       card: true
       winW: bodyLayout.winW
       winH: bodyLayout.winH

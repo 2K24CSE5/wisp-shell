@@ -131,7 +131,7 @@ Item {
             subtitle: clearHistoryBtn.confirming ? "Confirm clearing saved notifications?" : (root.historyCount > 0 ? (root.historyCount + " saved notification" + (root.historyCount === 1 ? "" : "s")) : "No notification history yet")
             subtitleColor: clearHistoryBtn.confirming ? Theme.error : Theme.muted
 
-            ConfirmPair {
+            ConfirmActions {
               id: clearHistoryBtn
               winW: root.winW
               winH: root.winH

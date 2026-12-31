@@ -351,7 +351,7 @@ Item {
                 }
               }
 
-              ConfirmPair {
+              ConfirmActions {
                 visible: root.paired
                 actionEnabled: !root.isConnecting && !BluetoothService.pendingConnectAction
                 opacity: (root.isConnecting || BluetoothService.pendingConnectAction) ? 0.45 : 1.0

@@ -125,7 +125,7 @@ Item {
             subtitle: clearHistoryBtn.confirming ? "Confirm clearing all tracked apps?" : (root.historyCount > 0 ? (root.historyCount + " tracked app" + (root.historyCount === 1 ? "" : "s")) : "No launch history yet")
             subtitleColor: clearHistoryBtn.confirming ? Theme.error : Theme.muted
 
-            ConfirmPair {
+            ConfirmActions {
               id: clearHistoryBtn
               winW: root.winW
               winH: root.winH

@@ -232,7 +232,7 @@ Rectangle {
         }
       }
 
-      SurfacePlate {
+      Surface {
         showResting: false
         plateTopLeftRadius: minusBtn.topLeftRadius
         plateBottomLeftRadius: minusBtn.bottomLeftRadius
@@ -327,7 +327,7 @@ Rectangle {
         }
       }
 
-      SurfacePlate {
+      Surface {
         showResting: false
         plateTopLeftRadius: plusBtn.topLeftRadius
         plateBottomLeftRadius: plusBtn.bottomLeftRadius

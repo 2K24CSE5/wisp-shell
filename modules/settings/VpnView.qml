@@ -551,7 +551,7 @@ Item {
                     }
                   }
 
-                  ConfirmPair {
+                  ConfirmActions {
                     winW: root.winW
                     winH: root.winH
                     btnSize: root.actionButtonSize

@@ -566,7 +566,7 @@ Item {
         }
       }
 
-      ConfirmPair {
+      ConfirmActions {
         winW: root.winW
         winH: root.winH
         confirming: true

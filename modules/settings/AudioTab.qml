@@ -64,43 +64,10 @@ Item {
         gap: root.gutterSpace
         fillColor: sRow.muted ? Theme.subtle : Theme.primary
         trackColor: Theme.overlay
-        animate: !dragArea.pressed
-
-        function emitFromX(xPos: real): void {
-          const ratio = Math.max(0.0, Math.min(1.0, xPos / Math.max(1, bar.width)));
-          sRow.moved(ratio * sRow.maxValue);
-        }
-
-        MouseArea {
-          id: dragArea
-          anchors.fill: parent
-          anchors.topMargin: -root.gutterSpace
-          anchors.bottomMargin: -root.gutterSpace
-          cursorShape: Qt.PointingHandCursor
-          property real wheelAccum: 0
-
-          onPressed: mouse => bar.emitFromX(mouse.x)
-          onPositionChanged: mouse => {
-            if (pressed)
-              bar.emitFromX(mouse.x);
-          }
-          onWheel: wheel => {
-            wheel.accepted = true;
-            const dy = wheel.angleDelta.y;
-            if (dy === 0)
-              return;
-            if (wheelAccum * dy < 0)
-              wheelAccum = 0;
-            wheelAccum += dy;
-            const notches = Math.trunc(wheelAccum / 120);
-            if (notches === 0)
-              return;
-            wheelAccum -= notches * 120;
-            const next = Math.max(0.0, Math.min(sRow.maxValue, Math.round((sRow.clampedValue + notches * 0.05) * 20) / 20));
-            if (next !== sRow.clampedValue)
-              sRow.moved(next);
-          }
-        }
+        interactive: true
+        maxValue: sRow.maxValue
+        hitPadding: root.gutterSpace
+        onMoved: newValue => sRow.moved(newValue)
       }
 
       IconButton {

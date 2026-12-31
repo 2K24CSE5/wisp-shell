@@ -98,7 +98,7 @@ Item {
             rowSpacing: root.sectionSpace
             columnSpacing: root.sectionSpace
 
-            QuickTile {
+            ActionTile {
               Layout.columnSpan: BluetoothService.available ? 1 : 2
               winW: root.winW
               winH: root.winH
@@ -113,7 +113,7 @@ Item {
               onExpandClicked: QuickSettingsService.openPopup("wifi")
             }
 
-            QuickTile {
+            ActionTile {
               visible: BluetoothService.available
               winW: root.winW
               winH: root.winH
@@ -133,7 +133,7 @@ Item {
             Layout.fillWidth: true
             spacing: root.sectionSpace
 
-            QuickTile {
+            ActionTile {
               visible: BrightnessService.nightLightAvailable
               winW: root.winW
               winH: root.winH
@@ -144,7 +144,7 @@ Item {
               onClicked: BrightnessService.toggleNightLight()
             }
 
-            QuickTile {
+            ActionTile {
               winW: root.winW
               winH: root.winH
               compact: true
@@ -154,7 +154,7 @@ Item {
               onClicked: NotificationService.toggleDoNotDisturb()
             }
 
-            QuickTile {
+            ActionTile {
               winW: root.winW
               winH: root.winH
               compact: true
@@ -166,7 +166,7 @@ Item {
               })
             }
 
-            QuickTile {
+            ActionTile {
               winW: root.winW
               winH: root.winH
               compact: true
@@ -177,7 +177,7 @@ Item {
             }
           }
 
-          QuickSlider {
+          SliderCard {
             visible: AudioService.defaultSink !== null
             Layout.fillWidth: true
             winW: root.winW
@@ -197,7 +197,7 @@ Item {
             onExpandClicked: QuickSettingsService.openPopup("audio")
           }
 
-          QuickSlider {
+          SliderCard {
             visible: BrightnessService.available || BrightnessService.externalDisplays.length > 0 || BrightnessService.auxLights.length > 0
             Layout.fillWidth: true
             winW: root.winW

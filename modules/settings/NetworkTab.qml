@@ -415,7 +415,7 @@ Item {
                     }
                   }
 
-                  ConfirmPair {
+                  ConfirmActions {
                     visible: netItem.known
                     actionEnabled: !netItem.isConnecting
                     opacity: netItem.isConnecting ? 0.45 : 1.0

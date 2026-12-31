@@ -63,7 +63,7 @@ Item {
           icon: "brightness_medium"
           title: "Displays"
 
-          QuickSlider {
+          SliderCard {
             visible: BrightnessService.available
             Layout.fillWidth: true
             winW: root.winW
@@ -80,7 +80,7 @@ Item {
           Repeater {
             model: BrightnessService.externalDisplays.length
 
-            delegate: QuickSlider {
+            delegate: SliderCard {
               required property int index
               readonly property var item: BrightnessService.externalDisplays[index] || ({})
               Layout.fillWidth: true
@@ -132,7 +132,7 @@ Item {
                 }
               }
 
-              QuickSlider {
+              SliderCard {
                 visible: !Boolean(auxItem.item.isBinary)
                 Layout.fillWidth: true
                 winW: root.winW

@@ -73,7 +73,7 @@ Item {
 }
   }
 
-  SurfacePlate {
+  Surface {
     surfaceColor: Theme.surface
     inset: root.surfaceInset
     active: root.active

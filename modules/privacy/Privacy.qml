@@ -146,7 +146,7 @@ Scope {
           Repeater {
             model: PrivacyService.activeEntries
 
-            delegate: SurfacePlate {
+            delegate: Surface {
               id: entryCard
               required property var modelData
               card: true

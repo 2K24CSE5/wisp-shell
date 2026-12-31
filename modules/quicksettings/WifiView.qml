@@ -227,7 +227,7 @@ Item {
                 }
               }
 
-              ConfirmPair {
+              ConfirmActions {
                 visible: netRow.modelData.known
                 Layout.alignment: Qt.AlignVCenter
                 winW: wifiRoot.winW

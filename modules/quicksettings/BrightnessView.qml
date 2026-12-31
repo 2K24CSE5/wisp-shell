@@ -68,7 +68,7 @@ Item {
           color: Theme.muted
         }
 
-        QuickSlider {
+        SliderCard {
           visible: BrightnessService.available
           Layout.fillWidth: true
           winW: brightnessRoot.winW
@@ -96,7 +96,7 @@ Item {
         Repeater {
           model: BrightnessService.externalDisplays
 
-          delegate: QuickSlider {
+          delegate: SliderCard {
             required property var modelData
             Layout.fillWidth: true
             winW: brightnessRoot.winW
@@ -191,7 +191,7 @@ Item {
               anchors.right: parent.right
               spacing: brightnessRoot.gutterSpace
 
-              QuickSlider {
+              SliderCard {
                 Layout.fillWidth: true
                 winW: brightnessRoot.winW
                 winH: brightnessRoot.winH
