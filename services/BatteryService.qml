@@ -148,9 +148,9 @@ Singleton {
     if (chargeLimitDetectProc.running || chargeLimitSetProc.running || root.queuedChargeLimitEnabled !== null)
       return;
     if (root.upowerBatteryPath.length > 0) {
-      chargeLimitDetectProc.command = ["sh", "-c", "printf 'PATH=%s\\n' \"$1\"; busctl --no-pager get-property org.freedesktop.UPower \"$1\" org.freedesktop.UPower.Device ChargeThresholdSupported ChargeThresholdEnabled ChargeEndThreshold 2>/dev/null", "sh", root.upowerBatteryPath];
+      chargeLimitDetectProc.command = ["sh", "-c", "printf 'PATH=%s\\n' \"$1\"; busctl --no-pager get-property org.freedesktop.UPower \"$1\" org.freedesktop.UPower.Device ChargeThresholdSupported ChargeThresholdEnabled ChargeEndThreshold ChargeCycles 2>/dev/null", "sh", root.upowerBatteryPath];
     } else {
-      chargeLimitDetectProc.command = ["sh", "-c", "path=$(busctl --no-pager call org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower EnumerateDevices 2>/dev/null | grep -oE '/org/freedesktop/UPower/devices/battery_[^\" ]+' | head -n1); [ -n \"$path\" ] && { printf 'PATH=%s\\n' \"$path\"; busctl --no-pager get-property org.freedesktop.UPower \"$path\" org.freedesktop.UPower.Device ChargeThresholdSupported ChargeThresholdEnabled ChargeEndThreshold 2>/dev/null; }"];
+      chargeLimitDetectProc.command = ["sh", "-c", "path=$(busctl --no-pager call org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower EnumerateDevices 2>/dev/null | grep -oE '/org/freedesktop/UPower/devices/battery_[^\" ]+' | head -n1); [ -n \"$path\" ] && { printf 'PATH=%s\\n' \"$path\"; busctl --no-pager get-property org.freedesktop.UPower \"$path\" org.freedesktop.UPower.Device ChargeThresholdSupported ChargeThresholdEnabled ChargeEndThreshold ChargeCycles 2>/dev/null; }"];
     }
     chargeLimitDetectProc.running = true;
   }
@@ -434,7 +434,7 @@ Singleton {
   Process {
     id: chargeLimitDetectProc
     running: true
-    command: ["sh", "-c", "path=$(busctl --no-pager call org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower EnumerateDevices 2>/dev/null | grep -oE '/org/freedesktop/UPower/devices/battery_[^\" ]+' | head -n1); [ -n \"$path\" ] && { printf 'PATH=%s\\n' \"$path\"; busctl --no-pager get-property org.freedesktop.UPower \"$path\" org.freedesktop.UPower.Device ChargeThresholdSupported ChargeThresholdEnabled ChargeEndThreshold 2>/dev/null; }"]
+    command: ["sh", "-c", "path=$(busctl --no-pager call org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower EnumerateDevices 2>/dev/null | grep -oE '/org/freedesktop/UPower/devices/battery_[^\" ]+' | head -n1); [ -n \"$path\" ] && { printf 'PATH=%s\\n' \"$path\"; busctl --no-pager get-property org.freedesktop.UPower \"$path\" org.freedesktop.UPower.Device ChargeThresholdSupported ChargeThresholdEnabled ChargeEndThreshold ChargeCycles 2>/dev/null; }"]
     stdout: StdioCollector {
       onStreamFinished: {
         const out = text.split("\n").map(line => line.trim()).filter(line => line.length > 0);
@@ -449,6 +449,11 @@ Singleton {
           const endVal = parseInt(out[3].replace(/^u\s+/, ""), 10);
           if (!Number.isNaN(endVal) && endVal > 0)
             root.chargeLimitEnd = endVal;
+        }
+        if (out.length >= 5) {
+          const cycles = parseInt(out[4].replace(/^i\s+/, ""), 10);
+          if (!Number.isNaN(cycles) && cycles >= 0)
+            root.cycleCount = cycles;
         }
       }
     }
@@ -483,20 +488,17 @@ Singleton {
   Process {
     id: healthProc
     running: true
-    command: ["sh", "-c", "ef=0; ed=0; cf=0; cd=0; mc=0; mt=0; for d in /sys/class/power_supply/BAT*; do [ -d \"$d\" ] || continue; if [ -r \"$d/energy_full\" ] && [ -r \"$d/energy_full_design\" ]; then f=$(cat \"$d/energy_full\"); df=$(cat \"$d/energy_full_design\"); [ \"$df\" -gt 0 ] 2>/dev/null && ef=$((ef + f)) && ed=$((ed + df)); elif [ -r \"$d/charge_full\" ] && [ -r \"$d/charge_full_design\" ]; then f=$(cat \"$d/charge_full\"); df=$(cat \"$d/charge_full_design\"); [ \"$df\" -gt 0 ] 2>/dev/null && cf=$((cf + f)) && cd=$((cd + df)); fi; if [ -r \"$d/cycle_count\" ]; then c=$(cat \"$d/cycle_count\"); [ \"$c\" -gt \"$mc\" ] 2>/dev/null && mc=$c; fi; if [ -r \"$d/temp\" ]; then t=$(cat \"$d/temp\"); [ \"$t\" -gt \"$mt\" ] 2>/dev/null && mt=$t; fi; done; h=0; if [ \"$ed\" -gt 0 ] 2>/dev/null; then h=$(awk -v f=\"$ef\" -v df=\"$ed\" 'BEGIN { printf \"%d\", (f * 100 / df) + 0.5 }'); elif [ \"$cd\" -gt 0 ] 2>/dev/null; then h=$(awk -v f=\"$cf\" -v df=\"$cd\" 'BEGIN { printf \"%d\", (f * 100 / df) + 0.5 }'); fi; printf \"%s %s %s\\n\" \"$h\" \"$mc\" \"$mt\""]
+    command: ["sh", "-c", "ef=0; ed=0; cf=0; cd=0; mt=0; for d in /sys/class/power_supply/BAT*; do [ -d \"$d\" ] || continue; if [ -r \"$d/energy_full\" ] && [ -r \"$d/energy_full_design\" ]; then f=$(cat \"$d/energy_full\"); df=$(cat \"$d/energy_full_design\"); [ \"$df\" -gt 0 ] 2>/dev/null && ef=$((ef + f)) && ed=$((ed + df)); elif [ -r \"$d/charge_full\" ] && [ -r \"$d/charge_full_design\" ]; then f=$(cat \"$d/charge_full\"); df=$(cat \"$d/charge_full_design\"); [ \"$df\" -gt 0 ] 2>/dev/null && cf=$((cf + f)) && cd=$((cd + df)); fi; if [ -r \"$d/temp\" ]; then t=$(cat \"$d/temp\"); [ \"$t\" -gt \"$mt\" ] 2>/dev/null && mt=$t; fi; done; h=0; if [ \"$ed\" -gt 0 ] 2>/dev/null; then h=$(awk -v f=\"$ef\" -v df=\"$ed\" 'BEGIN { printf \"%d\", (f * 100 / df) + 0.5 }'); elif [ \"$cd\" -gt 0 ] 2>/dev/null; then h=$(awk -v f=\"$cf\" -v df=\"$cd\" 'BEGIN { printf \"%d\", (f * 100 / df) + 0.5 }'); fi; printf \"%s %s\\n\" \"$h\" \"$mt\""]
 
     stdout: StdioCollector {
       onStreamFinished: {
         const parts = text.trim().split(/\s+/);
-        if (parts.length < 3)
+        if (parts.length < 2)
           return;
         const h = parseInt(parts[0], 10);
         if (!Number.isNaN(h) && h > 0)
           root.sysfsHealthPercentage = Math.max(0, Math.min(100, h));
-        const c = parseInt(parts[1], 10);
-        if (!Number.isNaN(c) && c >= 0)
-          root.cycleCount = c;
-        const t = parseInt(parts[2], 10);
+        const t = parseInt(parts[1], 10);
         if (!Number.isNaN(t) && t > 0)
           root.temperatureC = t / 10.0;
       }
