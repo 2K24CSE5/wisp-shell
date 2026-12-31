@@ -1,0 +1,111 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtQuick.Layouts
+import qs.configs
+import qs.services
+import qs.components
+
+Item {
+  id: root
+
+  property real winW: 0
+  property real winH: 0
+
+  readonly property int layoutSpace: UserInterface.space(winW, winH, "layout")
+  readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
+  readonly property int iconSize: UserInterface.size(winW, winH, "bodyLarge")
+  readonly property int rowHeight: UserInterface.size(winW, winH, "displaySmall")
+  readonly property int subLabelFontSize: UserInterface.size(winW, winH, "labelMedium")
+
+  Connections {
+    target: SettingsService
+    function onTabSubViewsChanged() {
+      if (!SettingsService.tabSubView("system") && viewStack.showingSubView)
+        viewStack.pop();
+    }
+  }
+
+  ViewStack {
+    id: viewStack
+    anchors.fill: parent
+    winW: root.winW
+    winH: root.winH
+
+    Component.onCompleted: {
+      const saved = SettingsService.tabSubView("system");
+      if (saved.length > 0)
+        push(saved);
+    }
+
+    onActiveSubViewChanged: {
+      SettingsService.setTabSubView("system", activeSubView ? subViewSource : "");
+    }
+
+    Flickable {
+      id: systemBody
+      anchors.fill: parent
+      clip: true
+      contentWidth: width
+      contentHeight: sectionsColumn.implicitHeight
+      boundsBehavior: Flickable.StopAtBounds
+
+      SmoothScroll {
+        view: systemBody
+      }
+
+      ColumnLayout {
+        id: sectionsColumn
+        width: systemBody.width
+        spacing: root.layoutSpace
+
+        SettingsSection {
+          Layout.fillWidth: true
+          winW: root.winW
+          winH: root.winH
+          icon: "tune"
+          title: "Preferences"
+
+          Item {
+            Layout.fillWidth: true
+            Layout.preferredHeight: root.rowHeight
+
+            InteractiveSurface {
+              anchors {
+                fill: parent
+                leftMargin: -root.sectionSpace
+                rightMargin: -root.sectionSpace
+              }
+              radius: UserInterface.baseRadius
+              color: "transparent"
+              hoverColor: Theme.subtleTint
+              rippleColor: Theme.primary
+              pressedScale: 0.99
+              interactive: !viewStack.showingSubView
+              onClicked: viewStack.push(Qt.resolvedUrl("DateTimeView.qml"))
+
+              SettingsRow {
+                anchors {
+                  fill: parent
+                  leftMargin: root.sectionSpace
+                  rightMargin: root.sectionSpace
+                }
+                winW: root.winW
+                winH: root.winH
+                icon: "schedule"
+                title: "Date & Time"
+                subtitle: "Time zone, clock format, seconds, week numbers, and holidays"
+
+                Text {
+                  text: "chevron_right"
+                  font.family: UserInterface.iconFont
+                  font.pixelSize: root.iconSize
+                  color: Theme.muted
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -55,16 +55,16 @@ Singleton {
       source: Qt.resolvedUrl("../modules/settings/NotificationTab.qml")
     },
     {
-      id: "calendar",
-      title: "Calendar",
-      icon: "calendar_today",
-      source: Qt.resolvedUrl("../modules/settings/CalendarTab.qml")
-    },
-    {
       id: "power",
       title: "Power",
       icon: "bolt",
       source: Qt.resolvedUrl("../modules/settings/PowerTab.qml")
+    },
+    {
+      id: "system",
+      title: "System",
+      icon: "tune",
+      source: Qt.resolvedUrl("../modules/settings/SystemTab.qml")
     },
     {
       id: "about",
@@ -200,17 +200,20 @@ Singleton {
     { tabIndex: 7, icon: "history", title: "Save History", subtitle: "Keep dismissed notifications on disk", keywords: "notification log history", match: "Save History", available: true },
     { tabIndex: 7, icon: "format_list_numbered", title: "History Limit", subtitle: "Maximum dismissed notifications to keep", keywords: "notification history max", match: "History Limit", available: Config.saveNotificationHistory },
     { tabIndex: 7, icon: "delete_sweep", title: "Clear History", subtitle: "Clear saved notification history", keywords: "notification delete reset", match: "Clear History", available: true },
-    { tabIndex: 8, icon: "schedule", title: "Clock Format", subtitle: "Display time in 12-hour or 24-hour format", keywords: "calendar time am pm 24", match: "Clock Format", available: true },
-    { tabIndex: 9, icon: "battery_full", title: "Battery Settings", subtitle: "Charge limit, auto saver, alerts, and health", keywords: "battery health capacity cycles temperature details alerts charge limit auto power saver", match: "Battery Settings", available: BatteryService.available },
-    { tabIndex: 9, icon: "schedule", title: "Idle & Lock", subtitle: "Timers, dim before lock, lid action, and battery overrides", keywords: "idle lock suspend fade timer screen dim lid close battery", match: "Idle & Lock", available: true },
-    { tabIndex: 9, icon: "bolt", title: "Power Profile", subtitle: "Power Saver, Balanced, or Performance", keywords: "battery cpu mode performance saver balanced", match: "Power Profile", available: true },
-    { tabIndex: 9, icon: "notifications_active", title: "Low Battery Notification", subtitle: "Notify when battery drops below threshold", keywords: "battery alert warning", match: "Low Battery Notification", available: BatteryService.available },
-    { tabIndex: 9, icon: "battery_alert", title: "Low Battery Threshold", subtitle: "Percentage where battery shows as low", keywords: "battery percent", match: "Low Battery Threshold", available: BatteryService.available },
-    { tabIndex: 9, icon: "battery_3_bar", title: "Warning Threshold", subtitle: "Percentage where battery shows as warning", keywords: "battery percent warning", match: "Warning Threshold", available: BatteryService.available },
-    { tabIndex: 9, icon: "timer", title: "Auto Lock Timer", subtitle: "Lock the screen after a period of inactivity", keywords: "idle timeout screen", match: "Auto Lock Timer", available: true },
-    { tabIndex: 9, icon: "timelapse", title: "Lock Fade Period", subtitle: "Fade to black before locking the screen", keywords: "idle dim animation", match: "Lock Fade Period", available: Config.idleAutoLockMinutes > 0 },
-    { tabIndex: 9, icon: "bedtime", title: "Auto Suspend", subtitle: "Suspend the system after a period of inactivity", keywords: "idle sleep", match: "Auto Suspend", available: true },
-    { tabIndex: 9, icon: "lock_person", title: "Lock on Suspend", subtitle: "Lock the screen before suspending or closing the lid", keywords: "lid sleep hibernate", match: "Lock on Suspend", available: true },
+    { tabIndex: 8, icon: "battery_full", title: "Battery Settings", subtitle: "Charge limit, auto saver, alerts, and health", keywords: "battery health capacity cycles temperature details alerts charge limit auto power saver", match: "Battery Settings", available: BatteryService.available },
+    { tabIndex: 8, icon: "schedule", title: "Idle & Lock", subtitle: "Timers, dim before lock, lid action, and battery overrides", keywords: "idle lock suspend fade timer screen dim lid close battery", match: "Idle & Lock", available: true },
+    { tabIndex: 8, icon: "bolt", title: "Power Profile", subtitle: "Power Saver, Balanced, or Performance", keywords: "battery cpu mode performance saver balanced", match: "Power Profile", available: true },
+    { tabIndex: 8, icon: "notifications_active", title: "Low Battery Notification", subtitle: "Notify when battery drops below threshold", keywords: "battery alert warning", match: "Low Battery Notification", available: BatteryService.available },
+    { tabIndex: 8, icon: "battery_alert", title: "Low Battery Threshold", subtitle: "Percentage where battery shows as low", keywords: "battery percent", match: "Low Battery Threshold", available: BatteryService.available },
+    { tabIndex: 8, icon: "battery_3_bar", title: "Warning Threshold", subtitle: "Percentage where battery shows as warning", keywords: "battery percent warning", match: "Warning Threshold", available: BatteryService.available },
+    { tabIndex: 8, icon: "timer", title: "Auto Lock Timer", subtitle: "Lock the screen after a period of inactivity", keywords: "idle timeout screen", match: "Auto Lock Timer", available: true },
+    { tabIndex: 8, icon: "timelapse", title: "Lock Fade Period", subtitle: "Fade to black before locking the screen", keywords: "idle dim animation", match: "Lock Fade Period", available: Config.idleAutoLockMinutes > 0 },
+    { tabIndex: 8, icon: "bedtime", title: "Auto Suspend", subtitle: "Suspend the system after a period of inactivity", keywords: "idle sleep", match: "Auto Suspend", available: true },
+    { tabIndex: 8, icon: "lock_person", title: "Lock on Suspend", subtitle: "Lock the screen before suspending or closing the lid", keywords: "lid sleep hibernate", match: "Lock on Suspend", available: true },
+    { tabIndex: 9, icon: "schedule", title: "Clock Format", subtitle: "Display time in 12-hour or 24-hour format", keywords: "system calendar clock time am pm 24 date", match: "Clock Format", available: true },
+    { tabIndex: 9, icon: "timer", title: "Show Seconds", subtitle: "Display seconds next to the clock in Calendar", keywords: "system calendar clock seconds time", match: "Show Seconds", available: true },
+    { tabIndex: 9, icon: "calendar_view_week", title: "Week Starts On", subtitle: "Choose the first day of the week in Calendar", keywords: "system calendar monday sunday first day week", match: "Week Starts On", available: true },
+    { tabIndex: 9, icon: "format_list_numbered", title: "Show Week Numbers", subtitle: "Show ISO week numbers alongside the month grid", keywords: "system calendar iso week numbers", match: "Show Week Numbers", available: true },
     { tabIndex: 10, icon: "info", title: "About", subtitle: "System, hardware, and version details", keywords: "about os kernel hostname uptime cpu ram memory gpu niri quickshell version", match: "System", available: true }
   ]
 }

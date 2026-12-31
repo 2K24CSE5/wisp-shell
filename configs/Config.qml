@@ -34,6 +34,13 @@ Singleton {
       launcherColumns: 4,
       launcherSortByRecent: true,
       clock24Hour: false,
+      dateFormat: "MMM d, yyyy",
+      calendarAutoTimezone: false,
+      calendarShowSeconds: true,
+      calendarWeekStartMonday: false,
+      calendarShowWeekNumbers: false,
+      calendarShowHolidays: false,
+      calendarHolidaySource: "",
       doNotDisturb: false,
       saveNotificationHistory: true,
       notificationHistoryLimit: 50,
@@ -95,6 +102,13 @@ Singleton {
   property int launcherColumns: defaultSettings.launcherColumns
   property bool launcherSortByRecent: defaultSettings.launcherSortByRecent
   property bool clock24Hour: defaultSettings.clock24Hour
+  property string dateFormat: defaultSettings.dateFormat
+  property bool calendarAutoTimezone: defaultSettings.calendarAutoTimezone
+  property bool calendarShowSeconds: defaultSettings.calendarShowSeconds
+  property bool calendarWeekStartMonday: defaultSettings.calendarWeekStartMonday
+  property bool calendarShowWeekNumbers: defaultSettings.calendarShowWeekNumbers
+  property bool calendarShowHolidays: defaultSettings.calendarShowHolidays
+  property string calendarHolidaySource: defaultSettings.calendarHolidaySource
   property bool doNotDisturb: defaultSettings.doNotDisturb
   property bool saveNotificationHistory: defaultSettings.saveNotificationHistory
   property int notificationHistoryLimit: defaultSettings.notificationHistoryLimit
