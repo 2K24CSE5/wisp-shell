@@ -125,9 +125,8 @@ Item {
                     scale: capsMouse.pressed ? 0.95 : 1.0
 
                     Behavior on scale {
-                      NumberAnimation {
+                      SpatialAnimation {
                         duration: Motion.durationMicro
-                        easing.type: Easing.OutCubic
                       }
                     }
 
@@ -196,10 +195,7 @@ Item {
                   clip: true
 
                   Behavior on reveal {
-                    NumberAnimation {
-                      duration: Motion.durationShort
-                      easing.type: Easing.OutCubic
-                    }
+                    SpatialAnimation {}
                   }
 
                   RowLayout {
@@ -237,31 +233,19 @@ Item {
                         onClicked: SettingsService.toggleKeybindModifier(modPill.modelData)
 
                         Behavior on topLeftRadius {
-                          NumberAnimation {
-                            duration: Motion.durationShort
-                            easing.type: Easing.OutCubic
-                          }
+                          EffectAnimation {}
                         }
 
                         Behavior on bottomLeftRadius {
-                          NumberAnimation {
-                            duration: Motion.durationShort
-                            easing.type: Easing.OutCubic
-                          }
+                          EffectAnimation {}
                         }
 
                         Behavior on topRightRadius {
-                          NumberAnimation {
-                            duration: Motion.durationShort
-                            easing.type: Easing.OutCubic
-                          }
+                          EffectAnimation {}
                         }
 
                         Behavior on bottomRightRadius {
-                          NumberAnimation {
-                            duration: Motion.durationShort
-                            easing.type: Easing.OutCubic
-                          }
+                          EffectAnimation {}
                         }
 
                         Text {

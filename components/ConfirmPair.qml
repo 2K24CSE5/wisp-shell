@@ -25,6 +25,8 @@ RowLayout {
   property color idleRippleColor: Theme.primary
   property color confirmColor: Theme.error
   property bool reverseOrder: false
+  property real idleTopLeftRadius: UserInterface.baseRadius
+  property real idleBottomLeftRadius: UserInterface.baseRadius
   property real idleTopRightRadius: UserInterface.baseRadius
   property real idleBottomRightRadius: UserInterface.baseRadius
 
@@ -65,10 +67,10 @@ RowLayout {
     icon: root.confirmIcon
     buttonSize: root.btnSize
     iconSize: root.confirmIconPx
-    topLeftRadius: root.reverseOrder ? UserInterface.innerRadius : UserInterface.baseRadius
-    bottomLeftRadius: root.reverseOrder ? UserInterface.innerRadius : UserInterface.baseRadius
-    topRightRadius: root.reverseOrder ? UserInterface.baseRadius : UserInterface.innerRadius
-    bottomRightRadius: root.reverseOrder ? UserInterface.baseRadius : UserInterface.innerRadius
+    topLeftRadius: root.reverseOrder ? UserInterface.innerRadius : root.idleTopLeftRadius
+    bottomLeftRadius: root.reverseOrder ? UserInterface.innerRadius : root.idleBottomLeftRadius
+    topRightRadius: root.reverseOrder ? root.idleTopRightRadius : UserInterface.innerRadius
+    bottomRightRadius: root.reverseOrder ? root.idleBottomRightRadius : UserInterface.innerRadius
     active: true
     activeColor: root.confirmColor
     activeHoverColor: Qt.lighter(root.confirmColor, 1.12)
@@ -98,8 +100,8 @@ RowLayout {
     icon: showLabel ? "" : (root.confirming ? root.cancelIcon : root.idleIcon)
     buttonSize: root.btnSize
     iconSize: root.confirming ? root.confirmIconPx : root.iconPx
-    topLeftRadius: root.confirming ? (root.reverseOrder ? UserInterface.baseRadius : UserInterface.innerRadius) : UserInterface.baseRadius
-    bottomLeftRadius: root.confirming ? (root.reverseOrder ? UserInterface.baseRadius : UserInterface.innerRadius) : UserInterface.baseRadius
+    topLeftRadius: root.confirming ? (root.reverseOrder ? UserInterface.baseRadius : UserInterface.innerRadius) : root.idleTopLeftRadius
+    bottomLeftRadius: root.confirming ? (root.reverseOrder ? UserInterface.baseRadius : UserInterface.innerRadius) : root.idleBottomLeftRadius
     topRightRadius: (root.confirming && root.reverseOrder) ? UserInterface.innerRadius : root.idleTopRightRadius
     bottomRightRadius: (root.confirming && root.reverseOrder) ? UserInterface.innerRadius : root.idleBottomRightRadius
     backgroundColor: root.idleBackgroundColor
@@ -139,6 +141,7 @@ RowLayout {
       spacing: root.gap
 
       Text {
+        visible: root.idleIcon.length > 0
         text: root.idleIcon
         font.family: UserInterface.iconFont
         font.pixelSize: root.iconPx

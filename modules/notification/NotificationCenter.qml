@@ -322,22 +322,15 @@ ColumnLayout {
         }
       }
 
-      ListView {
+      AnimatedListView {
         id: groupList
         anchors.fill: parent
-        clip: true
         visible: opacity > 0.01
         verticalLayoutDirection: ListView.TopToBottom
         boundsBehavior: Flickable.StopAtBounds
 
         model: NotificationService.notificationGroups
         spacing: root.sectionSpace
-
-        displaced: Transition {
-          SpatialAnimation {
-            properties: "x,y"
-          }
-        }
 
         SmoothScroll {
           id: groupScroll

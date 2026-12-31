@@ -75,10 +75,7 @@ Item {
           opacity: Config.themeAppsEnabled ? 1.0 : 0.45
 
           Behavior on opacity {
-            NumberAnimation {
-              duration: Motion.durationShort
-              easing.type: Easing.OutCubic
-            }
+            EffectAnimation {}
           }
 
           SettingsRow {

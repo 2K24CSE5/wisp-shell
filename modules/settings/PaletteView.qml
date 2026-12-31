@@ -390,9 +390,8 @@ Item {
                       }
 
                       Behavior on scale {
-                        NumberAnimation {
+                        SpatialAnimation {
                           duration: Motion.durationMicro
-                          easing.type: Easing.OutCubic
                         }
                       }
 

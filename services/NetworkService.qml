@@ -58,6 +58,14 @@ Singleton {
   property string connectingSsid: ""
   property string connectError: ""
   property string errorSsid: ""
+  property string detailsTargetSsid: ""
+  property var vpnUsernames: ({})
+  property bool vpnConnected: false
+
+  function refreshVpnStatus(): void {
+    if (!vpnStatusProc.running)
+      vpnStatusProc.running = true;
+  }
   property bool scanWanted: false
   property bool scanBurst: false
 
@@ -226,6 +234,18 @@ Singleton {
       void prevNet.connect();
   }
 
+  function cancelConnectingWifi(targetSsid: string): void {
+    connectTimer.stop();
+    const prev = previousSsid;
+    connectingSsid = "";
+    previousSsid = "";
+    clearConnectError();
+    if (targetSsid)
+      disconnectWifi(targetSsid);
+    rollbackToPrevious(prev);
+    rebuildNetworks();
+  }
+
   function disconnectWifi(targetSsid: string): void {
     const net = findNetwork(targetSsid);
     if (net && typeof net.disconnect === "function") {
@@ -258,6 +278,52 @@ Singleton {
     if (msg.includes("secret") || msg.includes("psk") || msg.includes("auth") || msg.includes("password") || msg.includes("no_secrets"))
       return "Incorrect password";
     return reasonText || "Failed to connect";
+  }
+
+  Process {
+    id: vpnStatusProc
+    command: ["sh", "-c", "nmcli -t -f TYPE,STATE connection show --active 2>/dev/null; echo '---IFACES---'; ls -1 /sys/class/net 2>/dev/null"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const parts = String(text || "").split("---IFACES---");
+        const nmLines = (parts[0] || "").split("\n");
+        let active = false;
+        for (let i = 0; i < nmLines.length; i++) {
+          const cols = nmLines[i].trim().toLowerCase().split(":");
+          if (cols.length >= 2 && (cols[0] === "vpn" || cols[0] === "wireguard") && cols[1] === "activated") {
+            active = true;
+            break;
+          }
+        }
+        if (!active && parts.length > 1) {
+          const ifaces = parts[1].split("\n");
+          for (let j = 0; j < ifaces.length; j++) {
+            const name = ifaces[j].trim().toLowerCase();
+            if (/^(tun|tap|wg|proton|mullvad|tailscale)\d*/.test(name)) {
+              active = true;
+              break;
+            }
+          }
+        }
+        root.vpnConnected = active;
+      }
+    }
+  }
+
+  Process {
+    id: vpnMonitorProc
+    command: ["ip", "monitor", "link"]
+    running: true
+    stdout: SplitParser {
+      onRead: () => vpnDebounceTimer.restart()
+    }
+  }
+
+  Timer {
+    id: vpnDebounceTimer
+    interval: 500
+    repeat: false
+    onTriggered: root.refreshVpnStatus()
   }
 
   Process {
@@ -345,5 +411,6 @@ Singleton {
   Component.onCompleted: {
     applyScanner();
     rebuildNetworks();
+    refreshVpnStatus();
   }
 }

@@ -1,2 +1,0 @@
-ERR 2026-12-30T19:30:11.947 ?.25       vim_mktempdir:3479: tempdir root has invalid permissions (40777): /tmp/nvim.karim
-ERR 2026-12-30T19:31:13.979 ?.24       vim_mktempdir:3479: tempdir root has invalid permissions (40777): /tmp/nvim.karim

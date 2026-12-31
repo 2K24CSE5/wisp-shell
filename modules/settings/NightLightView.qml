@@ -76,10 +76,7 @@ Item {
             opacity: BrightnessService.nightLightEnabled ? 1.0 : 0.45
 
             Behavior on opacity {
-              NumberAnimation {
-                duration: Motion.durationShort
-                easing.type: Easing.OutCubic
-              }
+              EffectAnimation {}
             }
 
             Stepper {
@@ -110,10 +107,7 @@ Item {
             opacity: BrightnessService.nightLightEnabled ? 1.0 : 0.45
 
             Behavior on opacity {
-              NumberAnimation {
-                duration: Motion.durationShort
-                easing.type: Easing.OutCubic
-              }
+              EffectAnimation {}
             }
 
             Toggle {
@@ -136,10 +130,7 @@ Item {
             opacity: (BrightnessService.nightLightEnabled && BrightnessService.nightLightScheduleEnabled) ? 1.0 : 0.45
 
             Behavior on opacity {
-              NumberAnimation {
-                duration: Motion.durationShort
-                easing.type: Easing.OutCubic
-              }
+              EffectAnimation {}
             }
 
             Stepper {
@@ -161,10 +152,7 @@ Item {
             opacity: (BrightnessService.nightLightEnabled && BrightnessService.nightLightScheduleEnabled) ? 1.0 : 0.45
 
             Behavior on opacity {
-              NumberAnimation {
-                duration: Motion.durationShort
-                easing.type: Easing.OutCubic
-              }
+              EffectAnimation {}
             }
 
             Stepper {

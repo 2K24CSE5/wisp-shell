@@ -131,7 +131,7 @@ Item {
                 Layout.preferredHeight: root.monitorCardHeight
                 radius: UserInterface.baseRadius
                 color: monitorCard.isSelected ? Theme.primaryTint : Theme.overlay
-                hoverColor: monitorCard.isSelected ? Theme.primaryTint : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.06)
+                hoverColor: monitorCard.isSelected ? Theme.primaryTint : Theme.subtleTint
                 rippleColor: Theme.primary
                 pressedScale: 0.97
                 opacity: monitorCard.isEnabled ? 1.0 : 0.45
@@ -142,7 +142,7 @@ Item {
                 }
 
                 Behavior on opacity {
-                  NumberAnimation { duration: Motion.durationShort; easing.type: Easing.OutCubic }
+                  EffectAnimation {}
                 }
 
                 ColumnLayout {
@@ -266,10 +266,10 @@ Item {
             visible: opacity > 0.01
 
             Behavior on Layout.preferredHeight {
-              NumberAnimation { duration: Motion.durationMedium; easing.type: Easing.Bezier; easing.bezierCurve: Motion.expressiveSpatial }
+              SpatialAnimation {}
             }
             Behavior on opacity {
-              NumberAnimation { duration: Motion.durationShort; easing.type: Easing.Bezier; easing.bezierCurve: Motion.expressiveEffects }
+              EffectAnimation {}
             }
 
             SettingsRow {
@@ -330,10 +330,10 @@ Item {
             visible: opacity > 0.01
 
             Behavior on Layout.preferredHeight {
-              NumberAnimation { duration: Motion.durationMedium; easing.type: Easing.Bezier; easing.bezierCurve: Motion.expressiveSpatial }
+              SpatialAnimation {}
             }
             Behavior on opacity {
-              NumberAnimation { duration: Motion.durationShort; easing.type: Easing.Bezier; easing.bezierCurve: Motion.expressiveEffects }
+              EffectAnimation {}
             }
 
             SettingsRow {
@@ -371,10 +371,10 @@ Item {
             visible: opacity > 0.01
 
             Behavior on Layout.preferredHeight {
-              NumberAnimation { duration: Motion.durationMedium; easing.type: Easing.Bezier; easing.bezierCurve: Motion.expressiveSpatial }
+              SpatialAnimation {}
             }
             Behavior on opacity {
-              NumberAnimation { duration: Motion.durationShort; easing.type: Easing.Bezier; easing.bezierCurve: Motion.expressiveEffects }
+              EffectAnimation {}
             }
 
             SettingsRow {
@@ -527,12 +527,12 @@ Item {
       y: DisplayService.pendingConfirmation ? 0 : (confirmPill.height + root.sectionSpace)
 
       Behavior on y {
-        NumberAnimation { duration: Motion.durationMedium; easing.type: Easing.Bezier; easing.bezierCurve: Motion.expressiveSpatial }
+        SpatialAnimation {}
       }
     }
 
     Behavior on opacity {
-      NumberAnimation { duration: Motion.durationShort; easing.type: Easing.Bezier; easing.bezierCurve: Motion.expressiveEffects }
+      EffectAnimation {}
     }
 
     MouseArea {

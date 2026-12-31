@@ -119,14 +119,13 @@ Item {
     }
   }
 
-  ListView {
+  AnimatedListView {
     id: historyList
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.top: historySearchBar.bottom
     anchors.topMargin: root.sectionSpace
     anchors.bottom: parent.bottom
-    clip: true
     visible: opacity > 0.01
     opacity: (!NotificationHistoryService.isEmpty && NotificationHistoryService.filteredItems.length > 0) ? 1.0 : 0.0
     model: NotificationHistoryService.filteredItems
@@ -134,12 +133,6 @@ Item {
 
     Behavior on opacity {
       EffectAnimation {}
-    }
-
-    displaced: Transition {
-      SpatialAnimation {
-        properties: "x,y"
-      }
     }
 
     SmoothScroll {}
