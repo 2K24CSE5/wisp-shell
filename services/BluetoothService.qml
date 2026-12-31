@@ -32,7 +32,6 @@ Singleton {
 
   onPoweredChanged: {
     if (powered && !wasPowered) {
-      autoReconnectTimer.restart();
       refreshAdapterAlias();
     } else if (!powered) {
       autoReconnectTimer.stop();
@@ -362,6 +361,8 @@ Singleton {
     try {
       adapter.enabled = nextPowered;
     } catch (e) {}
+    if (nextPowered)
+      autoReconnectTimer.restart();
     powerToggleProc.command = ["bluetoothctl", "power", nextPowered ? "on" : "off"];
     powerToggleProc.running = true;
   }
