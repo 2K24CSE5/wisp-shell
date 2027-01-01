@@ -32,7 +32,6 @@ Singleton {
       blurPasses: 3,
       blurXray: false,
       blurAppsEnabled: false,
-      blurGhostty: true,
       overviewBlur: true,
       displayOverrides: ({}),
       keybinds: ({}),
@@ -107,7 +106,6 @@ Singleton {
   property int blurPasses: defaultSettings.blurPasses
   property bool blurXray: defaultSettings.blurXray
   property bool blurAppsEnabled: defaultSettings.blurAppsEnabled
-  property bool blurGhostty: defaultSettings.blurGhostty
   property bool overviewBlur: defaultSettings.overviewBlur
   property var displayOverrides: defaultSettings.displayOverrides
   property var keybinds: defaultSettings.keybinds

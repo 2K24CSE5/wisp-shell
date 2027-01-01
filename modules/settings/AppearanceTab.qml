@@ -71,14 +71,6 @@ Item {
     return enabled + " of " + total + " apps enabled";
   }
 
-  readonly property string appBlurSummary: {
-    if (!Config.blurEnabled || !Config.blurAppsEnabled)
-      return "Disabled";
-    if (!ThemeService.ghosttyAvailable)
-      return "No supported apps detected";
-    return Config.blurGhostty ? ("Ghostty · " + Number(Theme.activeBlur.backdrop).toFixed(2) + " opacity") : "All apps disabled";
-  }
-
   Connections {
     target: SettingsService
     function onTabSubViewsChanged() {
@@ -447,17 +439,23 @@ Item {
               }
             }
 
-            SegmentedControl {
+            Selector {
               winW: root.winW
               winH: root.winH
               value: Config.blurStyle
               options: [
-                { label: "Frosted", value: "frosted" },
+                { label: "Sheer", value: "sheer" },
                 { label: "Crystal", value: "crystal" },
+                { label: "Glaze", value: "glaze" },
+                { label: "Frosted", value: "frosted" },
+                { label: "Cloud", value: "cloud" },
+                { label: "Mist", value: "mist" },
                 { label: "Soft", value: "soft" },
-                { label: "Matte", value: "matte" }
+                { label: "Velvet", value: "velvet" },
+                { label: "Matte", value: "matte" },
+                { label: "Dense", value: "dense" }
               ]
-              onSelected: optionValue => Config.set("blurStyle", optionValue)
+              onChanged: nextValue => Config.set("blurStyle", nextValue)
             }
           }
 
@@ -513,12 +511,15 @@ Item {
             }
           }
 
-          Item {
+          SettingsRow {
             id: appBlurRow
             enabled: Boolean(Config.blurEnabled)
             opacity: Boolean(Config.blurEnabled) ? 1.0 : 0.45
-            Layout.fillWidth: true
-            Layout.preferredHeight: root.rowHeight
+            winW: root.winW
+            winH: root.winH
+            icon: "window"
+            title: "App Blur"
+            subtitle: "Apply blur and preset opacity to all app windows"
 
             Behavior on opacity {
               EffectAnimation {
@@ -526,39 +527,13 @@ Item {
               }
             }
 
-            InteractiveSurface {
-              anchors {
-                fill: parent
-                leftMargin: -root.sectionSpace
-                rightMargin: -root.sectionSpace
-              }
-              radius: UserInterface.baseRadius
-              color: "transparent"
-              hoverColor: Theme.subtleTint
-              rippleColor: Theme.primary
-              pressedScale: 0.99
-              interactive: !viewStack.showingSubView && Boolean(Config.blurEnabled)
-              onClicked: viewStack.push(Qt.resolvedUrl("AppBlurView.qml"))
-
-              SettingsRow {
-                anchors {
-                  fill: parent
-                  leftMargin: root.sectionSpace
-                  rightMargin: root.sectionSpace
-                }
-                winW: root.winW
-                winH: root.winH
-                icon: "apps"
-                title: "App Blur"
-                subtitle: root.appBlurSummary
-
-                Text {
-                  text: "chevron_right"
-                  font.family: UserInterface.iconFont
-                  font.pixelSize: root.rowIconSize
-                  color: Theme.text
-                }
-              }
+            Toggle {
+              winW: root.winW
+              winH: root.winH
+              leftText: "Off"
+              rightText: "On"
+              checked: Boolean(Config.blurAppsEnabled)
+              onToggled: Config.toggle("blurAppsEnabled")
             }
           }
         }

@@ -116,10 +116,10 @@ layer-rule {
   clip-to-geometry true
   open-maximized ${Config.openWindowMaximized}
   open-maximized-to-edges false
-}${Config.blurEnabled && Config.blurAppsEnabled && Config.blurGhostty ? `
+}${Config.blurEnabled && Config.blurAppsEnabled ? `
 
 window-rule {
-  match app-id=r#"^com\\.mitchellh\\.ghostty$"#
+  opacity ${Number(Theme.activeBlur.backdrop).toFixed(2)}
   background-effect {
     blur true
     xray ${Config.blurXray}

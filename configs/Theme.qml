@@ -38,41 +38,73 @@ Singleton {
   readonly property var activeScheme: schemeFor(isDarkMode ? "dark" : "light")
 
   readonly property var blurPresets: ({
-      frosted: { backdrop: 0.64, surface: 0.28, overlay: 0.40, hover: 0.16, accent: 0.88, tint: 0.16, offset: 2.5, noise: 0.015, saturation: 1.35 },
+      sheer:   { backdrop: 0.30, surface: 0.32, overlay: 0.46, hover: 0.20, accent: 0.94, tint: 0.14, offset: 1.0, noise: 0.0,   saturation: 1.65 },
       crystal: { backdrop: 0.40, surface: 0.30, overlay: 0.44, hover: 0.19, accent: 0.92, tint: 0.15, offset: 1.2, noise: 0.0,   saturation: 1.60 },
+      glaze:   { backdrop: 0.52, surface: 0.29, overlay: 0.42, hover: 0.18, accent: 0.90, tint: 0.15, offset: 2.0, noise: 0.008, saturation: 1.45 },
+      frosted: { backdrop: 0.64, surface: 0.28, overlay: 0.40, hover: 0.16, accent: 0.88, tint: 0.16, offset: 2.5, noise: 0.015, saturation: 1.35 },
+      cloud:   { backdrop: 0.70, surface: 0.26, overlay: 0.38, hover: 0.15, accent: 0.89, tint: 0.16, offset: 4.5, noise: 0.005, saturation: 1.20 },
+      mist:    { backdrop: 0.72, surface: 0.23, overlay: 0.35, hover: 0.14, accent: 0.92, tint: 0.17, offset: 2.0, noise: 0.025, saturation: 0.88 },
       soft:    { backdrop: 0.74, surface: 0.24, overlay: 0.36, hover: 0.14, accent: 0.90, tint: 0.16, offset: 4.0, noise: 0.008, saturation: 1.15 },
-      matte:   { backdrop: 0.86, surface: 0.20, overlay: 0.32, hover: 0.12, accent: 0.95, tint: 0.18, offset: 2.0, noise: 0.03,  saturation: 0.85 }
+      velvet:  { backdrop: 0.80, surface: 0.22, overlay: 0.34, hover: 0.13, accent: 0.93, tint: 0.17, offset: 3.0, noise: 0.02,  saturation: 1.00 },
+      matte:   { backdrop: 0.86, surface: 0.20, overlay: 0.32, hover: 0.12, accent: 0.95, tint: 0.18, offset: 2.0, noise: 0.03,  saturation: 0.85 },
+      dense:   { backdrop: 0.92, surface: 0.18, overlay: 0.30, hover: 0.11, accent: 0.96, tint: 0.18, offset: 1.5, noise: 0.035, saturation: 0.75 }
     })
   readonly property var activeBlur: blurPresets[Config.blurStyle] || blurPresets.frosted
 
-  readonly property color glassSurfaceBase: isDarkMode ? Qt.lighter(surface, 2.0) : Qt.darker(surface, 1.06)
-  readonly property color glassSurface: Qt.rgba(glassSurfaceBase.r, glassSurfaceBase.g, glassSurfaceBase.b, Math.min(1, activeBlur.surface + 0.14))
-  readonly property color glassOverlayBase: isDarkMode ? Qt.lighter(overlay, 2.2) : Qt.darker(overlay, 1.08)
-  readonly property color glassOverlay: Qt.rgba(glassOverlayBase.r, glassOverlayBase.g, glassOverlayBase.b, activeBlur.overlay)
-  readonly property color glassPrimary: Qt.rgba(primary.r, primary.g, primary.b, activeBlur.accent)
+  function withAlpha(col, a) {
+    const c = Qt.color(col);
+    return Qt.rgba(c.r, c.g, c.b, a);
+  }
+
+  readonly property color glassSurfaceBase: isDarkMode ? Qt.lighter(activeScheme.surface, 2.0) : Qt.darker(activeScheme.surface, 1.11)
+  property color glassSurface: withAlpha(glassSurfaceBase, Math.min(1, activeBlur.surface + (isDarkMode ? 0.14 : 0.16)))
+  readonly property color glassOverlayBase: isDarkMode ? Qt.lighter(activeScheme.overlay, 2.2) : Qt.darker(activeScheme.overlay, 1.15)
+  property color glassOverlay: withAlpha(glassOverlayBase, Math.min(1, activeBlur.overlay + (isDarkMode ? 0.0 : 0.08)))
+  property color glassPrimary: withAlpha(activeScheme.primary, activeBlur.accent)
 
   property color background: activeScheme.background
-  property color backdrop: Config.blurEnabled ? Qt.rgba(background.r, background.g, background.b, activeBlur.backdrop) : background
+  property color backdrop: Config.blurEnabled ? withAlpha(activeScheme.background, activeBlur.backdrop) : activeScheme.background
   property color surface: activeScheme.surface
-  property color surfaceBackdrop: Config.blurEnabled ? Qt.rgba(glassSurfaceBase.r, glassSurfaceBase.g, glassSurfaceBase.b, activeBlur.surface) : surface
+  property color surfaceBackdrop: Config.blurEnabled ? withAlpha(glassSurfaceBase, Math.min(1, activeBlur.surface + (isDarkMode ? 0.0 : 0.06))) : activeScheme.surface
   property color overlay: activeScheme.overlay
-  property color overlayBackdrop: Config.blurEnabled ? Qt.rgba(glassOverlayBase.r, glassOverlayBase.g, glassOverlayBase.b, activeBlur.overlay) : overlay
+  property color overlayBackdrop: Config.blurEnabled ? withAlpha(glassOverlayBase, Math.min(1, activeBlur.overlay + (isDarkMode ? 0.0 : 0.08))) : activeScheme.overlay
   property color muted: activeScheme.muted
   property color subtle: activeScheme.subtle
   property color text: activeScheme.text
   property color primary: activeScheme.primary
-  property color primaryBackdrop: Config.blurEnabled ? Qt.rgba(primary.r, primary.g, primary.b, activeBlur.accent) : primary
+  property color primaryBackdrop: Config.blurEnabled ? withAlpha(activeScheme.primary, activeBlur.accent) : activeScheme.primary
   readonly property color primaryTint: Qt.rgba(primary.r, primary.g, primary.b, Config.blurEnabled ? activeBlur.tint : 0.16)
   readonly property color mutedTint: Qt.rgba(muted.r, muted.g, muted.b, Config.blurEnabled ? activeBlur.tint : 0.16)
-  property color subtleTint: Qt.rgba(text.r, text.g, text.b, Config.blurEnabled ? activeBlur.hover : 0.06)
+  property color subtleTint: withAlpha(activeScheme.text, Config.blurEnabled ? activeBlur.hover : 0.06)
   property color warning: activeScheme.warning
-  property color warningBackdrop: Config.blurEnabled ? Qt.rgba(warning.r, warning.g, warning.b, activeBlur.accent) : warning
+  property color warningBackdrop: Config.blurEnabled ? withAlpha(activeScheme.warning, activeBlur.accent) : activeScheme.warning
   property color info: activeScheme.info
-  property color infoBackdrop: Config.blurEnabled ? Qt.rgba(info.r, info.g, info.b, activeBlur.accent) : info
+  property color infoBackdrop: Config.blurEnabled ? withAlpha(activeScheme.info, activeBlur.accent) : activeScheme.info
   property color error: activeScheme.error
-  property color errorBackdrop: Config.blurEnabled ? Qt.rgba(error.r, error.g, error.b, activeBlur.accent) : error
+  property color errorBackdrop: Config.blurEnabled ? withAlpha(activeScheme.error, activeBlur.accent) : activeScheme.error
 
   Behavior on background {
+    ColorAnimation {
+      duration: Motion.durationMedium
+      easing.type: Easing.Bezier
+      easing.bezierCurve: Motion.expressiveEffects
+    }
+  }
+  Behavior on glassSurface {
+    ColorAnimation {
+      duration: Motion.durationMedium
+      easing.type: Easing.Bezier
+      easing.bezierCurve: Motion.expressiveEffects
+    }
+  }
+  Behavior on glassOverlay {
+    ColorAnimation {
+      duration: Motion.durationMedium
+      easing.type: Easing.Bezier
+      easing.bezierCurve: Motion.expressiveEffects
+    }
+  }
+  Behavior on glassPrimary {
     ColorAnimation {
       duration: Motion.durationMedium
       easing.type: Easing.Bezier
