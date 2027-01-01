@@ -1,3 +1,4 @@
+/* Wisp Shell GTK3 Theme */
 @define-color accent_color {{primary}};
 @define-color accent_bg_color {{primary}};
 @define-color accent_fg_color {{background}};
@@ -7,22 +8,24 @@
 @define-color view_fg_color {{text}};
 @define-color headerbar_bg_color {{surface}};
 @define-color headerbar_fg_color {{text}};
-@define-color headerbar_border_color {{subtle}};
+@define-color headerbar_border_color transparent;
 @define-color headerbar_backdrop_color {{background}};
-@define-color headerbar_shade_color rgba(0, 0, 0, 0.25);
+@define-color headerbar_shade_color rgba(0, 0, 0, 0.16);
 @define-color card_bg_color {{surface}};
 @define-color card_fg_color {{text}};
-@define-color card_shade_color rgba(0, 0, 0, 0.2);
+@define-color card_shade_color rgba(0, 0, 0, 0.12);
 @define-color dialog_bg_color {{surface}};
 @define-color dialog_fg_color {{text}};
 @define-color popover_bg_color {{overlay}};
 @define-color popover_fg_color {{text}};
-@define-color sidebar_bg_color {{surface}};
+@define-color sidebar_bg_color {{background}};
 @define-color sidebar_fg_color {{text}};
 @define-color sidebar_backdrop_color {{background}};
-@define-color sidebar_border_color {{subtle}};
+@define-color sidebar_border_color transparent;
 @define-color secondary_sidebar_bg_color {{background}};
 @define-color secondary_sidebar_fg_color {{text}};
+@define-color thumbnail_bg_color {{overlay}};
+@define-color thumbnail_fg_color {{text}};
 @define-color destructive_color {{error}};
 @define-color destructive_bg_color {{error}};
 @define-color destructive_fg_color {{background}};
@@ -32,5 +35,89 @@
 @define-color success_color {{primary}};
 @define-color success_bg_color {{primary}};
 @define-color success_fg_color {{background}};
-@define-color shade_color rgba(0, 0, 0, 0.25);
-@define-color scrollbar_outline_color {{subtle}};
+@define-color shade_color rgba(0, 0, 0, 0.16);
+@define-color scrollbar_outline_color transparent;
+
+/* Classic GTK3 palette tokens */
+@define-color theme_bg_color {{background}};
+@define-color theme_fg_color {{text}};
+@define-color theme_base_color {{background}};
+@define-color theme_text_color {{text}};
+@define-color theme_selected_bg_color {{primary}};
+@define-color theme_selected_fg_color {{background}};
+@define-color insensitive_bg_color {{surface}};
+@define-color insensitive_fg_color {{muted}};
+@define-color insensitive_base_color {{background}};
+@define-color borders {{subtle}};
+@define-color unfocused_borders alpha({{subtle}}, 0.6);
+@define-color theme_unfocused_bg_color {{background}};
+@define-color theme_unfocused_fg_color {{muted}};
+@define-color theme_unfocused_base_color {{background}};
+@define-color theme_unfocused_text_color {{muted}};
+@define-color theme_unfocused_selected_bg_color {{overlay}};
+@define-color theme_unfocused_selected_fg_color {{text}};
+
+headerbar {
+  background-image: none;
+  background-color: {{surface}};
+  border: none;
+  box-shadow: none;
+}
+
+headerbar:backdrop {
+  background-color: {{background}};
+  color: {{muted}};
+}
+
+popover,
+menu {
+  background-color: {{overlay}};
+  border: none;
+}
+
+tooltip,
+tooltip.background {
+  background-color: {{overlay}};
+  color: {{text}};
+  border: none;
+  border-radius: 8px;
+}
+
+entry {
+  background-color: {{surface}};
+  color: {{text}};
+  border: none;
+  box-shadow: none;
+}
+
+entry:focus {
+  outline: 1px solid {{primary}};
+}
+
+selection {
+  background-color: {{primary}};
+  color: {{background}};
+}
+
+scrollbar,
+scrollbar trough {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+scrollbar slider {
+  min-width: 6px;
+  min-height: 6px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  background-color: alpha({{muted}}, 0.45);
+}
+
+scrollbar slider:hover {
+  background-color: alpha({{muted}}, 0.72);
+}
+
+scrollbar slider:active {
+  background-color: {{primary}};
+}

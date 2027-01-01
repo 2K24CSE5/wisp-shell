@@ -1,3 +1,4 @@
+/* Wisp Shell GTK4 / Libadwaita Theme */
 @media (prefers-color-scheme: light) {
   :root {
     --accent-color: {{light.primary}};
@@ -9,22 +10,26 @@
     --view-fg-color: {{light.text}};
     --headerbar-bg-color: {{light.surface}};
     --headerbar-fg-color: {{light.text}};
-    --headerbar-border-color: {{light.subtle}};
+    --headerbar-border-color: transparent;
     --headerbar-backdrop-color: {{light.background}};
-    --headerbar-shade-color: rgba(0, 0, 0, 0.25);
-    --card-bg-color: {{light.overlay}};
+    --headerbar-shade-color: rgba(0, 0, 0, 0.08);
+    --card-bg-color: {{light.surface}};
     --card-fg-color: {{light.text}};
-    --card-shade-color: rgba(0, 0, 0, 0.2);
+    --card-shade-color: rgba(0, 0, 0, 0.06);
     --dialog-bg-color: {{light.surface}};
     --dialog-fg-color: {{light.text}};
     --popover-bg-color: {{light.overlay}};
     --popover-fg-color: {{light.text}};
-    --sidebar-bg-color: {{light.surface}};
+    --sidebar-bg-color: {{light.background}};
     --sidebar-fg-color: {{light.text}};
     --sidebar-backdrop-color: {{light.background}};
-    --sidebar-border-color: {{light.subtle}};
+    --sidebar-border-color: transparent;
     --secondary-sidebar-bg-color: {{light.background}};
     --secondary-sidebar-fg-color: {{light.text}};
+    --thumbnail-bg-color: {{light.overlay}};
+    --thumbnail-fg-color: {{light.text}};
+    --overview-bg-color: {{light.surface}};
+    --overview-fg-color: {{light.text}};
     --destructive-color: {{light.error}};
     --destructive-bg-color: {{light.error}};
     --destructive-fg-color: {{light.background}};
@@ -34,16 +39,48 @@
     --success-color: {{light.primary}};
     --success-bg-color: {{light.primary}};
     --success-fg-color: {{light.background}};
-    --shade-color: rgba(0, 0, 0, 0.25);
-    --scrollbar-outline-color: {{light.subtle}};
+    --shade-color: rgba(0, 0, 0, 0.08);
+    --scrollbar-outline-color: transparent;
   }
-  toast, tooltip, tooltip.background {
+
+  toast,
+  tooltip,
+  tooltip.background {
     background-color: {{light.overlay}};
     color: {{light.text}};
+    border: none;
+    border-radius: 10px;
   }
+
   toast button {
     background-color: {{light.subtle}};
     color: {{light.text}};
+  }
+
+  popover > contents {
+    background-color: {{light.overlay}};
+    color: {{light.text}};
+    border: none;
+  }
+
+  selection {
+    background-color: {{light.primary}};
+    color: {{light.background}};
+  }
+
+  scrollbar slider {
+    min-width: 6px;
+    min-height: 6px;
+    border-radius: 999px;
+    background-color: alpha({{light.muted}}, 0.4);
+  }
+
+  scrollbar slider:hover {
+    background-color: alpha({{light.muted}}, 0.65);
+  }
+
+  scrollbar slider:active {
+    background-color: {{light.primary}};
   }
 }
 
@@ -58,22 +95,26 @@
     --view-fg-color: {{dark.text}};
     --headerbar-bg-color: {{dark.surface}};
     --headerbar-fg-color: {{dark.text}};
-    --headerbar-border-color: {{dark.subtle}};
+    --headerbar-border-color: transparent;
     --headerbar-backdrop-color: {{dark.background}};
-    --headerbar-shade-color: rgba(0, 0, 0, 0.25);
-    --card-bg-color: {{dark.overlay}};
+    --headerbar-shade-color: rgba(0, 0, 0, 0.2);
+    --card-bg-color: {{dark.surface}};
     --card-fg-color: {{dark.text}};
-    --card-shade-color: rgba(0, 0, 0, 0.2);
+    --card-shade-color: rgba(0, 0, 0, 0.16);
     --dialog-bg-color: {{dark.surface}};
     --dialog-fg-color: {{dark.text}};
     --popover-bg-color: {{dark.overlay}};
     --popover-fg-color: {{dark.text}};
-    --sidebar-bg-color: {{dark.surface}};
+    --sidebar-bg-color: {{dark.background}};
     --sidebar-fg-color: {{dark.text}};
     --sidebar-backdrop-color: {{dark.background}};
-    --sidebar-border-color: {{dark.subtle}};
-    --secondary-sidebar-bg-color: {{dark.surface}};
+    --sidebar-border-color: transparent;
+    --secondary-sidebar-bg-color: {{dark.background}};
     --secondary-sidebar-fg-color: {{dark.text}};
+    --thumbnail-bg-color: {{dark.overlay}};
+    --thumbnail-fg-color: {{dark.text}};
+    --overview-bg-color: {{dark.surface}};
+    --overview-fg-color: {{dark.text}};
     --destructive-color: {{dark.error}};
     --destructive-bg-color: {{dark.error}};
     --destructive-fg-color: {{dark.background}};
@@ -83,15 +124,64 @@
     --success-color: {{dark.primary}};
     --success-bg-color: {{dark.primary}};
     --success-fg-color: {{dark.background}};
-    --shade-color: rgba(0, 0, 0, 0.25);
-    --scrollbar-outline-color: {{dark.subtle}};
+    --shade-color: rgba(0, 0, 0, 0.22);
+    --scrollbar-outline-color: transparent;
   }
-  toast, tooltip, tooltip.background {
+
+  toast,
+  tooltip,
+  tooltip.background {
     background-color: {{dark.overlay}};
     color: {{dark.text}};
+    border: none;
+    border-radius: 10px;
   }
+
   toast button {
     background-color: {{dark.subtle}};
     color: {{dark.text}};
   }
+
+  popover > contents {
+    background-color: {{dark.overlay}};
+    color: {{dark.text}};
+    border: none;
+  }
+
+  selection {
+    background-color: {{dark.primary}};
+    color: {{dark.background}};
+  }
+
+  scrollbar slider {
+    min-width: 6px;
+    min-height: 6px;
+    border-radius: 999px;
+    background-color: alpha({{dark.muted}}, 0.4);
+  }
+
+  scrollbar slider:hover {
+    background-color: alpha({{dark.muted}}, 0.7);
+  }
+
+  scrollbar slider:active {
+    background-color: {{dark.primary}};
+  }
+}
+
+headerbar {
+  border: none;
+  box-shadow: none;
+}
+
+.boxed-list > row,
+.card {
+  border: none;
+  box-shadow: none;
+}
+
+scrollbar,
+scrollbar trough {
+  background-color: transparent;
+  border-color: transparent;
 }
