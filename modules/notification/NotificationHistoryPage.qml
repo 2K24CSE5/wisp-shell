@@ -18,13 +18,15 @@ Item {
   readonly property int iconSize: UserInterface.size(winW, winH, "bodyLarge")
   readonly property int emptyIconSize: UserInterface.size(winW, winH, "titleLarge")
   readonly property int labelFontSize: UserInterface.size(winW, winH, "labelMedium")
+  readonly property int searchBarHeight: UserInterface.size(winW, winH, "headlineSmall")
+  readonly property int searchActionSize: UserInterface.size(winW, winH, "titleMedium")
 
   Rectangle {
     id: historySearchBar
     anchors.left: parent.left
     anchors.right: parent.right
     anchors.top: parent.top
-    height: UserInterface.size(root.winW, root.winH, "headlineSmall")
+    height: root.searchBarHeight
     radius: UserInterface.baseRadius
     color: Theme.surfaceBackdrop
     visible: opacity > 0.01
@@ -74,13 +76,13 @@ Item {
 
       IconButton {
         visible: NotificationHistoryService.searchQuery.length > 0
-        Layout.preferredWidth: UserInterface.size(root.winW, root.winH, "titleMedium")
-        Layout.preferredHeight: UserInterface.size(root.winW, root.winH, "titleMedium")
+        Layout.preferredWidth: root.searchActionSize
+        Layout.preferredHeight: root.searchActionSize
         Layout.alignment: Qt.AlignVCenter
         winW: root.winW
         winH: root.winH
         icon: "close"
-        buttonSize: UserInterface.size(root.winW, root.winH, "titleMedium")
+        buttonSize: root.searchActionSize
         iconSize: root.iconSize
         backgroundColor: "transparent"
         iconColor: Theme.muted

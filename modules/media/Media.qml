@@ -35,6 +35,7 @@ Modal {
     readonly property int controlSize: UserInterface.size(winW, winH, "headlineCompact")
     readonly property int trackHeight: UserInterface.size(winW, winH, "labelLarge")
     readonly property int artSize: UserInterface.size(winW, winH, "mediaThumbnail")
+    readonly property int emptyArtIconSize: UserInterface.size(winW, winH, "displayHero")
 
     readonly property int activePlayerIndex: {
       const opts = MediaService.playerOptions;
@@ -106,7 +107,7 @@ Modal {
         winW: root.winW
         winH: root.winH
         title: "Media"
-        fontSize: UserInterface.size(root.winW, root.winH, "bodyLarge")
+        fontSize: root.iconSize
 
         SegmentedControl {
           visible: MediaService.playerOptions.length > 0
@@ -195,13 +196,16 @@ Modal {
               color: Theme.primary
             }
 
-            Text {
+            EmptyState {
               anchors.centerIn: parent
+              width: parent.width
               visible: !MediaService.lyricsLoading && MediaService.lyricsLines.length === 0
-              text: "No lyrics found"
-              font.family: UserInterface.textFont
-              font.pixelSize: root.artistFontSize
-              color: Theme.muted
+              winW: root.winW
+              winH: root.winH
+              icon: "lyrics"
+              title: "No lyrics found"
+              titleSize: root.artistFontSize
+              titleColor: Theme.muted
             }
 
             ListView {
@@ -320,7 +324,7 @@ Modal {
             visible: !artImg.visible
             text: "music_note"
             font.family: UserInterface.iconFont
-            font.pixelSize: UserInterface.size(root.winW, root.winH, "displayHero")
+            font.pixelSize: root.emptyArtIconSize
             color: Theme.muted
           }
         }

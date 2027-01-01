@@ -17,6 +17,7 @@ Item {
   readonly property int gutterSpace: UserInterface.space(winW, winH, "gutter")
   readonly property int iconSize: UserInterface.size(winW, winH, "bodyLarge")
   readonly property int actionButtonSize: UserInterface.size(winW, winH, "titleLarge")
+  readonly property int actionIconSize: UserInterface.size(winW, winH, "bodyMedium")
   readonly property int rowHeight: UserInterface.size(winW, winH, "displaySmall")
   readonly property int labelFontSize: UserInterface.size(winW, winH, "bodyCompact")
   readonly property int subLabelFontSize: UserInterface.size(winW, winH, "labelMedium")
@@ -47,7 +48,7 @@ Item {
       spacing: root.sectionSpace
 
       Text {
-        Layout.preferredWidth: UserInterface.size(root.winW, root.winH, "titleLarge")
+        Layout.preferredWidth: root.actionButtonSize
         horizontalAlignment: Text.AlignRight
         text: sRow.valueText
         font.family: UserInterface.textFont
@@ -77,7 +78,7 @@ Item {
         winH: root.winH
         icon: sRow.buttonIcon
         buttonSize: root.actionButtonSize
-        iconSize: UserInterface.size(root.winW, root.winH, "bodyMedium")
+        iconSize: root.actionIconSize
         backgroundColor: Theme.overlayBackdrop
         inactiveHoverColor: sRow.muted ? Theme.mutedTint : Theme.subtleTint
         iconColor: sRow.muted ? Theme.muted : Theme.text

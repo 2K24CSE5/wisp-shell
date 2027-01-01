@@ -27,9 +27,8 @@ Rectangle {
   scale: (root.interactive && surfaceMouse.pressed) ? root.pressedScale : 1.0
 
   Behavior on scale {
-    NumberAnimation {
+    SpatialAnimation {
       duration: Motion.durationMicro
-      easing.type: Easing.OutCubic
     }
   }
 

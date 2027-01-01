@@ -27,11 +27,13 @@ Modal {
 
     readonly property real layoutSpace: UserInterface.space(winW, winH, "layout")
     readonly property real sectionSpace: UserInterface.space(winW, winH, "section")
+    readonly property real gutterSpace: UserInterface.space(winW, winH, "gutter")
 
     readonly property real tabRowHeight: UserInterface.size(winW, winH, "headlineMedium")
     readonly property real sidebarTitleFontSize: UserInterface.size(winW, winH, "bodyLarge")
     readonly property real tabIconSize: UserInterface.size(winW, winH, "bodyWide")
     readonly property real tabLabelFontSize: UserInterface.size(winW, winH, "bodyCompact")
+    readonly property real searchPlaceholderSize: UserInterface.size(winW, winH, "labelLarge")
 
     readonly property int tabShiftPx: Math.max(8, Math.round(root.sectionSpace * 1.25))
 
@@ -222,7 +224,7 @@ Modal {
                   left: parent.left
                   right: parent.right
                   leftMargin: root.sectionSpace
-                  rightMargin: sidebarHeaderSlot.headerBtnSize + UserInterface.space(root.winW, root.winH, "gutter")
+                  rightMargin: sidebarHeaderSlot.headerBtnSize + root.gutterSpace
                 }
                 opacity: SettingsService.searchOpen ? 1.0 : 0.0
 
@@ -237,7 +239,7 @@ Modal {
                   anchors.fill: parent
                   verticalAlignment: TextInput.AlignVCenter
                   font.family: UserInterface.textFont
-                  font.pixelSize: UserInterface.size(root.winW, root.winH, "labelLarge")
+                  font.pixelSize: root.searchPlaceholderSize
                   font.weight: Font.Medium
                   color: Theme.text
                   selectionColor: Theme.primary

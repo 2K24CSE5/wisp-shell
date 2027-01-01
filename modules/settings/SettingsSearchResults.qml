@@ -12,6 +12,11 @@ ColumnLayout {
   property real winH: 0
 
   readonly property real sectionSpace: UserInterface.space(winW, winH, "section")
+  readonly property real gutterSpace: UserInterface.space(winW, winH, "gutter")
+  readonly property real resultRowHeight: UserInterface.size(winW, winH, "headlineMedium")
+  readonly property real resultIconSize: UserInterface.size(winW, winH, "bodyMedium")
+  readonly property real resultTitleSize: UserInterface.size(winW, winH, "bodyCompact")
+  readonly property real resultMetaSize: UserInterface.size(winW, winH, "labelMedium")
 
   spacing: root.sectionSpace
 
@@ -38,7 +43,7 @@ ColumnLayout {
     ColumnLayout {
       id: searchResultsCol
       width: parent.width
-      spacing: UserInterface.space(root.winW, root.winH, "gutter")
+      spacing: root.gutterSpace
 
       Repeater {
         model: SettingsService.searchResults
@@ -47,7 +52,7 @@ ColumnLayout {
           id: resultRow
           required property var modelData
           Layout.fillWidth: true
-          Layout.preferredHeight: UserInterface.size(root.winW, root.winH, "headlineMedium")
+          Layout.preferredHeight: root.resultRowHeight
           radius: UserInterface.baseRadius
           color: Theme.surfaceBackdrop
           hoverColor: Theme.subtleTint
@@ -66,7 +71,7 @@ ColumnLayout {
             Text {
               text: resultRow.modelData.icon
               font.family: UserInterface.iconFont
-              font.pixelSize: UserInterface.size(root.winW, root.winH, "bodyMedium")
+              font.pixelSize: root.resultIconSize
               color: Theme.text
               Layout.alignment: Qt.AlignVCenter
             }
@@ -81,7 +86,7 @@ ColumnLayout {
                 text: resultRow.modelData.title
                 elide: Text.ElideRight
                 font.family: UserInterface.textFont
-                font.pixelSize: UserInterface.size(root.winW, root.winH, "bodyCompact")
+                font.pixelSize: root.resultTitleSize
                 font.weight: Font.DemiBold
                 color: Theme.text
               }
@@ -91,7 +96,7 @@ ColumnLayout {
                 text: resultRow.modelData.subtitle
                 elide: Text.ElideRight
                 font.family: UserInterface.textFont
-                font.pixelSize: UserInterface.size(root.winW, root.winH, "labelMedium")
+                font.pixelSize: root.resultMetaSize
                 color: Theme.muted
               }
             }
@@ -99,7 +104,7 @@ ColumnLayout {
             Text {
               text: resultRow.modelData.tabTitle
               font.family: UserInterface.textFont
-              font.pixelSize: UserInterface.size(root.winW, root.winH, "labelMedium")
+              font.pixelSize: root.resultMetaSize
               font.weight: Font.Medium
               color: Theme.muted
               Layout.alignment: Qt.AlignVCenter

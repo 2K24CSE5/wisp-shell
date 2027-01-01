@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
 import qs.configs
 import qs.services
 import qs.components
@@ -23,75 +22,7 @@ Item {
   readonly property int iconSize: UserInterface.size(winW, winH, "bodyMedium")
   readonly property int labelFontSize: UserInterface.size(winW, winH, "bodyCompact")
 
-  property var savedProfiles: []
-
-  function refresh(): void {
-    if (profilesProc.running)
-      return;
-    profilesProc.running = true;
-  }
-
-  function parseProfiles(raw: string): void {
-    const lines = String(raw || "").split("\n");
-    const list = [];
-    const seen = {};
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i].trim();
-      if (!line)
-        continue;
-      const idx = line.lastIndexOf(":");
-      if (idx <= 0)
-        continue;
-      const name = line.slice(0, idx).replace(/\\:/g, ":").trim();
-      const type = line.slice(idx + 1).trim();
-      if (type !== "802-11-wireless" || !name || seen[name])
-        continue;
-      seen[name] = true;
-      list.push({ name: name });
-    }
-    list.sort((a, b) => {
-      const aConn = a.name === NetworkService.ssid;
-      const bConn = b.name === NetworkService.ssid;
-      if (aConn !== bConn)
-        return aConn ? -1 : 1;
-      return a.name.localeCompare(b.name);
-    });
-    savedProfiles = list;
-  }
-
-  function isProfileInRange(name: string): bool {
-    const nets = NetworkService.wifiNetworks;
-    for (let i = 0; i < nets.length; i++) {
-      if (nets[i].ssid === name)
-        return true;
-    }
-    return false;
-  }
-
-  function forgetProfile(name: string): void {
-    if (!name || forgetProc.running)
-      return;
-    forgetProc.command = ["nmcli", "connection", "delete", "id", name];
-    forgetProc.running = true;
-  }
-
-  Component.onCompleted: refresh()
-
-  Process {
-    id: profilesProc
-    command: ["nmcli", "-t", "-f", "NAME,TYPE", "connection", "show"]
-    stdout: StdioCollector {
-      onStreamFinished: root.parseProfiles(text)
-    }
-  }
-
-  Process {
-    id: forgetProc
-    onExited: {
-      NetworkService.rebuildNetworks();
-      root.refresh();
-    }
-  }
+  Component.onCompleted: NetworkSettingsService.refreshSavedProfiles()
 
   ViewStack {
     id: subStack
@@ -133,21 +64,20 @@ Item {
             icon: "history"
             title: "Saved Wi-Fi Profiles"
 
-            Text {
-              visible: root.savedProfiles.length === 0
+            EmptyState {
+              visible: NetworkSettingsService.savedProfiles.length === 0
               Layout.fillWidth: true
-              Layout.preferredHeight: root.rowHeight
-              horizontalAlignment: Text.AlignHCenter
-              verticalAlignment: Text.AlignVCenter
-              text: "No saved Wi-Fi networks"
-              font.family: UserInterface.textFont
-              font.pixelSize: root.labelFontSize
-              color: Theme.muted
+              winW: root.winW
+              winH: root.winH
+              icon: "wifi_off"
+              title: "No saved Wi-Fi networks"
+              titleSize: root.labelFontSize
+              titleColor: Theme.muted
             }
 
             AnimatedListView {
               id: savedList
-              visible: root.savedProfiles.length > 0
+              visible: NetworkSettingsService.savedProfiles.length > 0
               animationsEnabled: SettingsService.isOpen
               Layout.fillWidth: true
               Layout.preferredHeight: contentHeight
@@ -155,7 +85,7 @@ Item {
               clip: false
               spacing: root.gutterSpace
               model: ScriptModel {
-                values: root.savedProfiles
+                values: NetworkSettingsService.savedProfiles
                 objectProp: "name"
               }
 
@@ -164,7 +94,7 @@ Item {
                 required property var modelData
                 readonly property string profileName: modelData.name || ""
                 readonly property bool isConnected: NetworkService.isWifi && NetworkService.ssid === profileRow.profileName
-                readonly property bool inRange: root.isProfileInRange(profileRow.profileName)
+                readonly property bool inRange: NetworkSettingsService.isProfileInRange(profileRow.profileName)
 
                 width: savedList.width
                 height: root.rowHeight
@@ -209,7 +139,7 @@ Item {
                     idleHoverColor: Theme.subtleTint
                     idleTopLeftRadius: UserInterface.innerRadius
                     idleBottomLeftRadius: UserInterface.innerRadius
-                    onConfirmed: root.forgetProfile(profileRow.profileName)
+                    onConfirmed: NetworkSettingsService.forgetProfile(profileRow.profileName)
                   }
                 }
               }

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Effects
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.components
@@ -20,6 +21,12 @@ WlSessionLock {
       readonly property int dateFontSize: UserInterface.size(width, height, "bodyLarge")
       readonly property int inputWidth: UserInterface.size(width, height, "lockInputWidth")
       readonly property int placeholderSize: UserInterface.size(width, height, "labelLarge")
+      readonly property int statusIconSize: UserInterface.size(width, height, "titleSmall")
+      readonly property int statusSubFontSize: UserInterface.size(width, height, "labelMedium")
+      readonly property bool useBlur: Config.blurEnabled
+      readonly property color pillSurface: useBlur ? Theme.glassSurface : Theme.background
+      readonly property color pillHover: useBlur ? Theme.glassOverlay : Theme.surface
+      readonly property color pillTrack: useBlur ? Theme.glassOverlay : Theme.overlay
 
       property bool shown: false
       readonly property bool active: shown && !LockscreenService.unlocking
@@ -79,13 +86,58 @@ WlSessionLock {
           cache: true
           smooth: true
           mipmap: true
-          visible: WallpaperService.displayedSource.length > 0 && status === Image.Ready
+          visible: !lockSurface.useBlur && WallpaperService.displayedSource.length > 0 && status === Image.Ready
+        }
+
+        Image {
+          id: lockBackdropImg
+          anchors.fill: parent
+          scale: 1.08
+          transformOrigin: Item.Center
+          fillMode: Image.PreserveAspectCrop
+          sourceSize: Qt.size(Math.max(1, Math.round(width / 4)), Math.max(1, Math.round(height / 4)))
+          asynchronous: true
+          cache: true
+          smooth: true
+          source: lockSurface.useBlur ? WallpaperService.displayedSource : ""
+          visible: false
+        }
+
+        MultiEffect {
+          anchors.fill: parent
+          source: lockBackdropImg
+          visible: lockSurface.useBlur && lockBackdropImg.status === Image.Ready
+          blurEnabled: lockSurface.useBlur && lockSurface.active
+          blur: 1.0
+          blurMax: Math.max(28, Math.min(64, Math.round(Config.blurPasses * 16)))
+          brightness: Math.max(-0.22, Math.min(-0.08, -(Theme.activeBlur.backdrop * 0.22)))
+          contrast: 0.06
+          saturation: Math.max(0.0, Math.min(0.55, Theme.activeBlur.saturation - 0.95))
+          autoPaddingEnabled: false
+
+          Behavior on brightness {
+            EffectAnimation {
+              duration: Motion.durationMedium
+            }
+          }
+
+          Behavior on saturation {
+            EffectAnimation {
+              duration: Motion.durationMedium
+            }
+          }
         }
 
         Rectangle {
           anchors.fill: parent
           color: Theme.background
-          opacity: 0.6
+          opacity: lockSurface.useBlur ? Math.max(0.28, Math.min(0.52, Theme.activeBlur.backdrop * 0.58)) : 0.6
+
+          Behavior on opacity {
+            EffectAnimation {
+              duration: Motion.durationMedium
+            }
+          }
         }
       }
 
@@ -119,7 +171,7 @@ WlSessionLock {
           visible: statusGroup.showNotifTile
           Layout.preferredHeight: statusGroup.tileHeight
           implicitWidth: notifTileRow.implicitWidth + (lockSurface.sectionSpace * 2)
-          color: Theme.background
+          color: lockSurface.pillSurface
           topLeftRadius: UserInterface.baseRadius
           bottomLeftRadius: UserInterface.baseRadius
           topRightRadius: (statusGroup.showConnTile || statusGroup.showBatteryTile) ? UserInterface.innerRadius : UserInterface.baseRadius
@@ -157,7 +209,7 @@ WlSessionLock {
           visible: statusGroup.showConnTile
           Layout.preferredHeight: statusGroup.tileHeight
           implicitWidth: connTileRow.implicitWidth + (lockSurface.sectionSpace * 2)
-          color: Theme.background
+          color: lockSurface.pillSurface
           topLeftRadius: statusGroup.showNotifTile ? UserInterface.innerRadius : UserInterface.baseRadius
           bottomLeftRadius: statusGroup.showNotifTile ? UserInterface.innerRadius : UserInterface.baseRadius
           topRightRadius: statusGroup.showBatteryTile ? UserInterface.innerRadius : UserInterface.baseRadius
@@ -192,7 +244,7 @@ WlSessionLock {
           visible: statusGroup.showBatteryTile
           Layout.preferredHeight: statusGroup.tileHeight
           implicitWidth: batteryTileRow.implicitWidth + (lockSurface.sectionSpace * 2)
-          color: Theme.background
+          color: lockSurface.pillSurface
           topLeftRadius: (statusGroup.showNotifTile || statusGroup.showConnTile) ? UserInterface.innerRadius : UserInterface.baseRadius
           bottomLeftRadius: (statusGroup.showNotifTile || statusGroup.showConnTile) ? UserInterface.innerRadius : UserInterface.baseRadius
           topRightRadius: UserInterface.baseRadius
@@ -290,7 +342,7 @@ WlSessionLock {
               Text {
                 text: CalendarService.seconds
                 font.family: UserInterface.textFont
-                font.pixelSize: UserInterface.size(lockSurface.width, lockSurface.height, "titleSmall")
+                font.pixelSize: lockSurface.statusIconSize
                 font.weight: Font.DemiBold
                 font.features: ({
                     "tnum": 1
@@ -303,7 +355,7 @@ WlSessionLock {
                 visible: !Config.clock24Hour
                 text: CalendarService.period
                 font.family: UserInterface.textFont
-                font.pixelSize: UserInterface.size(lockSurface.width, lockSurface.height, "labelLarge")
+                font.pixelSize: lockSurface.placeholderSize
                 font.weight: Font.Medium
                 color: Theme.muted
                 lineHeight: 1.0
@@ -345,8 +397,8 @@ WlSessionLock {
           inputEnabled: !LockscreenService.authenticating && !IdleService.screenBlanked
           loading: LockscreenService.authenticating
           hasError: LockscreenService.failed
-          surfaceColor: Theme.background
-          eyeHoverColor: Theme.surface
+          surfaceColor: lockSurface.pillSurface
+          eyeHoverColor: lockSurface.pillHover
           onTextEdited: value => {
             if (value.length > 0 && LockscreenService.failed && !clearErrorTimer.running)
               clearErrorTimer.start();
@@ -370,7 +422,7 @@ WlSessionLock {
         width: lockSurface.inputWidth
         height: mediaPillArtSize + (lockSurface.sectionSpace * 2) + (MediaService.length > 0 ? (progressHeight + lockSurface.sectionSpace) : 0)
         radius: UserInterface.baseRadius
-        color: Theme.background
+        color: lockSurface.pillSurface
         opacity: lockSurface.active ? 1.0 : 0.0
 
         readonly property int mediaPillArtSize: UserInterface.size(lockSurface.width, lockSurface.height, "titleLarge")
@@ -438,7 +490,7 @@ WlSessionLock {
                 Layout.fillWidth: true
                 text: MediaService.title
                 font.family: UserInterface.textFont
-                font.pixelSize: UserInterface.size(lockSurface.width, lockSurface.height, "labelLarge")
+                font.pixelSize: lockSurface.placeholderSize
                 font.weight: Font.DemiBold
                 color: Theme.text
                 elide: Text.ElideRight
@@ -448,7 +500,7 @@ WlSessionLock {
                 Layout.fillWidth: true
                 text: MediaService.artist
                 font.family: UserInterface.textFont
-                font.pixelSize: UserInterface.size(lockSurface.width, lockSurface.height, "labelMedium")
+                font.pixelSize: lockSurface.statusSubFontSize
                 color: Theme.muted
                 elide: Text.ElideRight
               }
@@ -461,8 +513,8 @@ WlSessionLock {
               showExtraControls: false
               buttonSize: lockMediaPill.mediaBtnSize
               iconSize: lockMediaPill.mediaIconSize
-              inactiveColor: Theme.surface
-              inactiveHoverColor: Theme.overlay
+              inactiveColor: lockSurface.pillHover
+              inactiveHoverColor: lockSurface.pillTrack
             }
           }
 
@@ -473,7 +525,7 @@ WlSessionLock {
             value: MediaService.progress
             gap: lockMediaPill.progressGap
             fillColor: Theme.primary
-            trackColor: Theme.overlay
+            trackColor: lockSurface.pillTrack
           }
         }
       }

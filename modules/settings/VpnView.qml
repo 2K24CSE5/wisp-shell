@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Io
 import qs.configs
 import qs.services
 import qs.components
@@ -20,180 +19,24 @@ Item {
   readonly property int gutterSpace: UserInterface.space(winW, winH, "gutter")
   readonly property int rowHeight: UserInterface.size(winW, winH, "displaySmall")
   readonly property int actionButtonSize: UserInterface.size(winW, winH, "titleLarge")
+  readonly property int actionIconSize: UserInterface.size(winW, winH, "bodyLarge")
   readonly property int iconSize: UserInterface.size(winW, winH, "bodyMedium")
   readonly property int labelFontSize: UserInterface.size(winW, winH, "bodyCompact")
+  readonly property int subLabelFontSize: UserInterface.size(winW, winH, "labelMedium")
 
-  property var vpnProfiles: []
-  property bool loading: false
-  property string busyName: ""
-  property string errorName: ""
-  property string errorText: ""
-  property string credsTargetName: ""
-  property string pendingConnectName: ""
-  property string actionKind: ""
+  readonly property var vpnProfiles: NetworkSettingsService.vpnProfiles
+  readonly property bool loading: NetworkSettingsService.vpnLoading
+  readonly property string busyName: NetworkSettingsService.vpnBusyName
+  readonly property string errorName: NetworkSettingsService.vpnErrorName
+  readonly property string errorText: NetworkSettingsService.vpnErrorText
+  readonly property string credsTargetName: NetworkSettingsService.vpnCredsTargetName
 
-  function refresh(): void {
-    if (profilesProc.running)
-      return;
-    loading = true;
-    profilesProc.running = true;
-  }
-
-  function parseProfiles(raw: string): void {
-    loading = false;
-    const lines = String(raw || "").split("\n");
-    const list = [];
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i].trim();
-      if (!line)
-        continue;
-      const lastIdx = line.lastIndexOf(":");
-      if (lastIdx <= 0)
-        continue;
-      const stateStr = line.slice(lastIdx + 1).trim().toLowerCase();
-      const rest = line.slice(0, lastIdx);
-      const typeIdx = rest.lastIndexOf(":");
-      if (typeIdx <= 0)
-        continue;
-      const type = rest.slice(typeIdx + 1).trim().toLowerCase();
-      const name = rest.slice(0, typeIdx).replace(/\\:/g, ":").trim();
-      if ((type !== "vpn" && type !== "wireguard") || !name)
-        continue;
-      list.push({
-        name: name,
-        type: type,
-        active: stateStr === "activated",
-        activating: stateStr === "activating"
-      });
-    }
-    list.sort((a, b) => {
-      if (a.active !== b.active)
-        return a.active ? -1 : 1;
-      return a.name.localeCompare(b.name);
-    });
-    vpnProfiles = list;
-    let anyActive = false;
-    for (let i = 0; i < list.length; i++) {
-      if (list[i].active) {
-        anyActive = true;
-        break;
-      }
-    }
-    NetworkService.vpnConnected = anyActive;
-  }
-
-  function formatVpnError(rawErr: string): string {
-    const cleaned = String(rawErr || "").replace(/^Error:\s*/i, "").trim();
-    const lower = cleaned.toLowerCase();
-    if (!cleaned)
-      return "VPN connection failed";
-    if (lower.indexOf("timed out") !== -1 || lower.indexOf("timeout") !== -1)
-      return "Connection timed out";
-    if (lower.indexOf("no network") !== -1 || lower.indexOf("unreachable") !== -1 || lower.indexOf("no route") !== -1)
-      return "Network unreachable — check your internet connection";
-    if (lower.indexOf("could not resolve") !== -1 || lower.indexOf("dns") !== -1 || lower.indexOf("name or service not known") !== -1)
-      return "Could not resolve VPN server address";
-    if (lower.indexOf("service stopped") !== -1 || lower.indexOf("plugin failed") !== -1)
-      return "VPN service stopped unexpectedly";
-    if (lower.indexOf("secret") !== -1 || lower.indexOf("password") !== -1 || lower.indexOf("agent") !== -1 || lower.indexOf("auth") !== -1)
-      return "Authentication failed — check username and password";
-    if (lower.indexOf("permission") !== -1 || lower.indexOf("not authorized") !== -1)
-      return "Permission denied by NetworkManager";
-    return cleaned.split("\n")[0];
-  }
-
-  function toggleProfile(name: string, isActive: bool): void {
-    if (!name || actionProc.running)
-      return;
-    errorText = "";
-    busyName = name;
-    actionKind = isActive ? "down" : "up";
-    if (!isActive)
-      vpnConnectTimer.restart();
-    actionProc.command = ["nmcli", "connection", isActive ? "down" : "up", "id", name];
-    actionProc.running = true;
-  }
-
-  function saveCredentialsAndConnect(name: string, username: string, password: string): void {
-    if (!name || !password || actionProc.running)
-      return;
-    const trimmedUser = username.trim();
-    if (trimmedUser.length > 0) {
-      const nextUsers = Object.assign({}, NetworkService.vpnUsernames || {});
-      nextUsers[name] = trimmedUser;
-      NetworkService.vpnUsernames = nextUsers;
-    }
-    errorText = "";
-    busyName = name;
-    pendingConnectName = name;
-    actionKind = "creds";
-    const cmd = ["nmcli", "connection", "modify", "id", name];
-    if (trimmedUser.length > 0) {
-      cmd.push("vpn.user-name");
-      cmd.push(trimmedUser);
-    }
-    cmd.push("+vpn.data");
-    cmd.push("password-flags=0");
-    cmd.push("vpn.secrets");
-    cmd.push("password=" + password);
-    actionProc.command = cmd;
-    actionProc.running = true;
-  }
-
-  function cancelConnecting(name: string): void {
-    vpnConnectTimer.stop();
-    if (actionProc.running)
-      actionProc.running = false;
-    actionKind = "";
-    pendingConnectName = "";
-    busyName = "";
-    errorText = "";
-    if (name) {
-      cancelVpnProc.command = ["nmcli", "connection", "down", "id", name];
-      cancelVpnProc.running = true;
-    } else {
-      refresh();
-    }
-  }
-
-  function deleteProfile(name: string): void {
-    if (!name || actionProc.running)
-      return;
-    errorText = "";
-    if (credsTargetName === name)
-      credsTargetName = "";
-    if (NetworkService.vpnUsernames && NetworkService.vpnUsernames[name] !== undefined) {
-      const nextUsers = Object.assign({}, NetworkService.vpnUsernames);
-      delete nextUsers[name];
-      NetworkService.vpnUsernames = nextUsers;
-    }
-    busyName = name;
-    actionKind = "delete";
-    actionProc.command = ["nmcli", "connection", "delete", "id", name];
-    actionProc.running = true;
-  }
-
-  function importProfile(rawPath: string): void {
-    const cleanPath = String(rawPath || "").replace(/^file:\/\//, "").trim();
-    if (!cleanPath || actionProc.running)
-      return;
-    const baseName = cleanPath.split("/").pop().replace(/\.(ovpn|conf)$/i, "").trim();
-    for (let i = 0; i < root.vpnProfiles.length; i++) {
-      if (String(root.vpnProfiles[i].name || "").toLowerCase() === baseName.toLowerCase()) {
-        errorName = "";
-        errorText = "Profile \"" + baseName + "\" already exists";
-        return;
-      }
-    }
-    const lower = cleanPath.toLowerCase();
-    const vpnType = lower.endsWith(".conf") ? "wireguard" : "openvpn";
-    errorName = "";
-    errorText = "";
-    loading = true;
-    actionKind = "import";
-    actionProc.command = ["nmcli", "connection", "import", "type", vpnType, "file", cleanPath];
-    actionProc.running = true;
-  }
+  function refresh(): void { NetworkSettingsService.refreshVpnProfiles(); }
+  function toggleProfile(name: string, isActive: bool): void { NetworkSettingsService.toggleVpnProfile(name, isActive); }
+  function saveCredentialsAndConnect(name: string, username: string, password: string): void { NetworkSettingsService.saveVpnCredentialsAndConnect(name, username, password); }
+  function cancelConnecting(name: string): void { NetworkSettingsService.cancelVpnConnecting(name); }
+  function deleteProfile(name: string): void { NetworkSettingsService.deleteVpnProfile(name); }
+  function importProfile(rawPath: string): void { NetworkSettingsService.importVpnProfile(rawPath); }
 
   function openImportPicker(): void {
     FilePickerService.open({
@@ -206,100 +49,6 @@ Item {
   }
 
   Component.onCompleted: refresh()
-
-  Process {
-    id: profilesProc
-    command: ["nmcli", "-t", "-f", "NAME,TYPE,STATE", "connection", "show"]
-    stdout: StdioCollector {
-      onStreamFinished: root.parseProfiles(text)
-    }
-    onExited: exitCode => {
-      if (exitCode !== 0)
-        root.loading = false;
-    }
-  }
-
-  Timer {
-    id: vpnConnectTimer
-    interval: 25000
-    repeat: false
-    onTriggered: {
-      if (!actionProc.running || (root.actionKind !== "up" && root.actionKind !== "up_after_creds"))
-        return;
-      const timedOutName = root.busyName;
-      actionProc.running = false;
-      root.actionKind = "";
-      root.pendingConnectName = "";
-      root.busyName = "";
-      root.errorName = timedOutName;
-      root.errorText = "Connection timed out";
-      if (timedOutName) {
-        cancelVpnProc.command = ["nmcli", "connection", "down", "id", timedOutName];
-        cancelVpnProc.running = true;
-      } else {
-        root.refresh();
-      }
-    }
-  }
-
-  Process {
-    id: cancelVpnProc
-    running: false
-    onExited: root.refresh()
-  }
-
-  Process {
-    id: actionProc
-    property string errBuf: ""
-    stderr: StdioCollector {
-      onStreamFinished: actionProc.errBuf = String(text || "").trim()
-    }
-    onExited: exitCode => {
-      vpnConnectTimer.stop();
-      const err = actionProc.errBuf;
-      const kind = root.actionKind;
-      const target = root.pendingConnectName;
-      const failedName = root.busyName;
-      actionProc.errBuf = "";
-      root.actionKind = "";
-
-      if (kind === "creds" && exitCode === 0 && target.length > 0) {
-        root.pendingConnectName = "";
-        root.credsTargetName = "";
-        root.actionKind = "up_after_creds";
-        vpnConnectTimer.restart();
-        actionProc.command = ["nmcli", "connection", "up", "id", target];
-        actionProc.running = true;
-        return;
-      }
-
-      root.pendingConnectName = "";
-      if (exitCode !== 0) {
-        const lowerErr = err.toLowerCase();
-        const isAuthErr = lowerErr.indexOf("secret") !== -1 || lowerErr.indexOf("password") !== -1 || lowerErr.indexOf("agent") !== -1 || lowerErr.indexOf("auth") !== -1;
-        if (kind === "up_after_creds" && failedName && isAuthErr) {
-          root.credsTargetName = failedName;
-          root.errorName = failedName;
-          root.errorText = "Authentication failed — check username and password";
-        } else if (kind === "up" && failedName && isAuthErr) {
-          root.credsTargetName = failedName;
-          root.errorName = failedName;
-          root.errorText = "Enter username and password to connect";
-        } else if (kind.length > 0) {
-          root.errorName = kind === "import" ? "" : failedName;
-          root.errorText = root.formatVpnError(err);
-        }
-      } else if (kind === "up" || kind === "up_after_creds") {
-        root.credsTargetName = "";
-        if (root.errorName === failedName) {
-          root.errorName = "";
-          root.errorText = "";
-        }
-      }
-      root.busyName = "";
-      root.refresh();
-    }
-  }
 
   ColumnLayout {
     anchors.fill: parent
@@ -321,7 +70,7 @@ Item {
           winH: root.winH
           icon: "add"
           buttonSize: root.actionButtonSize
-          iconSize: UserInterface.size(root.winW, root.winH, "bodyLarge")
+          iconSize: root.actionIconSize
           topLeftRadius: UserInterface.baseRadius
           bottomLeftRadius: UserInterface.baseRadius
           topRightRadius: UserInterface.innerRadius
@@ -342,7 +91,7 @@ Item {
           winH: root.winH
           icon: "refresh"
           buttonSize: root.actionButtonSize
-          iconSize: UserInterface.size(root.winW, root.winH, "bodyLarge")
+          iconSize: root.actionIconSize
           topLeftRadius: UserInterface.innerRadius
           bottomLeftRadius: UserInterface.innerRadius
           topRightRadius: UserInterface.baseRadius
@@ -382,20 +131,19 @@ Item {
             wrapMode: Text.Wrap
             text: root.errorText
             font.family: UserInterface.textFont
-            font.pixelSize: UserInterface.size(root.winW, root.winH, "labelMedium")
+            font.pixelSize: root.subLabelFontSize
             color: Theme.error
           }
 
-          Text {
+          EmptyState {
             visible: root.vpnProfiles.length === 0
             Layout.fillWidth: true
-            Layout.preferredHeight: root.rowHeight
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            text: "No VPN profiles configured"
-            font.family: UserInterface.textFont
-            font.pixelSize: root.labelFontSize
-            color: Theme.muted
+            winW: root.winW
+            winH: root.winH
+            icon: "vpn_key_off"
+            title: "No VPN profiles configured"
+            titleSize: root.labelFontSize
+            titleColor: Theme.muted
           }
 
           AnimatedListView {
@@ -428,7 +176,7 @@ Item {
               readonly property bool isBusy: root.busyName === vpnItem.profileName
               readonly property bool isOpenVpn: vpnItem.liveProfile.type === "vpn"
               readonly property string typeLabel: vpnItem.liveProfile.type === "wireguard" ? "WireGuard" : "VPN"
-              readonly property bool isExpanded: vpnItem.isOpenVpn && root.credsTargetName === vpnItem.profileName && !vpnItem.isActive
+              readonly property bool isExpanded: vpnItem.isOpenVpn && NetworkSettingsService.vpnCredsTargetName === vpnItem.profileName && !vpnItem.isActive
               property real expandProgress: isExpanded ? 1.0 : 0.0
 
               onIsExpandedChanged: {
@@ -501,8 +249,8 @@ Item {
                     interactive: root.busyName.length === 0
                     opacity: root.busyName.length > 0 ? 0.45 : 1.0
                     onClicked: {
-                      root.errorText = "";
-                      root.credsTargetName = vpnItem.isExpanded ? "" : vpnItem.profileName;
+                      NetworkSettingsService.vpnErrorText = "";
+                      NetworkSettingsService.vpnCredsTargetName = vpnItem.isExpanded ? "" : vpnItem.profileName;
                     }
 
                     Behavior on opacity {
@@ -545,7 +293,7 @@ Item {
                       anchors.centerIn: parent
                       text: (vpnItem.isBusy && !vpnItem.isActive) ? "Cancel" : (vpnItem.isActive ? "Disconnect" : "Connect")
                       font.family: UserInterface.textFont
-                      font.pixelSize: UserInterface.size(root.winW, root.winH, "labelMedium")
+                      font.pixelSize: root.subLabelFontSize
                       font.weight: Font.DemiBold
                       color: Theme.text
                     }
@@ -608,7 +356,7 @@ Item {
                       Text {
                         text: "person"
                         font.family: UserInterface.iconFont
-                        font.pixelSize: UserInterface.size(root.winW, root.winH, "bodyMedium")
+                        font.pixelSize: root.iconSize
                         color: vpnUserInput.activeFocus ? Theme.primary : Theme.muted
                       }
 
@@ -623,12 +371,12 @@ Item {
                         selectionColor: Theme.primary
                         selectedTextColor: Theme.background
                         font.family: UserInterface.textFont
-                        font.pixelSize: UserInterface.size(root.winW, root.winH, "labelMedium")
+                        font.pixelSize: root.subLabelFontSize
                         clip: true
                         selectByMouse: true
                         onTextEdited: {
                           if (root.errorText.length > 0)
-                            root.errorText = "";
+                            NetworkSettingsService.vpnErrorText = "";
                           const nextUsers = Object.assign({}, NetworkService.vpnUsernames || {});
                           nextUsers[vpnItem.profileName] = text;
                           NetworkService.vpnUsernames = nextUsers;
@@ -641,7 +389,7 @@ Item {
                           visible: vpnUserInput.text.length === 0
                           text: "Username"
                           font.family: UserInterface.textFont
-                          font.pixelSize: UserInterface.size(root.winW, root.winH, "labelMedium")
+                          font.pixelSize: root.subLabelFontSize
                           color: Theme.muted
                         }
                       }
@@ -657,13 +405,13 @@ Item {
                     enabled: vpnItem.isExpanded && !vpnItem.isBusy
                     surfaceColor: Theme.overlayBackdrop
                     eyeHoverColor: Theme.subtleTint
-                    fontSize: UserInterface.size(root.winW, root.winH, "labelMedium")
+                    fontSize: root.subLabelFontSize
                     placeholderText: "Password"
                     requireNonEmpty: true
                     loading: vpnItem.isBusy
                     onTextEdited: {
                       if (root.errorText.length > 0)
-                        root.errorText = "";
+                        NetworkSettingsService.vpnErrorText = "";
                     }
                     onSubmitted: value => {
                       root.saveCredentialsAndConnect(vpnItem.profileName, vpnUserInput.text, value);

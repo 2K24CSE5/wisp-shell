@@ -32,6 +32,8 @@ Modal {
     readonly property int labelFontSize: UserInterface.size(winW, winH, "bodyCompact")
     readonly property int subLabelFontSize: UserInterface.size(winW, winH, "labelMedium")
     readonly property int statIconSize: UserInterface.size(winW, winH, "bodyLarge")
+    readonly property int percentFontSize: UserInterface.size(winW, winH, "headlineMedium")
+    readonly property int progressTrackHeight: UserInterface.size(winW, winH, "micro")
 
     readonly property color accentColor: {
       if (BatteryService.isLow)
@@ -166,7 +168,7 @@ Modal {
             Text {
               text: BatteryService.available ? (BatteryService.percentage + "%") : "--"
               font.family: UserInterface.textFont
-              font.pixelSize: UserInterface.size(root.winW, root.winH, "headlineMedium")
+              font.pixelSize: root.percentFontSize
               font.weight: Font.Bold
               color: Theme.text
               lineHeight: 1.0
@@ -369,7 +371,7 @@ Modal {
 
                 CapsuleBar {
                   Layout.fillWidth: true
-                  Layout.preferredHeight: UserInterface.size(root.winW, root.winH, "micro")
+                  Layout.preferredHeight: root.progressTrackHeight
                   value: deviceTile.ratio
                   gap: root.gutterSpace
                   fillColor: deviceTile.deviceAccent

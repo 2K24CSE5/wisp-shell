@@ -30,6 +30,8 @@ Item {
       readonly property real layoutSpace: UserInterface.space(winW, winH, "layout")
       readonly property real sectionSpace: UserInterface.space(winW, winH, "section")
       readonly property real headerFontSize: UserInterface.size(winW, winH, "bodyLarge")
+      readonly property real headerButtonSize: UserInterface.size(winW, winH, "titleLarge")
+      readonly property real headerIconSize: UserInterface.size(winW, winH, "bodyMedium")
 
       readonly property url activeSubViewUrl: {
         if (QuickSettingsService.activePopup === "wifi")
@@ -86,8 +88,8 @@ Item {
               winW: root.winW
               winH: root.winH
               icon: "power_settings_new"
-              buttonSize: UserInterface.size(root.winW, root.winH, "titleLarge")
-              iconSize: UserInterface.size(root.winW, root.winH, "bodyMedium")
+              buttonSize: root.headerButtonSize
+              iconSize: root.headerIconSize
               onClicked: QuickSettingsService.openPopup("power")
             }
           }

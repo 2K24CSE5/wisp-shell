@@ -33,6 +33,8 @@ RowLayout {
   signal confirmed()
   signal cancelled()
   readonly property int gap: Math.max(2, UserInterface.space(winW, winH, "gutter"))
+  readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
+  readonly property int labelFontSize: UserInterface.size(winW, winH, "labelMedium")
 
   layoutDirection: root.reverseOrder ? Qt.RightToLeft : Qt.LeftToRight
   spacing: confirming ? gap : 0
@@ -93,7 +95,7 @@ RowLayout {
   IconButton {
     id: mainBtn
     readonly property bool showLabel: !root.confirming && root.idleText.length > 0
-    Layout.preferredWidth: showLabel ? (idleLabelRow.implicitWidth + UserInterface.space(root.winW, root.winH, "section") * 2) : root.btnSize
+    Layout.preferredWidth: showLabel ? (idleLabelRow.implicitWidth + root.sectionSpace * 2) : root.btnSize
     Layout.preferredHeight: root.btnSize
     winW: root.winW
     winH: root.winH
@@ -151,7 +153,7 @@ RowLayout {
       Text {
         text: root.idleText
         font.family: UserInterface.textFont
-        font.pixelSize: UserInterface.size(root.winW, root.winH, "labelMedium")
+        font.pixelSize: root.labelFontSize
         font.weight: Font.DemiBold
         color: mainBtn.hovered ? root.idleHoverIconColor : root.idleIconColor
       }

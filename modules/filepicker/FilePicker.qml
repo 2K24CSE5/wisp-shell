@@ -21,6 +21,9 @@ Item {
   readonly property int labelFontSize: UserInterface.size(winW, winH, "bodyCompact")
   readonly property int subLabelFontSize: UserInterface.size(winW, winH, "labelMedium")
   readonly property int rowHeight: UserInterface.size(winW, winH, "headlineSmall")
+  readonly property int searchRowHeight: UserInterface.size(winW, winH, "headlineMedium")
+  readonly property int searchIconSize: UserInterface.size(winW, winH, "bodyWide")
+  readonly property int gridIconSize: UserInterface.size(winW, winH, "headlineLarge")
 
   property bool searchExpanded: false
 
@@ -113,7 +116,7 @@ Item {
             readonly property color targetFg: bmRow.active ? Theme.background : Theme.text
 
             Layout.fillWidth: true
-            Layout.preferredHeight: UserInterface.size(contentRoot.winW, contentRoot.winH, "headlineMedium")
+            Layout.preferredHeight: contentRoot.searchRowHeight
             radius: UserInterface.baseRadius
             color: "transparent"
             hoverColor: Theme.subtleTint
@@ -144,7 +147,7 @@ Item {
               Text {
                 text: bmRow.modelData.icon
                 font.family: UserInterface.iconFont
-                font.pixelSize: UserInterface.size(contentRoot.winW, contentRoot.winH, "bodyWide")
+                font.pixelSize: contentRoot.searchIconSize
                 color: bmRow.targetFg
               }
 
@@ -550,7 +553,7 @@ Item {
                     anchors.centerIn: parent
                     text: gridCell.fileIsDir ? "folder" : "draft"
                     font.family: UserInterface.iconFont
-                    font.pixelSize: UserInterface.size(contentRoot.winW, contentRoot.winH, "headlineLarge")
+                    font.pixelSize: contentRoot.gridIconSize
                     font.variableAxes: gridCell.fileIsDir ? ({
                       FILL: 1
                     }) : ({})

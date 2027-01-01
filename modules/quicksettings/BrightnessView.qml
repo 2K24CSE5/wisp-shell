@@ -17,6 +17,7 @@ Item {
   readonly property real labelFontSize: UserInterface.size(winW, winH, "bodyCompact")
   readonly property real subLabelFontSize: UserInterface.size(winW, winH, "labelMedium")
   readonly property real actionSize: UserInterface.size(winW, winH, "titleLarge")
+  readonly property real sliderRowHeight: UserInterface.size(winW, winH, "headlineMedium")
 
   ColumnLayout {
     anchors {
@@ -137,7 +138,7 @@ Item {
               visible: auxDelegate.modelData.isBinary
               anchors.left: parent.left
               anchors.right: parent.right
-              implicitHeight: UserInterface.size(brightnessRoot.winW, brightnessRoot.winH, "headlineMedium")
+              implicitHeight: brightnessRoot.sliderRowHeight
               radius: UserInterface.baseRadius
               color: auxDelegate.modelData.current > 0 ? Theme.primaryTint : Theme.surfaceBackdrop
               hoverColor: Theme.subtleTint

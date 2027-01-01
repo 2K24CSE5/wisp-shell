@@ -53,9 +53,8 @@ WheelHandler {
   }
 
   Behavior on edgeOffset {
-    NumberAnimation {
+    SpatialAnimation {
       duration: Motion.durationMicro
-      easing.type: Easing.OutCubic
     }
   }
 

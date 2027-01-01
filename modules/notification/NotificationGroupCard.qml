@@ -33,6 +33,7 @@ Rectangle {
   readonly property int actionHeight: UserInterface.size(winW, winH, "titleMedium")
   readonly property int titleFontSize: UserInterface.size(winW, winH, "bodyCompact")
   readonly property int bodyFontSize: UserInterface.size(winW, winH, "labelMedium")
+  readonly property int remainingBadgeSize: UserInterface.size(winW, winH, "bodyWide")
 
   Component.onCompleted: Qt.callLater(() => {
     shellReady = true;
@@ -104,14 +105,14 @@ Rectangle {
             elide: Text.ElideRight
             verticalAlignment: Text.AlignVCenter
             Layout.fillWidth: false
-            Layout.maximumWidth: Math.max(40, headerSurface.width - root.iconBoxSize - (root.remainingCount > 0 ? UserInterface.size(root.winW, root.winH, "bodyWide") + root.sectionSpace : 0) - root.sectionSpace * 3)
+            Layout.maximumWidth: Math.max(40, headerSurface.width - root.iconBoxSize - (root.remainingCount > 0 ? root.remainingBadgeSize + root.sectionSpace : 0) - root.sectionSpace * 3)
             Layout.alignment: Qt.AlignVCenter
           }
 
           Rectangle {
             visible: root.remainingCount > 0
-            Layout.preferredHeight: UserInterface.size(root.winW, root.winH, "bodyWide")
-            Layout.preferredWidth: UserInterface.size(root.winW, root.winH, "bodyWide")
+            Layout.preferredHeight: root.remainingBadgeSize
+            Layout.preferredWidth: root.remainingBadgeSize
             Layout.alignment: Qt.AlignVCenter
             radius: UserInterface.baseRadius
             color: Theme.overlayBackdrop

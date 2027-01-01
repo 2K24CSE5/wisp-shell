@@ -38,6 +38,7 @@ Scope {
       readonly property int modeIconSize: UserInterface.size(winW, winH, "titleSmall")
       readonly property int labelFontSize: UserInterface.size(winW, winH, "bodyCompact")
       readonly property int subLabelFontSize: UserInterface.size(winW, winH, "labelMedium")
+      readonly property int headerRowHeight: UserInterface.size(winW, winH, "titleLarge")
 
       readonly property var captureModes: [
         {
@@ -75,7 +76,7 @@ Scope {
 
         InteractiveSurface {
           Layout.preferredWidth: pointerRow.implicitWidth + (bodyLayout.sectionSpace * 2)
-          Layout.preferredHeight: UserInterface.size(bodyLayout.winW, bodyLayout.winH, "titleLarge")
+          Layout.preferredHeight: bodyLayout.headerRowHeight
           Layout.alignment: Qt.AlignVCenter
           radius: UserInterface.baseRadius
           color: ScreenshotService.showPointer ? Theme.primary : Theme.surfaceBackdrop
@@ -192,6 +193,12 @@ Scope {
     readonly property real selW: Math.abs(endX - startX)
     readonly property real selH: Math.abs(endY - startY)
     readonly property bool hasSelection: selW >= 4 && selH >= 4
+    readonly property int overlayLayoutSpace: UserInterface.space(width, height, "layout")
+    readonly property int overlaySectionSpace: UserInterface.space(width, height, "section")
+    readonly property int overlayGutterSpace: UserInterface.space(width, height, "gutter")
+    readonly property int overlayIconSize: UserInterface.size(width, height, "bodyLarge")
+    readonly property int overlayLabelSize: UserInterface.size(width, height, "bodyCompact")
+    readonly property int overlayHintSize: UserInterface.size(width, height, "labelMedium")
 
     readonly property real scaleX: (width > 0 && rawImg.implicitWidth > 0) ? (rawImg.implicitWidth / width) : 1.0
     readonly property real scaleY: (height > 0 && rawImg.implicitHeight > 0) ? (rawImg.implicitHeight / height) : 1.0
@@ -300,7 +307,7 @@ Scope {
       Rectangle {
         visible: !regionOverlay.hasSelection
         anchors.fill: parent
-        color: Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b, 0.55)
+        color: Theme.withAlpha(Theme.background, 0.55)
       }
 
       Item {
@@ -312,7 +319,7 @@ Scope {
           y: 0
           width: parent.width
           height: regionOverlay.selY
-          color: Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b, 0.58)
+          color: Theme.withAlpha(Theme.background, 0.58)
         }
 
         Rectangle {
@@ -320,7 +327,7 @@ Scope {
           y: regionOverlay.selY + regionOverlay.selH
           width: parent.width
           height: Math.max(0, parent.height - y)
-          color: Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b, 0.58)
+          color: Theme.withAlpha(Theme.background, 0.58)
         }
 
         Rectangle {
@@ -328,7 +335,7 @@ Scope {
           y: regionOverlay.selY
           width: regionOverlay.selX
           height: regionOverlay.selH
-          color: Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b, 0.58)
+          color: Theme.withAlpha(Theme.background, 0.58)
         }
 
         Rectangle {
@@ -336,7 +343,7 @@ Scope {
           y: regionOverlay.selY
           width: Math.max(0, parent.width - x)
           height: regionOverlay.selH
-          color: Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b, 0.58)
+          color: Theme.withAlpha(Theme.background, 0.58)
         }
 
         Rectangle {
@@ -490,7 +497,7 @@ Scope {
             anchors.centerIn: parent
             text: "Capture"
             font.family: UserInterface.textFont
-            font.pixelSize: UserInterface.size(regionOverlay.width, regionOverlay.height, "bodyCompact")
+            font.pixelSize: regionOverlay.overlayLabelSize
             font.weight: Font.DemiBold
             color: Theme.background
             verticalAlignment: Text.AlignVCenter
@@ -516,7 +523,7 @@ Scope {
             anchors.centerIn: parent
             text: "Cancel"
             font.family: UserInterface.textFont
-            font.pixelSize: UserInterface.size(regionOverlay.width, regionOverlay.height, "bodyCompact")
+            font.pixelSize: regionOverlay.overlayLabelSize
             font.weight: Font.Medium
             color: Theme.muted
             verticalAlignment: Text.AlignVCenter
@@ -528,7 +535,7 @@ Scope {
         visible: !regionOverlay.hasSelection
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: UserInterface.space(regionOverlay.width, regionOverlay.height, "layout") * 2
+        anchors.topMargin: regionOverlay.overlayLayoutSpace * 2
         radius: UserInterface.baseRadius
         color: Theme.background
         readonly property int sectionPad: UserInterface.space(regionOverlay.width, regionOverlay.height, "section")
@@ -538,12 +545,12 @@ Scope {
         RowLayout {
           id: hintRow
           anchors.centerIn: parent
-          spacing: UserInterface.space(regionOverlay.width, regionOverlay.height, "section")
+          spacing: regionOverlay.overlaySectionSpace
 
           Text {
             text: "crop"
             font.family: UserInterface.iconFont
-            font.pixelSize: UserInterface.size(regionOverlay.width, regionOverlay.height, "bodyLarge")
+            font.pixelSize: regionOverlay.overlayIconSize
             color: Theme.text
             verticalAlignment: Text.AlignVCenter
             Layout.alignment: Qt.AlignVCenter
@@ -552,7 +559,7 @@ Scope {
           Text {
             text: "Drag to select region"
             font.family: UserInterface.textFont
-            font.pixelSize: UserInterface.size(regionOverlay.width, regionOverlay.height, "bodyCompact")
+            font.pixelSize: regionOverlay.overlayLabelSize
             font.weight: Font.Medium
             color: Theme.text
             verticalAlignment: Text.AlignVCenter
@@ -563,15 +570,15 @@ Scope {
             radius: UserInterface.baseRadius
             color: Theme.surfaceBackdrop
             Layout.alignment: Qt.AlignVCenter
-            Layout.preferredWidth: escHint.implicitWidth + (UserInterface.space(regionOverlay.width, regionOverlay.height, "section") * 2)
-            Layout.preferredHeight: escHint.implicitHeight + (UserInterface.space(regionOverlay.width, regionOverlay.height, "gutter") * 3)
+            Layout.preferredWidth: escHint.implicitWidth + (regionOverlay.overlaySectionSpace * 2)
+            Layout.preferredHeight: escHint.implicitHeight + (regionOverlay.overlayGutterSpace * 3)
 
             Text {
               id: escHint
               anchors.centerIn: parent
               text: "Esc to cancel"
               font.family: UserInterface.textFont
-              font.pixelSize: UserInterface.size(regionOverlay.width, regionOverlay.height, "labelMedium")
+              font.pixelSize: regionOverlay.overlayHintSize
               font.weight: Font.Medium
               color: Theme.muted
               verticalAlignment: Text.AlignVCenter

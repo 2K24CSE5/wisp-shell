@@ -18,6 +18,8 @@ Item {
   readonly property real labelFontSize: UserInterface.size(winW, winH, "bodyCompact")
   readonly property real subLabelFontSize: UserInterface.size(winW, winH, "labelMedium")
   readonly property real actionSize: UserInterface.size(winW, winH, "titleLarge")
+  readonly property real listRowHeight: UserInterface.size(winW, winH, "headlineMedium")
+  readonly property real rowActionSize: UserInterface.size(winW, winH, "titleSmall")
 
   ColumnLayout {
     anchors {
@@ -105,7 +107,7 @@ Item {
 
       LoadingIndicator {
         Layout.alignment: Qt.AlignHCenter
-        iconSize: UserInterface.size(btRoot.winW, btRoot.winH, "titleLarge")
+        iconSize: btRoot.actionSize
         running: BluetoothService.scanning
       }
 
@@ -143,7 +145,7 @@ Item {
         required property var modelData
 
         width: btList.width
-        height: UserInterface.size(btRoot.winW, btRoot.winH, "headlineMedium")
+        height: btRoot.listRowHeight
         radius: UserInterface.baseRadius
         color: modelData.connected ? Theme.primaryTint : Theme.surfaceBackdrop
         hoverColor: Theme.subtleTint
@@ -202,7 +204,7 @@ Item {
             visible: Boolean(btRow.modelData.paired)
             winW: btRoot.winW
             winH: btRoot.winH
-            btnSize: UserInterface.size(btRoot.winW, btRoot.winH, "titleSmall")
+            btnSize: btRoot.rowActionSize
             idleBackgroundColor: "transparent"
             idleHoverColor: btRow.modelData.connected ? Theme.primaryTint : Theme.overlayBackdrop
             idleRippleColor: Theme.primary

@@ -16,8 +16,9 @@ ColumnLayout {
   property color iconColor: Theme.muted
   property color titleColor: Theme.text
   property color subtitleColor: Theme.muted
+  readonly property real sectionSpace: UserInterface.space(winW, winH, "section")
 
-  spacing: UserInterface.space(winW, winH, "section")
+  spacing: root.sectionSpace
 
   Text {
     visible: root.icon.length > 0

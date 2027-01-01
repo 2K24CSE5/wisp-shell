@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.configs
@@ -16,6 +17,7 @@ Item {
   readonly property int gutterSpace: UserInterface.space(winW, winH, "gutter")
   readonly property int rowHeight: UserInterface.size(winW, winH, "displaySmall")
   readonly property int subLabelFontSize: UserInterface.size(winW, winH, "labelMedium")
+  readonly property int statLabelFontSize: UserInterface.size(winW, winH, "labelSmall")
   readonly property var batteryStats: {
     const items = [];
     if (BatteryService.healthPercentage > 0)
@@ -206,6 +208,7 @@ Item {
               model: root.batteryStats
 
               delegate: Rectangle {
+                id: statDelegate
                 required property var modelData
                 Layout.fillWidth: true
                 Layout.preferredHeight: root.rowHeight
@@ -218,15 +221,15 @@ Item {
 
                   Text {
                     Layout.alignment: Qt.AlignHCenter
-                    text: modelData.label
+                    text: statDelegate.modelData.label
                     font.family: UserInterface.textFont
-                    font.pixelSize: UserInterface.size(root.winW, root.winH, "labelSmall")
+                    font.pixelSize: root.statLabelFontSize
                     color: Theme.muted
                   }
 
                   Text {
                     Layout.alignment: Qt.AlignHCenter
-                    text: modelData.value
+                    text: statDelegate.modelData.value
                     font.family: UserInterface.textFont
                     font.pixelSize: root.subLabelFontSize
                     font.weight: Font.DemiBold

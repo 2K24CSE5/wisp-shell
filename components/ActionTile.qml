@@ -35,7 +35,7 @@ RowLayout {
 
   readonly property color activeFg: Theme.background
   readonly property color inactiveFg: Theme.text
-  readonly property color activeSubFg: Qt.rgba(Theme.background.r, Theme.background.g, Theme.background.b, 0.78)
+  readonly property color activeSubFg: Theme.withAlpha(Theme.background, 0.78)
   readonly property color inactiveSubFg: Theme.muted
 
   Layout.fillWidth: true

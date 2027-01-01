@@ -35,6 +35,7 @@ OverlayPanel {
     readonly property int headerFontSize: UserInterface.size(winW, winH, "bodyLarge")
     readonly property int bodyFontSize: UserInterface.size(winW, winH, "bodySmall")
     readonly property int subFontSize: UserInterface.size(winW, winH, "labelMedium")
+    readonly property int placeholderSize: UserInterface.size(winW, winH, "labelLarge")
 
     function focusInput(): void {
       passwordInput.focusInput();
@@ -127,7 +128,7 @@ OverlayPanel {
       winW: bodyLayout.winW
       winH: bodyLayout.winH
       placeholderText: bodyLayout.hasError ? "Incorrect password" : PolkitService.inputPrompt
-      placeholderSize: UserInterface.size(bodyLayout.winW, bodyLayout.winH, "labelLarge")
+      placeholderSize: bodyLayout.placeholderSize
       showPassword: bodyLayout.showPassword
       forceVisible: PolkitService.responseVisible
       inputEnabled: PolkitService.isResponseRequired && !PolkitService.isSubmitting

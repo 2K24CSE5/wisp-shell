@@ -17,6 +17,7 @@ Item {
   readonly property real iconSize: UserInterface.size(winW, winH, "bodyWide")
   readonly property real labelFontSize: UserInterface.size(winW, winH, "bodyCompact")
   readonly property real subLabelFontSize: UserInterface.size(winW, winH, "labelMedium")
+  readonly property real deviceRowHeight: UserInterface.size(winW, winH, "headlineMedium")
 
   ColumnLayout {
     anchors {
@@ -57,13 +58,15 @@ Item {
           color: Theme.muted
         }
 
-        Text {
+        EmptyState {
           visible: AudioService.sinks.length === 0
           Layout.fillWidth: true
-          text: "No audio output devices found"
-          font.family: UserInterface.textFont
-          font.pixelSize: audioRoot.labelFontSize
-          color: Theme.muted
+          winW: audioRoot.winW
+          winH: audioRoot.winH
+          icon: "volume_off"
+          title: "No audio output devices found"
+          titleSize: audioRoot.labelFontSize
+          titleColor: Theme.muted
         }
 
         AnimatedListView {
@@ -85,7 +88,7 @@ Item {
             readonly property bool isActive: AudioService.defaultSink !== null && modelData.id === AudioService.defaultSink.id
 
             width: sinkList.width
-            height: UserInterface.size(audioRoot.winW, audioRoot.winH, "headlineMedium")
+            height: audioRoot.deviceRowHeight
             radius: UserInterface.baseRadius
             color: isActive ? Theme.primaryTint : Theme.surfaceBackdrop
             hoverColor: Theme.subtleTint
@@ -169,13 +172,15 @@ Item {
           onIconClicked: AudioService.toggleSourceMute()
         }
 
-        Text {
+        EmptyState {
           visible: AudioService.sources.length === 0
           Layout.fillWidth: true
-          text: "No microphones found"
-          font.family: UserInterface.textFont
-          font.pixelSize: audioRoot.labelFontSize
-          color: Theme.muted
+          winW: audioRoot.winW
+          winH: audioRoot.winH
+          icon: "mic_off"
+          title: "No microphones found"
+          titleSize: audioRoot.labelFontSize
+          titleColor: Theme.muted
         }
 
         AnimatedListView {
@@ -197,7 +202,7 @@ Item {
             readonly property bool isActive: AudioService.defaultSource !== null && modelData.id === AudioService.defaultSource.id
 
             width: sourceList.width
-            height: UserInterface.size(audioRoot.winW, audioRoot.winH, "headlineMedium")
+            height: audioRoot.deviceRowHeight
             radius: UserInterface.baseRadius
             color: isActive ? Theme.primaryTint : Theme.surfaceBackdrop
             hoverColor: Theme.subtleTint

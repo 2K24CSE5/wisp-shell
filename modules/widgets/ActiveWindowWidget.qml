@@ -24,6 +24,7 @@ Widget {
   readonly property int maxSegmentWidth: UserInterface.size(root.winW, root.winH, "displayLarge")
   readonly property int maxStripWidth: Math.max(180, Math.min(540, Math.round(root.winW * 0.32)))
   readonly property int captionFontPx: UserInterface.size(root.winW, root.winH, "labelSmall")
+  readonly property int menuItemHeight: UserInterface.size(root.winW, root.winH, "titleMedium")
 
   readonly property int segmentWidth: {
     const totalGaps = Math.max(0, count - 1) * segmentGap;
@@ -87,7 +88,7 @@ Widget {
     visible: root.menuWindowId >= 0 && root.canShow
     z: 20
     width: closeLabel.implicitWidth + root.menuGap * 2
-    height: Math.max(UserInterface.size(root.winW, root.winH, "titleMedium"), closeLabel.implicitHeight + root.menuGap)
+    height: Math.max(root.menuItemHeight, closeLabel.implicitHeight + root.menuGap)
     x: Math.max(0, Math.min(root.width - width, root.menuAnchorX - width / 2))
     anchors.bottom: segmentRow.top
     anchors.bottomMargin: root.segmentGap * 2

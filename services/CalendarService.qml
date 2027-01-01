@@ -221,9 +221,7 @@ Singleton {
       return;
     holidaysFetchProc.targetKey = root.holidayCacheKey;
     if (root.usingLocalHolidayFile) {
-      const expanded = root.customHolidaySource.startsWith("~/")
-        ? (Directory.homeDir + root.customHolidaySource.slice(1))
-        : root.customHolidaySource;
+      const expanded = Directory.expand(root.customHolidaySource);
       holidaysFetchProc.command = ["cat", expanded];
     } else {
       holidaysFetchProc.command = ["curl", "-fsSL", "--max-time", "15", root.resolvedHolidaySource];

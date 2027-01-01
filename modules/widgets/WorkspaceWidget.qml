@@ -153,10 +153,8 @@ Widget {
           transformOrigin: Item.Center
 
           Behavior on x {
-            NumberAnimation {
+            SpatialAnimation {
               duration: Motion.durationMedium
-              easing.type: Easing.Bezier
-              easing.bezierCurve: Motion.emphasizedDecel
             }
           }
 

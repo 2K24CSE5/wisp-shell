@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Io
 import qs.configs
 import qs.services
 import qs.components
@@ -22,8 +21,6 @@ Item {
   readonly property int inputWidth: Math.round(UserInterface.size(winW, winH, "displayMega") * 2.6)
 
   property string securityMode: "wpa"
-  property bool connecting: false
-  property string errorText: ""
 
   readonly property var securityOptions: [
     { value: "wpa", label: "Password" },
@@ -31,45 +28,15 @@ Item {
   ]
 
   function connectHidden(password: string): void {
-    const ssid = ssidInput.text.trim();
-    if (!ssid || connecting) {
-      if (!ssid)
-        errorText = "Enter a network name (SSID)";
-      return;
-    }
-    if (securityMode === "wpa" && password.length < 8) {
-      errorText = "Password must be at least 8 characters";
-      return;
-    }
-    errorText = "";
-    connecting = true;
-    const cmd = ["nmcli", "device", "wifi", "connect", ssid, "hidden", "yes"];
-    if (securityMode === "wpa" && password.length > 0) {
-      cmd.push("password");
-      cmd.push(password);
-    }
-    connectProc.command = cmd;
-    connectProc.running = true;
+    NetworkSettingsService.connectHidden(ssidInput.text, securityMode, password);
   }
 
-  Process {
-    id: connectProc
-    property string errBuf: ""
-    stderr: StdioCollector {
-      onStreamFinished: connectProc.errBuf = String(text || "").trim()
-    }
-    onExited: exitCode => {
-      root.connecting = false;
-      if (exitCode === 0) {
-        ssidInput.text = "";
-        pwdInput.clear();
-        root.errorText = "";
-        NetworkService.rebuildNetworks();
-        root.backClicked();
-      } else {
-        root.errorText = connectProc.errBuf || "Failed to connect to hidden network";
-      }
-      connectProc.errBuf = "";
+  Connections {
+    target: NetworkSettingsService
+    function onHiddenConnected() {
+      ssidInput.text = "";
+      pwdInput.clear();
+      root.backClicked();
     }
   }
 
@@ -135,10 +102,10 @@ Item {
                 font.pixelSize: root.inputFontSize
                 clip: true
                 selectByMouse: true
-                enabled: !root.connecting
+                enabled: !NetworkSettingsService.hiddenConnecting
                 onTextEdited: {
-                  if (root.errorText.length > 0)
-                    root.errorText = "";
+                  if (NetworkSettingsService.hiddenErrorText.length > 0)
+                    NetworkSettingsService.hiddenErrorText = "";
                 }
                 onAccepted: {
                   if (root.securityMode === "open")
@@ -175,7 +142,7 @@ Item {
               options: root.securityOptions
               value: root.securityMode
               onSelected: nextVal => {
-                root.errorText = "";
+                NetworkSettingsService.hiddenErrorText = "";
                 root.securityMode = nextVal;
               }
             }
@@ -205,17 +172,17 @@ Item {
               height: pwdInput.inputHeight
               winW: root.winW
               winH: root.winH
-              enabled: pwdWrap.shown && !root.connecting
+              enabled: pwdWrap.shown && !NetworkSettingsService.hiddenConnecting
               surfaceColor: Theme.overlayBackdrop
               eyeHoverColor: Theme.subtleTint
               fontSize: root.inputFontSize
-              placeholderText: root.errorText.length > 0 ? root.errorText : "Password"
-              hasError: root.errorText.length > 0
+              placeholderText: NetworkSettingsService.hiddenErrorText.length > 0 ? NetworkSettingsService.hiddenErrorText : "Password"
+              hasError: NetworkSettingsService.hiddenErrorText.length > 0
               requireNonEmpty: true
-              loading: root.connecting
+              loading: NetworkSettingsService.hiddenConnecting
               onTextEdited: {
-                if (root.errorText.length > 0)
-                  root.errorText = "";
+                if (NetworkSettingsService.hiddenErrorText.length > 0)
+                  NetworkSettingsService.hiddenErrorText = "";
               }
               onSubmitted: value => root.connectHidden(value)
             }
@@ -231,8 +198,8 @@ Item {
 
               Text {
                 Layout.fillWidth: true
-                visible: root.errorText.length > 0
-                text: root.errorText
+                visible: NetworkSettingsService.hiddenErrorText.length > 0
+                text: NetworkSettingsService.hiddenErrorText
                 elide: Text.ElideRight
                 font.family: UserInterface.textFont
                 font.pixelSize: root.inputFontSize
@@ -240,7 +207,7 @@ Item {
               }
 
               Item {
-                Layout.fillWidth: root.errorText.length === 0
+                Layout.fillWidth: NetworkSettingsService.hiddenErrorText.length === 0
               }
 
               InteractiveSurface {
@@ -251,8 +218,8 @@ Item {
                 hoverColor: Qt.lighter(Theme.primary, 1.1)
                 rippleColor: Theme.background
                 pressedScale: 0.96
-                interactive: !root.connecting && ssidInput.text.trim().length > 0
-                opacity: (!root.connecting && ssidInput.text.trim().length > 0) ? 1.0 : 0.45
+                interactive: !NetworkSettingsService.hiddenConnecting && ssidInput.text.trim().length > 0
+                opacity: (!NetworkSettingsService.hiddenConnecting && ssidInput.text.trim().length > 0) ? 1.0 : 0.45
                 onClicked: root.connectHidden("")
 
                 Behavior on opacity {
@@ -262,7 +229,7 @@ Item {
                 Text {
                   id: openConnectLabel
                   anchors.centerIn: parent
-                  text: root.connecting ? "Connecting..." : "Connect"
+                  text: NetworkSettingsService.hiddenConnecting ? "Connecting..." : "Connect"
                   font.family: UserInterface.textFont
                   font.pixelSize: root.inputFontSize
                   font.weight: Font.DemiBold

@@ -40,9 +40,8 @@ RowLayout {
       scale: swatchMouse.pressed ? 0.94 : 1.0
 
       Behavior on radius {
-        NumberAnimation {
+        EffectAnimation {
           duration: Motion.durationShort
-          easing.type: Easing.OutCubic
         }
       }
 
@@ -53,9 +52,8 @@ RowLayout {
       }
 
       Behavior on scale {
-        NumberAnimation {
+        SpatialAnimation {
           duration: Motion.durationMicro
-          easing.type: Easing.OutCubic
         }
       }
 

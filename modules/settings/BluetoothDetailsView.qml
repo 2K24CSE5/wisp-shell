@@ -18,6 +18,7 @@ Item {
   readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
   readonly property int gutterSpace: UserInterface.space(winW, winH, "gutter")
   readonly property int actionButtonSize: UserInterface.size(winW, winH, "titleLarge")
+  readonly property int actionIconSize: UserInterface.size(winW, winH, "bodyMedium")
   readonly property int rowHeight: UserInterface.size(winW, winH, "displaySmall")
   readonly property int labelFontSize: UserInterface.size(winW, winH, "bodyCompact")
   readonly property int subLabelFontSize: UserInterface.size(winW, winH, "labelMedium")
@@ -129,7 +130,7 @@ Item {
                 winH: root.winH
                 icon: "edit"
                 buttonSize: root.actionButtonSize
-                iconSize: UserInterface.size(root.winW, root.winH, "bodyMedium")
+                iconSize: root.actionIconSize
                 backgroundColor: Theme.overlayBackdrop
                 inactiveHoverColor: Theme.subtleTint
                 opacity: root.editingName ? 0.0 : 1.0
@@ -242,7 +243,7 @@ Item {
                   icon: "check"
                   active: true
                   buttonSize: root.actionButtonSize
-                  iconSize: UserInterface.size(root.winW, root.winH, "bodyMedium")
+                  iconSize: root.actionIconSize
                   topLeftRadius: UserInterface.innerRadius
                   bottomLeftRadius: UserInterface.innerRadius
                   topRightRadius: UserInterface.innerRadius
@@ -268,7 +269,7 @@ Item {
                   winH: root.winH
                   icon: "close"
                   buttonSize: root.actionButtonSize
-                  iconSize: UserInterface.size(root.winW, root.winH, "bodyMedium")
+                  iconSize: root.actionIconSize
                   topLeftRadius: UserInterface.innerRadius
                   bottomLeftRadius: UserInterface.innerRadius
                   topRightRadius: UserInterface.baseRadius
@@ -345,7 +346,7 @@ Item {
                   anchors.centerIn: parent
                   text: root.isConnecting ? "Cancel" : (root.connected ? "Disconnect" : "Connect")
                   font.family: UserInterface.textFont
-                  font.pixelSize: UserInterface.size(root.winW, root.winH, "labelMedium")
+                  font.pixelSize: root.subLabelFontSize
                   font.weight: Font.DemiBold
                   color: Theme.text
                 }
@@ -358,8 +359,8 @@ Item {
                 winW: root.winW
                 winH: root.winH
                 btnSize: root.actionButtonSize
-                iconPx: UserInterface.size(root.winW, root.winH, "bodyMedium")
-                confirmIconPx: UserInterface.size(root.winW, root.winH, "bodyMedium")
+                iconPx: root.actionIconSize
+                confirmIconPx: root.actionIconSize
                 idleIcon: ""
                 idleText: "Forget"
                 idleHoverColor: Theme.subtleTint
@@ -416,7 +417,7 @@ Item {
                     anchors.centerIn: parent
                     text: profilePill.modelData.label
                     font.family: UserInterface.textFont
-                    font.pixelSize: UserInterface.size(root.winW, root.winH, "labelMedium")
+                    font.pixelSize: root.subLabelFontSize
                     font.weight: Font.DemiBold
                     color: profilePill.selected ? Theme.background : Theme.text
                   }
