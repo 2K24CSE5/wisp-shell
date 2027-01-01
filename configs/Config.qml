@@ -9,6 +9,10 @@ Singleton {
 
   readonly property var defaultSettings: ({
       wallpaper: "",
+      separateModeWallpapers: false,
+      wallpaperDark: "",
+      wallpaperLight: "",
+      wallpaperFit: "fill",
       iconFont: "Material Symbols Rounded",
       textFont: "Inter",
       paletteMode: "dark",
@@ -95,6 +99,10 @@ Singleton {
     })
 
   property string wallpaper: defaultSettings.wallpaper
+  property bool separateModeWallpapers: defaultSettings.separateModeWallpapers
+  property string wallpaperDark: defaultSettings.wallpaperDark
+  property string wallpaperLight: defaultSettings.wallpaperLight
+  property string wallpaperFit: defaultSettings.wallpaperFit
   property string iconFont: defaultSettings.iconFont
   property string textFont: defaultSettings.textFont
   property string paletteMode: defaultSettings.paletteMode

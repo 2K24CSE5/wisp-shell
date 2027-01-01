@@ -24,6 +24,8 @@ Item {
   readonly property int rowTitleFontSize: UserInterface.size(root.winW, root.winH, "bodyCompact")
   readonly property int rowSubtitleFontSize: UserInterface.size(root.winW, root.winH, "labelMedium")
   readonly property int emptyStateFontSize: UserInterface.size(root.winW, root.winH, "bodyCompact")
+  readonly property string darkWallpaperPath: Config.wallpaperDark || Config.wallpaper
+  readonly property string lightWallpaperPath: Config.wallpaperLight || Config.wallpaper
 
   readonly property string paletteRowIcon: {
     if (Config.paletteSource === "matugen")
@@ -125,80 +127,410 @@ Item {
           icon: "wallpaper"
           title: "Wallpaper"
 
-          ClippingRectangle {
-            id: previewBox
-            Layout.fillWidth: true
-            Layout.preferredHeight: root.previewHeight
-            radius: UserInterface.baseRadius
-            color: Theme.overlayBackdrop
+          SettingsRow {
+            winW: root.winW
+            winH: root.winH
+            icon: "contrast"
+            title: "Separate Light & Dark"
+            subtitle: "Use different wallpapers for dark and light mode"
 
-            Image {
-              id: wallpaperPreview
-              anchors.fill: parent
-              source: Config.wallpaper
-              sourceSize: Qt.size(Math.max(1, width), Math.max(1, height))
-              fillMode: Image.PreserveAspectCrop
-              asynchronous: true
-              cache: true
-              visible: status === Image.Ready
-            }
-
-            Text {
-              anchors.centerIn: parent
-              readonly property bool hasSource: Config.wallpaper.trim().length > 0
-              visible: !hasSource || wallpaperPreview.status === Image.Error
-              text: wallpaperPreview.status === Image.Error ? "Unable to load image" : "No wallpaper preview"
-              font.family: UserInterface.textFont
-              font.pixelSize: root.emptyStateFontSize
-              color: Theme.text
+            Toggle {
+              winW: root.winW
+              winH: root.winH
+              leftText: "Off"
+              rightText: "On"
+              checked: Boolean(Config.separateModeWallpapers)
+              onToggled: WallpaperService.toggleSeparateModeWallpapers()
             }
           }
 
           Item {
-            id: wallpaperActionRow
             Layout.fillWidth: true
-            Layout.preferredHeight: root.rowHeight
+            Layout.preferredHeight: root.previewHeight + root.sectionSpace + root.rowHeight
 
-            InteractiveSurface {
-              anchors {
-                fill: parent
-                leftMargin: -root.sectionSpace
-                rightMargin: -root.sectionSpace
-              }
-              radius: UserInterface.baseRadius
-              color: "transparent"
-              hoverColor: Theme.subtleTint
-              rippleColor: Theme.primary
-              pressedScale: 0.99
-              onClicked: {
-                FilePickerService.open({
-                  title: "Choose Wallpaper",
-                  nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif", "*.avif"],
-                  onSelect: path => SettingsService.setWallpaper(path),
-                  onClose: () => SettingsService.closeOverlayView()
-                });
-                SettingsService.openOverlayView(Qt.resolvedUrl("../filepicker/FilePicker.qml"));
-              }
+            ColumnLayout {
+              anchors.fill: parent
+              spacing: root.sectionSpace
+              enabled: !Config.separateModeWallpapers
+              opacity: Config.separateModeWallpapers ? 0.0 : 1.0
+              visible: opacity > 0.01
 
-              SettingsRow {
-                anchors {
-                  fill: parent
-                  leftMargin: root.sectionSpace
-                  rightMargin: root.sectionSpace
+              Behavior on opacity {
+                EffectAnimation {
+                  duration: Motion.durationShort
                 }
-                winW: root.winW
-                winH: root.winH
-                icon: "wallpaper"
-                title: "Wallpaper"
-                subtitle: "Choose a wallpaper"
+              }
+
+              transform: Translate {
+                x: Config.separateModeWallpapers ? -root.sectionSpace : 0
+
+                Behavior on x {
+                  SpatialAnimation {
+                    duration: Motion.durationShort
+                  }
+                }
+              }
+
+              ClippingRectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: root.previewHeight
+                radius: UserInterface.baseRadius
+                color: Theme.overlayBackdrop
+                contentInsideBorder: true
+
+                Image {
+                  id: sharedWallpaperPreview
+                  anchors.fill: parent
+                  source: Config.wallpaper
+                  sourceSize: Qt.size(Math.max(1, Math.round(width * 2)), Math.max(1, Math.round(height * 2)))
+                  fillMode: WallpaperService.fillMode
+                  asynchronous: true
+                  cache: true
+                  smooth: true
+                  mipmap: true
+                  visible: status === Image.Ready
+                }
 
                 Text {
-                  text: "chevron_right"
-                  font.family: UserInterface.iconFont
-                  font.pixelSize: root.rowIconSize
+                  anchors.centerIn: parent
+                  readonly property bool hasSource: Config.wallpaper.trim().length > 0
+                  visible: !hasSource || sharedWallpaperPreview.status === Image.Error
+                  text: sharedWallpaperPreview.status === Image.Error ? "Unable to load image" : "No wallpaper preview"
+                  font.family: UserInterface.textFont
+                  font.pixelSize: root.emptyStateFontSize
                   color: Theme.text
                 }
+
+                MouseArea {
+                  anchors.fill: parent
+                  cursorShape: Qt.PointingHandCursor
+                  onClicked: {
+                    FilePickerService.open({
+                      title: "Choose Wallpaper",
+                      nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif", "*.avif"],
+                      onSelect: path => SettingsService.setWallpaper(path),
+                      onClose: () => SettingsService.closeOverlayView()
+                    });
+                    SettingsService.openOverlayView(Qt.resolvedUrl("../filepicker/FilePicker.qml"));
+                  }
+                }
               }
+
+              Item {
+                Layout.fillWidth: true
+                Layout.preferredHeight: root.rowHeight
+
+                InteractiveSurface {
+                  anchors {
+                    fill: parent
+                    leftMargin: -root.sectionSpace
+                    rightMargin: -root.sectionSpace
+                  }
+                  radius: UserInterface.baseRadius
+                  color: "transparent"
+                  hoverColor: Theme.subtleTint
+                  rippleColor: Theme.primary
+                  pressedScale: 0.99
+                  onClicked: {
+                    FilePickerService.open({
+                      title: "Choose Wallpaper",
+                      nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif", "*.avif"],
+                      onSelect: path => SettingsService.setWallpaper(path),
+                      onClose: () => SettingsService.closeOverlayView()
+                    });
+                    SettingsService.openOverlayView(Qt.resolvedUrl("../filepicker/FilePicker.qml"));
+                  }
+
+                  SettingsRow {
+                    anchors {
+                      fill: parent
+                      leftMargin: root.sectionSpace
+                      rightMargin: root.sectionSpace
+                    }
+                    winW: root.winW
+                    winH: root.winH
+                    icon: "wallpaper"
+                    title: "Wallpaper"
+                    subtitle: "Choose a wallpaper"
+
+                    Text {
+                      text: "chevron_right"
+                      font.family: UserInterface.iconFont
+                      font.pixelSize: root.rowIconSize
+                      color: Theme.text
+                    }
+                  }
+                }
+              }
+            }
+
+            RowLayout {
+              anchors.fill: parent
+              spacing: root.sectionSpace
+              enabled: Boolean(Config.separateModeWallpapers)
+              opacity: Config.separateModeWallpapers ? 1.0 : 0.0
+              visible: opacity > 0.01
+
+              Behavior on opacity {
+                EffectAnimation {
+                  duration: Motion.durationShort
+                }
+              }
+
+              transform: Translate {
+                x: Config.separateModeWallpapers ? 0 : root.sectionSpace
+
+                Behavior on x {
+                  SpatialAnimation {
+                    duration: Motion.durationShort
+                  }
+                }
+              }
+
+              ColumnLayout {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                spacing: root.gutterSpace
+
+                ClippingRectangle {
+                  Layout.fillWidth: true
+                  Layout.preferredHeight: root.previewHeight
+                  topLeftRadius: UserInterface.baseRadius
+                  topRightRadius: UserInterface.baseRadius
+                  bottomLeftRadius: UserInterface.innerRadius
+                  bottomRightRadius: UserInterface.innerRadius
+                  color: Theme.overlayBackdrop
+                  contentInsideBorder: true
+
+                  Image {
+                    id: darkWallpaperPreview
+                    property bool useFallback: false
+                    anchors.fill: parent
+                    source: useFallback ? Config.wallpaper : root.darkWallpaperPath
+                    sourceSize: Qt.size(Math.max(1, Math.round(width * 2)), Math.max(1, Math.round(height * 2)))
+                    fillMode: WallpaperService.fillMode
+                    asynchronous: true
+                    cache: true
+                    smooth: true
+                    mipmap: true
+                    visible: status === Image.Ready
+                    onStatusChanged: {
+                      if (status === Image.Error && !useFallback && Config.wallpaper && source.toString() !== Config.wallpaper)
+                        useFallback = true;
+                    }
+                  }
+
+                  Connections {
+                    target: Config
+                    function onWallpaperDarkChanged() {
+                      darkWallpaperPreview.useFallback = false;
+                    }
+                  }
+
+                  Text {
+                    anchors.centerIn: parent
+                    readonly property bool hasSource: root.darkWallpaperPath.trim().length > 0
+                    visible: !hasSource || darkWallpaperPreview.status === Image.Error
+                    text: darkWallpaperPreview.status === Image.Error ? "Unable to load" : "No dark wallpaper"
+                    font.family: UserInterface.textFont
+                    font.pixelSize: root.emptyStateFontSize
+                    color: Theme.text
+                  }
+
+                  MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                      FilePickerService.open({
+                        title: "Choose Dark Wallpaper",
+                        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif", "*.avif"],
+                        onSelect: path => WallpaperService.setWallpaperForMode(path, "dark"),
+                        onClose: () => SettingsService.closeOverlayView()
+                      });
+                      SettingsService.openOverlayView(Qt.resolvedUrl("../filepicker/FilePicker.qml"));
+                    }
+                  }
+                }
+
+                Item {
+                  Layout.fillWidth: true
+                  Layout.preferredHeight: root.rowHeight
+
+                  InteractiveSurface {
+                    anchors.fill: parent
+                    topLeftRadius: UserInterface.innerRadius
+                    topRightRadius: UserInterface.innerRadius
+                    bottomLeftRadius: UserInterface.baseRadius
+                    bottomRightRadius: UserInterface.baseRadius
+                    color: Theme.overlayBackdrop
+                    hoverColor: Theme.subtleTint
+                    rippleColor: Theme.primary
+                    pressedScale: 0.99
+                    onClicked: {
+                      FilePickerService.open({
+                        title: "Choose Dark Wallpaper",
+                        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif", "*.avif"],
+                        onSelect: path => WallpaperService.setWallpaperForMode(path, "dark"),
+                        onClose: () => SettingsService.closeOverlayView()
+                      });
+                      SettingsService.openOverlayView(Qt.resolvedUrl("../filepicker/FilePicker.qml"));
+                    }
+
+                    SettingsRow {
+                      anchors {
+                        fill: parent
+                        leftMargin: root.sectionSpace
+                        rightMargin: root.sectionSpace
+                      }
+                      winW: root.winW
+                      winH: root.winH
+                      icon: "dark_mode"
+                      title: "Dark Wallpaper"
+                      subtitle: Theme.isDarkMode ? "Dark mode · Active" : "Dark mode"
+                      subtitleColor: Theme.isDarkMode ? Theme.primary : Theme.muted
+
+                      Text {
+                        text: "chevron_right"
+                        font.family: UserInterface.iconFont
+                        font.pixelSize: root.rowIconSize
+                        color: Theme.text
+                      }
+                    }
+                  }
+                }
+              }
+
+              ColumnLayout {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                spacing: root.gutterSpace
+
+                ClippingRectangle {
+                  Layout.fillWidth: true
+                  Layout.preferredHeight: root.previewHeight
+                  topLeftRadius: UserInterface.baseRadius
+                  topRightRadius: UserInterface.baseRadius
+                  bottomLeftRadius: UserInterface.innerRadius
+                  bottomRightRadius: UserInterface.innerRadius
+                  color: Theme.overlayBackdrop
+                  contentInsideBorder: true
+
+                  Image {
+                    id: lightWallpaperPreview
+                    property bool useFallback: false
+                    anchors.fill: parent
+                    source: useFallback ? Config.wallpaper : root.lightWallpaperPath
+                    sourceSize: Qt.size(Math.max(1, Math.round(width * 2)), Math.max(1, Math.round(height * 2)))
+                    fillMode: WallpaperService.fillMode
+                    asynchronous: true
+                    cache: true
+                    smooth: true
+                    mipmap: true
+                    visible: status === Image.Ready
+                    onStatusChanged: {
+                      if (status === Image.Error && !useFallback && Config.wallpaper && source.toString() !== Config.wallpaper)
+                        useFallback = true;
+                    }
+                  }
+
+                  Connections {
+                    target: Config
+                    function onWallpaperLightChanged() {
+                      lightWallpaperPreview.useFallback = false;
+                    }
+                  }
+
+                  Text {
+                    anchors.centerIn: parent
+                    readonly property bool hasSource: root.lightWallpaperPath.trim().length > 0
+                    visible: !hasSource || lightWallpaperPreview.status === Image.Error
+                    text: lightWallpaperPreview.status === Image.Error ? "Unable to load" : "No light wallpaper"
+                    font.family: UserInterface.textFont
+                    font.pixelSize: root.emptyStateFontSize
+                    color: Theme.text
+                  }
+
+                  MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                      FilePickerService.open({
+                        title: "Choose Light Wallpaper",
+                        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif", "*.avif"],
+                        onSelect: path => WallpaperService.setWallpaperForMode(path, "light"),
+                        onClose: () => SettingsService.closeOverlayView()
+                      });
+                      SettingsService.openOverlayView(Qt.resolvedUrl("../filepicker/FilePicker.qml"));
+                    }
+                  }
+                }
+
+                Item {
+                  Layout.fillWidth: true
+                  Layout.preferredHeight: root.rowHeight
+
+                  InteractiveSurface {
+                    anchors.fill: parent
+                    topLeftRadius: UserInterface.innerRadius
+                    topRightRadius: UserInterface.innerRadius
+                    bottomLeftRadius: UserInterface.baseRadius
+                    bottomRightRadius: UserInterface.baseRadius
+                    color: Theme.overlayBackdrop
+                    hoverColor: Theme.subtleTint
+                    rippleColor: Theme.primary
+                    pressedScale: 0.99
+                    onClicked: {
+                      FilePickerService.open({
+                        title: "Choose Light Wallpaper",
+                        nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.gif", "*.avif"],
+                        onSelect: path => WallpaperService.setWallpaperForMode(path, "light"),
+                        onClose: () => SettingsService.closeOverlayView()
+                      });
+                      SettingsService.openOverlayView(Qt.resolvedUrl("../filepicker/FilePicker.qml"));
+                    }
+
+                    SettingsRow {
+                      anchors {
+                        fill: parent
+                        leftMargin: root.sectionSpace
+                        rightMargin: root.sectionSpace
+                      }
+                      winW: root.winW
+                      winH: root.winH
+                      icon: "light_mode"
+                      title: "Light Wallpaper"
+                      subtitle: Theme.isDarkMode ? "Light mode" : "Light mode · Active"
+                      subtitleColor: Theme.isDarkMode ? Theme.muted : Theme.primary
+
+                      Text {
+                        text: "chevron_right"
+                        font.family: UserInterface.iconFont
+                        font.pixelSize: root.rowIconSize
+                        color: Theme.text
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          SettingsRow {
+            id: wallpaperFitRow
+            winW: root.winW
+            winH: root.winH
+            icon: "fit_screen"
+            title: "Wallpaper Fit"
+            subtitle: "Choose how the wallpaper scales to fill the screen"
+
+            SegmentedControl {
+              winW: root.winW
+              winH: root.winH
+              segmentColor: Theme.overlayBackdrop
+              hoverColor: Theme.subtleTint
+              options: WallpaperService.fitOptions
+              value: Config.wallpaperFit
+              onSelected: nextValue => Config.set("wallpaperFit", String(nextValue))
             }
           }
 

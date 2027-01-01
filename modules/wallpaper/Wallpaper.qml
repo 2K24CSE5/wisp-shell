@@ -70,7 +70,7 @@ Scope {
           anchors.fill: parent
           scale: 1.08
           transformOrigin: Item.Center
-          fillMode: Image.PreserveAspectCrop
+          fillMode: WallpaperService.fillMode
           sourceSize: Qt.size(Math.max(1, Math.round(width / 4)), Math.max(1, Math.round(height / 4)))
           asynchronous: true
           cache: true
@@ -142,16 +142,30 @@ Scope {
 
         Image {
           id: currentImage
+          property bool useFallback: false
           anchors.fill: parent
           anchors.margins: -UserInterface.wallpaperBleedFor(wallpaperWindow.width, wallpaperWindow.height, Motion.wallpaperEnterScale)
-          fillMode: Image.PreserveAspectCrop
+          fillMode: WallpaperService.fillMode
           transformOrigin: Item.Center
           asynchronous: true
           cache: true
           smooth: true
           mipmap: true
-          source: WallpaperService.displayedSource
-          opacity: (WallpaperService.displayedSource.length > 0 && !SettingsService.restarting && status === Image.Ready) ? 1.0 : 0.0
+          source: useFallback ? Directory.toFileUrl(Config.wallpaper) : WallpaperService.displayedSource
+          opacity: (source.toString().length > 0 && !SettingsService.restarting && status === Image.Ready) ? 1.0 : 0.0
+
+          onStatusChanged: {
+            const fallbackUrl = Directory.toFileUrl(Config.wallpaper);
+            if (status === Image.Error && !useFallback && fallbackUrl && source.toString() !== fallbackUrl)
+              useFallback = true;
+          }
+
+          Connections {
+            target: WallpaperService
+            function onDisplayedSourceChanged() {
+              currentImage.useFallback = false;
+            }
+          }
 
           Behavior on opacity {
             EffectAnimation {
@@ -164,7 +178,7 @@ Scope {
           id: nextImage
           anchors.fill: parent
           anchors.margins: -UserInterface.wallpaperBleedFor(wallpaperWindow.width, wallpaperWindow.height, Motion.wallpaperEnterScale)
-          fillMode: Image.PreserveAspectCrop
+          fillMode: WallpaperService.fillMode
           transformOrigin: Item.Center
           asynchronous: true
           cache: true
