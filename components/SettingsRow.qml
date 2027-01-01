@@ -10,6 +10,7 @@ Rectangle {
   property real winW: 0
   property real winH: 0
   property string icon: ""
+  property string iconSource: ""
   property string title: ""
   property string subtitle: ""
   property color subtitleColor: Theme.muted
@@ -51,8 +52,17 @@ Rectangle {
     anchors.fill: parent
     spacing: root.sectionSpace
 
+    AppIcon {
+      visible: root.iconSource.length > 0
+      winW: root.winW
+      winH: root.winH
+      source: root.iconSource
+      fallbackIcon: root.icon.length > 0 ? root.icon : "apps"
+      size: root.rowIconSize
+    }
+
     Text {
-      visible: root.icon.length > 0
+      visible: root.iconSource.length === 0 && root.icon.length > 0
       text: root.icon
       font.family: UserInterface.iconFont
       font.pixelSize: root.rowIconSize

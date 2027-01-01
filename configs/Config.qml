@@ -83,7 +83,8 @@ Singleton {
       themeStarship: false,
       themeVesktop: false,
       themeVscode: false,
-      defaultTerminal: ""
+      defaultTerminal: "",
+      startupApps: []
     })
 
   property string wallpaper: defaultSettings.wallpaper
@@ -159,6 +160,7 @@ Singleton {
   property bool themeVesktop: defaultSettings.themeVesktop
   property bool themeVscode: defaultSettings.themeVscode
   property string defaultTerminal: defaultSettings.defaultTerminal
+  property var startupApps: defaultSettings.startupApps
 
   property bool loaded: false
   readonly property string settingsFileUrl: Directory.ready ? Directory.toFileUrl(Directory.settingsFile) : ""
