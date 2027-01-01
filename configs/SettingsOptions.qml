@@ -65,12 +65,6 @@ Singleton {
       title: "System",
       icon: "tune",
       source: Qt.resolvedUrl("../modules/settings/SystemTab.qml")
-    },
-    {
-      id: "about",
-      title: "About",
-      icon: "info",
-      source: Qt.resolvedUrl("../modules/settings/AboutTab.qml")
     }
   ]
 
@@ -214,6 +208,6 @@ Singleton {
     { tabIndex: 9, icon: "timer", title: "Show Seconds", subtitle: "Display seconds next to the clock in Calendar", keywords: "system calendar clock seconds time", match: "Show Seconds", available: true },
     { tabIndex: 9, icon: "calendar_view_week", title: "Week Starts On", subtitle: "Choose the first day of the week in Calendar", keywords: "system calendar monday sunday first day week", match: "Week Starts On", available: true },
     { tabIndex: 9, icon: "format_list_numbered", title: "Show Week Numbers", subtitle: "Show ISO week numbers alongside the month grid", keywords: "system calendar iso week numbers", match: "Show Week Numbers", available: true },
-    { tabIndex: 10, icon: "info", title: "About", subtitle: "System, hardware, and version details", keywords: "about os kernel hostname uptime cpu ram memory gpu niri quickshell version", match: "System", available: true }
+    { tabIndex: 9, icon: "info", title: "About", subtitle: "System, hardware, and version details", keywords: "about os kernel hostname uptime cpu ram memory gpu niri quickshell version", match: "About", available: true }
   ]
 }

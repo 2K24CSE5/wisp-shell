@@ -10,6 +10,8 @@ Item {
   property real winW: 0
   property real winH: 0
 
+  signal backClicked
+
   readonly property int layoutSpace: UserInterface.space(winW, winH, "layout")
   readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
   readonly property int gutterSpace: UserInterface.space(winW, winH, "gutter")
@@ -100,9 +102,21 @@ Item {
     }
   }
 
+  ColumnLayout {
+    anchors.fill: parent
+    spacing: root.layoutSpace
+
+    Header {
+      winW: root.winW
+      winH: root.winH
+      title: "About"
+      onBackClicked: root.backClicked()
+    }
+
   Flickable {
     id: aboutFlick
-    anchors.fill: parent
+    Layout.fillWidth: true
+    Layout.fillHeight: true
     contentWidth: width
     contentHeight: aboutCol.implicitHeight
     clip: true
@@ -201,5 +215,6 @@ Item {
         }
       }
     }
+  }
   }
 }
