@@ -54,4 +54,4 @@ Before building any new UI control, list, input, or animation, inspect `componen
 ## Verification & Workflow
 - Run `qmllint-qt6` on modified QML files after edits (standalone `Failed to import qs.*` warnings are expected; ensure exit code `0`).
 - `Quickshell.watchFiles = false` — **do not restart `wisp-shell`**; the user restarts it manually.
-- Format requested commit messages in a ```` ```text ```` code block using `feat:`, `fix:`, or `refactor:` with no scope.
+- Format requested commit messages in a ```` ```text ```` code block using `feat:`, `fix:`, `refactor:`, `perf:`, `style:`, `docs:`, or `chore:` with no scope.
