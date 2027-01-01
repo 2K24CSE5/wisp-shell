@@ -23,7 +23,7 @@
     --sidebar-bg-color: {{light.background}};
     --sidebar-fg-color: {{light.text}};
     --sidebar-backdrop-color: {{light.background}};
-    --sidebar-border-color: transparent;
+    --sidebar-border-color: {{light.subtle}};
     --secondary-sidebar-bg-color: {{light.background}};
     --secondary-sidebar-fg-color: {{light.text}};
     --thumbnail-bg-color: {{light.overlay}};
@@ -108,7 +108,7 @@
     --sidebar-bg-color: {{dark.background}};
     --sidebar-fg-color: {{dark.text}};
     --sidebar-backdrop-color: {{dark.background}};
-    --sidebar-border-color: transparent;
+    --sidebar-border-color: {{dark.subtle}};
     --secondary-sidebar-bg-color: {{dark.background}};
     --secondary-sidebar-fg-color: {{dark.text}};
     --thumbnail-bg-color: {{dark.overlay}};
