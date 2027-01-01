@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.configs
 
 Singleton {
   id: root
@@ -835,6 +836,619 @@ Singleton {
         modifyConnProc.command = nextCmd;
         modifyConnProc.running = true;
       }
+    }
+  }
+
+  // ── Data Usage ────────────────────────────────────────────────────────
+  property var usageInterfaces: []
+  property var usageRawByIface: ({})
+  property var usageBaselineByIface: ({})
+  property double totalRxBytes: 0
+  property double totalTxBytes: 0
+
+  property string usageRange: "today"
+  property var usageHistoryDaily: ({})
+  property var usageHistoryDailyPerApp: ({})
+  property var usageHistoryLastByIface: ({})
+  property bool usageHistoryLoaded: false
+  readonly property string usageHistoryFileUrl: Directory.ready ? Directory.toFileUrl(Directory.networkUsageFile) : ""
+
+  readonly property double rangeRxBytes: usageRange === "session" ? totalRxBytes : sumHistoryRange(usageRangeDays(usageRange)).rx
+  readonly property double rangeTxBytes: usageRange === "session" ? totalTxBytes : sumHistoryRange(usageRangeDays(usageRange)).tx
+  readonly property double rangeTotalBytes: rangeRxBytes + rangeTxBytes
+
+  readonly property double monthlyTotalBytes: {
+    const s = sumHistoryRange(30);
+    return s.rx + s.tx;
+  }
+  readonly property double dataLimitBytes: Math.max(1, Config.networkDataLimitGb) * 1073741824
+  readonly property real dataLimitProgress: Config.networkDataLimitEnabled ? Math.min(1.0, monthlyTotalBytes / dataLimitBytes) : 0.0
+  readonly property bool dataLimitExceeded: Config.networkDataLimitEnabled && monthlyTotalBytes >= dataLimitBytes
+  readonly property bool dataLimitWarning: Config.networkDataLimitEnabled && !dataLimitExceeded && ((monthlyTotalBytes / dataLimitBytes) * 100 >= Config.networkDataWarningPercent)
+  property string lastDataLimitAlertKey: ""
+
+  property bool perAppAvailable: false
+  property bool perAppDirty: false
+  property bool perAppBatchDirty: false
+  property double perAppLastSaveMs: 0
+  property string perAppStatusText: ""
+  property var perAppSessionByName: ({})
+  property var perAppLastByKey: ({})
+  property var _desktopAppMetaByKey: ({})
+  property var _appMetaCache: ({})
+  property bool _desktopAppMetaReady: false
+  readonly property var perAppItems: buildPerAppItems(usageRange, perAppSessionByName, usageHistoryDailyPerApp)
+
+  function todayKey(): string {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function usageRangeDays(range: string): int {
+    if (range === "today")
+      return 1;
+    if (range === "7d")
+      return 7;
+    return 30;
+  }
+
+  function sumHistoryRange(days: int): var {
+    let rx = 0;
+    let tx = 0;
+    const now = new Date();
+    for (let i = 0; i < days; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const key = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      const entry = usageHistoryDaily[key];
+      if (entry) {
+        rx += Number(entry.rx) || 0;
+        tx += Number(entry.tx) || 0;
+      }
+    }
+    return { rx: rx, tx: tx };
+  }
+
+  function sumPerAppHistoryRange(days: int): var {
+    const byApp = {};
+    const now = new Date();
+    for (let i = 0; i < days; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const key = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      const dayMap = usageHistoryDailyPerApp[key];
+      if (!dayMap || typeof dayMap !== "object")
+        continue;
+      const apps = Object.keys(dayMap);
+      for (let j = 0; j < apps.length; j++) {
+        const appName = apps[j];
+        const entry = dayMap[appName];
+        if (!entry)
+          continue;
+        if (!byApp[appName])
+          byApp[appName] = { rx: 0, tx: 0 };
+        byApp[appName].rx += Number(entry.rx) || 0;
+        byApp[appName].tx += Number(entry.tx) || 0;
+      }
+    }
+    return byApp;
+  }
+
+  function rebuildDesktopAppMeta(): void {
+    const map = {};
+    const entries = DesktopEntries.applications.values;
+    for (let i = 0; i < entries.length; i++) {
+      const e = entries[i];
+      if (!e)
+        continue;
+      const name = String(e.name || "").trim();
+      if (!name)
+        continue;
+      const iconName = String(e.icon || "").trim();
+      const meta = {
+        displayName: name,
+        iconSource: iconName.length > 0 ? (Quickshell.iconPath(iconName, true) || "") : ""
+      };
+      const idKey = String(e.id || "").toLowerCase().replace(/\.desktop$/, "");
+      if (idKey && !map[idKey])
+        map[idKey] = meta;
+      if (idKey && idKey.indexOf(".") !== -1) {
+        const tail = idKey.split(".").pop();
+        if (tail && !map[tail])
+          map[tail] = meta;
+      }
+      if (e.command && e.command.length > 0) {
+        const bin = String(e.command[0] || "").split("/").pop().toLowerCase();
+        if (bin && bin !== "env" && bin !== "sh" && bin !== "bash" && !map[bin])
+          map[bin] = meta;
+      }
+      const lowerName = name.toLowerCase();
+      if (lowerName && !map[lowerName])
+        map[lowerName] = meta;
+      const wmClass = String(e.startupClass || "").toLowerCase();
+      if (wmClass && !map[wmClass])
+        map[wmClass] = meta;
+    }
+    _desktopAppMetaByKey = map;
+    _appMetaCache = ({});
+    _desktopAppMetaReady = true;
+  }
+
+  function formatAppDisplayName(rawName: string): string {
+    const clean = String(rawName || "").trim();
+    if (!clean)
+      return "Unknown";
+    const acronyms = { tcp: "TCP", udp: "UDP", ssh: "SSH", dns: "DNS", vpn: "VPN", http: "HTTP", https: "HTTPS", ftp: "FTP", cli: "CLI", gui: "GUI", url: "URL", git: "Git", api: "API" };
+    const words = clean.replace(/[_-]+/g, " ").replace(/\s+/g, " ").split(" ");
+    const out = [];
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i];
+      if (!w)
+        continue;
+      const lw = w.toLowerCase();
+      if (acronyms[lw])
+        out.push(acronyms[lw]);
+      else
+        out.push(w.charAt(0).toUpperCase() + w.slice(1));
+    }
+    return out.length > 0 ? out.join(" ") : clean;
+  }
+
+  function resolveAppMeta(rawName: string): var {
+    if (!_desktopAppMetaReady)
+      rebuildDesktopAppMeta();
+    const clean = String(rawName || "").trim();
+    const lower = clean.toLowerCase();
+    if (_appMetaCache[lower])
+      return _appMetaCache[lower];
+    const candidates = [lower];
+    const stripped = lower.replace(/(-bin|-wrapped|\.bin|\.sh|\.exe)$/, "");
+    if (stripped !== lower)
+      candidates.push(stripped);
+    const dashParts = lower.split("-");
+    if (dashParts.length > 2)
+      candidates.push(dashParts[0] + "-" + dashParts[1]);
+    if (dashParts.length > 1)
+      candidates.push(dashParts[0]);
+    for (let i = 0; i < candidates.length; i++) {
+      const hit = _desktopAppMetaByKey[candidates[i]];
+      if (hit) {
+        _appMetaCache[lower] = hit;
+        return hit;
+      }
+    }
+    const fallback = {
+      displayName: formatAppDisplayName(clean),
+      iconSource: lower ? (Quickshell.iconPath(lower, true) || "") : ""
+    };
+    _appMetaCache[lower] = fallback;
+    return fallback;
+  }
+
+  function isUnattributedAppKey(name: string): bool {
+    const clean = String(name || "").trim();
+    if (!clean)
+      return true;
+    const lower = clean.toLowerCase();
+    if (lower.indexOf("unknown ") === 0)
+      return true;
+    if (/^\d{1,3}(?:\.\d{1,3}){3}:\d+/.test(clean))
+      return true;
+    if (/^[0-9a-f:\[\]]+:\d+-[0-9a-f:\[\]]+:\d+$/i.test(clean))
+      return true;
+    return false;
+  }
+
+  function extractAppName(rawProc: string): string {
+    const cleaned = String(rawProc || "").trim().replace(/\/\d+\/\d+$/, "").trim();
+    if (!cleaned)
+      return "";
+    if (cleaned.toLowerCase().indexOf("unknown ") === 0)
+      return cleaned;
+    const firstToken = cleaned.split(/\s+/)[0] || "";
+    return firstToken.split("/").pop().trim();
+  }
+
+  function buildPerAppItems(range: string, sessionMap: var, dailyMap: var): var {
+    const source = range === "session" ? (sessionMap || {}) : sumPerAppHistoryRange(usageRangeDays(range));
+    const names = Object.keys(source);
+    const merged = {};
+    for (let i = 0; i < names.length; i++) {
+      const rawName = names[i];
+      const entry = source[rawName];
+      const rx = Number(entry && entry.rx) || 0;
+      const tx = Number(entry && entry.tx) || 0;
+      if (rx + tx <= 0)
+        continue;
+      const key = extractAppName(rawName) || rawName;
+      if (isUnattributedAppKey(key))
+        continue;
+      if (!merged[key])
+        merged[key] = { rx: 0, tx: 0 };
+      merged[key].rx += rx;
+      merged[key].tx += tx;
+    }
+    const mergedNames = Object.keys(merged);
+    const items = [];
+    for (let i = 0; i < mergedNames.length; i++) {
+      const name = mergedNames[i];
+      const rx = merged[name].rx;
+      const tx = merged[name].tx;
+      const total = rx + tx;
+      if (total > 0) {
+        const meta = resolveAppMeta(name);
+        items.push({
+          name: name,
+          displayName: meta.displayName,
+          iconSource: meta.iconSource,
+          rxBytes: rx,
+          txBytes: tx,
+          totalBytes: total
+        });
+      }
+    }
+    items.sort((a, b) => b.totalBytes - a.totalBytes);
+    return items;
+  }
+
+  function loadUsageHistory(): void {
+    if (!Directory.hasValidFileViewPath(usageHistoryFile))
+      return;
+    const raw = usageHistoryFile.text().trim();
+    if (!raw) {
+      usageHistoryDaily = ({});
+      usageHistoryDailyPerApp = ({});
+      usageHistoryLastByIface = ({});
+      usageHistoryLoaded = true;
+      return;
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      usageHistoryDaily = (parsed && parsed.daily && typeof parsed.daily === "object") ? parsed.daily : ({});
+      usageHistoryDailyPerApp = (parsed && parsed.dailyPerApp && typeof parsed.dailyPerApp === "object") ? parsed.dailyPerApp : ({});
+      usageHistoryLastByIface = (parsed && parsed.lastByIface && typeof parsed.lastByIface === "object") ? parsed.lastByIface : ({});
+    } catch (e) {
+      usageHistoryDaily = ({});
+      usageHistoryDailyPerApp = ({});
+      usageHistoryLastByIface = ({});
+    }
+    usageHistoryLoaded = true;
+  }
+
+  function saveUsageHistory(): void {
+    if (!Directory.hasValidFileViewPath(usageHistoryFile))
+      return;
+    usageHistoryFile.setText(JSON.stringify({
+      daily: usageHistoryDaily,
+      dailyPerApp: usageHistoryDailyPerApp,
+      lastByIface: usageHistoryLastByIface
+    }, null, 2) + "\n");
+  }
+
+  function prunePerAppHistory(map: var): var {
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - 35);
+    const cutoffKey = cutoff.getFullYear() + "-" + String(cutoff.getMonth() + 1).padStart(2, "0") + "-" + String(cutoff.getDate()).padStart(2, "0");
+    const keys = Object.keys(map || {});
+    for (let i = 0; i < keys.length; i++) {
+      if (keys[i] < cutoffKey)
+        delete map[keys[i]];
+    }
+    return map;
+  }
+
+  function handlePerAppLine(rawLine: string): void {
+    const line = String(rawLine || "").trim();
+    if (!line)
+      return;
+    if (line === "__MISSING__") {
+      perAppAvailable = false;
+      perAppStatusText = "Install nethogs to view per-app network usage";
+      return;
+    }
+    if (line === "__PERM__") {
+      perAppAvailable = false;
+      perAppStatusText = "Per-app tracking requires cap_net_raw/cap_net_admin on nethogs";
+      return;
+    }
+    if (line.indexOf("Refreshing:") === 0) {
+      perAppAvailable = true;
+      if (perAppBatchDirty) {
+        perAppBatchDirty = false;
+        perAppSessionByName = Object.assign({}, perAppSessionByName || {});
+        if (usageHistoryLoaded)
+          usageHistoryDailyPerApp = Object.assign({}, usageHistoryDailyPerApp || {});
+      }
+      if (perAppItems.length === 0)
+        perAppStatusText = "No active per-app traffic captured";
+      else
+        perAppStatusText = "";
+      const nowMs = Date.now();
+      if (perAppDirty && usageHistoryLoaded && (nowMs - perAppLastSaveMs >= 10000)) {
+        perAppDirty = false;
+        perAppLastSaveMs = nowMs;
+        prunePerAppHistory(usageHistoryDailyPerApp);
+        saveUsageHistory();
+      }
+      return;
+    }
+
+    const cols = line.split(/\t+/);
+    if (cols.length < 3)
+      return;
+    const rawProc = cols[0].trim();
+    const txRaw = Number(cols[1]);
+    const rxRaw = Number(cols[2]);
+    if (!rawProc || !Number.isFinite(rxRaw) || !Number.isFinite(txRaw))
+      return;
+    const appName = extractAppName(rawProc);
+    if (isUnattributedAppKey(appName))
+      return;
+
+    // nethogs -v 2 reports cumulative totals in exact bytes
+    const rxBytes = Math.max(0, rxRaw);
+    const txBytes = Math.max(0, txRaw);
+    const prev = perAppLastByKey[rawProc];
+    const dRx = prev ? (rxBytes >= prev.rx ? rxBytes - prev.rx : rxBytes) : rxBytes;
+    const dTx = prev ? (txBytes >= prev.tx ? txBytes - prev.tx : txBytes) : txBytes;
+    perAppLastByKey[rawProc] = { rx: rxBytes, tx: txBytes };
+
+    if (dRx <= 0 && dTx <= 0)
+      return;
+
+    perAppAvailable = true;
+    perAppStatusText = "";
+    perAppBatchDirty = true;
+
+    const curSess = perAppSessionByName[appName];
+    if (curSess) {
+      curSess.rx = (Number(curSess.rx) || 0) + dRx;
+      curSess.tx = (Number(curSess.tx) || 0) + dTx;
+    } else {
+      perAppSessionByName[appName] = { rx: dRx, tx: dTx };
+    }
+
+    if (usageHistoryLoaded) {
+      const today = todayKey();
+      let curDay = usageHistoryDailyPerApp[today];
+      if (!curDay) {
+        curDay = {};
+        usageHistoryDailyPerApp[today] = curDay;
+      }
+      const curApp = curDay[appName];
+      if (curApp) {
+        curApp.rx = (Number(curApp.rx) || 0) + dRx;
+        curApp.tx = (Number(curApp.tx) || 0) + dTx;
+      } else {
+        curDay[appName] = { rx: dRx, tx: dTx };
+      }
+      perAppDirty = true;
+    }
+  }
+
+  function recordUsageToHistory(nextRaw: var): void {
+    const today = todayKey();
+    const nextDaily = Object.assign({}, usageHistoryDaily || {});
+    const curDay = nextDaily[today] ? { rx: Number(nextDaily[today].rx) || 0, tx: Number(nextDaily[today].tx) || 0 } : { rx: 0, tx: 0 };
+    const prevLast = usageHistoryLastByIface || {};
+    const keys = Object.keys(nextRaw || {});
+    for (let i = 0; i < keys.length; i++) {
+      const name = keys[i];
+      const cur = nextRaw[name];
+      const prev = prevLast[name];
+      const dRx = prev ? (cur.rx >= prev.rx ? cur.rx - prev.rx : cur.rx) : cur.rx;
+      const dTx = prev ? (cur.tx >= prev.tx ? cur.tx - prev.tx : cur.tx) : cur.tx;
+      curDay.rx += dRx;
+      curDay.tx += dTx;
+    }
+    nextDaily[today] = curDay;
+
+    // Prune entries older than 35 days
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - 35);
+    const cutoffKey = cutoff.getFullYear() + "-" + String(cutoff.getMonth() + 1).padStart(2, "0") + "-" + String(cutoff.getDate()).padStart(2, "0");
+    const dayKeys = Object.keys(nextDaily);
+    for (let i = 0; i < dayKeys.length; i++) {
+      if (dayKeys[i] < cutoffKey)
+        delete nextDaily[dayKeys[i]];
+    }
+
+    usageHistoryDaily = nextDaily;
+    usageHistoryLastByIface = nextRaw;
+    saveUsageHistory();
+    checkDataLimitAlert();
+  }
+
+  function checkDataLimitAlert(): void {
+    if (!Config.networkDataLimitEnabled)
+      return;
+    const monthKey = todayKey().slice(0, 7);
+    if (dataLimitExceeded) {
+      const key = monthKey + ":exceeded:" + Config.networkDataLimitGb;
+      if (lastDataLimitAlertKey !== key) {
+        lastDataLimitAlertKey = key;
+        dataLimitNotifyProc.command = ["notify-send", "-u", "critical", "Data Limit Reached", formatBytes(monthlyTotalBytes) + " used of " + Config.networkDataLimitGb + " GiB limit"];
+        dataLimitNotifyProc.running = true;
+      }
+    } else if (dataLimitWarning) {
+      const key = monthKey + ":warn:" + Config.networkDataLimitGb + ":" + Config.networkDataWarningPercent;
+      if (lastDataLimitAlertKey !== key) {
+        lastDataLimitAlertKey = key;
+        dataLimitNotifyProc.command = ["notify-send", "Data Usage Warning", formatBytes(monthlyTotalBytes) + " used of " + Config.networkDataLimitGb + " GiB limit"];
+        dataLimitNotifyProc.running = true;
+      }
+    }
+  }
+
+  function formatBytes(bytes: double): string {
+    if (!Number.isFinite(bytes) || bytes <= 0)
+      return "0 B";
+    const units = ["B", "KiB", "MiB", "GiB", "TiB"];
+    let val = bytes;
+    let i = 0;
+    while (val >= 1024 && i < units.length - 1) {
+      val /= 1024;
+      i++;
+    }
+    return (i === 0 ? Math.round(val) : val.toFixed(val >= 100 ? 0 : (val >= 10 ? 1 : 2))) + " " + units[i];
+  }
+
+  function refreshUsage(): void {
+    if (Directory.hasValidFileViewPath(usageHistoryFile) && !usageHistoryLoaded)
+      usageHistoryFile.reload();
+    if (!usageProc.running)
+      usageProc.running = true;
+  }
+
+  function refreshPerAppUsage(): void {
+    if (perAppProc.running) {
+      if (perAppDirty && usageHistoryLoaded) {
+        perAppDirty = false;
+        perAppLastSaveMs = Date.now();
+        usageHistoryDailyPerApp = prunePerAppHistory(Object.assign({}, usageHistoryDailyPerApp || {}));
+        saveUsageHistory();
+      }
+      return;
+    }
+    perAppStatusText = "";
+    perAppLastByKey = ({});
+    perAppProc.running = true;
+  }
+
+  function resetUsageBaseline(): void {
+    const next = {};
+    const keys = Object.keys(usageRawByIface || {});
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      next[k] = {
+        rx: usageRawByIface[k].rx,
+        tx: usageRawByIface[k].tx
+      };
+    }
+    usageBaselineByIface = next;
+    perAppSessionByName = ({});
+    applyUsageTotals();
+  }
+
+  function clearUsageHistory(): void {
+    usageHistoryDaily = ({});
+    usageHistoryDailyPerApp = ({});
+    usageHistoryLastByIface = Object.assign({}, usageRawByIface || {});
+    perAppSessionByName = ({});
+    perAppDirty = false;
+    lastDataLimitAlertKey = "";
+    saveUsageHistory();
+    resetUsageBaseline();
+  }
+
+  Component.onCompleted: {
+    refreshUsage();
+    refreshPerAppUsage();
+  }
+
+  function applyUsageTotals(): void {
+    const list = [];
+    let sumRx = 0;
+    let sumTx = 0;
+    const keys = Object.keys(usageRawByIface || {});
+    for (let i = 0; i < keys.length; i++) {
+      const name = keys[i];
+      const cur = usageRawByIface[name];
+      const base = usageBaselineByIface[name];
+      const rx = (base && cur.rx >= base.rx) ? (cur.rx - base.rx) : cur.rx;
+      const tx = (base && cur.tx >= base.tx) ? (cur.tx - base.tx) : cur.tx;
+      sumRx += rx;
+      sumTx += tx;
+      if (rx > 0 || tx > 0) {
+        list.push({
+          name: name,
+          rxBytes: rx,
+          txBytes: tx,
+          totalBytes: rx + tx
+        });
+      }
+    }
+    list.sort((a, b) => b.totalBytes - a.totalBytes);
+    totalRxBytes = sumRx;
+    totalTxBytes = sumTx;
+    usageInterfaces = list;
+  }
+
+  function parseUsage(raw: string): void {
+    const lines = String(raw || "").split("\n");
+    const nextRaw = {};
+    for (let i = 0; i < lines.length; i++) {
+      const parts = lines[i].trim().split("|");
+      if (parts.length < 3)
+        continue;
+      const name = parts[0].trim();
+      const rx = Number(parts[1]);
+      const tx = Number(parts[2]);
+      if (!name || !Number.isFinite(rx) || !Number.isFinite(tx))
+        continue;
+      nextRaw[name] = { rx: rx, tx: tx };
+    }
+    usageRawByIface = nextRaw;
+    applyUsageTotals();
+    if (usageHistoryLoaded)
+      recordUsageToHistory(nextRaw);
+  }
+
+  Process {
+    id: usageProc
+    command: ["sh", "-c", "for d in /sys/class/net/*; do n=$(basename \"$d\"); [ \"$n\" = \"lo\" ] && continue; [ -r \"$d/statistics/rx_bytes\" ] || continue; rx=$(cat \"$d/statistics/rx_bytes\" 2>/dev/null || echo 0); tx=$(cat \"$d/statistics/tx_bytes\" 2>/dev/null || echo 0); printf '%s|%s|%s\\n' \"$n\" \"$rx\" \"$tx\"; done"]
+    stdout: StdioCollector {
+      onStreamFinished: root.parseUsage(text)
+    }
+  }
+
+  Process {
+    id: dataLimitNotifyProc
+    running: false
+  }
+
+  Process {
+    id: perAppProc
+    command: ["sh", "-c", "command -v nethogs >/dev/null 2>&1 || { echo '__MISSING__'; exit 0; }; stdbuf -oL nethogs -t -v 2 -d 2 2>/dev/null || echo '__PERM__'"]
+    stdout: SplitParser {
+      onRead: data => root.handlePerAppLine(data)
+    }
+    onExited: {
+      if (root.perAppDirty && root.usageHistoryLoaded) {
+        root.perAppDirty = false;
+        root.perAppLastSaveMs = Date.now();
+        root.usageHistoryDailyPerApp = root.prunePerAppHistory(Object.assign({}, root.usageHistoryDailyPerApp || {}));
+        root.saveUsageHistory();
+      }
+      if (!root.perAppAvailable && root.perAppStatusText.length === 0)
+        root.perAppStatusText = "Per-app tracking requires cap_net_raw/cap_net_admin on nethogs";
+    }
+  }
+
+  FileView {
+    id: usageHistoryFile
+    printErrors: false
+    path: root.usageHistoryFileUrl
+    onLoaded: root.loadUsageHistory()
+    onLoadFailed: {
+      if (!root.usageHistoryLoaded) {
+        root.usageHistoryLoaded = true;
+        if (Object.keys(root.usageRawByIface || {}).length > 0)
+          root.recordUsageToHistory(root.usageRawByIface);
+      }
+    }
+  }
+
+  Connections {
+    target: Directory
+    function onReadyChanged() {
+      if (Directory.hasValidFileViewPath(usageHistoryFile))
+        usageHistoryFile.reload();
+    }
+  }
+
+  Connections {
+    target: DesktopEntries.applications
+    function onValuesChanged() {
+      root.rebuildDesktopAppMeta();
     }
   }
 }

@@ -55,7 +55,8 @@ ListView {
     NumberAnimation {
       properties: "x,y"
       duration: Motion.durationShort
-      easing.type: Easing.OutCubic
+      easing.type: Easing.Bezier
+      easing.bezierCurve: Motion.expressiveSpatial
     }
   }
 
@@ -64,7 +65,8 @@ ListView {
     NumberAnimation {
       properties: "x,y"
       duration: Motion.durationShort
-      easing.type: Easing.OutCubic
+      easing.type: Easing.Bezier
+      easing.bezierCurve: Motion.expressiveSpatial
     }
   }
 

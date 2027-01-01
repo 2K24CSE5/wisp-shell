@@ -74,15 +74,15 @@ Widget {
   }
 
   Behavior on width {
-    SpatialAnimation {
+    EffectAnimation {
       duration: Motion.durationMedium
-}
+    }
   }
 
   Behavior on height {
-    SpatialAnimation {
+    EffectAnimation {
       duration: Motion.durationMedium
-}
+    }
   }
 
   Column {
@@ -96,9 +96,9 @@ Widget {
     spacing: root.slotSpacing
 
     Behavior on spacing {
-      SpatialAnimation {
+      EffectAnimation {
         duration: Motion.durationMedium
-}
+      }
     }
 
     Repeater {
@@ -120,7 +120,6 @@ Widget {
           return isFocused ? Math.min(root.maxEdgeHeight, Math.round(root.baseEdgeHeight * 1.45)) : root.baseEdgeHeight;
         }
         readonly property int targetRadius: root.overviewOpen ? Math.round(targetWidth / 2) : Math.min(root.edgeRadius, Math.floor(targetWidth / 2))
-        readonly property real targetX: root.overviewOpen ? Math.round((railColumn.width - targetWidth) / 2) : 0
         readonly property real targetOpacity: {
           if (isFocused)
             return root.overviewOpen ? 1.0 : 0.95;
@@ -135,14 +134,14 @@ Widget {
         height: targetHeight
 
         Behavior on height {
-          SpatialAnimation {
+          EffectAnimation {
             duration: Motion.durationMedium
-}
+          }
         }
 
         Rectangle {
           id: pill
-          x: wsSlot.targetX
+          anchors.horizontalCenter: parent.horizontalCenter
           anchors.verticalCenter: parent.verticalCenter
           width: wsSlot.targetWidth
           height: parent.height
@@ -152,16 +151,10 @@ Widget {
           scale: 1.0
           transformOrigin: Item.Center
 
-          Behavior on x {
-            SpatialAnimation {
+          Behavior on width {
+            EffectAnimation {
               duration: Motion.durationMedium
             }
-          }
-
-          Behavior on width {
-            SpatialAnimation {
-              duration: Motion.durationMedium
-}
           }
 
           Behavior on radius {

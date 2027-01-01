@@ -232,7 +232,7 @@ Item {
               onClicked: root.cancelEdit()
 
               Behavior on Layout.preferredWidth {
-                SpatialAnimation {
+                EffectAnimation {
                   duration: Motion.durationShort
                 }
               }

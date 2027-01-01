@@ -16,7 +16,8 @@ ParallelAnimation {
     from: 0.0
     to: 1.0
     duration: root.duration
-    easing.type: Easing.OutCubic
+    easing.type: Easing.Bezier
+    easing.bezierCurve: Motion.expressiveEffects
   }
 
   NumberAnimation {
@@ -25,6 +26,7 @@ ParallelAnimation {
     from: root.direction * root.distance
     to: 0
     duration: root.duration
-    easing.type: Easing.OutCubic
+    easing.type: Easing.Bezier
+    easing.bezierCurve: Motion.expressiveSpatial
   }
 }

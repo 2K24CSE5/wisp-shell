@@ -49,7 +49,7 @@ Rectangle {
 
   Behavior on implicitHeight {
     enabled: root.shellReady && root.cardDismissing
-    SpatialAnimation {}
+    EffectAnimation {}
   }
 
   Behavior on scale {
@@ -251,7 +251,7 @@ Rectangle {
 
             Behavior on implicitHeight {
               enabled: notifRow.rowDismissing
-              SpatialAnimation {}
+              EffectAnimation {}
             }
 
             Behavior on opacity {
@@ -392,7 +392,7 @@ Rectangle {
 
                     Behavior on Layout.preferredHeight {
                       enabled: root.shellReady && bodyClip.userToggled
-                      SpatialAnimation {
+                      EffectAnimation {
                         duration: Motion.durationMedium
                       }
                     }

@@ -318,27 +318,11 @@ Item {
         }
       }
 
-      Item {
-        id: appsSectionWrap
-        readonly property bool shown: AudioService.appStreams.length > 0
-        Layout.fillWidth: true
-        Layout.preferredHeight: shown ? appsSection.implicitHeight : 0
-        clip: true
-        opacity: shown ? 1.0 : 0.0
-        visible: opacity > 0.01
-
-        Behavior on Layout.preferredHeight {
-          SpatialAnimation {}
-        }
-        Behavior on opacity {
-          EffectAnimation {}
-        }
+      ExpandableSection {
+        expanded: AudioService.appStreams.length > 0
 
         SettingsSection {
           id: appsSection
-          anchors.left: parent.left
-          anchors.right: parent.right
-          anchors.top: parent.top
           winW: root.winW
           winH: root.winH
           icon: "tune"

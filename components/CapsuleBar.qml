@@ -30,7 +30,7 @@ Item {
 
   Behavior on animValue {
     enabled: root.animate && !dragArea.pressed
-    SpatialAnimation {
+    EffectAnimation {
       duration: root.duration
     }
   }

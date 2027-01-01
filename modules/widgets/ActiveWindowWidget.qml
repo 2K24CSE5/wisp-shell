@@ -78,9 +78,9 @@ Widget {
   }
 
   Behavior on height {
-    SpatialAnimation {
+    EffectAnimation {
       duration: Motion.durationMedium
-}
+    }
   }
 
   Rectangle {
@@ -146,9 +146,9 @@ Widget {
         opacity: isCurrent ? 0.95 : (segMouse.containsMouse ? 0.85 : 0.55)
 
         Behavior on width {
-          SpatialAnimation {
+          EffectAnimation {
             duration: Motion.durationMedium
-}
+          }
         }
 
         Behavior on opacity {

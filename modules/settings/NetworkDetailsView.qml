@@ -1,4 +1,3 @@
-pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.configs
@@ -224,26 +223,12 @@ Item {
             }
           }
 
-          Item {
-            id: staticIpWrap
-            readonly property bool shown: root.ipv4Method === "manual"
-            Layout.fillWidth: true
-            Layout.preferredHeight: shown ? (root.rowHeight * 2 + root.sectionSpace) : 0
-            clip: true
-            opacity: shown ? 1.0 : 0.0
-            visible: opacity > 0.01
-
-            Behavior on Layout.preferredHeight {
-              SpatialAnimation {}
-            }
-            Behavior on opacity {
-              EffectAnimation {}
-            }
+          ExpandableSection {
+            expanded: root.ipv4Method === "manual"
+            targetHeight: root.rowHeight * 2 + root.sectionSpace
 
             ColumnLayout {
-              anchors.left: parent.left
-              anchors.right: parent.right
-              anchors.top: parent.top
+              Layout.fillWidth: true
               spacing: root.sectionSpace
 
               SettingsRow {
@@ -408,26 +393,12 @@ Item {
             }
           }
 
-          Item {
-            id: staticIpv6Wrap
-            readonly property bool shown: root.ipv6Method === "manual"
-            Layout.fillWidth: true
-            Layout.preferredHeight: shown ? (root.rowHeight * 2 + root.sectionSpace) : 0
-            clip: true
-            opacity: shown ? 1.0 : 0.0
-            visible: opacity > 0.01
-
-            Behavior on Layout.preferredHeight {
-              SpatialAnimation {}
-            }
-            Behavior on opacity {
-              EffectAnimation {}
-            }
+          ExpandableSection {
+            expanded: root.ipv6Method === "manual"
+            targetHeight: root.rowHeight * 2 + root.sectionSpace
 
             ColumnLayout {
-              anchors.left: parent.left
-              anchors.right: parent.right
-              anchors.top: parent.top
+              Layout.fillWidth: true
               spacing: root.sectionSpace
 
               SettingsRow {

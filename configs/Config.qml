@@ -22,6 +22,8 @@ Singleton {
           light: {}
         }),
       baseRadius: 12,
+      animationSpeed: "default",
+      animationStyle: "expressive",
       layoutGap: 12,
       windowRadius: 12,
       openWindowMaximized: true,
@@ -84,7 +86,10 @@ Singleton {
       themeVesktop: false,
       themeVscode: false,
       defaultTerminal: "",
-      startupApps: []
+      startupApps: [],
+      networkDataLimitEnabled: false,
+      networkDataLimitGb: 10,
+      networkDataWarningPercent: 80
     })
 
   property string wallpaper: defaultSettings.wallpaper
@@ -98,6 +103,8 @@ Singleton {
   property string paletteAccent: defaultSettings.paletteAccent
   property var paletteCustom: defaultSettings.paletteCustom
   property int baseRadius: defaultSettings.baseRadius
+  property string animationSpeed: defaultSettings.animationSpeed
+  property string animationStyle: defaultSettings.animationStyle
   property int layoutGap: defaultSettings.layoutGap
   property int windowRadius: defaultSettings.windowRadius
   property bool openWindowMaximized: defaultSettings.openWindowMaximized
@@ -161,6 +168,9 @@ Singleton {
   property bool themeVscode: defaultSettings.themeVscode
   property string defaultTerminal: defaultSettings.defaultTerminal
   property var startupApps: defaultSettings.startupApps
+  property bool networkDataLimitEnabled: defaultSettings.networkDataLimitEnabled
+  property int networkDataLimitGb: defaultSettings.networkDataLimitGb
+  property int networkDataWarningPercent: defaultSettings.networkDataWarningPercent
 
   property bool loaded: false
   readonly property string settingsFileUrl: Directory.ready ? Directory.toFileUrl(Directory.settingsFile) : ""

@@ -56,7 +56,7 @@ RowLayout {
   }
 
   Behavior on spacing {
-    SpatialAnimation {}
+    EffectAnimation {}
   }
 
   IconButton {
@@ -84,7 +84,7 @@ RowLayout {
     }
 
     Behavior on Layout.preferredWidth {
-      SpatialAnimation {}
+      EffectAnimation {}
     }
 
     Behavior on opacity {
@@ -125,7 +125,7 @@ RowLayout {
     }
 
     Behavior on Layout.preferredWidth {
-      SpatialAnimation {}
+      EffectAnimation {}
     }
 
     Behavior on topLeftRadius {

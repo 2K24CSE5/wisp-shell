@@ -191,7 +191,7 @@ Modal {
               clip: true
 
               Behavior on width {
-                SpatialAnimation {
+                EffectAnimation {
                   duration: Motion.durationShort
                 }
               }

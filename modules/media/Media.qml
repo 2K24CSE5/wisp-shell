@@ -231,7 +231,8 @@ Modal {
                 target: lyricsList
                 property: "contentY"
                 duration: Motion.durationMedium
-                easing.type: Easing.OutCubic
+                easing.type: Easing.Bezier
+                easing.bezierCurve: Motion.expressiveSpatial
               }
 
               function scrollToActive(index): void {

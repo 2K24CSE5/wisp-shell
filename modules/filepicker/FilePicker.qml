@@ -306,7 +306,7 @@ Item {
           clip: true
 
           Behavior on Layout.preferredWidth {
-            SpatialAnimation {}
+            EffectAnimation {}
           }
 
           RowLayout {

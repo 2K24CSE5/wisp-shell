@@ -240,7 +240,7 @@ Item {
 
           Behavior on Layout.preferredHeight {
             enabled: historyBodyClip.userToggled
-            SpatialAnimation {
+            EffectAnimation {
               duration: Motion.durationMedium
             }
           }

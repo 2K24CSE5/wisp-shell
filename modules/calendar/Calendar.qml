@@ -741,7 +741,7 @@ Modal {
 
           Behavior on Layout.preferredHeight {
             enabled: notesList.animationsReady
-            SpatialAnimation {
+            EffectAnimation {
               duration: Motion.durationShort
             }
           }
@@ -894,7 +894,7 @@ Modal {
           clip: true
 
           Behavior on Layout.preferredHeight {
-            SpatialAnimation {
+            EffectAnimation {
               duration: Motion.durationShort
             }
           }

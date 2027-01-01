@@ -49,7 +49,8 @@ Widget {
     from: 0.0
     to: 1.0
     duration: Motion.durationShort
-    easing.type: Easing.OutCubic
+    easing.type: Easing.Bezier
+    easing.bezierCurve: Motion.expressiveEffects
   }
 
   Rectangle {

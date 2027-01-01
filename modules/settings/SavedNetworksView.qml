@@ -84,6 +84,10 @@ Item {
               interactive: false
               clip: false
               spacing: root.gutterSpace
+
+              Behavior on Layout.preferredHeight {
+                EffectAnimation {}
+              }
               model: ScriptModel {
                 values: NetworkSettingsService.savedProfiles
                 objectProp: "name"

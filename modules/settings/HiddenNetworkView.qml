@@ -1,4 +1,3 @@
-pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.configs
@@ -148,27 +147,15 @@ Item {
             }
           }
 
-          Item {
+          ExpandableSection {
             id: pwdWrap
             readonly property bool shown: root.securityMode === "wpa"
-            Layout.fillWidth: true
-            Layout.preferredHeight: shown ? pwdInput.inputHeight : 0
-            clip: true
-            opacity: shown ? 1.0 : 0.0
-            visible: opacity > 0.01
-
-            Behavior on Layout.preferredHeight {
-              SpatialAnimation {}
-            }
-            Behavior on opacity {
-              EffectAnimation {}
-            }
+            expanded: shown
+            targetHeight: pwdInput.inputHeight
 
             PasswordInput {
               id: pwdInput
-              anchors.left: parent.left
-              anchors.right: parent.right
-              anchors.top: parent.top
+              Layout.fillWidth: true
               height: pwdInput.inputHeight
               winW: root.winW
               winH: root.winH

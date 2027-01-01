@@ -23,6 +23,7 @@ ShellRoot {
     Quickshell.watchFiles = false;
     void NiriConfig;
     void ThemeService;
+    void NetworkSettingsService;
   }
 
   Wallpaper {}

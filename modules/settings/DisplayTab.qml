@@ -256,28 +256,13 @@ Item {
             }
           }
 
-          Item {
-            id: positionRowWrap
-            readonly property bool shown: DisplayService.outputs.length > 1 && root.selectedOutput !== null && root.selectedOutput.name !== DisplayService.outputs[0].name
-            Layout.fillWidth: true
-            Layout.preferredHeight: shown ? root.rowHeight : 0
-            clip: true
-            opacity: shown ? 1.0 : 0.0
-            visible: opacity > 0.01
-
-            Behavior on Layout.preferredHeight {
-              SpatialAnimation {}
-            }
-            Behavior on opacity {
-              EffectAnimation {}
-            }
+          ExpandableSection {
+            expanded: DisplayService.outputs.length > 1 && root.selectedOutput !== null && root.selectedOutput.name !== DisplayService.outputs[0].name
+            targetHeight: root.rowHeight
 
             SettingsRow {
               id: positionRow
-              anchors.left: parent.left
-              anchors.right: parent.right
-              anchors.top: parent.top
-              height: root.rowHeight
+              Layout.preferredHeight: root.rowHeight
               winW: root.winW
               winH: root.winH
               icon: "open_with"
@@ -320,28 +305,13 @@ Item {
             }
           }
 
-          Item {
-            id: resolutionRowWrap
-            readonly property bool shown: root.selectedOutput !== null && root.selectedOutput.modeOptions.length > 1
-            Layout.fillWidth: true
-            Layout.preferredHeight: shown ? root.rowHeight : 0
-            clip: true
-            opacity: shown ? 1.0 : 0.0
-            visible: opacity > 0.01
-
-            Behavior on Layout.preferredHeight {
-              SpatialAnimation {}
-            }
-            Behavior on opacity {
-              EffectAnimation {}
-            }
+          ExpandableSection {
+            expanded: root.selectedOutput !== null && root.selectedOutput.modeOptions.length > 1
+            targetHeight: root.rowHeight
 
             SettingsRow {
               id: resolutionRow
-              anchors.left: parent.left
-              anchors.right: parent.right
-              anchors.top: parent.top
-              height: root.rowHeight
+              Layout.preferredHeight: root.rowHeight
               winW: root.winW
               winH: root.winH
               icon: "display_settings"
@@ -361,28 +331,13 @@ Item {
             }
           }
 
-          Item {
-            id: vrrRowWrap
-            readonly property bool shown: root.selectedOutput !== null && root.selectedOutput.vrrSupported
-            Layout.fillWidth: true
-            Layout.preferredHeight: shown ? root.rowHeight : 0
-            clip: true
-            opacity: shown ? 1.0 : 0.0
-            visible: opacity > 0.01
-
-            Behavior on Layout.preferredHeight {
-              SpatialAnimation {}
-            }
-            Behavior on opacity {
-              EffectAnimation {}
-            }
+          ExpandableSection {
+            expanded: root.selectedOutput !== null && root.selectedOutput.vrrSupported
+            targetHeight: root.rowHeight
 
             SettingsRow {
               id: vrrRow
-              anchors.left: parent.left
-              anchors.right: parent.right
-              anchors.top: parent.top
-              height: root.rowHeight
+              Layout.preferredHeight: root.rowHeight
               winW: root.winW
               winH: root.winH
               icon: "sync"

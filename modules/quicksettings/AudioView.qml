@@ -77,6 +77,10 @@ Item {
           Layout.preferredHeight: contentHeight
           interactive: false
           spacing: audioRoot.gutterSpace
+
+          Behavior on Layout.preferredHeight {
+            EffectAnimation {}
+          }
           model: ScriptModel {
             values: AudioService.sinks
             objectProp: "id"
@@ -191,6 +195,10 @@ Item {
           Layout.preferredHeight: contentHeight
           interactive: false
           spacing: audioRoot.gutterSpace
+
+          Behavior on Layout.preferredHeight {
+            EffectAnimation {}
+          }
           model: ScriptModel {
             values: AudioService.sources
             objectProp: "id"
@@ -278,6 +286,10 @@ Item {
           implicitHeight: streamList.contentHeight + (audioRoot.sectionSpace * 2)
           radius: UserInterface.baseRadius
           color: Theme.surfaceBackdrop
+
+          Behavior on implicitHeight {
+            EffectAnimation {}
+          }
 
           AnimatedListView {
           animationsEnabled: QuickSettingsService.isOpen

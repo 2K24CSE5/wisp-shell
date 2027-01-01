@@ -87,7 +87,7 @@ Item {
       implicitHeight: targetHeight
 
       Behavior on height {
-        SpatialAnimation {
+        EffectAnimation {
           duration: Motion.durationShort
         }
       }
@@ -562,27 +562,12 @@ Item {
             }
           }
 
-          Item {
-            id: discoverableRowWrap
-            readonly property bool shown: BluetoothService.available && BluetoothService.powered
-            Layout.fillWidth: true
-            Layout.preferredHeight: shown ? root.rowHeight : 0
-            clip: true
-            opacity: shown ? 1.0 : 0.0
-            visible: opacity > 0.01
-
-            Behavior on Layout.preferredHeight {
-              SpatialAnimation {}
-            }
-            Behavior on opacity {
-              EffectAnimation {}
-            }
+          ExpandableSection {
+            expanded: BluetoothService.available && BluetoothService.powered
+            targetHeight: root.rowHeight
 
             SettingsRow {
-              anchors.left: parent.left
-              anchors.right: parent.right
-              anchors.top: parent.top
-              height: root.rowHeight
+              Layout.preferredHeight: root.rowHeight
               winW: root.winW
               winH: root.winH
               icon: "visibility"
@@ -600,27 +585,12 @@ Item {
             }
           }
 
-          Item {
-            id: hideUnnamedRowWrap
-            readonly property bool shown: BluetoothService.available && BluetoothService.powered
-            Layout.fillWidth: true
-            Layout.preferredHeight: shown ? root.rowHeight : 0
-            clip: true
-            opacity: shown ? 1.0 : 0.0
-            visible: opacity > 0.01
-
-            Behavior on Layout.preferredHeight {
-              SpatialAnimation {}
-            }
-            Behavior on opacity {
-              EffectAnimation {}
-            }
+          ExpandableSection {
+            expanded: BluetoothService.available && BluetoothService.powered
+            targetHeight: root.rowHeight
 
             SettingsRow {
-              anchors.left: parent.left
-              anchors.right: parent.right
-              anchors.top: parent.top
-              height: root.rowHeight
+              Layout.preferredHeight: root.rowHeight
               winW: root.winW
               winH: root.winH
               icon: "filter_list"
@@ -641,27 +611,11 @@ Item {
           }
         }
 
-        Item {
-          id: pairedSectionWrap
-          readonly property bool shown: BluetoothService.available && BluetoothService.powered && BluetoothService.pairedDevices.length > 0
-          Layout.fillWidth: true
-          Layout.preferredHeight: shown ? pairedSection.implicitHeight : 0
-          clip: true
-          opacity: shown ? 1.0 : 0.0
-          visible: opacity > 0.01
-
-          Behavior on Layout.preferredHeight {
-            SpatialAnimation {}
-          }
-          Behavior on opacity {
-            EffectAnimation {}
-          }
+        ExpandableSection {
+          expanded: BluetoothService.available && BluetoothService.powered && BluetoothService.pairedDevices.length > 0
 
           SettingsSection {
             id: pairedSection
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
             winW: root.winW
             winH: root.winH
             icon: "bluetooth_connected"
@@ -684,27 +638,11 @@ Item {
           }
         }
 
-        Item {
-          id: devicesSectionWrap
-          readonly property bool shown: BluetoothService.available && BluetoothService.powered
-          Layout.fillWidth: true
-          Layout.preferredHeight: shown ? devicesSection.implicitHeight : 0
-          clip: true
-          opacity: shown ? 1.0 : 0.0
-          visible: opacity > 0.01
-
-          Behavior on Layout.preferredHeight {
-            SpatialAnimation {}
-          }
-          Behavior on opacity {
-            EffectAnimation {}
-          }
+        ExpandableSection {
+          expanded: BluetoothService.available && BluetoothService.powered
 
           SettingsSection {
             id: devicesSection
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
             winW: root.winW
             winH: root.winH
             icon: "devices"

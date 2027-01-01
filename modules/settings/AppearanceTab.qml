@@ -17,6 +17,8 @@ Item {
 
   readonly property int previewHeight: UserInterface.size(root.winW, root.winH, "previewHeight")
   readonly property int rowHeight: UserInterface.size(root.winW, root.winH, "displaySmall")
+  readonly property int previewTrackHeight: UserInterface.size(root.winW, root.winH, "titleLarge")
+  readonly property int previewDotSize: UserInterface.size(root.winW, root.winH, "titleSmall")
 
   readonly property int rowIconSize: UserInterface.size(root.winW, root.winH, "bodyLarge")
   readonly property int rowTitleFontSize: UserInterface.size(root.winW, root.winH, "bodyCompact")
@@ -299,26 +301,12 @@ Item {
                 }
               }
 
-              ParallelAnimation {
+              DirectionalSwapAnimation {
                 id: paletteDetailSwapAnim
-
-                NumberAnimation {
-                  target: paletteDetailContent
-                  property: "opacity"
-                  from: 0.0
-                  to: 1.0
-                  duration: Motion.durationShort
-                  easing.type: Easing.OutCubic
-                }
-
-                NumberAnimation {
-                  target: paletteDetailShift
-                  property: "x"
-                  from: Math.max(4, Math.round(root.sectionSpace * 0.6))
-                  to: 0
-                  duration: Motion.durationShort
-                  easing.type: Easing.OutCubic
-                }
+                fadeTargets: [paletteDetailContent]
+                translateTargets: [paletteDetailShift]
+                direction: 1
+                distance: Math.max(4, Math.round(root.sectionSpace * 0.6))
               }
             }
           }
@@ -534,6 +522,95 @@ Item {
               rightText: "On"
               checked: Boolean(Config.blurAppsEnabled)
               onToggled: Config.toggle("blurAppsEnabled")
+            }
+          }
+        }
+
+        SettingsSection {
+          Layout.fillWidth: true
+          winW: root.winW
+          winH: root.winH
+          icon: "animation"
+          title: "Animations"
+
+          SettingsRow {
+            winW: root.winW
+            winH: root.winH
+            icon: "speed"
+            title: "Animation Speed"
+            subtitle: "Adjust shell motion speed or disable animations"
+
+            Selector {
+              winW: root.winW
+              winH: root.winH
+              options: Motion.speedOptions
+              value: Config.animationSpeed
+              onChanged: nextVal => Config.set("animationSpeed", String(nextVal))
+            }
+          }
+
+          SettingsRow {
+            enabled: Config.animationSpeed !== "off"
+            opacity: Config.animationSpeed !== "off" ? 1.0 : 0.45
+            winW: root.winW
+            winH: root.winH
+            icon: "waves"
+            title: "Motion Style"
+            subtitle: "Choose how transitions ease and settle"
+
+            Behavior on opacity {
+              EffectAnimation {
+                duration: Motion.durationShort
+              }
+            }
+
+            Selector {
+              winW: root.winW
+              winH: root.winH
+              options: Motion.styleOptions
+              value: Config.animationStyle
+              onChanged: nextVal => Config.set("animationStyle", String(nextVal))
+            }
+          }
+
+          InteractiveSurface {
+            id: motionPreviewTrack
+            property bool atEnd: false
+            Layout.fillWidth: true
+            Layout.preferredHeight: root.previewTrackHeight
+            radius: UserInterface.baseRadius
+            color: Theme.overlayBackdrop
+            hoverColor: Theme.subtleTint
+            rippleColor: Theme.primary
+            pressedScale: 0.99
+            onClicked: motionPreviewTrack.atEnd = !motionPreviewTrack.atEnd
+
+            Connections {
+              target: Config
+              function onAnimationSpeedChanged() {
+                motionPreviewTrack.atEnd = !motionPreviewTrack.atEnd;
+              }
+              function onAnimationStyleChanged() {
+                motionPreviewTrack.atEnd = !motionPreviewTrack.atEnd;
+              }
+            }
+
+            Rectangle {
+              id: previewDot
+              width: root.previewDotSize * 2
+              height: root.previewDotSize
+              radius: UserInterface.baseRadius
+              color: Theme.primary
+              anchors.verticalCenter: parent.verticalCenter
+              x: motionPreviewTrack.atEnd
+                ? Math.max(root.sectionSpace, motionPreviewTrack.width - width - root.sectionSpace)
+                : root.sectionSpace
+
+              Behavior on x {
+                SpatialAnimation {
+                  duration: Motion.durationMedium
+                }
+              }
             }
           }
         }

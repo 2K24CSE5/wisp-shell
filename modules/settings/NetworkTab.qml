@@ -121,27 +121,12 @@ Item {
             }
           }
 
-          Item {
-            id: vpnStatusWrap
-            readonly property bool shown: NetworkService.vpnConnected
-            Layout.fillWidth: true
-            Layout.preferredHeight: shown ? root.rowHeight : 0
-            clip: true
-            opacity: shown ? 1.0 : 0.0
-            visible: opacity > 0.01
-
-            Behavior on Layout.preferredHeight {
-              SpatialAnimation {}
-            }
-            Behavior on opacity {
-              EffectAnimation {}
-            }
+          ExpandableSection {
+            expanded: NetworkService.vpnConnected
+            targetHeight: root.rowHeight
 
             SettingsRow {
-              anchors.left: parent.left
-              anchors.right: parent.right
-              anchors.top: parent.top
-              height: root.rowHeight
+              Layout.preferredHeight: root.rowHeight
               winW: root.winW
               winH: root.winH
               icon: "vpn_lock"
@@ -170,27 +155,11 @@ Item {
           }
         }
 
-        Item {
-          id: networksSectionWrap
-          readonly property bool shown: NetworkService.wifiEnabled && NetworkService.wifiDevice !== null
-          Layout.fillWidth: true
-          Layout.preferredHeight: shown ? networksSection.implicitHeight : 0
-          clip: true
-          opacity: shown ? 1.0 : 0.0
-          visible: opacity > 0.01
-
-          Behavior on Layout.preferredHeight {
-            SpatialAnimation {}
-          }
-          Behavior on opacity {
-            EffectAnimation {}
-          }
+        ExpandableSection {
+          expanded: NetworkService.wifiEnabled && NetworkService.wifiDevice !== null
 
           SettingsSection {
             id: networksSection
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
             winW: root.winW
             winH: root.winH
             icon: "wifi"
@@ -616,6 +585,46 @@ Item {
                 icon: "vpn_key"
                 title: "VPN"
                 subtitle: "Manage OpenVPN and WireGuard connections"
+
+                Text {
+                  text: "chevron_right"
+                  font.family: UserInterface.iconFont
+                  font.pixelSize: root.iconSize
+                  color: Theme.text
+                }
+              }
+            }
+          }
+
+          Item {
+            Layout.fillWidth: true
+            Layout.preferredHeight: root.rowHeight
+
+            InteractiveSurface {
+              anchors {
+                fill: parent
+                leftMargin: -root.sectionSpace
+                rightMargin: -root.sectionSpace
+              }
+              radius: UserInterface.baseRadius
+              color: "transparent"
+              hoverColor: Theme.subtleTint
+              rippleColor: Theme.primary
+              pressedScale: 0.99
+              interactive: !viewStack.showingSubView
+              onClicked: viewStack.push(Qt.resolvedUrl("NetworkUsageView.qml"))
+
+              SettingsRow {
+                anchors {
+                  fill: parent
+                  leftMargin: root.sectionSpace
+                  rightMargin: root.sectionSpace
+                }
+                winW: root.winW
+                winH: root.winH
+                icon: "data_usage"
+                title: "Data Usage"
+                subtitle: "Track usage, limits, and per-app traffic"
 
                 Text {
                   text: "chevron_right"

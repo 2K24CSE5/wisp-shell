@@ -50,7 +50,7 @@ ColumnLayout {
 
       Behavior on implicitHeight {
         enabled: !Config.blurEnabled && toastGroupItem.shellReady && toastGroupItem.cardDismissing
-        SpatialAnimation {}
+        EffectAnimation {}
       }
 
       Behavior on opacity {
@@ -148,7 +148,7 @@ ColumnLayout {
 
               Behavior on implicitHeight {
                 enabled: !Config.blurEnabled && toastItem.rowDismissing
-                SpatialAnimation {}
+                EffectAnimation {}
               }
 
               Behavior on opacity {
@@ -330,7 +330,7 @@ ColumnLayout {
 
                         Behavior on Layout.preferredHeight {
                           enabled: toastItem.entered && messageClip.userToggled
-                          SpatialAnimation {
+                          EffectAnimation {
                             duration: Motion.durationMedium
                           }
                         }

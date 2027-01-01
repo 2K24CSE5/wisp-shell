@@ -5,9 +5,9 @@
 
 Before building any new UI control, list, input, or animation, inspect `components/` and reuse existing components instead of reimplementing them inline:
 
-- **Layout & Navigation**: `ViewStack`, `Header`, `SmoothScroll`, `SettingsSection` (supports `headerAction: Component`), `SettingsRow`, `Modal`, `OverlayPanel`, `Surface`, `Widget`.
+- **Layout & Navigation**: `ViewStack`, `Header`, `SmoothScroll`, `SettingsSection` (supports `headerAction: Component`), `SettingsRow`, `ExpandableSection`, `Modal`, `OverlayPanel`, `Surface`, `Widget`.
 - **Controls & Inputs**: `Toggle`, `SegmentedControl`, `Selector`, `IconButton`, `ActionTile`, `SliderCard`, `ConfirmActions`, `PasswordInput`, `ColorPicker`, `SwatchPicker`, `InteractiveSurface`, `CapsuleBar`, `MediaControls`.
-- **Feedback & Decoration**: `EmptyState`, `LoadingIndicator`, `Ripple`, `AppIcon`, `WispLogo`, `DirectionalSwapAnimation`.
+- **Feedback & Decoration**: `EmptyState`, `LoadingIndicator`, `Ripple`, `AppIcon`, `WispLogo`, `DirectionalSwapAnimation`, `AnimatedCounter`.
 - **Lists**: Use `AnimatedListView` with `ScriptModel { values: ...; objectProp: "..." }` when items add, remove, or reorder dynamically. For fixed-length lists updated in place without losing animations, bind `Repeater.model` to `array.length`.
 - **Preserve bindings**: Reusable controls must emit signals without overwriting bound properties (e.g., `Toggle` emits `toggled(!checked)` instead of assigning `checked = !checked`).
 - **Bound components**: Add `pragma ComponentBehavior: Bound` at the top of any QML file that defines `Component`, `Repeater`, or `delegate:` blocks, declare `required property` inside delegates, and qualify `modelData` via the delegate `id` (e.g., `rowDelegate.modelData`).
@@ -20,19 +20,20 @@ Before building any new UI control, list, input, or animation, inspect `componen
 - **No dead code or unused compatibility shims**: Remove unused properties, helpers, and backward-compatibility fallbacks during refactors unless explicitly asked to keep them.
 
 ## Animations
-- Use `Motion.duration*` and `Motion.*` curves/springs from `configs/Motion.qml` instead of hardcoded durations or inline bezier arrays.
-- Use `SpatialAnimation {}` for layout, position, size, height, and scale `Behavior` transitions.
-- Use `EffectAnimation {}` for opacity, radius, and visual effect `Behavior` transitions.
-- Avoid raw `NumberAnimation` in `Behavior` blocks (use raw `NumberAnimation` only in imperative `ParallelAnimation`/`SequentialAnimation` blocks with explicit targets or custom curves).
+- Use `Motion.duration*` and `Motion.*` curves/springs from `configs/Motion.qml` instead of hardcoded durations or inline bezier arrays (`Motion` scales automatically with `Config.animationSpeed` and `Config.animationStyle`).
+- Use `SpatialAnimation {}` for position, translate, and scale `Behavior` transitions (these may overshoot under `Bouncy` / `Elastic` motion styles).
+- Use `EffectAnimation {}` for opacity, radius, visual effects, and bounded size/height/width/progress `Behavior` transitions (never overshoots).
+- Avoid raw `NumberAnimation` in `Behavior` blocks (use raw `NumberAnimation` only in imperative `ParallelAnimation`/`SequentialAnimation` blocks with explicit targets, binding `easing.bezierCurve` to `Motion.expressiveSpatial` / `Motion.expressiveEffects` instead of hardcoded `Easing.OutCubic`).
 - Prefer GPU-only `transform: Translate` over animating `anchors.*Margin` for floating overlays.
-- When wrapping `SettingsRow` inside an `Item` for expand/collapse animations, set the height explicitly (`root.rowHeight`) since `SettingsRow` sets `Layout.preferredHeight` rather than `implicitHeight`.
+- Use `ExpandableSection` for vertical expand/collapse blocks instead of manual `Item` + height/opacity wrappers; pass `targetHeight: root.rowHeight` when wrapping a single `SettingsRow` since `SettingsRow` sets `Layout.preferredHeight` rather than `implicitHeight`.
+- Use `AnimatedCounter` for numeric readouts (bytes, percentages, counters) that should interpolate smoothly with `tnum` tabular numerals.
 
 ## Theme, Blur & Sizing
 - **Consistent design & layer tokens**: Always use `Theme` color/tint/blur tokens and `UserInterface` sizing/radius tokens consistently — avoid hardcoded colors, inline `Qt.rgba(...)` tints, or ad-hoc pixel/radius values.
 - **Layer stack**: Respect the hierarchy `Theme.background` → `Theme.surface` → `Theme.overlay` → `Theme.subtle` / `Theme.muted` without skipping or mixing layers. `Header` sits directly on `Theme.background`, so its back button and trailing `IconButton`s must use `Theme.surfaceBackdrop` (Layer 1), not `IconButton`'s default `Theme.overlayBackdrop` (Layer 2).
 - On modals and panels, use backdrop tokens (`Theme.surfaceBackdrop`, `Theme.overlayBackdrop`, `Theme.subtleTint`, `Theme.primaryBackdrop`, `Theme.warningBackdrop`, `Theme.infoBackdrop`, `Theme.errorBackdrop`). For overview-backdrop widgets, use `Theme.glassSurface`, `Theme.glassOverlay`, and `Theme.glassPrimary`.
 - Derive glass colors directly from `activeScheme.*` via `Theme.withAlpha(col, a)` to avoid chained `ColorAnimation` stutter on Light ↔ Dark switches.
-- Do not call `UserInterface.size(winW, winH, ...)` or `UserInterface.space(winW, winH, ...)` directly inside bindings or child items — declare descriptive named properties at the top of the file (e.g., `readonly property real rowHeight: UserInterface.size(...)`) and reference those variables throughout the component. Reuse existing `UserInterface` width/size roles directly, or add a new named role in `configs/UserInterface.qml` when creating something new, instead of ad-hoc padding arithmetic (e.g., `width + layoutSpace * 4`). Use `UserInterface.baseRadius` on outer edges and `UserInterface.innerRadius` on touching inner seams of segmented pill button groups.
+- Do not call `UserInterface.size(winW, winH, ...)` or `UserInterface.space(winW, winH, ...)` directly inside bindings or child items — declare descriptive named properties at the top of the file (e.g., `readonly property real rowHeight: UserInterface.size(...)`) and reference those variables throughout the component. Reuse existing `UserInterface` width/size roles directly, or add a new named role in `configs/UserInterface.qml` when creating something new, instead of ad-hoc padding arithmetic (e.g., `width + layoutSpace * 4`). Always use `UserInterface.baseRadius` for rounded elements; for segmented pill/button groups, use `UserInterface.innerRadius` on touching inner seams and `UserInterface.baseRadius` on outer edges.
 - **Blurred `PanelWindow` rules**:
   - Size blurred windows tightly — never blur full-screen transparent `PanelWindow`s.
   - When a `scrimWindow` shares `WlrLayer.Top` with a card `PanelWindow`, cut out the card input `Region` using `Intersection.Subtract` so clicks aren't swallowed.
