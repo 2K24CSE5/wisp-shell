@@ -240,6 +240,22 @@ Singleton {
           action: "move-column-to-workspace-down;"
         },
         {
+          id: "moveNewWorkspaceAbove",
+          icon: "vertical_align_top",
+          title: "Move to New Workspace Above",
+          subtitle: "Move column to a new workspace above",
+          defaultKeys: "Mod+Ctrl+Page_Up",
+          action: "move-column-to-new-workspace-above;"
+        },
+        {
+          id: "moveNewWorkspaceBelow",
+          icon: "vertical_align_bottom",
+          title: "Move to New Workspace Below",
+          subtitle: "Move column to a new workspace below",
+          defaultKeys: "Mod+Ctrl+Page_Down",
+          action: "move-column-to-new-workspace-below;"
+        },
+        {
           id: "workspace1",
           icon: "filter_1",
           title: "Workspace 1",
@@ -298,20 +314,56 @@ Singleton {
     return typeof id === "string" && findItem(id) !== null;
   }
 
-  function keysFor(id) {
+  function defaultTrigger(combo) {
+    return isModifierOnly(combo) ? "release" : "press";
+  }
+
+  function parseEntry(raw) {
+    const s = String(raw || "").trim();
+    if (s.startsWith("release:")) {
+      const c = s.slice(8).trim();
+      return { combo: c, trigger: "release" };
+    }
+    if (s.startsWith("press:")) {
+      const c = s.slice(6).trim();
+      return { combo: c, trigger: "press" };
+    }
+    return { combo: s, trigger: defaultTrigger(s) };
+  }
+
+  function formatEntry(combo, trigger) {
+    const c = String(combo || "").trim();
+    const t = (trigger === "release" || trigger === "press") ? trigger : defaultTrigger(c);
+    return t === defaultTrigger(c) ? c : (t + ":" + c);
+  }
+
+  function rawFor(id) {
     const item = findItem(id);
     if (!item)
       return "";
     const overrides = (Config.keybinds && typeof Config.keybinds === "object") ? Config.keybinds : {};
     const value = overrides[id];
-    return (typeof value === "string" && isValidCombo(value.trim())) ? value.trim() : item.defaultKeys;
+    if (typeof value === "string") {
+      const parsed = parseEntry(value);
+      if (isValidCombo(parsed.combo))
+        return formatEntry(parsed.combo, parsed.trigger);
+    }
+    return item.defaultKeys;
+  }
+
+  function keysFor(id) {
+    return parseEntry(rawFor(id)).combo;
+  }
+
+  function triggerFor(id) {
+    return parseEntry(rawFor(id)).trigger;
   }
 
   function isModified(id) {
     const item = findItem(id);
     if (!item)
       return false;
-    return keysFor(id) !== item.defaultKeys;
+    return rawFor(id) !== item.defaultKeys;
   }
 
   function hasAnyOverride() {
@@ -401,8 +453,25 @@ Singleton {
     return "";
   }
 
+  function isModifierName(name) {
+    return name === "Mod" || name === "Ctrl" || name === "Alt" || name === "Shift";
+  }
+
+  function isModifierOnly(combo) {
+    if (typeof combo !== "string")
+      return false;
+    const parts = combo.trim().split("+").filter(p => p.length > 0);
+    if (parts.length === 0)
+      return false;
+    for (let i = 0; i < parts.length; i++) {
+      if (!isModifierName(parts[i]))
+        return false;
+    }
+    return true;
+  }
+
   function isStandaloneKey(name) {
-    return name === "Print" || /^F([1-9]|1[0-2])$/.test(name);
+    return isModifierName(name) || name === "Print" || /^F([1-9]|1[0-2])$/.test(name);
   }
 
   function isValidCombo(combo) {
@@ -424,7 +493,13 @@ Singleton {
       const items = groups[g].items;
       for (let i = 0; i < items.length; i++) {
         const item = items[i];
-        lines.push("  " + keysFor(item.id) + " { " + item.action + " }");
+        const combo = keysFor(item.id);
+        const trigger = triggerFor(item.id);
+        if (trigger === "release") {
+          lines.push("  " + combo + " {\n    release {\n      " + item.action + "\n    }\n  }");
+        } else {
+          lines.push("  " + combo + " { " + item.action + " }");
+        }
       }
     }
     return lines.join("\n");

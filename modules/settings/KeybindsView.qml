@@ -335,6 +335,17 @@ Item {
                       }
                     }
 
+                    Toggle {
+                      Layout.alignment: Qt.AlignVCenter
+                      Layout.leftMargin: root.gutterSpace
+                      winW: root.winW
+                      winH: root.winH
+                      leftText: "Press"
+                      rightText: "Release"
+                      checked: SettingsService.keybindDraftTrigger === "release"
+                      onToggled: SettingsService.setKeybindDraftTrigger(SettingsService.keybindDraftTrigger === "release" ? "press" : "release")
+                    }
+
                     IconButton {
                       Layout.preferredWidth: root.keyHeight
                       Layout.preferredHeight: root.keyHeight
@@ -344,6 +355,10 @@ Item {
                       icon: "check"
                       buttonSize: root.keyHeight
                       iconSize: root.actionIconSize
+                      topLeftRadius: UserInterface.baseRadius
+                      bottomLeftRadius: UserInterface.baseRadius
+                      topRightRadius: UserInterface.innerRadius
+                      bottomRightRadius: UserInterface.innerRadius
                       active: true
                       onClicked: SettingsService.saveKeybindDraft()
                     }
@@ -356,6 +371,10 @@ Item {
                       icon: "close"
                       buttonSize: root.keyHeight
                       iconSize: root.actionIconSize
+                      topLeftRadius: UserInterface.innerRadius
+                      bottomLeftRadius: UserInterface.innerRadius
+                      topRightRadius: UserInterface.baseRadius
+                      bottomRightRadius: UserInterface.baseRadius
                       backgroundColor: Theme.overlayBackdrop
                       hoverColor: Theme.subtleTint
                       iconColor: Theme.muted

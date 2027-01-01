@@ -26,6 +26,7 @@ Singleton {
   property string keybindEditingId: ""
   property var keybindDraftMods: []
   property string keybindDraftKey: ""
+  property string keybindDraftTrigger: "press"
   property string keybindFeedbackText: ""
   readonly property var paletteSourceOptions: SettingsOptions.paletteSourceOptions
   readonly property var launcherLayoutOptions: SettingsOptions.launcherLayoutOptions
@@ -546,19 +547,20 @@ Singleton {
     });
   }
 
-  function setKeybind(actionId, combo) {
-    if (!Keybinds.isValidId(actionId) || typeof combo !== "string")
+  function setKeybind(actionId, raw) {
+    if (!Keybinds.isValidId(actionId) || typeof raw !== "string")
       return;
-    const trimmed = combo.trim();
-    if (!Keybinds.isValidCombo(trimmed))
+    const parsed = Keybinds.parseEntry(raw);
+    if (!Keybinds.isValidCombo(parsed.combo))
       return;
+    const formatted = Keybinds.formatEntry(parsed.combo, parsed.trigger);
     const item = Keybinds.findItem(actionId);
     const existing = (Config.keybinds && typeof Config.keybinds === "object") ? Config.keybinds : {};
     const next = Object.assign({}, existing);
-    if (item && trimmed === item.defaultKeys)
+    if (item && formatted === item.defaultKeys)
       delete next[actionId];
     else
-      next[actionId] = trimmed;
+      next[actionId] = formatted;
     Config.saveSettings({
       keybinds: next
     });
@@ -593,6 +595,7 @@ Singleton {
     keybindEditingId = actionId;
     keybindDraftMods = mods;
     keybindDraftKey = key;
+    keybindDraftTrigger = Keybinds.triggerFor(actionId);
     keybindFeedbackText = "";
   }
 
@@ -614,6 +617,13 @@ Singleton {
 
   function setKeybindDraftKey(keyName) {
     keybindDraftKey = keyName;
+    if (keyName.trim().length > 0 && keybindDraftTrigger === "release" && Keybinds.isModifierOnly(keybindDraftMods.join("+")))
+      keybindDraftTrigger = "press";
+    keybindFeedbackText = "";
+  }
+
+  function setKeybindDraftTrigger(trigger) {
+    keybindDraftTrigger = (trigger === "release") ? "release" : "press";
     keybindFeedbackText = "";
   }
 
@@ -628,9 +638,9 @@ Singleton {
     }
     if (key.length > 0)
       ordered.push(key);
-    const combo = key.length > 0 ? ordered.join("+") : "";
+    const combo = ordered.length > 0 ? ordered.join("+") : "";
     if (!Keybinds.isValidCombo(combo)) {
-      keybindFeedbackText = "Use Mod, Ctrl, or Alt with a key";
+      keybindFeedbackText = "Select a key or modifier combo";
       return;
     }
     const conflict = Keybinds.findConflict(combo, keybindEditingId);
@@ -638,7 +648,7 @@ Singleton {
       keybindFeedbackText = Keybinds.displayKeys(combo) + " used by " + conflict.title;
       return;
     }
-    setKeybind(keybindEditingId, combo);
+    setKeybind(keybindEditingId, Keybinds.formatEntry(combo, keybindDraftTrigger));
     closeKeybindEditor();
   }
 
