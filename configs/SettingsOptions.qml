@@ -210,6 +210,7 @@ Singleton {
     { tabIndex: 9, icon: "format_list_numbered", title: "Show Week Numbers", subtitle: "Show ISO week numbers alongside the month grid", keywords: "system calendar iso week numbers", match: "Show Week Numbers", available: true },
     { tabIndex: 9, icon: "apps", title: "Default Apps", subtitle: "Browser, file manager, text editor, and terminal", keywords: "system default apps browser file manager editor terminal xdg mime", match: "Default Apps", available: true },
     { tabIndex: 9, icon: "rocket_launch", title: "Startup Apps", subtitle: "Commands launched automatically with Niri", keywords: "system startup autostart spawn launch niri login", match: "Startup Apps", available: true },
+    { tabIndex: 9, icon: "build", title: "Shell & Compositor", subtitle: "Reload Niri config, restart Wisp, and reset settings", keywords: "system shell compositor niri reload restart reset defaults settings maintenance", match: "Shell & Compositor", available: true },
     { tabIndex: 9, icon: "info", title: "About", subtitle: "System, hardware, and version details", keywords: "about os kernel hostname uptime cpu ram memory gpu niri quickshell version", match: "About", available: true }
   ]
 }

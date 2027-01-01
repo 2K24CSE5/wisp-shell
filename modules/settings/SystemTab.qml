@@ -15,6 +15,8 @@ Item {
   readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
   readonly property int iconSize: UserInterface.size(winW, winH, "bodyLarge")
   readonly property int rowHeight: UserInterface.size(winW, winH, "displaySmall")
+  readonly property int actionButtonSize: UserInterface.size(winW, winH, "titleLarge")
+  readonly property int actionIconSize: UserInterface.size(winW, winH, "bodyMedium")
   readonly property int subLabelFontSize: UserInterface.size(winW, winH, "labelMedium")
 
   Connections {
@@ -222,6 +224,81 @@ Item {
                   color: Theme.muted
                 }
               }
+            }
+          }
+        }
+
+        SettingsSection {
+          Layout.fillWidth: true
+          winW: root.winW
+          winH: root.winH
+          icon: "build"
+          title: "Shell & Compositor"
+
+          SettingsRow {
+            winW: root.winW
+            winH: root.winH
+            icon: "sync"
+            title: "Reload Niri Config"
+            subtitle: ShellService.niriStatusText.length > 0
+              ? ShellService.niriStatusText
+              : "Validate and reload config.kdl"
+            subtitleColor: ShellService.niriStatusError ? Theme.error : (ShellService.niriStatusText.length > 0 ? Theme.primary : Theme.muted)
+
+            IconButton {
+              Layout.preferredWidth: root.actionButtonSize
+              Layout.preferredHeight: root.actionButtonSize
+              winW: root.winW
+              winH: root.winH
+              icon: "refresh"
+              buttonSize: root.actionButtonSize
+              iconSize: root.actionIconSize
+              backgroundColor: Theme.overlayBackdrop
+              inactiveHoverColor: Theme.subtleTint
+              loading: ShellService.reloadingNiri
+              onClicked: ShellService.reloadNiri()
+            }
+          }
+
+          SettingsRow {
+            winW: root.winW
+            winH: root.winH
+            icon: "restart_alt"
+            title: "Restart Wisp"
+            subtitle: "Reload shell QML and services"
+
+            ConfirmActions {
+              winW: root.winW
+              winH: root.winH
+              btnSize: root.actionButtonSize
+              iconPx: root.actionIconSize
+              confirmIconPx: root.actionIconSize
+              idleIcon: ""
+              idleText: "Restart"
+              confirmColor: Theme.primaryBackdrop
+              idleHoverColor: Theme.subtleTint
+              actionEnabled: !SettingsService.restarting
+              onConfirmed: SettingsService.restartShell()
+            }
+          }
+
+          SettingsRow {
+            winW: root.winW
+            winH: root.winH
+            icon: "settings_backup_restore"
+            title: "Reset Settings"
+            subtitle: "Restore all Wisp preferences to defaults"
+
+            ConfirmActions {
+              winW: root.winW
+              winH: root.winH
+              btnSize: root.actionButtonSize
+              iconPx: root.actionIconSize
+              confirmIconPx: root.actionIconSize
+              idleIcon: ""
+              idleText: "Reset"
+              idleHoverColor: Theme.subtleTint
+              onConfirmed: SettingsService.resetSettings()
             }
           }
         }

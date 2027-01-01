@@ -419,43 +419,6 @@ Modal {
           Item {
             Layout.fillHeight: true
           }
-
-          InteractiveSurface {
-            Layout.fillWidth: true
-            Layout.preferredHeight: root.tabRowHeight
-            radius: UserInterface.baseRadius
-            color: "transparent"
-            hoverColor: Theme.subtleTint
-            rippleColor: Theme.primary
-            pressedScale: 0.985
-            onClicked: SettingsService.restartShell()
-
-            RowLayout {
-              anchors {
-                fill: parent
-                leftMargin: root.layoutSpace
-                rightMargin: root.layoutSpace
-              }
-              spacing: root.sectionSpace
-
-              Text {
-                text: "restart_alt"
-                font.family: UserInterface.iconFont
-                font.pixelSize: root.tabIconSize
-                color: Theme.text
-              }
-
-              Text {
-                Layout.fillWidth: true
-                text: "Restart Wisp"
-                elide: Text.ElideRight
-                font.family: UserInterface.textFont
-                font.pixelSize: root.tabLabelFontSize
-                font.weight: Font.DemiBold
-                color: Theme.text
-              }
-            }
-          }
         }
       }
 
