@@ -139,6 +139,7 @@ Item {
         icon: "restart_alt"
         buttonSize: root.headerActionSize
         iconSize: root.headerIconSize
+        backgroundColor: Theme.surfaceBackdrop
         onClicked: SettingsService.setPaletteAccent("")
       }
 
@@ -151,6 +152,7 @@ Item {
         icon: "restart_alt"
         buttonSize: root.headerActionSize
         iconSize: root.headerIconSize
+        backgroundColor: Theme.surfaceBackdrop
         onClicked: {
           root.expandedToken = "";
           SettingsService.resetCustomPalette();

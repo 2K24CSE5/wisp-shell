@@ -71,6 +71,7 @@ Item {
           icon: "add"
           buttonSize: root.actionButtonSize
           iconSize: root.actionIconSize
+          backgroundColor: Theme.surfaceBackdrop
           topLeftRadius: UserInterface.baseRadius
           bottomLeftRadius: UserInterface.baseRadius
           topRightRadius: UserInterface.innerRadius
@@ -92,6 +93,7 @@ Item {
           icon: "refresh"
           buttonSize: root.actionButtonSize
           iconSize: root.actionIconSize
+          backgroundColor: Theme.surfaceBackdrop
           topLeftRadius: UserInterface.innerRadius
           bottomLeftRadius: UserInterface.innerRadius
           topRightRadius: UserInterface.baseRadius

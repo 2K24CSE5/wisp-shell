@@ -208,6 +208,7 @@ Singleton {
     { tabIndex: 9, icon: "timer", title: "Show Seconds", subtitle: "Display seconds next to the clock in Calendar", keywords: "system calendar clock seconds time", match: "Show Seconds", available: true },
     { tabIndex: 9, icon: "calendar_view_week", title: "Week Starts On", subtitle: "Choose the first day of the week in Calendar", keywords: "system calendar monday sunday first day week", match: "Week Starts On", available: true },
     { tabIndex: 9, icon: "format_list_numbered", title: "Show Week Numbers", subtitle: "Show ISO week numbers alongside the month grid", keywords: "system calendar iso week numbers", match: "Show Week Numbers", available: true },
+    { tabIndex: 9, icon: "apps", title: "Default Apps", subtitle: "Browser, file manager, text editor, and terminal", keywords: "system default apps browser file manager editor terminal xdg mime", match: "Default Apps", available: true },
     { tabIndex: 9, icon: "info", title: "About", subtitle: "System, hardware, and version details", keywords: "about os kernel hostname uptime cpu ram memory gpu niri quickshell version", match: "About", available: true }
   ]
 }

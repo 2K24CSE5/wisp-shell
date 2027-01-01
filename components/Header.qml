@@ -13,6 +13,7 @@ RowLayout {
   property string titleRole: "bodyMedium"
   property real fontSize: 0
   property bool showBack: true
+  property color buttonBackgroundColor: Theme.surfaceBackdrop
 
   default property alias trailing: trailingSlot.data
 
@@ -35,6 +36,7 @@ RowLayout {
     icon: "arrow_back"
     buttonSize: root.actionSize
     iconSize: root.iconSize
+    backgroundColor: root.buttonBackgroundColor
     onClicked: root.backClicked()
   }
 

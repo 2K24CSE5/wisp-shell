@@ -41,6 +41,7 @@ Item {
         icon: "refresh"
         buttonSize: btRoot.actionSize
         iconSize: btRoot.iconSize
+        backgroundColor: Theme.surfaceBackdrop
         loading: BluetoothService.scanning
         onClicked: BluetoothService.toggleScan()
       }

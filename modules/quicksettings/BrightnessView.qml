@@ -39,6 +39,7 @@ Item {
         icon: "refresh"
         buttonSize: brightnessRoot.actionSize
         iconSize: brightnessRoot.iconSize
+        backgroundColor: Theme.surfaceBackdrop
         loading: BrightnessService.ddcScanning
         onClicked: BrightnessService.refreshAll()
       }

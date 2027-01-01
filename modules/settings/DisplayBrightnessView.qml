@@ -35,6 +35,7 @@ Item {
         icon: "refresh"
         buttonSize: root.headerActionSize
         iconSize: root.headerIconSize
+        backgroundColor: Theme.surfaceBackdrop
         onClicked: BrightnessService.refreshAll()
       }
     }

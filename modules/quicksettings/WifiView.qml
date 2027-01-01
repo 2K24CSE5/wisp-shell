@@ -45,6 +45,7 @@ Item {
         icon: "refresh"
         buttonSize: wifiRoot.actionSize
         iconSize: wifiRoot.iconSize
+        backgroundColor: Theme.surfaceBackdrop
         loading: NetworkService.scanning
         onClicked: NetworkService.scanning ? NetworkService.stopScan() : NetworkService.rescanWifi()
       }

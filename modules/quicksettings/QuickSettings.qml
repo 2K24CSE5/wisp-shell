@@ -90,6 +90,7 @@ Item {
               icon: "power_settings_new"
               buttonSize: root.headerButtonSize
               iconSize: root.headerIconSize
+              backgroundColor: Theme.surfaceBackdrop
               onClicked: QuickSettingsService.openPopup("power")
             }
           }

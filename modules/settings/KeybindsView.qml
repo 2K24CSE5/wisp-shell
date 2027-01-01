@@ -47,6 +47,7 @@ Item {
         icon: "restart_alt"
         buttonSize: root.headerActionSize
         iconSize: root.headerIconSize
+        backgroundColor: Theme.surfaceBackdrop
         onClicked: {
           SettingsService.closeKeybindEditor();
           SettingsService.resetAllKeybinds();

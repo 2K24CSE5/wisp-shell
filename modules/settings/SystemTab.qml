@@ -121,6 +121,46 @@ Item {
               rippleColor: Theme.primary
               pressedScale: 0.99
               interactive: !viewStack.showingSubView
+              onClicked: viewStack.push(Qt.resolvedUrl("DefaultAppsView.qml"))
+
+              SettingsRow {
+                anchors {
+                  fill: parent
+                  leftMargin: root.sectionSpace
+                  rightMargin: root.sectionSpace
+                }
+                winW: root.winW
+                winH: root.winH
+                icon: "apps"
+                title: "Default Apps"
+                subtitle: "Browser, file manager, text editor, and terminal"
+
+                Text {
+                  text: "chevron_right"
+                  font.family: UserInterface.iconFont
+                  font.pixelSize: root.iconSize
+                  color: Theme.muted
+                }
+              }
+            }
+          }
+
+          Item {
+            Layout.fillWidth: true
+            Layout.preferredHeight: root.rowHeight
+
+            InteractiveSurface {
+              anchors {
+                fill: parent
+                leftMargin: -root.sectionSpace
+                rightMargin: -root.sectionSpace
+              }
+              radius: UserInterface.baseRadius
+              color: "transparent"
+              hoverColor: Theme.subtleTint
+              rippleColor: Theme.primary
+              pressedScale: 0.99
+              interactive: !viewStack.showingSubView
               onClicked: viewStack.push(Qt.resolvedUrl("AboutTab.qml"))
 
               SettingsRow {
