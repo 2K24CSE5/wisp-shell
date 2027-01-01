@@ -115,7 +115,7 @@ Widget {
               anchors.centerIn: parent
               width: parent.width - menuContent.gutterPad * 2
               height: 1
-              color: Theme.overlay
+              color: Theme.overlayBackdrop
               opacity: 0.8
             }
 
@@ -125,7 +125,7 @@ Widget {
               opacity: menuEntry.isEnabled ? 1.0 : 0.45
               radius: UserInterface.baseRadius
               color: "transparent"
-              hoverColor: Theme.surface
+              hoverColor: Theme.subtleTint
               rippleColor: Theme.primary
               interactive: menuEntry.isEnabled
               pressedScale: 0.98
@@ -183,7 +183,8 @@ Widget {
         height: root.slotSize
 
         Surface {
-          surfaceColor: Theme.surface
+          showResting: !Config.overviewBlur
+          surfaceColor: Config.overviewBlur ? Theme.glassSurface : Theme.surface
           inset: root.surfaceInset
           hovered: trayMouse.containsMouse || (TrayService.menuOpen && TrayService.activeMenuItem === traySlot.modelData)
           pressed: trayMouse.pressed

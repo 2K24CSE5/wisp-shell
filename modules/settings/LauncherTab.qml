@@ -51,7 +51,7 @@ Item {
             SegmentedControl {
               winW: root.winW
               winH: root.winH
-              segmentColor: Theme.overlay
+              segmentColor: Theme.overlayBackdrop
               hoverColor: Theme.subtleTint
               options: SettingsService.launcherLayoutOptions
               value: Config.launcherLayout

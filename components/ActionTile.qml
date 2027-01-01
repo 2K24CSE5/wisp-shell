@@ -51,7 +51,7 @@ RowLayout {
     bottomLeftRadius: root.outerRadius
     topRightRadius: root.expandable ? root.innerRadius : root.outerRadius
     bottomRightRadius: root.expandable ? root.innerRadius : root.outerRadius
-    color: root.active ? Theme.primary : Theme.surface
+    color: root.active ? Theme.primaryBackdrop : Theme.surfaceBackdrop
     hoverColor: root.active ? Qt.lighter(Theme.primary, 1.08) : Theme.subtleTint
     rippleColor: root.active ? Theme.background : Theme.primary
     pressedScale: 0.97
@@ -144,7 +144,7 @@ RowLayout {
     icon: "chevron_right"
     iconSize: root.expandIconPx
     active: root.active
-    backgroundColor: Theme.surface
+    backgroundColor: Theme.surfaceBackdrop
     inactiveHoverColor: Theme.subtleTint
     inactiveRippleColor: Theme.primary
     iconColor: Theme.muted

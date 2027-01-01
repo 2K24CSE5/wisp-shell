@@ -184,7 +184,7 @@ Item {
             winW: root.winW
             winH: root.winH
             fillWidth: true
-            segmentColor: Theme.overlay
+            segmentColor: Theme.overlayBackdrop
             hoverColor: Theme.subtleTint
             options: Palettes.matugenSchemeOptions.slice(0, 5)
             value: Config.paletteScheme
@@ -196,7 +196,7 @@ Item {
             winW: root.winW
             winH: root.winH
             fillWidth: true
-            segmentColor: Theme.overlay
+            segmentColor: Theme.overlayBackdrop
             hoverColor: Theme.subtleTint
             options: Palettes.matugenSchemeOptions.slice(5, 10)
             value: Config.paletteScheme
@@ -233,7 +233,7 @@ Item {
             winW: root.winW
             winH: root.winH
             fillWidth: true
-            segmentColor: Theme.overlay
+            segmentColor: Theme.overlayBackdrop
             hoverColor: Theme.subtleTint
             options: Palettes.presetOptions.slice(0, 4)
             value: Config.palettePreset
@@ -245,7 +245,7 @@ Item {
             winW: root.winW
             winH: root.winH
             fillWidth: true
-            segmentColor: Theme.overlay
+            segmentColor: Theme.overlayBackdrop
             hoverColor: Theme.subtleTint
             options: Palettes.presetOptions.slice(4, 8)
             value: Config.palettePreset
@@ -299,7 +299,7 @@ Item {
             winW: root.winW
             winH: root.winH
             fillWidth: true
-            segmentColor: Theme.overlay
+            segmentColor: Theme.overlayBackdrop
             hoverColor: Theme.subtleTint
             options: Palettes.presetOptions.slice(0, 4)
             value: ""
@@ -311,7 +311,7 @@ Item {
             winW: root.winW
             winH: root.winH
             fillWidth: true
-            segmentColor: Theme.overlay
+            segmentColor: Theme.overlayBackdrop
             hoverColor: Theme.subtleTint
             options: Palettes.presetOptions.slice(4, 8)
             value: ""
@@ -362,7 +362,7 @@ Item {
                     icon: "restart_alt"
                     buttonSize: root.controlHeight
                     iconSize: root.resetIconSize
-                    backgroundColor: Theme.overlay
+                    backgroundColor: Theme.overlayBackdrop
                     hoverColor: Theme.subtleTint
                     iconColor: Theme.muted
                     hoverIconColor: Theme.text
@@ -416,7 +416,7 @@ Item {
                       bottomLeftRadius: UserInterface.innerRadius
                       topRightRadius: UserInterface.baseRadius
                       bottomRightRadius: UserInterface.baseRadius
-                      color: hexInput.activeFocus ? Theme.subtle : Theme.overlay
+                      color: hexInput.activeFocus ? Theme.subtle : Theme.overlayBackdrop
 
                       RowLayout {
                         anchors {
@@ -479,7 +479,7 @@ Item {
                   Layout.fillWidth: true
                   implicitHeight: pickerControl.implicitHeight + root.sectionSpace * 2
                   radius: UserInterface.baseRadius
-                  color: Theme.overlay
+                  color: Theme.overlayBackdrop
 
                   ColorPicker {
                     id: pickerControl

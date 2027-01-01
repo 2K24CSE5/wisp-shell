@@ -71,6 +71,14 @@ Item {
     return enabled + " of " + total + " apps enabled";
   }
 
+  readonly property string appBlurSummary: {
+    if (!Config.blurEnabled || !Config.blurAppsEnabled)
+      return "Disabled";
+    if (!ThemeService.ghosttyAvailable)
+      return "No supported apps detected";
+    return Config.blurGhostty ? ("Ghostty · " + Number(Theme.activeBlur.backdrop).toFixed(2) + " opacity") : "All apps disabled";
+  }
+
   Connections {
     target: SettingsService
     function onTabSubViewsChanged() {
@@ -128,7 +136,7 @@ Item {
             Layout.fillWidth: true
             Layout.preferredHeight: root.previewHeight
             radius: UserInterface.baseRadius
-            color: Theme.overlay
+            color: Theme.overlayBackdrop
 
             Image {
               id: wallpaperPreview
@@ -199,6 +207,24 @@ Item {
               }
             }
           }
+
+          SettingsRow {
+            id: overviewBlurRow
+            winW: root.winW
+            winH: root.winH
+            icon: "blur_on"
+            title: "Overview Backdrop"
+            subtitle: "Blur wallpaper behind the workspace in overview"
+
+            Toggle {
+              winW: root.winW
+              winH: root.winH
+              leftText: "Solid"
+              rightText: "Blur"
+              checked: Boolean(Config.overviewBlur)
+              onToggled: Config.toggle("overviewBlur")
+            }
+          }
         }
 
         SettingsSection {
@@ -218,7 +244,7 @@ Item {
             SegmentedControl {
               winW: root.winW
               winH: root.winH
-              segmentColor: Theme.overlay
+              segmentColor: Theme.overlayBackdrop
               hoverColor: Theme.subtleTint
               options: SettingsService.paletteSourceOptions
               value: Config.paletteSource
@@ -371,6 +397,160 @@ Item {
                 icon: "format_paint"
                 title: "App Theming"
                 subtitle: root.appThemingSummary
+
+                Text {
+                  text: "chevron_right"
+                  font.family: UserInterface.iconFont
+                  font.pixelSize: root.rowIconSize
+                  color: Theme.text
+                }
+              }
+            }
+          }
+        }
+
+        SettingsSection {
+          winW: root.winW
+          winH: root.winH
+          icon: "blur_on"
+          title: "Blur"
+
+          SettingsRow {
+            id: blurRow
+            winW: root.winW
+            winH: root.winH
+            icon: "blur_on"
+            title: "Blur"
+            subtitle: "Apply native background blur to shell surfaces"
+
+            Toggle {
+              winW: root.winW
+              winH: root.winH
+              checked: Boolean(Config.blurEnabled)
+              onToggled: Config.toggle("blurEnabled")
+            }
+          }
+
+          SettingsRow {
+            id: blurStyleRow
+            enabled: Boolean(Config.blurEnabled)
+            opacity: Boolean(Config.blurEnabled) ? 1.0 : 0.45
+            winW: root.winW
+            winH: root.winH
+            icon: "layers"
+            title: "Blur Style"
+            subtitle: "Choose a glass preset for blurred surfaces"
+
+            Behavior on opacity {
+              EffectAnimation {
+                duration: Motion.durationShort
+              }
+            }
+
+            SegmentedControl {
+              winW: root.winW
+              winH: root.winH
+              value: Config.blurStyle
+              options: [
+                { label: "Frosted", value: "frosted" },
+                { label: "Crystal", value: "crystal" },
+                { label: "Soft", value: "soft" },
+                { label: "Matte", value: "matte" }
+              ]
+              onSelected: optionValue => Config.set("blurStyle", optionValue)
+            }
+          }
+
+          SettingsRow {
+            id: blurPassesRow
+            enabled: Boolean(Config.blurEnabled)
+            opacity: Boolean(Config.blurEnabled) ? 1.0 : 0.45
+            winW: root.winW
+            winH: root.winH
+            icon: "blur_circular"
+            title: "Blur Passes"
+            subtitle: "Higher values look smoother (uses more GPU)"
+
+            Behavior on opacity {
+              EffectAnimation {
+                duration: Motion.durationShort
+              }
+            }
+
+            Selector {
+              winW: root.winW
+              winH: root.winH
+              value: Config.blurPasses
+              minValue: 1
+              maxValue: 5
+              onChanged: nextValue => Config.set("blurPasses", nextValue)
+            }
+          }
+
+          SettingsRow {
+            id: blurXrayRow
+            enabled: Boolean(Config.blurEnabled)
+            opacity: Boolean(Config.blurEnabled) ? 1.0 : 0.45
+            winW: root.winW
+            winH: root.winH
+            icon: "visibility"
+            title: "X-Ray Blur"
+            subtitle: "Blur the wallpaper instead of windows underneath"
+
+            Behavior on opacity {
+              EffectAnimation {
+                duration: Motion.durationShort
+              }
+            }
+
+            Toggle {
+              winW: root.winW
+              winH: root.winH
+              leftText: "Off"
+              rightText: "On"
+              checked: Boolean(Config.blurXray)
+              onToggled: Config.toggle("blurXray")
+            }
+          }
+
+          Item {
+            id: appBlurRow
+            enabled: Boolean(Config.blurEnabled)
+            opacity: Boolean(Config.blurEnabled) ? 1.0 : 0.45
+            Layout.fillWidth: true
+            Layout.preferredHeight: root.rowHeight
+
+            Behavior on opacity {
+              EffectAnimation {
+                duration: Motion.durationShort
+              }
+            }
+
+            InteractiveSurface {
+              anchors {
+                fill: parent
+                leftMargin: -root.sectionSpace
+                rightMargin: -root.sectionSpace
+              }
+              radius: UserInterface.baseRadius
+              color: "transparent"
+              hoverColor: Theme.subtleTint
+              rippleColor: Theme.primary
+              pressedScale: 0.99
+              interactive: !viewStack.showingSubView && Boolean(Config.blurEnabled)
+              onClicked: viewStack.push(Qt.resolvedUrl("AppBlurView.qml"))
+
+              SettingsRow {
+                anchors {
+                  fill: parent
+                  leftMargin: root.sectionSpace
+                  rightMargin: root.sectionSpace
+                }
+                winW: root.winW
+                winH: root.winH
+                icon: "apps"
+                title: "App Blur"
+                subtitle: root.appBlurSummary
 
                 Text {
                   text: "chevron_right"

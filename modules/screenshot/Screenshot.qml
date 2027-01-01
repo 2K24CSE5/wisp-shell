@@ -78,8 +78,8 @@ Scope {
           Layout.preferredHeight: UserInterface.size(bodyLayout.winW, bodyLayout.winH, "titleLarge")
           Layout.alignment: Qt.AlignVCenter
           radius: UserInterface.baseRadius
-          color: ScreenshotService.showPointer ? Theme.primary : Theme.surface
-          hoverColor: ScreenshotService.showPointer ? Theme.primary : Theme.overlay
+          color: ScreenshotService.showPointer ? Theme.primary : Theme.surfaceBackdrop
+          hoverColor: ScreenshotService.showPointer ? Theme.primary : Theme.overlayBackdrop
           rippleColor: ScreenshotService.showPointer ? Theme.background : Theme.primary
           pressedScale: 0.94
           onClicked: ScreenshotService.toggleShowPointer()
@@ -121,8 +121,8 @@ Scope {
             Layout.fillWidth: true
             implicitHeight: modeCol.implicitHeight + (bodyLayout.layoutSpace * 2)
             radius: UserInterface.baseRadius
-            color: Theme.surface
-            hoverColor: Theme.overlay
+            color: Theme.surfaceBackdrop
+            hoverColor: Theme.subtleTint
             rippleColor: Theme.primary
             pressedScale: 0.96
             onClicked: ScreenshotService.capture(modeBtn.modelData.id)
@@ -504,7 +504,7 @@ Scope {
           topRightRadius: UserInterface.baseRadius
           bottomRightRadius: UserInterface.baseRadius
           color: Theme.background
-          hoverColor: Theme.surface
+          hoverColor: Theme.subtleTint
           rippleColor: Theme.primary
           pressedScale: 0.94
           Layout.preferredWidth: cancelLabel.implicitWidth + (actionBar.sectionPad * 2.5)
@@ -561,7 +561,7 @@ Scope {
 
           Rectangle {
             radius: UserInterface.baseRadius
-            color: Theme.surface
+            color: Theme.surfaceBackdrop
             Layout.alignment: Qt.AlignVCenter
             Layout.preferredWidth: escHint.implicitWidth + (UserInterface.space(regionOverlay.width, regionOverlay.height, "section") * 2)
             Layout.preferredHeight: escHint.implicitHeight + (UserInterface.space(regionOverlay.width, regionOverlay.height, "gutter") * 3)

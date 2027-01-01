@@ -57,7 +57,7 @@ Item {
     id: track
     anchors.fill: parent
     radius: root.outerRadius
-    color: Theme.overlay
+    color: Theme.overlayBackdrop
     clip: true
 
     Surface {
@@ -87,7 +87,7 @@ Item {
       x: root.checked ? (parent.width / 2) : root.thumbInset
       scale: clickArea.pressed ? 0.94 : 1.0
 
-      color: Theme.primary
+      color: Theme.primaryBackdrop
 
       Behavior on x {
         SpatialAnimation {}

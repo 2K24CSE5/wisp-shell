@@ -27,6 +27,13 @@ Singleton {
       openWindowMaximized: true,
       focusRingEnabled: false,
       focusRingWidth: 2,
+      blurEnabled: true,
+      blurStyle: "frosted",
+      blurPasses: 3,
+      blurXray: false,
+      blurAppsEnabled: false,
+      blurGhostty: true,
+      overviewBlur: true,
       displayOverrides: ({}),
       keybinds: ({}),
       launcherUsage: ({}),
@@ -95,6 +102,13 @@ Singleton {
   property bool openWindowMaximized: defaultSettings.openWindowMaximized
   property bool focusRingEnabled: defaultSettings.focusRingEnabled
   property int focusRingWidth: defaultSettings.focusRingWidth
+  property bool blurEnabled: defaultSettings.blurEnabled
+  property string blurStyle: defaultSettings.blurStyle
+  property int blurPasses: defaultSettings.blurPasses
+  property bool blurXray: defaultSettings.blurXray
+  property bool blurAppsEnabled: defaultSettings.blurAppsEnabled
+  property bool blurGhostty: defaultSettings.blurGhostty
+  property bool overviewBlur: defaultSettings.overviewBlur
   property var displayOverrides: defaultSettings.displayOverrides
   property var keybinds: defaultSettings.keybinds
   property var launcherUsage: defaultSettings.launcherUsage
@@ -146,6 +160,7 @@ Singleton {
   property bool themeVesktop: defaultSettings.themeVesktop
   property bool themeVscode: defaultSettings.themeVscode
 
+  property bool loaded: false
   readonly property string settingsFileUrl: Directory.ready ? Directory.toFileUrl(Directory.settingsFile) : ""
 
   function writeSettingsContent(content) {
@@ -201,6 +216,7 @@ Singleton {
     const raw = settingsFile.text().trim();
     if (!raw) {
       saveSettings(defaultSettings);
+      root.loaded = true;
       return;
     }
 
@@ -210,6 +226,7 @@ Singleton {
       console.warn("Config: invalid settings.json, using defaults:", e);
       applySettings(defaultSettings);
     }
+    root.loaded = true;
   }
 
   function handleWatchedFileChange() {

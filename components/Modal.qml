@@ -64,6 +64,13 @@ Scope {
   onPresentedChanged: ModalService.restartFocusGuard()
 
   onIsActiveChanged: {
+    if (Config.blurEnabled) {
+      enterAnim.stop();
+      exitAnim.stop();
+      cardScale = 1;
+      cardOpacity = isActive ? 1 : 0;
+      return;
+    }
     if (isActive) {
       exitAnim.stop();
       enterAnim.restart();
@@ -123,8 +130,26 @@ Scope {
         id: scrimWindow
         screen: perScreen.modelData
         color: "transparent"
-        visible: root.isActive && !NiriService.isFocusedScreen(perScreen.modelData)
+        visible: root.presented
         exclusionMode: ExclusionMode.Ignore
+        mask: root.isActive ? scrimRegion : noScrimInput
+
+        Region {
+          id: noScrimInput
+        }
+
+        Region {
+          id: scrimRegion
+          item: scrimMouseArea
+
+          Region {
+            intersection: Intersection.Subtract
+            x: window.cardScreenX
+            y: window.cardScreenY
+            width: window.isPrimaryScreen ? window.cardW : 0
+            height: window.isPrimaryScreen ? window.cardH : 0
+          }
+        }
 
         anchors {
           top: true
@@ -138,7 +163,9 @@ Scope {
         WlrLayershell.namespace: root.namespace + "-scrim"
 
         MouseArea {
+          id: scrimMouseArea
           anchors.fill: parent
+          enabled: root.isActive
           onPressed: {
             if (root.closeOnBackdropClick)
               ModalService.dismissActive();
@@ -153,28 +180,71 @@ Scope {
         color: "transparent"
 
         readonly property bool isPrimaryScreen: NiriService.isFocusedScreen(modelData)
-        readonly property int outerPad: UserInterface.space(width, height, "layout")
-        readonly property int maxW: Math.max(260, width - outerPad * 2)
-        readonly property int maxH: Math.max(200, height - outerPad * 2)
+        readonly property real screenW: (modelData && modelData.width > 0) ? modelData.width : 1440
+        readonly property real screenH: (modelData && modelData.height > 0) ? modelData.height : 900
+        readonly property int outerPad: UserInterface.space(screenW, screenH, "layout")
+        readonly property int maxW: Math.max(260, screenW - outerPad * 2)
+        readonly property int maxH: Math.max(200, screenH - outerPad * 2)
+        readonly property real inset: UserInterface.overviewInset(screenW, screenH, "target")
+        readonly property real gap: UserInterface.space(screenW, screenH, "gutter")
+        readonly property real edgePad: inset + gap
+        readonly property real anchorPad: root.anchorMargin > 0 ? root.anchorMargin : (inset + gap)
+
+        property real contentImplicitHeight: 0
+        readonly property real wantW: root.cardWidthFor(screenW, screenH)
+        readonly property real wantH: root.cardHeightFor(screenW, screenH)
+        readonly property int cardW: Math.round(Math.min(maxW, wantW))
+        readonly property int cardH: Math.round(Math.min(maxH, wantH > 0 ? wantH : Math.max(80, contentImplicitHeight)))
+
+        readonly property real targetX: {
+          if (!root.useAnchor || root.anchorSide === "left")
+            return 0;
+          const centered = root.anchorRect.x + (root.anchorRect.width - cardW) / 2;
+          return Math.max(edgePad, Math.min(screenW - cardW - edgePad, centered));
+        }
+
+        readonly property real targetY: {
+          if (!root.useAnchor || root.anchorSide !== "left")
+            return 0;
+          const centeredY = root.anchorRect.y + (root.anchorRect.height - cardH) / 2;
+          return Math.max(edgePad, Math.min(screenH - cardH - edgePad, centeredY));
+        }
+
+        readonly property int cardScreenX: {
+          if (!root.useAnchor)
+            return Math.round((screenW - cardW) / 2);
+          if (root.anchorSide === "left")
+            return Math.round(screenW - anchorPad - cardW);
+          return Math.round(targetX);
+        }
+
+        readonly property int cardScreenY: {
+          if (!root.useAnchor)
+            return Math.round((screenH - cardH) / 2);
+          if (root.anchorSide === "left")
+            return Math.round(targetY);
+          if (root.anchorAbove)
+            return Math.round(screenH - anchorPad - cardH);
+          return Math.round(anchorPad);
+        }
 
         visible: root.presented && isPrimaryScreen
         exclusionMode: ExclusionMode.Ignore
-        mask: root.isActive ? fullRegion : noInput
-
-        Region {
-          id: noInput
-        }
-
-        Region {
-          id: fullRegion
-          item: backdropMouseArea
-        }
+        implicitWidth: cardW
+        implicitHeight: cardH
 
         anchors {
-          top: true
-          bottom: true
-          left: true
-          right: true
+          left: root.useAnchor && root.anchorSide !== "left"
+          right: root.useAnchor && root.anchorSide === "left"
+          top: root.useAnchor && (root.anchorSide === "left" || !root.anchorAbove)
+          bottom: root.useAnchor && root.anchorSide !== "left" && root.anchorAbove
+        }
+
+        margins {
+          left: (root.useAnchor && root.anchorSide !== "left") ? Math.round(targetX) : 0
+          right: (root.useAnchor && root.anchorSide === "left") ? Math.round(anchorPad) : 0
+          top: !root.useAnchor ? 0 : (root.anchorSide === "left" ? Math.round(targetY) : (root.anchorAbove ? 0 : Math.round(anchorPad)))
+          bottom: (root.useAnchor && root.anchorSide !== "left" && root.anchorAbove) ? Math.round(anchorPad) : 0
         }
 
         WlrLayershell.layer: WlrLayer.Top
@@ -196,76 +266,19 @@ Scope {
           }
         }
 
-        MouseArea {
-          id: backdropMouseArea
-          anchors.fill: parent
-          enabled: root.isActive && window.isPrimaryScreen
-          onPressed: {
-            if (root.closeOnBackdropClick)
-              ModalService.dismissActive();
-          }
-        }
-
         Rectangle {
           id: card
           visible: window.isPrimaryScreen
           focus: window.isPrimaryScreen && root.wantsKeyboard
-          anchors.centerIn: root.useAnchor ? undefined : parent
-
-          property real contentImplicitHeight: 0
-          readonly property real wantW: root.cardWidthFor(window.width, window.height)
-          readonly property real wantH: root.cardHeightFor(window.width, window.height)
-
-          width: Math.min(window.maxW, wantW)
-          height: Math.min(window.maxH, wantH > 0 ? wantH : Math.max(80, contentImplicitHeight))
-
-          readonly property real inset: UserInterface.overviewInset(window.width, window.height, "target")
-          readonly property real gap: UserInterface.space(window.width, window.height, "gutter")
-          readonly property real edgePad: inset + gap
-          readonly property real anchorPad: root.anchorMargin > 0 ? root.anchorMargin : (inset + gap)
-
-          x: {
-            if (!root.useAnchor)
-              return x;
-            if (root.anchorSide === "left")
-              return Math.max(edgePad, window.width - anchorPad - width);
-            const centered = root.anchorRect.x + (root.anchorRect.width - width) / 2;
-            return Math.max(edgePad, Math.min(window.width - width - edgePad, centered));
-          }
-
-          y: {
-            if (!root.useAnchor)
-              return y;
-            if (root.anchorSide === "left") {
-              const centeredY = root.anchorRect.y + (root.anchorRect.height - height) / 2;
-              return Math.max(edgePad, Math.min(window.height - height - edgePad, centeredY));
-            }
-            if (root.anchorAbove)
-              return Math.max(inset + gap, window.height - anchorPad - height);
-            return Math.min(window.height - height - (inset + gap), anchorPad);
-          }
-
-          Behavior on x {
-            enabled: root.cardOpacity >= 0.99 && root.useAnchor
-            EffectAnimation {
-              duration: Motion.durationWallpaper
-}
-          }
-
-          Behavior on y {
-            enabled: root.cardOpacity >= 0.99 && root.useAnchor
-            EffectAnimation {
-              duration: Motion.durationWallpaper
-}
-          }
+          anchors.fill: parent
 
           radius: UserInterface.baseRadius
-          color: Theme.background
+          color: Theme.backdrop
           clip: true
           transformOrigin: Item.Center
-          scale: root.cardScale
-          opacity: root.cardOpacity
-          layer.enabled: root.cardOpacity > 0 && root.cardOpacity < 1
+          scale: Config.blurEnabled ? 1.0 : root.cardScale
+          opacity: Config.blurEnabled ? 1.0 : root.cardOpacity
+          layer.enabled: !Config.blurEnabled && root.cardOpacity > 0 && root.cardOpacity < 1
           layer.smooth: true
 
           Keys.onEscapePressed: event => {
@@ -294,7 +307,7 @@ Scope {
           }
 
           Binding {
-            target: card
+            target: window
             property: "contentImplicitHeight"
             value: contentLoader.implicitHeight
             when: contentLoader.item !== null
@@ -309,14 +322,14 @@ Scope {
 
             onLoaded: {
               if (!item) {
-                card.contentImplicitHeight = 0;
+                window.contentImplicitHeight = 0;
                 return;
               }
-              card.contentImplicitHeight = item.implicitHeight;
+              window.contentImplicitHeight = item.implicitHeight;
               if (typeof item.winW !== "undefined")
-                item.winW = Qt.binding(() => window.width);
+                item.winW = Qt.binding(() => window.screenW);
               if (typeof item.winH !== "undefined")
-                item.winH = Qt.binding(() => window.height);
+                item.winH = Qt.binding(() => window.screenH);
               Qt.callLater(window.focusContent);
             }
           }
@@ -349,7 +362,7 @@ Scope {
             }
             z: 10
             radius: UserInterface.baseRadius
-            color: Theme.background
+            color: Theme.backdrop
             clip: true
             visible: opacity > 0
             opacity: root.popupOpen ? 1.0 : 0.0
@@ -380,9 +393,9 @@ Scope {
                 if (!item)
                   return;
                 if (typeof item.winW !== "undefined")
-                  item.winW = Qt.binding(() => window.width);
+                  item.winW = Qt.binding(() => window.screenW);
                 if (typeof item.winH !== "undefined")
-                  item.winH = Qt.binding(() => window.height);
+                  item.winH = Qt.binding(() => window.screenH);
               }
             }
           }

@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
 import QtQuick
+import QtQuick.Effects
 import qs.configs
 import qs.components
 import qs.services
@@ -48,6 +49,69 @@ Scope {
             crossfadeAnim.stop();
             nextImage.opacity = 0.0;
             nextImage.scale = 1.0;
+          }
+        }
+      }
+
+      Item {
+        id: overviewBlurBg
+        anchors.fill: parent
+        opacity: (Config.overviewBlur && NiriService.overviewOpen) ? 1.0 : 0.0
+        visible: opacity > 0.01
+
+        Behavior on opacity {
+          EffectAnimation {
+            duration: Motion.durationWallpaper
+          }
+        }
+
+        Image {
+          id: backdropSourceImg
+          anchors.fill: parent
+          scale: 1.08
+          transformOrigin: Item.Center
+          fillMode: Image.PreserveAspectCrop
+          sourceSize: Qt.size(Math.max(1, Math.round(width / 4)), Math.max(1, Math.round(height / 4)))
+          asynchronous: true
+          cache: true
+          smooth: true
+          source: Config.overviewBlur ? WallpaperService.displayedSource : ""
+          visible: false
+        }
+
+        MultiEffect {
+          anchors.fill: parent
+          source: backdropSourceImg
+          blurEnabled: overviewBlurBg.visible
+          blur: 1.0
+          blurMax: Math.max(28, Math.min(64, Math.round(Config.blurPasses * 16)))
+          brightness: Math.max(-0.22, Math.min(-0.08, -(Theme.activeBlur.backdrop * 0.22)))
+          contrast: 0.06
+          saturation: Math.max(0.0, Math.min(0.55, Theme.activeBlur.saturation - 0.95))
+          autoPaddingEnabled: false
+
+          Behavior on brightness {
+            EffectAnimation {
+              duration: Motion.durationMedium
+            }
+          }
+
+          Behavior on saturation {
+            EffectAnimation {
+              duration: Motion.durationMedium
+            }
+          }
+        }
+
+        Rectangle {
+          anchors.fill: parent
+          color: Theme.background
+          opacity: Math.max(0.28, Math.min(0.52, Theme.activeBlur.backdrop * 0.58))
+
+          Behavior on opacity {
+            EffectAnimation {
+              duration: Motion.durationMedium
+            }
           }
         }
       }

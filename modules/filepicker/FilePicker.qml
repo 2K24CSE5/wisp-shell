@@ -116,7 +116,7 @@ Item {
             Layout.preferredHeight: UserInterface.size(contentRoot.winW, contentRoot.winH, "headlineMedium")
             radius: UserInterface.baseRadius
             color: "transparent"
-            hoverColor: Theme.surface
+            hoverColor: Theme.subtleTint
             showHover: !bmRow.active
             rippleColor: bmRow.active ? Theme.background : Theme.primary
             pressedScale: 0.985
@@ -228,7 +228,7 @@ Item {
           Layout.rightMargin: contentRoot.gutterSpace
           Layout.preferredHeight: contentRoot.actionSize
           radius: UserInterface.baseRadius
-          color: Theme.surface
+          color: Theme.surfaceBackdrop
           clip: true
 
           Flickable {
@@ -269,7 +269,7 @@ Item {
                     width: crumbLabel.implicitWidth + (contentRoot.sectionSpace * 1.5)
                     radius: UserInterface.innerRadius
                     color: "transparent"
-                    hoverColor: Theme.overlay
+                    hoverColor: Theme.subtleTint
                     rippleColor: Theme.primary
                     pressedScale: 0.96
                     onClicked: FilePickerService.navigatePath(crumbItem.modelData.path)
@@ -299,7 +299,7 @@ Item {
           bottomLeftRadius: UserInterface.baseRadius
           topRightRadius: UserInterface.innerRadius
           bottomRightRadius: UserInterface.innerRadius
-          color: Theme.surface
+          color: Theme.surfaceBackdrop
           clip: true
 
           Behavior on Layout.preferredWidth {
@@ -398,7 +398,7 @@ Item {
         Layout.fillWidth: true
         Layout.fillHeight: true
         radius: UserInterface.baseRadius
-        color: Theme.surface
+        color: Theme.surfaceBackdrop
         clip: true
 
         EmptyState {
@@ -437,7 +437,7 @@ Item {
             radius: UserInterface.innerRadius * 2
             color: listRow.selected ? Theme.primaryTint : "transparent"
             showHover: !listRow.selected
-            hoverColor: Theme.overlay
+            hoverColor: Theme.subtleTint
             rippleColor: Theme.primary
             pressedScale: 0.99
             onClicked: {
@@ -510,7 +510,7 @@ Item {
               radius: UserInterface.baseRadius
               color: gridCell.selected ? Theme.primaryTint : "transparent"
               showHover: !gridCell.selected
-              hoverColor: Theme.overlay
+              hoverColor: Theme.subtleTint
               rippleColor: Theme.primary
               pressedScale: 0.96
               onClicked: {
@@ -533,7 +533,7 @@ Item {
                   Layout.fillWidth: true
                   Layout.fillHeight: true
                   radius: UserInterface.innerRadius * 2
-                  color: gridCell.fileIsDir ? Theme.primaryTint : Theme.overlay
+                  color: gridCell.fileIsDir ? Theme.primaryTint : Theme.overlayBackdrop
 
                   Image {
                     visible: !gridCell.fileIsDir && FilePickerService.isImageName(gridCell.fileName)

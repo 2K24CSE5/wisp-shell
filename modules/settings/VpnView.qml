@@ -496,7 +496,7 @@ Item {
                     bottomLeftRadius: UserInterface.baseRadius
                     topRightRadius: UserInterface.innerRadius
                     bottomRightRadius: UserInterface.innerRadius
-                    backgroundColor: Theme.overlay
+                    backgroundColor: Theme.overlayBackdrop
                     inactiveHoverColor: Theme.subtleTint
                     interactive: root.busyName.length === 0
                     opacity: root.busyName.length > 0 ? 0.45 : 1.0
@@ -518,7 +518,7 @@ Item {
                     bottomLeftRadius: (vpnItem.isOpenVpn && !vpnItem.isActive) ? UserInterface.innerRadius : UserInterface.baseRadius
                     topRightRadius: UserInterface.innerRadius
                     bottomRightRadius: UserInterface.innerRadius
-                    color: Theme.overlay
+                    color: Theme.overlayBackdrop
                     hoverColor: Theme.subtleTint
                     rippleColor: Theme.primary
                     pressedScale: 0.96
@@ -595,7 +595,7 @@ Item {
                     height: vpnPassInput.inputHeight
                     Layout.preferredHeight: vpnPassInput.inputHeight
                     radius: UserInterface.baseRadius
-                    color: Theme.overlay
+                    color: Theme.overlayBackdrop
 
                     RowLayout {
                       anchors {
@@ -655,7 +655,7 @@ Item {
                     winW: root.winW
                     winH: root.winH
                     enabled: vpnItem.isExpanded && !vpnItem.isBusy
-                    surfaceColor: Theme.overlay
+                    surfaceColor: Theme.overlayBackdrop
                     eyeHoverColor: Theme.subtleTint
                     fontSize: UserInterface.size(root.winW, root.winH, "labelMedium")
                     placeholderText: "Password"

@@ -49,7 +49,7 @@ ColumnLayout {
           Layout.fillWidth: true
           Layout.preferredHeight: UserInterface.size(root.winW, root.winH, "headlineMedium")
           radius: UserInterface.baseRadius
-          color: Theme.surface
+          color: Theme.surfaceBackdrop
           hoverColor: Theme.subtleTint
           rippleColor: Theme.primary
           pressedScale: 0.985

@@ -14,7 +14,7 @@ Rectangle {
   property int maxValue: 100
   property int step: 1
   property var options: []
-  property color segmentColor: Theme.overlay
+  property color segmentColor: Theme.overlayBackdrop
   property color hoverColor: Theme.subtleTint
 
   signal decrement

@@ -18,12 +18,12 @@ RowLayout {
   property real btnSize: UserInterface.size(winW, winH, "titleMedium")
   property real iconPx: UserInterface.size(winW, winH, "bodySmall")
   property real confirmIconPx: UserInterface.size(winW, winH, "bodySmall")
-  property color idleBackgroundColor: Theme.overlay
-  property color idleHoverColor: Theme.subtle
+  property color idleBackgroundColor: Theme.overlayBackdrop
+  property color idleHoverColor: Theme.subtleTint
   property color idleIconColor: Theme.text
   property color idleHoverIconColor: Theme.error
   property color idleRippleColor: Theme.primary
-  property color confirmColor: Theme.error
+  property color confirmColor: Theme.errorBackdrop
   property bool reverseOrder: false
   property real idleTopLeftRadius: UserInterface.baseRadius
   property real idleBottomLeftRadius: UserInterface.baseRadius

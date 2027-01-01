@@ -24,8 +24,8 @@ Rectangle {
   property bool loading: false
   property bool externalToggle: false
 
-  property color surfaceColor: Theme.surface
-  property color eyeHoverColor: Theme.overlay
+  property color surfaceColor: Theme.surfaceBackdrop
+  property color eyeHoverColor: Theme.overlayBackdrop
 
   readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
   property real inputHeight: UserInterface.size(winW, winH, "headlineMedium")

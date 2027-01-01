@@ -139,8 +139,8 @@ Item {
               anchors.right: parent.right
               implicitHeight: UserInterface.size(brightnessRoot.winW, brightnessRoot.winH, "headlineMedium")
               radius: UserInterface.baseRadius
-              color: auxDelegate.modelData.current > 0 ? Theme.primaryTint : Theme.surface
-              hoverColor: Theme.overlay
+              color: auxDelegate.modelData.current > 0 ? Theme.primaryTint : Theme.surfaceBackdrop
+              hoverColor: Theme.subtleTint
               showHover: auxDelegate.modelData.current <= 0
               rippleColor: Theme.primary
               pressedScale: 0.98

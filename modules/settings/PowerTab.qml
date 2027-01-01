@@ -102,8 +102,8 @@ Item {
                 Layout.preferredHeight: root.barHeight
                 value: BatteryService.percentage / 100.0
                 gap: root.gutterSpace
-                fillColor: BatteryService.isLow ? Theme.error : (BatteryService.isWarning ? Theme.warning : Theme.primary)
-                trackColor: Theme.overlay
+                fillColor: BatteryService.isLow ? Theme.errorBackdrop : (BatteryService.isWarning ? Theme.warningBackdrop : Theme.primaryBackdrop)
+                trackColor: Theme.overlayBackdrop
               }
             }
           }
@@ -150,8 +150,8 @@ Item {
                   Layout.preferredHeight: root.barHeight
                   value: pRow.modelData.percentage / 100.0
                   gap: root.gutterSpace
-                  fillColor: pRow.modelData.isLow ? Theme.error : Theme.primary
-                  trackColor: Theme.overlay
+                  fillColor: pRow.modelData.isLow ? Theme.errorBackdrop : Theme.primaryBackdrop
+                  trackColor: Theme.overlayBackdrop
                 }
               }
             }

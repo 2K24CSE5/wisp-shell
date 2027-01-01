@@ -14,14 +14,15 @@ Item {
   property var options: []
   property var value: null
   property bool fillWidth: false
-  property color segmentColor: Theme.surface
+  property color segmentColor: Theme.overlayBackdrop
   property color hoverColor: Theme.subtleTint
 
   property var items: []
   property bool fillButtons: false
   property real buttonSize: UserInterface.size(winW, winH, "titleMedium")
   property real iconSize: UserInterface.size(winW, winH, "bodyLarge")
-  property color inactiveColor: Theme.surface
+  property color activeColor: Theme.primaryBackdrop
+  property color inactiveColor: Theme.overlayBackdrop
   property color inactiveHoverColor: Theme.subtleTint
 
   signal selected(var optionValue, int index)
@@ -95,7 +96,7 @@ Item {
         topRightRadius: isLast ? root.outerRadius : root.innerRadius
         bottomRightRadius: isLast ? root.outerRadius : root.innerRadius
         active: isActive
-        activeColor: Theme.primary
+        activeColor: root.activeColor
         activeHoverColor: Qt.lighter(Theme.primary, 1.1)
         activeIconColor: Theme.background
         backgroundColor: root.inactiveColor
@@ -139,7 +140,7 @@ Item {
         topRightRadius: rightRadius
         bottomRightRadius: rightRadius
 
-        color: isSelected ? Theme.primary : root.segmentColor
+        color: isSelected ? Theme.primaryBackdrop : root.segmentColor
         hoverColor: segment.isSelected ? Qt.lighter(Theme.primary, 1.12) : root.hoverColor
         rippleColor: segment.isSelected ? Theme.background : Theme.primary
         pressedScale: 0.96

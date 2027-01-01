@@ -145,8 +145,8 @@ Item {
         width: btList.width
         height: UserInterface.size(btRoot.winW, btRoot.winH, "headlineMedium")
         radius: UserInterface.baseRadius
-        color: modelData.connected ? Theme.primaryTint : Theme.surface
-        hoverColor: Theme.overlay
+        color: modelData.connected ? Theme.primaryTint : Theme.surfaceBackdrop
+        hoverColor: Theme.subtleTint
         showHover: !btRow.modelData.connected
         rippleColor: Theme.primary
         pressedScale: 0.98
@@ -204,7 +204,7 @@ Item {
             winH: btRoot.winH
             btnSize: UserInterface.size(btRoot.winW, btRoot.winH, "titleSmall")
             idleBackgroundColor: "transparent"
-            idleHoverColor: btRow.modelData.connected ? Theme.primaryTint : Theme.overlay
+            idleHoverColor: btRow.modelData.connected ? Theme.primaryTint : Theme.overlayBackdrop
             idleRippleColor: Theme.primary
             idleIconColor: btRow.subColor
             idleHoverIconColor: Theme.error

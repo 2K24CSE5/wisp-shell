@@ -190,7 +190,7 @@ Item {
                     bottomLeftRadius: UserInterface.baseRadius
                     topRightRadius: UserInterface.innerRadius
                     bottomRightRadius: UserInterface.innerRadius
-                    backgroundColor: Theme.overlay
+                    backgroundColor: Theme.overlayBackdrop
                     inactiveHoverColor: Theme.subtleTint
                     onClicked: {
                       NetworkService.detailsTargetSsid = profileRow.isConnected ? "" : profileRow.profileName;

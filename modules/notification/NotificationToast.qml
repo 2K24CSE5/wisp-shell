@@ -11,6 +11,7 @@ ColumnLayout {
 
   property real winW: 0
   property real winH: 0
+  property var singleGroup: null
 
   readonly property int layoutSpace: UserInterface.space(winW, winH, "layout")
   readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
@@ -25,7 +26,7 @@ ColumnLayout {
   spacing: sectionSpace
 
   Repeater {
-    model: NotificationService.toastGroups
+    model: root.singleGroup ? [root.singleGroup] : NotificationService.toastGroups
 
     Item {
       id: toastGroupItem
@@ -48,12 +49,12 @@ ColumnLayout {
       clip: cardDismissing
 
       Behavior on implicitHeight {
-        enabled: toastGroupItem.shellReady && toastGroupItem.cardDismissing
+        enabled: !Config.blurEnabled && toastGroupItem.shellReady && toastGroupItem.cardDismissing
         SpatialAnimation {}
       }
 
       Behavior on opacity {
-        enabled: toastGroupItem.cardDismissing
+        enabled: !Config.blurEnabled && toastGroupItem.cardDismissing
         EffectAnimation {}
       }
 
@@ -65,7 +66,7 @@ ColumnLayout {
         implicitHeight: toastColumn.implicitHeight
         height: toastColumn.implicitHeight
         radius: UserInterface.baseRadius
-        color: Theme.background
+        color: "transparent"
         clip: true
         opacity: cardDragHandler.active ? Math.max(0.35, 1.0 - Math.abs(x) / Math.max(1, width * 0.65)) : 1.0
 
@@ -126,7 +127,7 @@ ColumnLayout {
               readonly property var defaultAct: NotificationService.defaultAction(modelData)
               readonly property bool messageExpanded: NotificationService.isNotifExpanded(notifId)
               readonly property bool hasExpandableMessage: displayMsg.length > 0 && (messageMeasure.truncated || messageText.implicitHeight > messageMeasure.implicitHeight + 1)
-              readonly property bool shouldHide: !entered || rowDismissing || toastGroupItem.cardDismissing
+              readonly property bool shouldHide: (!Config.blurEnabled && !entered) || rowDismissing || toastGroupItem.cardDismissing
 
               Component.onCompleted: {
                 if (!entered) {
@@ -146,15 +147,17 @@ ColumnLayout {
               clip: true
 
               Behavior on implicitHeight {
-                enabled: toastItem.rowDismissing
+                enabled: !Config.blurEnabled && toastItem.rowDismissing
                 SpatialAnimation {}
               }
 
               Behavior on opacity {
+                enabled: !Config.blurEnabled
                 EffectAnimation {}
               }
 
               Behavior on scale {
+                enabled: !Config.blurEnabled
                 SpatialAnimation {}
               }
 
@@ -166,7 +169,7 @@ ColumnLayout {
                 anchors.leftMargin: root.layoutSpace
                 anchors.rightMargin: root.layoutSpace
                 height: 1
-                color: Theme.overlay
+                color: Theme.overlayBackdrop
                 opacity: 0.7
               }
 
@@ -263,7 +266,7 @@ ColumnLayout {
                       Layout.preferredHeight: root.actionHeight
                       Layout.alignment: Qt.AlignTop
                       radius: isNiriShot ? (UserInterface.innerRadius * 2) : Math.round(root.actionHeight / 2)
-                      color: Theme.overlay
+                      color: Theme.overlayBackdrop
 
                       Image {
                         id: toastAvatarImg
@@ -430,8 +433,8 @@ ColumnLayout {
                       bottomLeftRadius: isGrouped ? (isFirst ? UserInterface.baseRadius : UserInterface.innerRadius) : UserInterface.baseRadius
                       topRightRadius: isGrouped ? (isLast ? UserInterface.baseRadius : UserInterface.innerRadius) : UserInterface.baseRadius
                       bottomRightRadius: isGrouped ? (isLast ? UserInterface.baseRadius : UserInterface.innerRadius) : UserInterface.baseRadius
-                      color: Theme.surface
-                      hoverColor: Theme.overlay
+                      color: Theme.surfaceBackdrop
+                      hoverColor: Theme.subtleTint
                       rippleColor: toastActionBtn.hovered ? Theme.background : Theme.primary
                       interactive: !toastItem.rowDismissing && !toastGroupItem.cardDismissing
                       onClicked: NotificationService.invokeAction(toastItem.modelData, modelData, true)

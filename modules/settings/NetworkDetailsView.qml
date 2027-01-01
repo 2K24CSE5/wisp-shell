@@ -559,7 +559,7 @@ Item {
             SegmentedControl {
               winW: root.winW
               winH: root.winH
-              segmentColor: Theme.overlay
+              segmentColor: Theme.overlayBackdrop
               hoverColor: Theme.subtleTint
               options: root.meteredOptions
               value: root.meteredMode
@@ -583,7 +583,7 @@ Item {
             SegmentedControl {
               winW: root.winW
               winH: root.winH
-              segmentColor: Theme.overlay
+              segmentColor: Theme.overlayBackdrop
               hoverColor: Theme.subtleTint
               options: root.macModeOptions
               value: root.macMode
@@ -626,7 +626,7 @@ Item {
             SegmentedControl {
               winW: root.winW
               winH: root.winH
-              segmentColor: Theme.overlay
+              segmentColor: Theme.overlayBackdrop
               hoverColor: Theme.subtleTint
               options: root.ipv4MethodOptions
               value: root.ipv4Method
@@ -668,7 +668,7 @@ Item {
                   Layout.preferredWidth: root.inputWidth
                   Layout.preferredHeight: root.inputHeight
                   radius: UserInterface.baseRadius
-                  color: Theme.overlay
+                  color: Theme.overlayBackdrop
 
                   TextInput {
                     id: addrInput
@@ -713,7 +713,7 @@ Item {
                   Layout.preferredWidth: root.inputWidth
                   Layout.preferredHeight: root.inputHeight
                   radius: UserInterface.baseRadius
-                  color: Theme.overlay
+                  color: Theme.overlayBackdrop
 
                   TextInput {
                     id: gwInput
@@ -759,7 +759,7 @@ Item {
               Layout.preferredWidth: root.inputWidth
               Layout.preferredHeight: root.inputHeight
               radius: UserInterface.baseRadius
-              color: Theme.overlay
+              color: Theme.overlayBackdrop
 
               TextInput {
                 id: dnsInput
@@ -810,7 +810,7 @@ Item {
             SegmentedControl {
               winW: root.winW
               winH: root.winH
-              segmentColor: Theme.overlay
+              segmentColor: Theme.overlayBackdrop
               hoverColor: Theme.subtleTint
               options: root.ipv6MethodOptions
               value: root.ipv6Method
@@ -852,7 +852,7 @@ Item {
                   Layout.preferredWidth: root.inputWidth
                   Layout.preferredHeight: root.inputHeight
                   radius: UserInterface.baseRadius
-                  color: Theme.overlay
+                  color: Theme.overlayBackdrop
 
                   TextInput {
                     id: addr6Input
@@ -897,7 +897,7 @@ Item {
                   Layout.preferredWidth: root.inputWidth
                   Layout.preferredHeight: root.inputHeight
                   radius: UserInterface.baseRadius
-                  color: Theme.overlay
+                  color: Theme.overlayBackdrop
 
                   TextInput {
                     id: gw6Input
@@ -944,7 +944,7 @@ Item {
               Layout.preferredWidth: root.inputWidth
               Layout.preferredHeight: root.inputHeight
               radius: UserInterface.baseRadius
-              color: Theme.overlay
+              color: Theme.overlayBackdrop
 
               TextInput {
                 id: dns6Input

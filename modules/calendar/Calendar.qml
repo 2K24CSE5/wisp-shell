@@ -141,7 +141,7 @@ Modal {
       Rectangle {
         Layout.fillWidth: true
         radius: UserInterface.baseRadius
-        color: Theme.surface
+        color: Theme.surfaceBackdrop
         implicitHeight: clockCol.implicitHeight + (root.layoutSpace * 2)
 
         ColumnLayout {
@@ -235,7 +235,7 @@ Modal {
       Rectangle {
         Layout.fillWidth: true
         radius: UserInterface.baseRadius
-        color: Theme.surface
+        color: Theme.surfaceBackdrop
         clip: true
         implicitHeight: calendarCol.implicitHeight + (root.layoutSpace * 2)
 
@@ -329,7 +329,7 @@ Modal {
                 bottomLeftRadius: UserInterface.baseRadius
                 topRightRadius: UserInterface.baseRadius
                 bottomRightRadius: UserInterface.baseRadius
-                backgroundColor: Theme.overlay
+                backgroundColor: Theme.overlayBackdrop
                 inactiveHoverColor: Theme.subtleTint
                 onClicked: {
                   if (root.pickerOpen)
@@ -348,7 +348,7 @@ Modal {
                 buttonSize: root.navButtonSize
                 iconSize: root.iconSize
                 radius: UserInterface.baseRadius
-                backgroundColor: Theme.overlay
+                backgroundColor: Theme.overlayBackdrop
                 inactiveHoverColor: Theme.subtleTint
                 iconColor: (CalendarService.viewingCurrentMonth && !root.pickerOpen) ? Theme.muted : Theme.text
                 hoverIconColor: Theme.text
@@ -372,7 +372,7 @@ Modal {
                 bottomLeftRadius: UserInterface.baseRadius
                 topRightRadius: UserInterface.baseRadius
                 bottomRightRadius: UserInterface.baseRadius
-                backgroundColor: Theme.overlay
+                backgroundColor: Theme.overlayBackdrop
                 inactiveHoverColor: Theme.subtleTint
                 onClicked: {
                   if (root.pickerOpen)
@@ -417,7 +417,7 @@ Modal {
                 Layout.fillWidth: true
                 Layout.preferredHeight: root.dayCellSize
                 radius: UserInterface.baseRadius
-                color: isCurrent ? Theme.primary : Theme.overlay
+                color: isCurrent ? Theme.primary : Theme.overlayBackdrop
                 hoverColor: isCurrent ? Qt.lighter(Theme.primary, 1.08) : Theme.subtleTint
                 rippleColor: isCurrent ? Theme.background : Theme.primary
                 onClicked: {
@@ -625,7 +625,7 @@ Modal {
             active: root.noteComposerOpen
             buttonSize: root.navButtonSize
             iconSize: root.labelFontSize
-            backgroundColor: Theme.overlay
+            backgroundColor: Theme.overlayBackdrop
             inactiveHoverColor: Theme.subtleTint
             onClicked: {
               root.noteComposerOpen = !root.noteComposerOpen;
@@ -890,7 +890,7 @@ Modal {
           visible: opacity > 0.01
           opacity: root.noteComposerOpen ? 1.0 : 0.0
           radius: UserInterface.baseRadius
-          color: Theme.overlay
+          color: Theme.overlayBackdrop
           clip: true
 
           Behavior on Layout.preferredHeight {
@@ -973,7 +973,7 @@ Modal {
               active: noteInput.text.trim().length > 0
               buttonSize: root.navButtonSize
               iconSize: root.labelFontSize
-              backgroundColor: Theme.surface
+              backgroundColor: Theme.surfaceBackdrop
               inactiveHoverColor: Theme.subtleTint
               iconColor: Theme.muted
               interactive: noteInput.text.trim().length > 0

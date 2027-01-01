@@ -38,7 +38,7 @@ Scope {
         }
       }
 
-      visible: showSlider || osdCard.opacity > 0.01
+      visible: Config.blurEnabled ? showSlider : (showSlider || osdCard.opacity > 0.01)
       color: "transparent"
       exclusionMode: ExclusionMode.Ignore
       mask: Region {}
@@ -48,30 +48,31 @@ Scope {
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
       anchors {
-        top: true
-        bottom: true
         right: true
       }
 
-      implicitWidth: cardWidth + maxInset + sectionSpace * 2
+      margins {
+        right: Math.round(osdWindow.inset + osdWindow.sectionSpace)
+      }
+
+      implicitWidth: cardWidth
+      implicitHeight: cardHeight
 
       Rectangle {
         id: osdCard
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.right: parent.right
-        anchors.rightMargin: osdWindow.inset + osdWindow.sectionSpace
-        width: osdWindow.cardWidth
-        height: osdWindow.cardHeight
+        anchors.fill: parent
         radius: UserInterface.baseRadius
-        color: Theme.background
-        opacity: osdWindow.showSlider ? 1.0 : 0.0
-        scale: osdWindow.showSlider ? 1.0 : 0.94
+        color: Theme.backdrop
+        opacity: Config.blurEnabled ? 1.0 : (osdWindow.showSlider ? 1.0 : 0.0)
+        scale: Config.blurEnabled ? 1.0 : (osdWindow.showSlider ? 1.0 : 0.94)
 
         Behavior on opacity {
+          enabled: !Config.blurEnabled
           EffectAnimation {}
         }
 
         Behavior on scale {
+          enabled: !Config.blurEnabled
           SpatialAnimation {}
         }
 
@@ -105,7 +106,7 @@ Scope {
             gap: osdWindow.gutterSpace
             thickness: osdWindow.trackThickness
             fillColor: OsdService.muted ? Theme.subtle : Theme.primary
-            trackColor: Theme.overlay
+            trackColor: Theme.overlayBackdrop
           }
 
           Text {
@@ -145,7 +146,7 @@ Scope {
         }
       }
 
-      visible: showToggle || toggleCard.opacity > 0.01
+      visible: Config.blurEnabled ? showToggle : (showToggle || toggleCard.opacity > 0.01)
       color: "transparent"
       exclusionMode: ExclusionMode.Ignore
       mask: Region {}
@@ -159,27 +160,29 @@ Scope {
         left: true
       }
 
-      implicitWidth: toggleSize + maxInset + sectionSpace
-      implicitHeight: toggleSize + maxInset + sectionSpace
+      margins {
+        top: Math.round(toggleOsdWindow.inset + toggleOsdWindow.sectionSpace)
+        left: Math.round(toggleOsdWindow.inset + toggleOsdWindow.sectionSpace)
+      }
+
+      implicitWidth: toggleSize
+      implicitHeight: toggleSize
 
       Rectangle {
         id: toggleCard
-        anchors.top: parent.top
-        anchors.topMargin: Math.round(toggleOsdWindow.inset + toggleOsdWindow.sectionSpace)
-        anchors.left: parent.left
-        anchors.leftMargin: Math.round(toggleOsdWindow.inset + toggleOsdWindow.sectionSpace)
-        width: toggleOsdWindow.toggleSize
-        height: toggleOsdWindow.toggleSize
+        anchors.fill: parent
         radius: UserInterface.baseRadius
-        color: OsdService.muted ? Theme.background : Theme.primary
-        opacity: toggleOsdWindow.showToggle ? 1.0 : 0.0
-        scale: toggleOsdWindow.showToggle ? 1.0 : 0.92
+        color: OsdService.muted ? Theme.backdrop : Theme.primaryBackdrop
+        opacity: Config.blurEnabled ? 1.0 : (toggleOsdWindow.showToggle ? 1.0 : 0.0)
+        scale: Config.blurEnabled ? 1.0 : (toggleOsdWindow.showToggle ? 1.0 : 0.92)
 
         Behavior on opacity {
+          enabled: !Config.blurEnabled
           EffectAnimation {}
         }
 
         Behavior on scale {
+          enabled: !Config.blurEnabled
           SpatialAnimation {}
         }
 

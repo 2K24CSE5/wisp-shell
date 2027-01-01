@@ -95,12 +95,36 @@ layer-rule {
   place-within-backdrop true
 }
 
-window-rule {
+${Config.blurEnabled ? `blur {
+  passes ${Config.blurPasses}
+  offset ${Theme.activeBlur.offset}
+  noise ${Theme.activeBlur.noise}
+  saturation ${Theme.activeBlur.saturation}
+}
+
+layer-rule {
+  match namespace="^wisp-(launcher|settings|battery|calendar|media|quick-settings|notification-center|notifications|tray-menu|privacy|polkit|screenshot|osd|osd-toggle)$"
+  geometry-corner-radius ${UserInterface.baseRadius}
+  background-effect {
+    blur true
+    xray ${Config.blurXray}
+  }
+}
+
+` : ""}window-rule {
   geometry-corner-radius ${Config.windowRadius}
   clip-to-geometry true
   open-maximized ${Config.openWindowMaximized}
   open-maximized-to-edges false
-}
+}${Config.blurEnabled && Config.blurAppsEnabled && Config.blurGhostty ? `
+
+window-rule {
+  match app-id=r#"^com\\.mitchellh\\.ghostty$"#
+  background-effect {
+    blur true
+    xray ${Config.blurXray}
+  }
+}` : ""}
 
 overview {
   zoom 0.4
@@ -134,20 +158,27 @@ ${Keybinds.kdlLines()}
 }
 `
 
+  property bool pendingWispSync: false
+
   function writeAtomicFile(proc, targetPath, content) {
-    if (!Directory.ready || proc.running)
-      return;
+    if (!Directory.ready)
+      return false;
+    if (proc.running)
+      return false;
     proc.command = ["sh", "-c", 'dir="$(dirname "$1")"; mkdir -p "$dir"; tmp="$(mktemp "$dir/.tmp.XXXXXX")"; printf "%s" "$2" > "$tmp" && mv -f "$tmp" "$1"', "sh", targetPath, content];
     proc.running = true;
+    return true;
   }
 
   function syncWispConfig(forceWrite) {
-    if (!Directory.hasValidFileViewPath(wispConfigFile))
+    if (!Config.loaded || !Directory.hasValidFileViewPath(wispConfigFile))
       return;
     const current = wispConfigFile.text();
     if (forceWrite || current.trim().length === 0) {
       if (current !== defaultWispConfig) {
-        writeAtomicFile(writeWispConfigProc, Directory.expand(Directory.wispNiriFile), defaultWispConfig);
+        if (!writeAtomicFile(writeWispConfigProc, Directory.expand(Directory.wispNiriFile), defaultWispConfig)) {
+          root.pendingWispSync = true;
+        }
       }
     }
   }
@@ -192,6 +223,15 @@ ${Keybinds.kdlLines()}
     }
   }
 
+  Connections {
+    target: Config
+    function onLoadedChanged() {
+      if (Config.loaded && Directory.ready) {
+        root.syncWispConfig(true);
+      }
+    }
+  }
+
   Process {
     id: writeWispConfigProc
     running: false
@@ -206,8 +246,13 @@ ${Keybinds.kdlLines()}
     }
 
     onRunningChanged: {
-      if (!running && Directory.hasValidFileViewPath(wispConfigFile)) {
-        wispConfigFile.reload();
+      if (!running) {
+        if (Directory.hasValidFileViewPath(wispConfigFile))
+          wispConfigFile.reload();
+        if (root.pendingWispSync) {
+          root.pendingWispSync = false;
+          Qt.callLater(() => root.syncWispConfig(true));
+        }
       }
     }
   }

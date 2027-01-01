@@ -90,6 +90,8 @@ Singleton {
     const wantAll = Config.themeAppsEnabled;
     const wantFirefox = wantAll && root.firefoxAvailable && Config.themeFirefox;
     const wantGhostty = wantAll && root.ghosttyAvailable && Config.themeGhostty;
+    const wantGhosttyBlur = root.ghosttyAvailable && Config.blurEnabled && Config.blurAppsEnabled && Config.blurGhostty;
+    const ghosttyOpacity = wantGhosttyBlur ? Number(Theme.activeBlur.backdrop).toFixed(2) : "1.00";
     const wantGtk = wantAll && root.gtkAvailable && Config.themeGtk;
     const wantNeovim = wantAll && root.neovimAvailable && Config.themeNeovim;
     const wantQt = wantAll && root.qtAvailable && Config.themeQt;
@@ -102,7 +104,48 @@ Singleton {
     const ghosttyOut = wantGhostty ? renderTemplate(ghosttyTpl.text(), root.activeScheme, root.lightScheme, root.darkScheme) : "";
     const gtk3Out = wantGtk ? renderTemplate(gtk3Tpl.text(), root.activeScheme, root.lightScheme, root.darkScheme) : "";
     const gtk4Out = wantGtk ? renderTemplate(gtk4Tpl.text(), root.activeScheme, root.lightScheme, root.darkScheme) : "";
-    const neovimOut = wantNeovim ? renderTemplate(neovimTpl.text(), root.activeScheme, root.lightScheme, root.darkScheme) : "";
+    const neovimBlurLua = wantGhosttyBlur ? [
+      "",
+      "-- Wisp Blur Override",
+      "local function clear_bg(name)",
+      "  local ok, hl = pcall(vim.api.nvim_get_hl, 0, { name = name, link = false })",
+      "  if ok then",
+      "    hl.bg = nil",
+      "    hl.ctermbg = nil",
+      "    vim.api.nvim_set_hl(0, name, hl)",
+      "  end",
+      "end",
+      "local function apply_wisp_blur()",
+      "  for _, g in ipairs({",
+      '    "NormalFloat", "FloatBorder", "FloatTitle",',
+      '    "NeoTreeNormal", "NeoTreeNormalNC", "NeoTreeFloatBorder", "NeoTreeFloatTitle",',
+      '    "TelescopeNormal", "TelescopeBorder", "TelescopePromptNormal", "TelescopePromptBorder",',
+      '    "TelescopeResultsNormal", "TelescopePreviewNormal",',
+      '    "Pmenu", "PmenuSbar", "PmenuBorder",',
+      '    "MasonNormal", "MasonMutedBlock", "LazyNormal",',
+      '    "WhichKeyNormal", "WhichKeyFloat", "WhichKeyBorder",',
+      '    "NoiceCmdlinePopup", "NoiceCmdlinePopupBorder",',
+      '    "BlinkCmpMenu", "BlinkCmpMenuBorder", "BlinkCmpDoc", "BlinkCmpDocBorder",',
+      '    "StatusLine", "StatusLineNC", "TabLine", "TabLineFill", "WinBar", "WinBarNC",',
+      '    "CursorLine", "CursorLineNr", "CursorLineSign", "CursorLineFold", "LineNr", "FoldColumn", "SignColumn", "EndOfBuffer"',
+      "  }) do",
+      "    clear_bg(g)",
+      "  end",
+      "  for name, _ in pairs(vim.api.nvim_get_hl(0, {})) do",
+      '    if name:match("^Buffer") then',
+      "      clear_bg(name)",
+      "    end",
+      "  end",
+      '  vim.api.nvim_set_hl(0, "NeoTreeCursorLine", { bg = "' + root.mixHex(root.activeScheme.background, root.activeScheme.primary, 0.14) + '", bold = true })',
+      '  vim.api.nvim_set_hl(0, "BufferInactive", { fg = "' + root.mixHex(root.activeScheme.background, root.activeScheme.text, 0.65) + '", bg = "NONE" })',
+      "end",
+      "apply_wisp_blur()",
+      'vim.api.nvim_create_autocmd({ "VimEnter", "ColorScheme", "FileType", "BufEnter" }, {',
+      "  callback = function() vim.schedule(apply_wisp_blur) end,",
+      "})",
+      ""
+    ].join("\n") : "";
+    const neovimOut = wantNeovim ? (renderTemplate(neovimTpl.text(), root.activeScheme, root.lightScheme, root.darkScheme) + neovimBlurLua) : "";
     const qtOut = wantQt ? renderTemplate(qtTpl.text(), root.activeScheme, root.lightScheme, root.darkScheme) : "";
     const starshipOut = wantStarship ? renderTemplate(starshipTpl.text(), root.activeScheme, root.lightScheme, root.darkScheme) : "";
     const vesktopOut = wantVesktop ? renderTemplate(vesktopTpl.text(), root.activeScheme, root.lightScheme, root.darkScheme) : "";
@@ -113,6 +156,7 @@ Singleton {
     const flags = [
       wantFirefox ? "1" : "0",
       wantGhostty ? "1" : "0",
+      wantGhosttyBlur ? "1" : "0",
       wantGtk ? "1" : "0",
       wantNeovim ? "1" : "0",
       wantQt ? "1" : "0",
@@ -120,7 +164,7 @@ Singleton {
       wantVesktop ? "1" : "0",
       wantVscode ? "1" : "0"
     ].join("");
-    const signature = flags + "|" + root.colorScheme + "|" + firefoxOut + "|" + firefoxContentOut + "|" + ghosttyOut + "|" + gtk3Out + "|" + gtk4Out + "|" + neovimOut + "|" + qtOut + "|" + starshipOut + "|" + vesktopOut + "|" + vscodeThemeContentSig;
+    const signature = flags + "|" + ghosttyOpacity + "|" + root.colorScheme + "|" + firefoxOut + "|" + firefoxContentOut + "|" + ghosttyOut + "|" + gtk3Out + "|" + gtk4Out + "|" + neovimOut + "|" + qtOut + "|" + starshipOut + "|" + vesktopOut + "|" + vscodeThemeContentSig;
 
     if (signature === root.lastSignature)
       return;
@@ -242,16 +286,26 @@ Singleton {
           "(if [ -f " + ghosttyConfigArg + " ] && [ ! -f " + ghosttyConfigArg + ".wisp-backup ] && ! grep -q \"^theme[[:space:]]*=[[:space:]]*wisp\" " + ghosttyConfigArg + "; then cp -p " + ghosttyConfigArg + " " + ghosttyConfigArg + ".wisp-backup; fi)",
           "printf \"%s\" " + ghosttyOutArg + " > " + ghosttyThemeArg + ".tmp && mv -f " + ghosttyThemeArg + ".tmp " + ghosttyThemeArg,
           "(test -f " + ghosttyConfigArg + " || printf \"theme = wisp\\n\" > " + ghosttyConfigArg + ")",
-          "(grep -q \"^theme[[:space:]]*=\" " + ghosttyConfigArg + " && sed -i \"s/^theme[[:space:]]*=.*/theme = wisp/\" " + ghosttyConfigArg + " || printf \"\\ntheme = wisp\\n\" >> " + ghosttyConfigArg + ")",
-          "pkill -SIGUSR2 ghostty 2>/dev/null || true"
+          "(grep -q \"^theme[[:space:]]*=\" " + ghosttyConfigArg + " && sed -i \"s/^theme[[:space:]]*=.*/theme = wisp/\" " + ghosttyConfigArg + " || printf \"\\ntheme = wisp\\n\" >> " + ghosttyConfigArg + ")"
         );
       } else {
         cmds.push(
           "rm -f " + ghosttyThemeArg,
-          "(if [ -f " + ghosttyConfigArg + ".wisp-backup ]; then mv -f " + ghosttyConfigArg + ".wisp-backup " + ghosttyConfigArg + "; elif [ -f " + ghosttyConfigArg + " ]; then sed -i \"/^theme[[:space:]]*=[[:space:]]*wisp$/d\" " + ghosttyConfigArg + "; fi)",
-          "pkill -SIGUSR2 ghostty 2>/dev/null || true"
+          "(if [ -f " + ghosttyConfigArg + ".wisp-backup ]; then mv -f " + ghosttyConfigArg + ".wisp-backup " + ghosttyConfigArg + "; elif [ -f " + ghosttyConfigArg + " ]; then sed -i \"/^theme[[:space:]]*=[[:space:]]*wisp$/d\" " + ghosttyConfigArg + "; fi)"
         );
       }
+      if (wantGhosttyBlur) {
+        cmds.push(
+          "mkdir -p " + arg(Directory.expand(Directory.ghosttyDir)),
+          "(test -f " + ghosttyConfigArg + " || touch " + ghosttyConfigArg + ")",
+          "(grep -q \"^background-opacity[[:space:]]*=\" " + ghosttyConfigArg + " && sed -i \"s/^background-opacity[[:space:]]*=.*/background-opacity = " + ghosttyOpacity + "/\" " + ghosttyConfigArg + " || printf \"\\nbackground-opacity = " + ghosttyOpacity + "\\n\" >> " + ghosttyConfigArg + ")"
+        );
+      } else {
+        cmds.push(
+          "(if [ -f " + ghosttyConfigArg + " ]; then sed -i \"/^background-opacity[[:space:]]*=/d\" " + ghosttyConfigArg + "; fi)"
+        );
+      }
+      cmds.push("pkill -SIGUSR2 ghostty 2>/dev/null || true");
     }
 
     if (root.gtkAvailable) {
@@ -593,6 +647,22 @@ Singleton {
         syncTimer.restart();
     }
     function onThemeVscodeChanged() {
+      if (Directory.ready)
+        syncTimer.restart();
+    }
+    function onBlurEnabledChanged() {
+      if (Directory.ready)
+        syncTimer.restart();
+    }
+    function onBlurStyleChanged() {
+      if (Directory.ready)
+        syncTimer.restart();
+    }
+    function onBlurAppsEnabledChanged() {
+      if (Directory.ready)
+        syncTimer.restart();
+    }
+    function onBlurGhosttyChanged() {
       if (Directory.ready)
         syncTimer.restart();
     }

@@ -111,7 +111,7 @@ Item {
               icon: "tune"
               buttonSize: root.actionButtonSize
               iconSize: UserInterface.size(root.winW, root.winH, "bodyMedium")
-              backgroundColor: Theme.overlay
+              backgroundColor: Theme.overlayBackdrop
               inactiveHoverColor: Theme.subtleTint
               onClicked: {
                 NetworkService.detailsTargetSsid = "";
@@ -315,7 +315,7 @@ Item {
                     bottomLeftRadius: UserInterface.baseRadius
                     topRightRadius: UserInterface.innerRadius
                     bottomRightRadius: UserInterface.innerRadius
-                    backgroundColor: Theme.overlay
+                    backgroundColor: Theme.overlayBackdrop
                     inactiveHoverColor: Theme.subtleTint
                     interactive: NetworkService.connectingSsid.length === 0
                     opacity: NetworkService.connectingSsid.length > 0 ? 0.45 : 1.0
@@ -340,7 +340,7 @@ Item {
                     bottomLeftRadius: netItem.known ? UserInterface.innerRadius : UserInterface.baseRadius
                     topRightRadius: netItem.known ? UserInterface.innerRadius : UserInterface.baseRadius
                     bottomRightRadius: netItem.known ? UserInterface.innerRadius : UserInterface.baseRadius
-                    color: Theme.overlay
+                    color: Theme.overlayBackdrop
                     hoverColor: Theme.subtleTint
                     rippleColor: Theme.primary
                     pressedScale: 0.96
@@ -394,7 +394,7 @@ Item {
                     bottomLeftRadius: netItem.known ? UserInterface.innerRadius : UserInterface.baseRadius
                     topRightRadius: netItem.known ? UserInterface.innerRadius : UserInterface.baseRadius
                     bottomRightRadius: netItem.known ? UserInterface.innerRadius : UserInterface.baseRadius
-                    color: Theme.overlay
+                    color: Theme.overlayBackdrop
                     hoverColor: Theme.subtleTint
                     rippleColor: Theme.primary
                     pressedScale: 0.96
@@ -463,7 +463,7 @@ Item {
                   winW: root.winW
                   winH: root.winH
                   enabled: netItem.isExpanded
-                  surfaceColor: Theme.overlay
+                  surfaceColor: Theme.overlayBackdrop
                   eyeHoverColor: Theme.subtleTint
                   fontSize: root.subLabelFontSize
                   placeholderText: netItem.hasError ? NetworkService.connectError : "Password"

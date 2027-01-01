@@ -9,8 +9,8 @@ Item {
   property real gap: 4
   property real thickness: 0
   property int orientation: Qt.Horizontal
-  property color fillColor: Theme.primary
-  property color trackColor: Theme.overlay
+  property color fillColor: Theme.primaryBackdrop
+  property color trackColor: Theme.overlayBackdrop
   property bool animate: true
   property int duration: Motion.durationMicro
   property bool interactive: false

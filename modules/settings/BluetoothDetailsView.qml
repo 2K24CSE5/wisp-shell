@@ -130,7 +130,7 @@ Item {
                 icon: "edit"
                 buttonSize: root.actionButtonSize
                 iconSize: UserInterface.size(root.winW, root.winH, "bodyMedium")
-                backgroundColor: Theme.overlay
+                backgroundColor: Theme.overlayBackdrop
                 inactiveHoverColor: Theme.subtleTint
                 opacity: root.editingName ? 0.0 : 1.0
                 interactive: !root.editingName
@@ -189,7 +189,7 @@ Item {
                   bottomLeftRadius: UserInterface.baseRadius
                   topRightRadius: UserInterface.innerRadius
                   bottomRightRadius: UserInterface.innerRadius
-                  color: Theme.overlay
+                  color: Theme.overlayBackdrop
 
                   TextInput {
                     id: nameInput
@@ -273,7 +273,7 @@ Item {
                   bottomLeftRadius: UserInterface.innerRadius
                   topRightRadius: UserInterface.baseRadius
                   bottomRightRadius: UserInterface.baseRadius
-                  backgroundColor: Theme.overlay
+                  backgroundColor: Theme.overlayBackdrop
                   inactiveHoverColor: Theme.subtleTint
                   interactive: root.editingName
                   onClicked: {
@@ -330,7 +330,7 @@ Item {
                 bottomLeftRadius: UserInterface.baseRadius
                 topRightRadius: root.paired ? UserInterface.innerRadius : UserInterface.baseRadius
                 bottomRightRadius: root.paired ? UserInterface.innerRadius : UserInterface.baseRadius
-                color: Theme.overlay
+                color: Theme.overlayBackdrop
                 hoverColor: Theme.subtleTint
                 rippleColor: Theme.primary
                 pressedScale: 0.96
@@ -405,7 +405,7 @@ Item {
                   bottomLeftRadius: isFirst ? UserInterface.baseRadius : UserInterface.innerRadius
                   topRightRadius: isLast ? UserInterface.baseRadius : UserInterface.innerRadius
                   bottomRightRadius: isLast ? UserInterface.baseRadius : UserInterface.innerRadius
-                  color: selected ? Theme.primary : Theme.overlay
+                  color: selected ? Theme.primary : Theme.overlayBackdrop
                   hoverColor: selected ? Qt.lighter(Theme.primary, 1.1) : Theme.subtleTint
                   rippleColor: selected ? Theme.background : Theme.primary
                   pressedScale: 0.96

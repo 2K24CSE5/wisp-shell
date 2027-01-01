@@ -19,8 +19,8 @@ Rectangle {
   property bool expanded: false
   property bool interactive: true
   property string valueText: Math.round(clampedValue * 100) + "%"
-  property color cardColor: Theme.surface
-  property color trackColor: Theme.overlay
+  property color cardColor: Theme.surfaceBackdrop
+  property color trackColor: Theme.overlayBackdrop
 
   signal moved(real newValue)
   signal iconClicked
@@ -125,7 +125,7 @@ Rectangle {
       Layout.preferredHeight: root.trackHeight
       value: root.normalizedValue
       gap: root.gutterSpace
-      fillColor: root.muted ? Theme.subtle : Theme.primary
+      fillColor: root.muted ? Theme.subtle : Theme.primaryBackdrop
       trackColor: root.trackColor
       interactive: root.interactive
       maxValue: root.maxValue

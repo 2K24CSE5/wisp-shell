@@ -164,7 +164,7 @@ Item {
         implicitHeight: Math.round(collapsedHeight + (expandedHeight - collapsedHeight) * expandProgress)
         height: implicitHeight
         radius: UserInterface.baseRadius
-        color: isConnected ? Theme.primaryTint : Theme.surface
+        color: isConnected ? Theme.primaryTint : Theme.surfaceBackdrop
         clip: true
 
         ColumnLayout {
@@ -181,7 +181,7 @@ Item {
             Layout.preferredHeight: wifiRoot.rowHeight
             radius: netRow.radius
             color: "transparent"
-            hoverColor: Theme.overlay
+            hoverColor: Theme.subtleTint
             showHover: !netRow.isConnected
             rippleColor: Theme.primary
             pressedScale: 0.98
@@ -234,7 +234,7 @@ Item {
                 winH: wifiRoot.winH
                 btnSize: wifiRoot.eyeButtonSize
                 idleBackgroundColor: "transparent"
-                idleHoverColor: netRow.isConnected ? Theme.primaryTint : Theme.overlay
+                idleHoverColor: netRow.isConnected ? Theme.primaryTint : Theme.overlayBackdrop
                 idleRippleColor: Theme.primary
                 idleIconColor: netRow.subColor
                 idleHoverIconColor: Theme.error
@@ -272,7 +272,7 @@ Item {
             placeholderSize: wifiRoot.inputFontSize
             hasError: netRow.hasError
             loading: netRow.isConnecting
-            surfaceColor: Theme.overlay
+            surfaceColor: Theme.overlayBackdrop
             eyeHoverColor: Theme.subtle
             requireNonEmpty: true
             showPassword: QuickSettingsService.showPassword

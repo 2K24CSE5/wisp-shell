@@ -118,7 +118,7 @@ Item {
               Layout.preferredWidth: root.inputWidth
               Layout.preferredHeight: root.inputHeight
               radius: UserInterface.baseRadius
-              color: Theme.overlay
+              color: Theme.overlayBackdrop
 
               TextInput {
                 id: ssidInput
@@ -170,7 +170,7 @@ Item {
             SegmentedControl {
               winW: root.winW
               winH: root.winH
-              segmentColor: Theme.overlay
+              segmentColor: Theme.overlayBackdrop
               hoverColor: Theme.subtleTint
               options: root.securityOptions
               value: root.securityMode
@@ -206,7 +206,7 @@ Item {
               winW: root.winW
               winH: root.winH
               enabled: pwdWrap.shown && !root.connecting
-              surfaceColor: Theme.overlay
+              surfaceColor: Theme.overlayBackdrop
               eyeHoverColor: Theme.subtleTint
               fontSize: root.inputFontSize
               placeholderText: root.errorText.length > 0 ? root.errorText : "Password"

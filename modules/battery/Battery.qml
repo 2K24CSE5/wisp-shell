@@ -144,7 +144,7 @@ Modal {
         Layout.fillWidth: true
         implicitHeight: heroCol.implicitHeight + (root.layoutSpace * 2)
         radius: UserInterface.baseRadius
-        color: Theme.surface
+        color: Theme.surfaceBackdrop
 
         readonly property real barHeight: UserInterface.size(root.winW, root.winH, "bodyCompact")
         readonly property real ratio: Math.max(0.0, Math.min(1.0, BatteryService.percentage / 100.0))
@@ -228,7 +228,7 @@ Modal {
             value: heroCard.ratio
             gap: root.gutterSpace
             fillColor: root.accentColor
-            trackColor: Theme.overlay
+            trackColor: Theme.overlayBackdrop
             duration: Motion.durationMedium
           }
         }
@@ -248,7 +248,7 @@ Modal {
 
             Layout.fillWidth: true
             radius: UserInterface.baseRadius
-            color: Theme.surface
+            color: Theme.surfaceBackdrop
             implicitHeight: statRow.implicitHeight + (root.sectionSpace * 2)
 
             RowLayout {
@@ -323,7 +323,7 @@ Modal {
 
               Layout.fillWidth: true
               radius: UserInterface.baseRadius
-              color: Theme.surface
+              color: Theme.surfaceBackdrop
               implicitHeight: deviceCol.implicitHeight + (root.sectionSpace * 2)
 
               ColumnLayout {
@@ -373,7 +373,7 @@ Modal {
                   value: deviceTile.ratio
                   gap: root.gutterSpace
                   fillColor: deviceTile.deviceAccent
-                  trackColor: Theme.overlay
+                  trackColor: Theme.overlayBackdrop
                   duration: Motion.durationMedium
                 }
               }

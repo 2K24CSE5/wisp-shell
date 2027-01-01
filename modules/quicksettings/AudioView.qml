@@ -87,8 +87,8 @@ Item {
             width: sinkList.width
             height: UserInterface.size(audioRoot.winW, audioRoot.winH, "headlineMedium")
             radius: UserInterface.baseRadius
-            color: isActive ? Theme.primaryTint : Theme.surface
-            hoverColor: Theme.overlay
+            color: isActive ? Theme.primaryTint : Theme.surfaceBackdrop
+            hoverColor: Theme.subtleTint
             showHover: !sinkRow.isActive
             rippleColor: Theme.primary
             pressedScale: 0.98
@@ -199,8 +199,8 @@ Item {
             width: sourceList.width
             height: UserInterface.size(audioRoot.winW, audioRoot.winH, "headlineMedium")
             radius: UserInterface.baseRadius
-            color: isActive ? Theme.primaryTint : Theme.surface
-            hoverColor: Theme.overlay
+            color: isActive ? Theme.primaryTint : Theme.surfaceBackdrop
+            hoverColor: Theme.subtleTint
             showHover: !sourceRow.isActive
             rippleColor: Theme.primary
             pressedScale: 0.98
@@ -272,7 +272,7 @@ Item {
           Layout.fillWidth: true
           implicitHeight: streamList.contentHeight + (audioRoot.sectionSpace * 2)
           radius: UserInterface.baseRadius
-          color: Theme.surface
+          color: Theme.surfaceBackdrop
 
           AnimatedListView {
           animationsEnabled: QuickSettingsService.isOpen

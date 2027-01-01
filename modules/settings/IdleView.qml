@@ -176,7 +176,7 @@ Item {
             SegmentedControl {
               winW: root.winW
               winH: root.winH
-              segmentColor: Theme.overlay
+              segmentColor: Theme.overlayBackdrop
               hoverColor: Theme.subtleTint
               options: [
                 { value: "suspend", label: "Suspend" },
@@ -240,7 +240,7 @@ Item {
             SegmentedControl {
               winW: root.winW
               winH: root.winH
-              segmentColor: Theme.overlay
+              segmentColor: Theme.overlayBackdrop
               hoverColor: Theme.subtleTint
               options: [
                 { value: "suspend", label: "Suspend" },

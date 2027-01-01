@@ -67,11 +67,12 @@ Widget {
     }
 
     Surface {
-      surfaceColor: Theme.surface
+      showResting: !Config.overviewBlur
+      surfaceColor: Config.overviewBlur ? Theme.glassSurface : Theme.surface
       inset: 0
       active: MediaService.isOpen
       hovered: pillHover.hovered
-      inactiveScale: root.overviewOpen ? 0.96 : 1.0
+      inactiveScale: root.overviewOpen ? 0.94 : 1.0
     }
 
     HoverHandler {
@@ -115,7 +116,7 @@ Widget {
             Layout.preferredHeight: root.artSize
             Layout.alignment: Qt.AlignVCenter
             radius: UserInterface.baseRadius
-            color: artThumb.visible ? Theme.surface : "transparent"
+            color: artThumb.visible ? Theme.surfaceBackdrop : "transparent"
 
             Image {
               id: artThumb
@@ -186,6 +187,8 @@ Widget {
         buttonSize: root.btnSize
         iconSize: root.iconSize
         showExtraControls: false
+        activeColor: Config.overviewBlur ? Theme.glassPrimary : Theme.primary
+        inactiveColor: Config.overviewBlur ? Theme.glassOverlay : Theme.overlay
       }
     }
   }

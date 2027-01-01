@@ -26,7 +26,7 @@ Item {
     anchors.top: parent.top
     height: UserInterface.size(root.winW, root.winH, "headlineSmall")
     radius: UserInterface.baseRadius
-    color: Theme.surface
+    color: Theme.surfaceBackdrop
     visible: opacity > 0.01
     opacity: NotificationHistoryService.isEmpty ? 0.0 : 1.0
 
@@ -155,7 +155,7 @@ Item {
       width: historyList.width
       implicitHeight: historyCol.implicitHeight + root.sectionSpace * 2
       radius: UserInterface.baseRadius
-      color: Theme.surface
+      color: Theme.surfaceBackdrop
 
       ColumnLayout {
         id: historyCol

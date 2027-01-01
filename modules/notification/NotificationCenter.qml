@@ -106,8 +106,8 @@ ColumnLayout {
         idleText: root.viewingHistory ? "Clear history" : "Clear all"
         btnSize: root.actionSize
         iconPx: root.iconSize
-        idleBackgroundColor: Theme.surface
-        idleHoverColor: Theme.overlay
+        idleBackgroundColor: Theme.surfaceBackdrop
+        idleHoverColor: Theme.subtleTint
         idleTopRightRadius: UserInterface.innerRadius
         idleBottomRightRadius: UserInterface.innerRadius
         onConfirmed: {
@@ -131,8 +131,8 @@ ColumnLayout {
         bottomLeftRadius: hasLeft ? UserInterface.innerRadius : UserInterface.baseRadius
         topRightRadius: UserInterface.innerRadius
         bottomRightRadius: UserInterface.innerRadius
-        color: root.viewingHistory ? Theme.primary : Theme.surface
-        hoverColor: root.viewingHistory ? Theme.primary : Theme.overlay
+        color: root.viewingHistory ? Theme.primary : Theme.surfaceBackdrop
+        hoverColor: root.viewingHistory ? Theme.primary : Theme.overlayBackdrop
         rippleColor: root.viewingHistory ? Theme.background : Theme.primary
         pressedScale: 0.92
         onClicked: root.viewingHistory = !root.viewingHistory
@@ -162,8 +162,8 @@ ColumnLayout {
         bottomLeftRadius: UserInterface.innerRadius
         topRightRadius: UserInterface.baseRadius
         bottomRightRadius: UserInterface.baseRadius
-        color: NotificationService.doNotDisturb ? Theme.primary : Theme.surface
-        hoverColor: NotificationService.doNotDisturb ? Theme.primary : Theme.overlay
+        color: NotificationService.doNotDisturb ? Theme.primary : Theme.surfaceBackdrop
+        hoverColor: NotificationService.doNotDisturb ? Theme.primary : Theme.overlayBackdrop
         rippleColor: NotificationService.doNotDisturb ? Theme.background : Theme.primary
         pressedScale: 0.92
         onClicked: NotificationService.toggleDoNotDisturb()

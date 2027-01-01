@@ -19,7 +19,7 @@ Item {
   property bool hovered: false
   property bool pressed: false
   property color restingColor: Theme.background
-  property color surfaceColor: Theme.surface
+  property color surfaceColor: Theme.surfaceBackdrop
   property int inset: 0
   property real radius: UserInterface.baseRadius
   property real plateTopLeftRadius: root.radius

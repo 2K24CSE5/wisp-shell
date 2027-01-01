@@ -157,7 +157,7 @@ Item {
             bottomLeftRadius: UserInterface.baseRadius
             topRightRadius: UserInterface.innerRadius
             bottomRightRadius: UserInterface.innerRadius
-            backgroundColor: Theme.overlay
+            backgroundColor: Theme.overlayBackdrop
             inactiveHoverColor: Theme.subtleTint
             interactive: !BluetoothService.pendingConnectAction
             opacity: BluetoothService.pendingConnectAction ? 0.45 : 1.0
@@ -180,7 +180,7 @@ Item {
             bottomLeftRadius: (btRowWrap.paired || btRowWrap.isConfirmPrompt) ? UserInterface.innerRadius : UserInterface.baseRadius
             topRightRadius: btRowWrap.paired ? UserInterface.innerRadius : UserInterface.baseRadius
             bottomRightRadius: btRowWrap.paired ? UserInterface.innerRadius : UserInterface.baseRadius
-            color: Theme.overlay
+            color: Theme.overlayBackdrop
             hoverColor: Theme.subtleTint
             rippleColor: Theme.primary
             pressedScale: 0.96
@@ -253,7 +253,7 @@ Item {
             bottomLeftRadius: UserInterface.baseRadius
             topRightRadius: UserInterface.innerRadius
             bottomRightRadius: UserInterface.innerRadius
-            color: Theme.overlay
+            color: Theme.overlayBackdrop
 
             TextInput {
               id: pinInput
@@ -404,7 +404,7 @@ Item {
                 icon: "edit"
                 buttonSize: root.actionButtonSize
                 iconSize: UserInterface.size(root.winW, root.winH, "bodyMedium")
-                backgroundColor: Theme.overlay
+                backgroundColor: Theme.overlayBackdrop
                 inactiveHoverColor: Theme.subtleTint
                 opacity: root.editingAlias ? 0.0 : 1.0
                 interactive: !root.editingAlias
@@ -464,7 +464,7 @@ Item {
                   bottomLeftRadius: UserInterface.baseRadius
                   topRightRadius: UserInterface.innerRadius
                   bottomRightRadius: UserInterface.innerRadius
-                  color: Theme.overlay
+                  color: Theme.overlayBackdrop
 
                   TextInput {
                     id: aliasInput
@@ -548,7 +548,7 @@ Item {
                   bottomLeftRadius: UserInterface.innerRadius
                   topRightRadius: UserInterface.baseRadius
                   bottomRightRadius: UserInterface.baseRadius
-                  backgroundColor: Theme.overlay
+                  backgroundColor: Theme.overlayBackdrop
                   inactiveHoverColor: Theme.subtleTint
                   interactive: root.editingAlias
                   onClicked: {

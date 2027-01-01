@@ -130,7 +130,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: root.monitorCardHeight
                 radius: UserInterface.baseRadius
-                color: monitorCard.isSelected ? Theme.primaryTint : Theme.overlay
+                color: monitorCard.isSelected ? Theme.primaryTint : Theme.overlayBackdrop
                 hoverColor: monitorCard.isSelected ? Theme.primaryTint : Theme.subtleTint
                 rippleColor: Theme.primary
                 pressedScale: 0.97
@@ -287,7 +287,7 @@ Item {
               SegmentedControl {
                 winW: root.winW
                 winH: root.winH
-                segmentColor: Theme.overlay
+                segmentColor: Theme.overlayBackdrop
                 hoverColor: Theme.subtleTint
                 options: DisplayService.positionOptions
                 value: root.selectedOutput ? DisplayService.positionRelativeTo(root.selectedOutput) : "right"
@@ -309,7 +309,7 @@ Item {
             SegmentedControl {
               winW: root.winW
               winH: root.winH
-              segmentColor: Theme.overlay
+              segmentColor: Theme.overlayBackdrop
               hoverColor: Theme.subtleTint
               options: DisplayService.transformOptions
               value: root.selectedOutput ? DisplayService.effectiveTransform(root.selectedOutput) : "normal"
@@ -392,7 +392,7 @@ Item {
               SegmentedControl {
                 winW: root.winW
                 winH: root.winH
-                segmentColor: Theme.overlay
+                segmentColor: Theme.overlayBackdrop
                 hoverColor: Theme.subtleTint
                 options: DisplayService.vrrOptions
                 value: root.selectedOutput ? DisplayService.effectiveVrr(root.selectedOutput) : "off"
@@ -520,7 +520,7 @@ Item {
     implicitWidth: pillRow.implicitWidth + root.layoutSpace * 2
     implicitHeight: pillRow.implicitHeight + root.sectionSpace * 2
     radius: UserInterface.baseRadius
-    color: Theme.surface
+    color: Theme.surfaceBackdrop
     opacity: DisplayService.pendingConfirmation ? 1.0 : 0.0
     visible: opacity > 0.01
     transform: Translate {

@@ -68,7 +68,7 @@ Item {
             Layout.fillWidth: true
             winW: root.winW
             winH: root.winH
-            cardColor: Theme.overlay
+            cardColor: Theme.overlayBackdrop
             trackColor: Theme.subtle
             icon: BrightnessService.iconName
             label: "Built-in Display"
@@ -86,7 +86,7 @@ Item {
               Layout.fillWidth: true
               winW: root.winW
               winH: root.winH
-              cardColor: Theme.overlay
+              cardColor: Theme.overlayBackdrop
               trackColor: Theme.subtle
               icon: "monitor"
               label: item.name || ""
@@ -137,7 +137,7 @@ Item {
                 Layout.fillWidth: true
                 winW: root.winW
                 winH: root.winH
-                cardColor: Theme.overlay
+                cardColor: Theme.overlayBackdrop
                 trackColor: Theme.subtle
                 icon: auxItem.item.icon || "lightbulb"
                 label: auxItem.item.name || ""

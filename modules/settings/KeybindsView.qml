@@ -112,7 +112,7 @@ Item {
                     icon: "restart_alt"
                     buttonSize: root.keyHeight
                     iconSize: root.actionIconSize
-                    backgroundColor: Theme.overlay
+                    backgroundColor: Theme.overlayBackdrop
                     hoverColor: Theme.subtleTint
                     iconColor: Theme.muted
                     hoverIconColor: Theme.text
@@ -151,7 +151,7 @@ Item {
                           bottomLeftRadius: isFirst ? UserInterface.baseRadius : UserInterface.innerRadius
                           topRightRadius: isLast ? UserInterface.baseRadius : UserInterface.innerRadius
                           bottomRightRadius: isLast ? UserInterface.baseRadius : UserInterface.innerRadius
-                          color: keybindEntry.isEditing ? Theme.primary : (capsMouse.containsMouse ? Theme.subtle : Theme.overlay)
+                          color: keybindEntry.isEditing ? Theme.primary : (capsMouse.containsMouse ? Theme.subtle : Theme.overlayBackdrop)
 
                           Text {
                             id: capLabel
@@ -225,7 +225,7 @@ Item {
                         bottomLeftRadius: active || isFirst ? UserInterface.baseRadius : UserInterface.innerRadius
                         topRightRadius: active || isLast ? UserInterface.baseRadius : UserInterface.innerRadius
                         bottomRightRadius: active || isLast ? UserInterface.baseRadius : UserInterface.innerRadius
-                        color: active ? Theme.primary : Theme.overlay
+                        color: active ? Theme.primary : Theme.overlayBackdrop
                         hoverColor: modPill.active ? Qt.lighter(Theme.primary, 1.12) : Theme.subtleTint
                         rippleColor: modPill.active ? Theme.background : Theme.primary
                         pressedScale: 0.94
@@ -274,7 +274,7 @@ Item {
                       Layout.preferredWidth: Math.max(root.keyHeight * 1.9, keyInputMetrics.advanceWidth + root.sectionSpace * 2)
                       Layout.preferredHeight: root.keyHeight
                       radius: UserInterface.baseRadius
-                      color: keyInput.activeFocus ? Theme.subtle : Theme.overlay
+                      color: keyInput.activeFocus ? Theme.subtle : Theme.overlayBackdrop
 
                       TextMetrics {
                         id: keyInputMetrics
@@ -356,7 +356,7 @@ Item {
                       icon: "close"
                       buttonSize: root.keyHeight
                       iconSize: root.actionIconSize
-                      backgroundColor: Theme.overlay
+                      backgroundColor: Theme.overlayBackdrop
                       hoverColor: Theme.subtleTint
                       iconColor: Theme.muted
                       hoverIconColor: Theme.text

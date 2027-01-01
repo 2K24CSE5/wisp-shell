@@ -43,7 +43,7 @@ Rectangle {
   scale: cardDismissing ? 0.96 : 1.0
   transformOrigin: Item.Top
   radius: UserInterface.baseRadius
-  color: Theme.surface
+  color: Theme.surfaceBackdrop
   clip: true
 
   Behavior on implicitHeight {
@@ -114,7 +114,7 @@ Rectangle {
             Layout.preferredWidth: UserInterface.size(root.winW, root.winH, "bodyWide")
             Layout.alignment: Qt.AlignVCenter
             radius: UserInterface.baseRadius
-            color: Theme.overlay
+            color: Theme.overlayBackdrop
 
             Text {
               anchors.centerIn: parent
@@ -160,7 +160,7 @@ Rectangle {
         icon: ""
         buttonSize: root.actionHeight
         iconSize: root.iconBoxSize
-        backgroundColor: Theme.overlay
+        backgroundColor: Theme.overlayBackdrop
         inactiveHoverColor: Theme.subtle
         onClicked: {
           if (root.appName.length > 0)
@@ -264,7 +264,7 @@ Rectangle {
               anchors.leftMargin: root.layoutSpace
               anchors.rightMargin: root.layoutSpace
               height: 1
-              color: Theme.overlay
+              color: Theme.overlayBackdrop
               opacity: notifRow.index === 0 ? 0.85 : 0.55
             }
 
@@ -291,7 +291,7 @@ Rectangle {
                   Layout.alignment: Qt.AlignTop
                   Layout.topMargin: Math.round((root.actionHeight - root.titleFontSize) * 0.5)
                   radius: NotificationService.isNiri(root.appName) ? (UserInterface.innerRadius * 2) : Math.round(root.actionHeight / 2)
-                  color: Theme.overlay
+                  color: Theme.overlayBackdrop
 
                   Image {
                     id: avatarImg
@@ -489,7 +489,7 @@ Rectangle {
                     bottomLeftRadius: isGrouped ? (isFirst ? UserInterface.baseRadius : UserInterface.innerRadius) : UserInterface.baseRadius
                     topRightRadius: isGrouped ? (isLast ? UserInterface.baseRadius : UserInterface.innerRadius) : UserInterface.baseRadius
                     bottomRightRadius: isGrouped ? (isLast ? UserInterface.baseRadius : UserInterface.innerRadius) : UserInterface.baseRadius
-                    color: Theme.overlay
+                    color: Theme.overlayBackdrop
                     hoverColor: Theme.subtle
                     rippleColor: Theme.primary
                     interactive: !notifRow.rowDismissing && !root.cardDismissing

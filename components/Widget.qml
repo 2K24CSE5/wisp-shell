@@ -74,7 +74,8 @@ Item {
   }
 
   Surface {
-    surfaceColor: Theme.surface
+    showResting: !Config.overviewBlur
+    surfaceColor: Config.overviewBlur ? Theme.glassSurface : Theme.surface
     inset: root.surfaceInset
     active: root.active
     hovered: inputArea.containsMouse

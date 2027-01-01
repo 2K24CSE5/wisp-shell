@@ -210,7 +210,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: root.rowHeight
                 radius: UserInterface.baseRadius
-                color: Theme.overlay
+                color: Theme.overlayBackdrop
 
                 ColumnLayout {
                   anchors.centerIn: parent

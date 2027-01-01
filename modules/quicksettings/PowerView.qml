@@ -46,8 +46,8 @@ Item {
           Layout.fillWidth: true
           Layout.preferredHeight: powerRoot.rowHeight
           radius: UserInterface.baseRadius
-          color: Theme.surface
-          hoverColor: Theme.overlay
+          color: Theme.surfaceBackdrop
+          hoverColor: Theme.subtleTint
           rippleColor: modelData.danger ? Theme.error : Theme.primary
           pressedScale: 0.98
           onClicked: PowerService.run(modelData.id)

@@ -108,7 +108,7 @@ Modal {
         Layout.fillWidth: true
         Layout.preferredHeight: root.searchBarHeight
         radius: UserInterface.baseRadius
-        color: Theme.surface
+        color: Theme.surfaceBackdrop
 
         RowLayout {
           id: searchBarLayout
@@ -179,7 +179,7 @@ Modal {
             buttonSize: root.controlButtonSize
             iconSize: root.clearIconSize
             backgroundColor: "transparent"
-            hoverColor: Theme.overlay
+            hoverColor: Theme.subtleTint
             iconColor: Theme.muted
             hoverIconColor: Theme.text
             interactive: active
@@ -206,7 +206,7 @@ Modal {
             Layout.preferredWidth: showingHint ? (countBadgeText.implicitWidth + root.sectionSpace * 2) : root.controlButtonSize
             Layout.preferredHeight: root.controlButtonSize
             radius: UserInterface.baseRadius
-            color: showingHint ? Theme.primary : Theme.overlay
+            color: showingHint ? Theme.primary : Theme.overlayBackdrop
 
             Text {
               id: countBadgeText
@@ -266,7 +266,7 @@ Modal {
 
               radius: UserInterface.baseRadius
 
-              color: isHovered && !isSelected ? Theme.overlay : Theme.surface
+              color: isHovered && !isSelected ? Theme.overlayBackdrop : Theme.surfaceBackdrop
               scale: itemMouse.pressed ? 0.96 : 1.0
 
               Rectangle {

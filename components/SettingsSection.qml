@@ -67,7 +67,7 @@ ColumnLayout {
   Rectangle {
     Layout.fillWidth: true
     radius: UserInterface.baseRadius
-    color: Theme.surface
+    color: Theme.surfaceBackdrop
     implicitHeight: cardContent.implicitHeight + root.layoutSpace * 2
 
     Rectangle {

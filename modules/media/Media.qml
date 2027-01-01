@@ -297,7 +297,7 @@ Modal {
           Layout.maximumHeight: root.artSize
           Layout.alignment: Qt.AlignVCenter
           radius: UserInterface.baseRadius
-          color: Theme.surface
+          color: Theme.surfaceBackdrop
 
           Image {
             id: artImg
@@ -343,7 +343,7 @@ Modal {
           gap: root.gutterSpace * 2
           thickness: root.trackHeight
           fillColor: MediaService.hasPlayer ? Theme.primary : Theme.subtle
-          trackColor: Theme.overlay
+          trackColor: Theme.overlayBackdrop
 
           MouseArea {
             anchors.fill: parent
@@ -404,8 +404,8 @@ Modal {
             bottomLeftRadius: UserInterface.baseRadius
             topRightRadius: UserInterface.innerRadius
             bottomRightRadius: UserInterface.innerRadius
-            backgroundColor: Theme.surface
-            inactiveHoverColor: Theme.overlay
+            backgroundColor: Theme.surfaceBackdrop
+            inactiveHoverColor: Theme.subtleTint
             interactive: true
             onClicked: MediaService.previous()
           }
@@ -423,8 +423,8 @@ Modal {
             activeColor: Theme.primary
             activeHoverColor: Qt.lighter(Theme.primary, 1.1)
             activeIconColor: Theme.background
-            backgroundColor: Theme.surface
-            inactiveHoverColor: Theme.overlay
+            backgroundColor: Theme.surfaceBackdrop
+            inactiveHoverColor: Theme.subtleTint
             interactive: true
             onClicked: MediaService.togglePlay()
           }
@@ -441,8 +441,8 @@ Modal {
             bottomLeftRadius: UserInterface.innerRadius
             topRightRadius: UserInterface.baseRadius
             bottomRightRadius: UserInterface.baseRadius
-            backgroundColor: Theme.surface
-            inactiveHoverColor: Theme.overlay
+            backgroundColor: Theme.surfaceBackdrop
+            inactiveHoverColor: Theme.subtleTint
             interactive: true
             onClicked: MediaService.next()
           }
@@ -490,8 +490,8 @@ Modal {
             activeColor: Theme.primary
             activeHoverColor: Qt.lighter(Theme.primary, 1.1)
             activeIconColor: Theme.background
-            backgroundColor: Theme.surface
-            inactiveHoverColor: Theme.overlay
+            backgroundColor: Theme.surfaceBackdrop
+            inactiveHoverColor: Theme.subtleTint
             interactive: true
             onClicked: MediaService.toggleShuffle()
           }
@@ -513,8 +513,8 @@ Modal {
             activeColor: Theme.primary
             activeHoverColor: Qt.lighter(Theme.primary, 1.1)
             activeIconColor: Theme.background
-            backgroundColor: Theme.surface
-            inactiveHoverColor: Theme.overlay
+            backgroundColor: Theme.surfaceBackdrop
+            inactiveHoverColor: Theme.subtleTint
             interactive: true
             onClicked: MediaService.cycleRepeat()
           }
@@ -535,8 +535,8 @@ Modal {
             activeColor: Theme.primary
             activeHoverColor: Qt.lighter(Theme.primary, 1.1)
             activeIconColor: Theme.background
-            backgroundColor: Theme.surface
-            inactiveHoverColor: Theme.overlay
+            backgroundColor: Theme.surfaceBackdrop
+            inactiveHoverColor: Theme.subtleTint
             interactive: true
             onClicked: MediaService.toggleLyrics()
           }
@@ -558,8 +558,8 @@ Modal {
             activeColor: Theme.primary
             activeHoverColor: Qt.lighter(Theme.primary, 1.1)
             activeIconColor: Theme.background
-            backgroundColor: Theme.surface
-            inactiveHoverColor: Theme.overlay
+            backgroundColor: Theme.surfaceBackdrop
+            inactiveHoverColor: Theme.subtleTint
             interactive: !MediaService.lyricsTranslating
             onClicked: MediaService.toggleLyricsTranslation()
 

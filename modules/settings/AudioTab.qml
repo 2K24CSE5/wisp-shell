@@ -63,7 +63,7 @@ Item {
         value: sRow.normalizedValue
         gap: root.gutterSpace
         fillColor: sRow.muted ? Theme.subtle : Theme.primary
-        trackColor: Theme.overlay
+        trackColor: Theme.overlayBackdrop
         interactive: true
         maxValue: sRow.maxValue
         hitPadding: root.gutterSpace
@@ -78,7 +78,7 @@ Item {
         icon: sRow.buttonIcon
         buttonSize: root.actionButtonSize
         iconSize: UserInterface.size(root.winW, root.winH, "bodyMedium")
-        backgroundColor: Theme.overlay
+        backgroundColor: Theme.overlayBackdrop
         inactiveHoverColor: sRow.muted ? Theme.mutedTint : Theme.subtleTint
         iconColor: sRow.muted ? Theme.muted : Theme.text
         onClicked: sRow.iconClicked()

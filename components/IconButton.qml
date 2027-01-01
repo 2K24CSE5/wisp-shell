@@ -11,13 +11,13 @@ InteractiveSurface {
   property string icon: ""
   property real buttonSize: UserInterface.size(winW, winH, "titleMedium")
   property real iconSize: UserInterface.size(winW, winH, "bodyMedium")
-  property color backgroundColor: Theme.surface
+  property color backgroundColor: Theme.overlayBackdrop
   property color iconColor: Theme.text
   property color hoverIconColor: root.iconColor
 
   property bool active: false
   property bool loading: false
-  property color activeColor: Theme.primary
+  property color activeColor: Theme.primaryBackdrop
   property color activeHoverColor: Qt.lighter(Theme.primary, 1.12)
   property color activeIconColor: Theme.background
   property color activeRippleColor: Theme.background

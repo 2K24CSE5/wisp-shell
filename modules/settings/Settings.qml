@@ -183,7 +183,7 @@ Modal {
               height: sidebarHeaderSlot.headerBtnSize
               width: SettingsService.searchOpen ? parent.width : sidebarHeaderSlot.headerBtnSize
               radius: UserInterface.baseRadius
-              color: Theme.surface
+              color: Theme.surfaceBackdrop
               opacity: SettingsService.searchOpen ? 1.0 : 0.0
               visible: opacity > 0.01
               clip: true
@@ -279,7 +279,7 @@ Modal {
               width: sidebarHeaderSlot.headerBtnSize
               height: sidebarHeaderSlot.headerBtnSize
               radius: UserInterface.baseRadius
-              color: SettingsService.searchOpen ? "transparent" : Theme.surface
+              color: SettingsService.searchOpen ? "transparent" : Theme.surfaceBackdrop
               hoverColor: Theme.subtleTint
               rippleColor: Theme.primary
               pressedScale: 0.94
@@ -368,7 +368,7 @@ Modal {
               Layout.preferredHeight: root.tabRowHeight
               radius: UserInterface.baseRadius
               color: "transparent"
-              hoverColor: Theme.surface
+              hoverColor: Theme.subtleTint
               showHover: !tabItem.selected
               rippleColor: tabItem.selected ? Theme.background : Theme.primary
               pressedScale: 0.985
@@ -378,7 +378,7 @@ Modal {
                 id: activePill
                 anchors.fill: parent
                 radius: tabItem.radius
-                color: Theme.primary
+                color: Theme.primaryBackdrop
                 opacity: tabItem.selected ? 1.0 : 0.0
 
                 Behavior on opacity {
@@ -423,7 +423,7 @@ Modal {
             Layout.preferredHeight: root.tabRowHeight
             radius: UserInterface.baseRadius
             color: "transparent"
-            hoverColor: Theme.surface
+            hoverColor: Theme.subtleTint
             rippleColor: Theme.primary
             pressedScale: 0.985
             onClicked: SettingsService.restartShell()
