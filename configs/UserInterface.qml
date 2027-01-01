@@ -288,6 +288,10 @@ Singleton {
         pct: 48,
         min: 360
       },
+      lockCardWidth: {
+        pct: 48,
+        min: 360
+      },
       lockInputWidth: {
         pct: 42,
         min: 320

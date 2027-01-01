@@ -1,6 +1,6 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
 import Quickshell.Wayland
 import Quickshell.Widgets
 import qs.components
@@ -19,14 +19,20 @@ WlSessionLock {
       readonly property int gutterSpace: UserInterface.space(width, height, "gutter")
       readonly property int clockFontSize: UserInterface.size(width, height, "displayMega")
       readonly property int dateFontSize: UserInterface.size(width, height, "bodyLarge")
-      readonly property int inputWidth: UserInterface.size(width, height, "lockInputWidth")
+      readonly property int cardWidth: UserInterface.size(width, height, "lockCardWidth")
+      readonly property int mediaWidth: UserInterface.size(width, height, "lockInputWidth")
       readonly property int placeholderSize: UserInterface.size(width, height, "labelLarge")
       readonly property int statusIconSize: UserInterface.size(width, height, "titleSmall")
       readonly property int statusSubFontSize: UserInterface.size(width, height, "labelMedium")
-      readonly property bool useBlur: Config.blurEnabled
-      readonly property color pillSurface: useBlur ? Theme.glassSurface : Theme.background
-      readonly property color pillHover: useBlur ? Theme.glassOverlay : Theme.surface
-      readonly property color pillTrack: useBlur ? Theme.glassOverlay : Theme.overlay
+      readonly property int pillHeight: UserInterface.size(width, height, "titleMedium")
+      readonly property int pillIconSize: UserInterface.size(width, height, "bodyMedium")
+      readonly property int mediaArtSize: UserInterface.size(width, height, "titleLarge")
+      readonly property int progressHeight: UserInterface.size(width, height, "micro")
+      readonly property int dividerThickness: Math.max(1, Math.round(gutterSpace / 4))
+      readonly property color cardSurface: Theme.backdrop
+      readonly property color sectionSurface: Theme.surfaceBackdrop
+      readonly property color controlSurface: Theme.overlayBackdrop
+      readonly property color controlHover: Theme.subtleTint
 
       property bool shown: false
       readonly property bool active: shown && !LockscreenService.unlocking
@@ -79,6 +85,7 @@ WlSessionLock {
         }
 
         Image {
+          id: lockSharpBg
           anchors.fill: parent
           source: WallpaperService.displayedSource
           fillMode: Image.PreserveAspectCrop
@@ -86,63 +93,13 @@ WlSessionLock {
           cache: true
           smooth: true
           mipmap: true
-          visible: !lockSurface.useBlur && WallpaperService.displayedSource.length > 0 && status === Image.Ready
-        }
-
-        Image {
-          id: lockBackdropImg
-          anchors.fill: parent
-          scale: 1.08
-          transformOrigin: Item.Center
-          fillMode: Image.PreserveAspectCrop
-          sourceSize: Qt.size(Math.max(1, Math.round(width / 4)), Math.max(1, Math.round(height / 4)))
-          asynchronous: true
-          cache: true
-          smooth: true
-          source: lockSurface.useBlur ? WallpaperService.displayedSource : ""
-          visible: false
-        }
-
-        MultiEffect {
-          anchors.fill: parent
-          source: lockBackdropImg
-          visible: lockSurface.useBlur && lockBackdropImg.status === Image.Ready
-          blurEnabled: lockSurface.useBlur && lockSurface.active
-          blur: 1.0
-          blurMax: Math.max(28, Math.min(64, Math.round(Config.blurPasses * 16)))
-          brightness: Math.max(-0.22, Math.min(-0.08, -(Theme.activeBlur.backdrop * 0.22)))
-          contrast: 0.06
-          saturation: Math.max(0.0, Math.min(0.55, Theme.activeBlur.saturation - 0.95))
-          autoPaddingEnabled: false
-
-          Behavior on brightness {
-            EffectAnimation {
-              duration: Motion.durationMedium
-            }
-          }
-
-          Behavior on saturation {
-            EffectAnimation {
-              duration: Motion.durationMedium
-            }
-          }
-        }
-
-        Rectangle {
-          anchors.fill: parent
-          color: Theme.background
-          opacity: lockSurface.useBlur ? Math.max(0.28, Math.min(0.52, Theme.activeBlur.backdrop * 0.58)) : 0.6
-
-          Behavior on opacity {
-            EffectAnimation {
-              duration: Motion.durationMedium
-            }
-          }
+          visible: WallpaperService.displayedSource.length > 0 && status === Image.Ready
         }
       }
 
-      RowLayout {
+      Rectangle {
         id: statusGroup
+        color: lockSurface.cardSurface
         visible: showNotifTile || showConnTile || showBatteryTile
         anchors {
           top: parent.top
@@ -150,7 +107,9 @@ WlSessionLock {
           topMargin: lockSurface.layoutSpace
           rightMargin: lockSurface.layoutSpace
         }
-        spacing: lockSurface.gutterSpace * 2
+        radius: UserInterface.baseRadius
+        implicitWidth: statusRow.implicitWidth + (innerPad * 2)
+        implicitHeight: lockSurface.pillHeight + (innerPad * 2)
         opacity: lockSurface.active ? 1.0 : 0.0
 
         Behavior on opacity {
@@ -159,33 +118,27 @@ WlSessionLock {
           }
         }
 
-        readonly property int tileHeight: UserInterface.size(lockSurface.width, lockSurface.height, "titleMedium")
-        readonly property int iconSize: UserInterface.size(lockSurface.width, lockSurface.height, "bodyMedium")
-        readonly property int labelSize: UserInterface.size(lockSurface.width, lockSurface.height, "labelLarge")
+        readonly property int innerPad: lockSurface.gutterSpace
         readonly property int iconGap: lockSurface.gutterSpace * 2
         readonly property bool showNotifTile: NotificationService.doNotDisturb || NotificationService.unreadCount > 0
         readonly property bool showConnTile: NetworkService.iconName.length > 0 || (BluetoothService.available && BluetoothService.iconName.length > 0)
         readonly property bool showBatteryTile: BatteryService.available
 
-        Rectangle {
-          visible: statusGroup.showNotifTile
-          Layout.preferredHeight: statusGroup.tileHeight
-          implicitWidth: notifTileRow.implicitWidth + (lockSurface.sectionSpace * 2)
-          color: lockSurface.pillSurface
-          topLeftRadius: UserInterface.baseRadius
-          bottomLeftRadius: UserInterface.baseRadius
-          topRightRadius: (statusGroup.showConnTile || statusGroup.showBatteryTile) ? UserInterface.innerRadius : UserInterface.baseRadius
-          bottomRightRadius: (statusGroup.showConnTile || statusGroup.showBatteryTile) ? UserInterface.innerRadius : UserInterface.baseRadius
+        RowLayout {
+          id: statusRow
+          anchors.centerIn: parent
+          spacing: lockSurface.sectionSpace
 
           RowLayout {
-            id: notifTileRow
-            anchors.centerIn: parent
+            visible: statusGroup.showNotifTile
             spacing: statusGroup.iconGap
+            Layout.leftMargin: lockSurface.sectionSpace
+            Layout.rightMargin: (statusGroup.showConnTile || statusGroup.showBatteryTile) ? 0 : lockSurface.sectionSpace
 
             Text {
               text: NotificationService.doNotDisturb ? "notifications_off" : "notifications"
               font.family: UserInterface.iconFont
-              font.pixelSize: statusGroup.iconSize
+              font.pixelSize: lockSurface.pillIconSize
               color: NotificationService.doNotDisturb ? Theme.muted : Theme.primary
               Layout.alignment: Qt.AlignVCenter
             }
@@ -194,7 +147,7 @@ WlSessionLock {
               visible: !NotificationService.doNotDisturb && NotificationService.unreadCount > 0
               text: String(NotificationService.unreadCount)
               font.family: UserInterface.textFont
-              font.pixelSize: statusGroup.labelSize
+              font.pixelSize: lockSurface.placeholderSize
               font.weight: Font.Bold
               font.features: ({
                   "tnum": 1
@@ -203,28 +156,26 @@ WlSessionLock {
               Layout.alignment: Qt.AlignVCenter
             }
           }
-        }
 
-        Rectangle {
-          visible: statusGroup.showConnTile
-          Layout.preferredHeight: statusGroup.tileHeight
-          implicitWidth: connTileRow.implicitWidth + (lockSurface.sectionSpace * 2)
-          color: lockSurface.pillSurface
-          topLeftRadius: statusGroup.showNotifTile ? UserInterface.innerRadius : UserInterface.baseRadius
-          bottomLeftRadius: statusGroup.showNotifTile ? UserInterface.innerRadius : UserInterface.baseRadius
-          topRightRadius: statusGroup.showBatteryTile ? UserInterface.innerRadius : UserInterface.baseRadius
-          bottomRightRadius: statusGroup.showBatteryTile ? UserInterface.innerRadius : UserInterface.baseRadius
+          Rectangle {
+            visible: statusGroup.showNotifTile && (statusGroup.showConnTile || statusGroup.showBatteryTile)
+            Layout.preferredWidth: lockSurface.dividerThickness
+            Layout.preferredHeight: lockSurface.pillIconSize
+            color: lockSurface.controlSurface
+            Layout.alignment: Qt.AlignVCenter
+          }
 
           RowLayout {
-            id: connTileRow
-            anchors.centerIn: parent
+            visible: statusGroup.showConnTile
             spacing: lockSurface.sectionSpace
+            Layout.leftMargin: statusGroup.showNotifTile ? 0 : lockSurface.sectionSpace
+            Layout.rightMargin: statusGroup.showBatteryTile ? 0 : lockSurface.sectionSpace
 
             Text {
               visible: NetworkService.iconName.length > 0
               text: NetworkService.iconName
               font.family: UserInterface.iconFont
-              font.pixelSize: statusGroup.iconSize
+              font.pixelSize: lockSurface.pillIconSize
               color: (NetworkService.isWifi || NetworkService.isEthernet) ? Theme.text : Theme.muted
               Layout.alignment: Qt.AlignVCenter
             }
@@ -233,32 +184,30 @@ WlSessionLock {
               visible: BluetoothService.available && BluetoothService.iconName.length > 0
               text: BluetoothService.iconName
               font.family: UserInterface.iconFont
-              font.pixelSize: statusGroup.iconSize
+              font.pixelSize: lockSurface.pillIconSize
               color: BluetoothService.connected ? Theme.primary : (BluetoothService.powered ? Theme.text : Theme.muted)
               Layout.alignment: Qt.AlignVCenter
             }
           }
-        }
 
-        Rectangle {
-          visible: statusGroup.showBatteryTile
-          Layout.preferredHeight: statusGroup.tileHeight
-          implicitWidth: batteryTileRow.implicitWidth + (lockSurface.sectionSpace * 2)
-          color: lockSurface.pillSurface
-          topLeftRadius: (statusGroup.showNotifTile || statusGroup.showConnTile) ? UserInterface.innerRadius : UserInterface.baseRadius
-          bottomLeftRadius: (statusGroup.showNotifTile || statusGroup.showConnTile) ? UserInterface.innerRadius : UserInterface.baseRadius
-          topRightRadius: UserInterface.baseRadius
-          bottomRightRadius: UserInterface.baseRadius
+          Rectangle {
+            visible: statusGroup.showConnTile && statusGroup.showBatteryTile
+            Layout.preferredWidth: lockSurface.dividerThickness
+            Layout.preferredHeight: lockSurface.pillIconSize
+            color: lockSurface.controlSurface
+            Layout.alignment: Qt.AlignVCenter
+          }
 
           RowLayout {
-            id: batteryTileRow
-            anchors.centerIn: parent
+            visible: statusGroup.showBatteryTile
             spacing: statusGroup.iconGap
+            Layout.leftMargin: (statusGroup.showNotifTile || statusGroup.showConnTile) ? 0 : lockSurface.sectionSpace
+            Layout.rightMargin: lockSurface.sectionSpace
 
             Text {
               text: BatteryService.iconName
               font.family: UserInterface.iconFont
-              font.pixelSize: statusGroup.iconSize
+              font.pixelSize: lockSurface.pillIconSize
               color: (BatteryService.isLow || BatteryService.isWarning) ? Theme.error : (BatteryService.charging ? Theme.primary : Theme.text)
               Layout.alignment: Qt.AlignVCenter
             }
@@ -266,7 +215,7 @@ WlSessionLock {
             Text {
               text: BatteryService.percentage + "%"
               font.family: UserInterface.textFont
-              font.pixelSize: statusGroup.labelSize
+              font.pixelSize: lockSurface.placeholderSize
               font.weight: Font.Bold
               font.features: ({
                   "tnum": 1
@@ -278,9 +227,13 @@ WlSessionLock {
         }
       }
 
-      ColumnLayout {
+      Rectangle {
+        id: lockCard
+        color: lockSurface.cardSurface
         anchors.centerIn: parent
-        spacing: lockSurface.layoutSpace
+        width: lockSurface.cardWidth
+        implicitHeight: lockCardCol.implicitHeight + (lockSurface.layoutSpace * 2)
+        radius: UserInterface.baseRadius
         opacity: lockSurface.active ? 1.0 : 0.0
         scale: lockSurface.active ? 1.0 : 0.96
 
@@ -315,120 +268,130 @@ WlSessionLock {
         }
 
         ColumnLayout {
-          Layout.alignment: Qt.AlignHCenter
-          spacing: lockSurface.sectionSpace
+          id: lockCardCol
+          anchors {
+            left: parent.left
+            right: parent.right
+            verticalCenter: parent.verticalCenter
+            leftMargin: lockSurface.layoutSpace
+            rightMargin: lockSurface.layoutSpace
+          }
+          spacing: lockSurface.layoutSpace * 2
 
-          RowLayout {
-            Layout.alignment: Qt.AlignHCenter
-            spacing: lockSurface.sectionSpace
+          Column {
+            Layout.fillWidth: true
+            spacing: lockSurface.gutterSpace * 2
 
-            Text {
-              text: (Config.clock24Hour ? String(CalendarService.hours24) : String(CalendarService.hours12)).padStart(2, "0") + ":" + CalendarService.minutes
-              font.family: UserInterface.textFont
-              font.pixelSize: lockSurface.clockFontSize
-              font.weight: Font.Bold
-              font.features: ({
-                  "tnum": 1
-                })
-              color: Theme.text
-              lineHeight: 1.0
-              Layout.alignment: Qt.AlignVCenter
-            }
-
-            ColumnLayout {
-              Layout.alignment: Qt.AlignVCenter
-              spacing: 0
+            Row {
+              anchors.horizontalCenter: parent.horizontalCenter
+              spacing: lockSurface.sectionSpace
 
               Text {
-                text: CalendarService.seconds
+                id: clockText
+                text: (Config.clock24Hour ? String(CalendarService.hours24) : String(CalendarService.hours12)).padStart(2, "0") + ":" + CalendarService.minutes
                 font.family: UserInterface.textFont
-                font.pixelSize: lockSurface.statusIconSize
-                font.weight: Font.DemiBold
+                font.pixelSize: lockSurface.clockFontSize
+                font.weight: Font.Bold
                 font.features: ({
                     "tnum": 1
                   })
-                color: Theme.primary
+                color: Theme.text
                 lineHeight: 1.0
+                anchors.verticalCenter: parent.verticalCenter
+              }
+
+              Column {
+                visible: Config.calendarShowSeconds || !Config.clock24Hour
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 0
+
+                Text {
+                  visible: Config.calendarShowSeconds
+                  text: CalendarService.seconds
+                  font.family: UserInterface.textFont
+                  font.pixelSize: lockSurface.statusIconSize
+                  font.weight: Font.DemiBold
+                  font.features: ({
+                      "tnum": 1
+                    })
+                  color: Theme.primary
+                  lineHeight: 1.0
+                }
+
+                Text {
+                  visible: !Config.clock24Hour
+                  text: CalendarService.period
+                  font.family: UserInterface.textFont
+                  font.pixelSize: lockSurface.placeholderSize
+                  font.weight: Font.Medium
+                  color: Theme.muted
+                  lineHeight: 1.0
+                }
+              }
+            }
+
+            Row {
+              anchors.horizontalCenter: parent.horizontalCenter
+              spacing: lockSurface.gutterSpace * 2
+
+              Text {
+                text: CalendarService.weekdayText + ","
+                font.family: UserInterface.textFont
+                font.pixelSize: lockSurface.dateFontSize
+                font.weight: Font.DemiBold
+                color: Theme.text
               }
 
               Text {
-                visible: !Config.clock24Hour
-                text: CalendarService.period
+                text: CalendarService.dayMonthText + " " + CalendarService.currentYear
                 font.family: UserInterface.textFont
-                font.pixelSize: lockSurface.placeholderSize
+                font.pixelSize: lockSurface.dateFontSize
                 font.weight: Font.Medium
                 color: Theme.muted
-                lineHeight: 1.0
               }
             }
           }
 
-          RowLayout {
-            Layout.alignment: Qt.AlignHCenter
-            spacing: lockSurface.gutterSpace * 2
-
-            Text {
-              text: CalendarService.weekdayText + ","
-              font.family: UserInterface.textFont
-              font.pixelSize: lockSurface.dateFontSize
-              font.weight: Font.DemiBold
-              color: Theme.text
+          PasswordInput {
+            id: passwordInput
+            Layout.fillWidth: true
+            winW: lockSurface.width
+            winH: lockSurface.height
+            placeholderText: LockscreenService.failed ? "Incorrect password" : (OsdService.capsLockOn ? "Caps Lock is on" : "Password")
+            placeholderSize: lockSurface.placeholderSize
+            requireNonEmpty: true
+            inputEnabled: !LockscreenService.authenticating && !IdleService.screenBlanked
+            loading: LockscreenService.authenticating
+            hasError: LockscreenService.failed
+            surfaceColor: lockSurface.sectionSurface
+            eyeHoverColor: lockSurface.controlHover
+            onTextEdited: value => {
+              if (value.length > 0 && LockscreenService.failed && !clearErrorTimer.running)
+                clearErrorTimer.start();
             }
-
-            Text {
-              text: CalendarService.dayMonthText + " " + CalendarService.currentYear
-              font.family: UserInterface.textFont
-              font.pixelSize: lockSurface.dateFontSize
-              font.weight: Font.Medium
-              color: Theme.muted
+            onSubmitted: value => {
+              clearErrorTimer.stop();
+              passwordInput.clear();
+              LockscreenService.submit(value);
             }
-          }
-        }
-
-        PasswordInput {
-          id: passwordInput
-          Layout.alignment: Qt.AlignHCenter
-          Layout.preferredWidth: lockSurface.inputWidth
-          winW: lockSurface.width
-          winH: lockSurface.height
-          placeholderText: LockscreenService.failed ? "Incorrect password" : (OsdService.capsLockOn ? "Caps Lock is on" : "Password")
-          placeholderSize: lockSurface.placeholderSize
-          requireNonEmpty: true
-          inputEnabled: !LockscreenService.authenticating && !IdleService.screenBlanked
-          loading: LockscreenService.authenticating
-          hasError: LockscreenService.failed
-          surfaceColor: lockSurface.pillSurface
-          eyeHoverColor: lockSurface.pillHover
-          onTextEdited: value => {
-            if (value.length > 0 && LockscreenService.failed && !clearErrorTimer.running)
-              clearErrorTimer.start();
-          }
-          onSubmitted: value => {
-            clearErrorTimer.stop();
-            passwordInput.clear();
-            LockscreenService.submit(value);
           }
         }
       }
 
       Rectangle {
         id: lockMediaPill
+        color: lockSurface.cardSurface
         visible: MediaService.hasPlayer
         anchors {
           bottom: parent.bottom
           horizontalCenter: parent.horizontalCenter
           bottomMargin: lockSurface.layoutSpace
         }
-        width: lockSurface.inputWidth
-        height: mediaPillArtSize + (lockSurface.sectionSpace * 2) + (MediaService.length > 0 ? (progressHeight + lockSurface.sectionSpace) : 0)
+        width: lockSurface.mediaWidth
+        height: lockSurface.mediaArtSize + (lockSurface.sectionSpace * 2) + (MediaService.length > 0 ? (lockSurface.progressHeight + lockSurface.sectionSpace) : 0)
         radius: UserInterface.baseRadius
-        color: lockSurface.pillSurface
         opacity: lockSurface.active ? 1.0 : 0.0
 
-        readonly property int mediaPillArtSize: UserInterface.size(lockSurface.width, lockSurface.height, "titleLarge")
-        readonly property int mediaBtnSize: UserInterface.size(lockSurface.width, lockSurface.height, "titleMedium")
-        readonly property int mediaIconSize: UserInterface.size(lockSurface.width, lockSurface.height, "bodyMedium")
-        readonly property int progressHeight: UserInterface.size(lockSurface.width, lockSurface.height, "micro")
         readonly property int progressGap: lockSurface.gutterSpace * 2
 
         Behavior on opacity {
@@ -449,11 +412,11 @@ WlSessionLock {
             spacing: lockSurface.sectionSpace
 
             ClippingRectangle {
-              Layout.preferredWidth: lockMediaPill.mediaPillArtSize
-              Layout.preferredHeight: lockMediaPill.mediaPillArtSize
+              Layout.preferredWidth: lockSurface.mediaArtSize
+              Layout.preferredHeight: lockSurface.mediaArtSize
               Layout.alignment: Qt.AlignVCenter
               radius: UserInterface.baseRadius
-              color: lockArtImg.visible ? Theme.surface : "transparent"
+              color: lockArtImg.visible ? lockSurface.sectionSurface : "transparent"
 
               Image {
                 id: lockArtImg
@@ -476,7 +439,7 @@ WlSessionLock {
                 visible: !lockArtImg.visible
                 text: "music_note"
                 font.family: UserInterface.iconFont
-                font.pixelSize: lockMediaPill.mediaIconSize
+                font.pixelSize: lockSurface.pillIconSize
                 color: Theme.muted
               }
             }
@@ -511,21 +474,21 @@ WlSessionLock {
               winW: lockSurface.width
               winH: lockSurface.height
               showExtraControls: false
-              buttonSize: lockMediaPill.mediaBtnSize
-              iconSize: lockMediaPill.mediaIconSize
-              inactiveColor: lockSurface.pillHover
-              inactiveHoverColor: lockSurface.pillTrack
+              buttonSize: lockSurface.pillHeight
+              iconSize: lockSurface.pillIconSize
+              inactiveColor: lockSurface.sectionSurface
+              inactiveHoverColor: lockSurface.controlHover
             }
           }
 
           CapsuleBar {
             visible: MediaService.length > 0
             Layout.fillWidth: true
-            Layout.preferredHeight: lockMediaPill.progressHeight
+            Layout.preferredHeight: lockSurface.progressHeight
             value: MediaService.progress
             gap: lockMediaPill.progressGap
             fillColor: Theme.primary
-            trackColor: lockSurface.pillTrack
+            trackColor: lockSurface.controlSurface
           }
         }
       }

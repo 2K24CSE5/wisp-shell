@@ -6,11 +6,12 @@
 Before building any new UI control, list, input, or animation, inspect `components/` and reuse existing components instead of reimplementing them inline:
 
 - **Layout & Navigation**: `ViewStack`, `Header`, `SmoothScroll`, `SettingsSection` (supports `headerAction: Component`), `SettingsRow`, `Modal`, `OverlayPanel`, `Surface`, `Widget`.
-- **Controls & Inputs**: `Toggle`, `SegmentedControl`, `Selector`, `Stepper`, `IconButton`, `ActionTile`, `SliderCard`, `ConfirmPair`, `ConfirmActions`, `PasswordInput`, `ColorPicker`, `SwatchPicker`, `InteractiveSurface`, `CapsuleBar`, `MediaControls`.
+- **Controls & Inputs**: `Toggle`, `SegmentedControl`, `Selector`, `IconButton`, `ActionTile`, `SliderCard`, `ConfirmActions`, `PasswordInput`, `ColorPicker`, `SwatchPicker`, `InteractiveSurface`, `CapsuleBar`, `MediaControls`.
 - **Feedback & Decoration**: `EmptyState`, `LoadingIndicator`, `Ripple`, `AppIcon`, `WispLogo`, `DirectionalSwapAnimation`.
 - **Lists**: Use `AnimatedListView` with `ScriptModel { values: ...; objectProp: "..." }` when items add, remove, or reorder dynamically. For fixed-length lists updated in place without losing animations, bind `Repeater.model` to `array.length`.
 - **Preserve bindings**: Reusable controls must emit signals without overwriting bound properties (e.g., `Toggle` emits `toggled(!checked)` instead of assigning `checked = !checked`).
 - **Bound components**: Add `pragma ComponentBehavior: Bound` at the top of any QML file that defines `Component`, `Repeater`, or `delegate:` blocks, declare `required property` inside delegates, and qualify `modelData` via the delegate `id` (e.g., `rowDelegate.modelData`).
+- **Performance & readability**: Extract repeated inline visual blocks into local `component`s instead of duplicating markup, and avoid `ShaderEffectSource { live: true }` on static textures (prefer `live: false` with `scheduleUpdate()` on geometry/visibility changes).
 - **Top-level windows**: `Repeater` inside `Scope` does not instantiate top-level `PanelWindow`s — use `Variants`.
 - **Gadget animations**: `PanelWindow.margins` is a gadget and cannot have `Behavior on margins.top` directly; animate a separate `property real` instead.
 - **Popups & overlays**: Build new popups/cards on top of `Modal` or `OverlayPanel` and route state through `services/ModalService.qml` instead of creating ad-hoc `PanelWindow`s.
@@ -28,16 +29,16 @@ Before building any new UI control, list, input, or animation, inspect `componen
 
 ## Theme, Blur & Sizing
 - **Consistent design & layer tokens**: Always use `Theme` color/tint/blur tokens and `UserInterface` sizing/radius tokens consistently — avoid hardcoded colors, inline `Qt.rgba(...)` tints, or ad-hoc pixel/radius values.
-- **Layer stack**: Respect the hierarchy `Theme.background` → `Theme.surface` → `Theme.overlay` → `Theme.subtle` / `Theme.muted` without skipping or mixing layers.
+- **Layer stack**: Respect the hierarchy `Theme.background` → `Theme.surface` → `Theme.overlay` → `Theme.subtle` / `Theme.muted` without skipping or mixing layers. `Header` sits directly on `Theme.background`, so its back button and trailing `IconButton`s must use `Theme.surfaceBackdrop` (Layer 1), not `IconButton`'s default `Theme.overlayBackdrop` (Layer 2).
 - On modals and panels, use backdrop tokens (`Theme.surfaceBackdrop`, `Theme.overlayBackdrop`, `Theme.subtleTint`, `Theme.primaryBackdrop`, `Theme.warningBackdrop`, `Theme.infoBackdrop`, `Theme.errorBackdrop`). For overview-backdrop widgets, use `Theme.glassSurface`, `Theme.glassOverlay`, and `Theme.glassPrimary`.
 - Derive glass colors directly from `activeScheme.*` via `Theme.withAlpha(col, a)` to avoid chained `ColorAnimation` stutter on Light ↔ Dark switches.
-- Do not call `UserInterface.size(winW, winH, ...)` or `UserInterface.space(winW, winH, ...)` directly inside bindings or child items — declare descriptive named properties at the top of the file (e.g., `readonly property real rowHeight: UserInterface.size(...)`) and reference those variables throughout the component. Use `UserInterface.baseRadius` on outer edges and `UserInterface.innerRadius` on touching inner seams of segmented pill button groups.
+- Do not call `UserInterface.size(winW, winH, ...)` or `UserInterface.space(winW, winH, ...)` directly inside bindings or child items — declare descriptive named properties at the top of the file (e.g., `readonly property real rowHeight: UserInterface.size(...)`) and reference those variables throughout the component. Reuse existing `UserInterface` width/size roles directly, or add a new named role in `configs/UserInterface.qml` when creating something new, instead of ad-hoc padding arithmetic (e.g., `width + layoutSpace * 4`). Use `UserInterface.baseRadius` on outer edges and `UserInterface.innerRadius` on touching inner seams of segmented pill button groups.
 - **Blurred `PanelWindow` rules**:
   - Size blurred windows tightly — never blur full-screen transparent `PanelWindow`s.
   - When a `scrimWindow` shares `WlrLayer.Top` with a card `PanelWindow`, cut out the card input `Region` using `Intersection.Subtract` so clicks aren't swallowed.
   - Disable QML fade/scale/height behaviors on blurred layers when `Config.blurEnabled` is on (Niri `26.12` still has no `layer-open-close` animation).
   - For app blur, use a single unified Niri `window-rule` with `opacity` matching `Theme.activeBlur.backdrop` and `background-effect { blur true; xray ... }` rather than per-app GTK/Qt/Neovim overrides.
-  - Lockscreen surfaces and wallpaper backdrop must follow `Config.blurEnabled` / `Theme.activeBlur` and use `Theme.glassSurface` / `Theme.glassOverlay` / `Theme.surfaceBackdrop` instead of opaque `Theme.background` / `Theme.surface` / `Theme.overlay`.
+  - Keep `Theme.glass*` tokens strictly for overview-backdrop widgets; all other shell surfaces (modals, panels, cards, lockscreen) must use the `Theme.backdrop` → `Theme.surfaceBackdrop` → `Theme.overlayBackdrop` → `Theme.subtleTint` stack and follow `Config.blurEnabled` / `Theme.activeBlur`.
 
 ## Niri & Config Generation
 - **Paths & persistence**: Use `configs/Directory.qml` for filesystem paths (and its `expand()`, `toFileUrl()`, and `hasValidFileViewPath()` helpers with `Directory.ready`) instead of hardcoded strings, and persist user preferences in `configs/Config.qml`.
