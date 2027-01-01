@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.modules.wallpaper
 import qs.modules.launcher
+import qs.modules.clipboard
 import qs.modules.settings
 import qs.modules.widgets
 import qs.modules.notification
@@ -28,6 +29,7 @@ ShellRoot {
 
   Wallpaper {}
   Launcher {}
+  Clipboard {}
   Settings {}
   Widgets {}
   Notification {}

@@ -20,6 +20,14 @@ Singleton {
           action: 'spawn-sh "qs -c wisp-shell ipc call launcher toggle";'
         },
         {
+          id: "clipboard",
+          icon: "content_paste",
+          title: "Clipboard",
+          subtitle: "Toggle clipboard history",
+          defaultKeys: "Mod+P",
+          action: 'spawn-sh "qs -c wisp-shell ipc call clipboard toggle";'
+        },
+        {
           id: "settings",
           icon: "settings",
           title: "Settings",

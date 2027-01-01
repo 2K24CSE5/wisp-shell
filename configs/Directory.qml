@@ -53,6 +53,7 @@ Singleton {
   readonly property string settingsFile: cacheDir + "/settings.json"
   readonly property string colorsFile: cacheDir + "/colors.json"
   readonly property string notificationHistoryFile: cacheDir + "/notification-history.json"
+  readonly property string clipboardHistoryFile: cacheDir + "/clipboard-history.json"
   readonly property string networkUsageFile: cacheDir + "/network-usage.json"
   readonly property string niriConfigFile: niriDir + "/config.kdl"
   readonly property string wispNiriFile: niriDir + "/wisp-shell.kdl"

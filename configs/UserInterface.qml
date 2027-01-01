@@ -212,6 +212,14 @@ Singleton {
         pct: portrait ? 80 : 60,
         min: 420
       },
+      clipboardWidth: {
+        pct: 52,
+        min: 360
+      },
+      clipboardHeight: {
+        pct: portrait ? 72 : 60,
+        min: 380
+      },
       settingsWidth: {
         pct: 96,
         min: 420

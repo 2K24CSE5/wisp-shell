@@ -19,7 +19,7 @@ Scope {
       screen: modelData
       color: "transparent"
 
-      visible: WidgetsService.overviewOpen || settingsWidget.visible || notificationWidget.visible || workspaceWidget.visible || activeWindowWidget.visible || quickSettingsWidget.visible || batteryWidget.visible || trayWidget.visible || privacyWidget.visible || calendarWidget.visible || launcherWidget.visible || mediaWidget.visible
+      visible: WidgetsService.overviewOpen || settingsWidget.visible || clipboardWidget.visible || notificationWidget.visible || workspaceWidget.visible || activeWindowWidget.visible || quickSettingsWidget.visible || batteryWidget.visible || trayWidget.visible || privacyWidget.visible || calendarWidget.visible || launcherWidget.visible || mediaWidget.visible
 
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.namespace: "wisp-widgets"
@@ -41,7 +41,8 @@ Scope {
       readonly property int verticalMargin: Math.round(quickCornerOffset)
       readonly property int clockLeftMargin: Math.round(cornerOffset)
       readonly property int privacyRightMargin: WidgetsService.privacyRightMarginFor(verticalMargin, quickSettingsWidget.widgetWidth, widgetGap)
-      readonly property int batteryRightMargin: WidgetsService.batteryRightMarginFor(privacyRightMargin, privacyWidget.available ? privacyWidget.widgetWidth : 0, privacyWidget.available ? widgetGap : 0)
+      readonly property int clipboardRightMargin: privacyRightMargin + (privacyWidget.available ? privacyWidget.widgetWidth + widgetGap : 0)
+      readonly property int batteryRightMargin: WidgetsService.batteryRightMarginFor(clipboardRightMargin, clipboardWidget.available ? clipboardWidget.size : 0, clipboardWidget.available ? widgetGap : 0)
       readonly property int trayRightMargin: WidgetsService.trayRightMarginFor(batteryRightMargin, batteryWidget.available ? batteryWidget.widgetWidth : 0, batteryWidget.available ? widgetGap : 0)
 
       Behavior on cornerOffset {
@@ -65,6 +66,9 @@ Scope {
       mask: Region {
         Region {
           item: settingsWidget.visible && settingsWidget.opacity > 0.05 ? settingsWidget : null
+        }
+        Region {
+          item: clipboardWidget.visible && clipboardWidget.opacity > 0.05 ? clipboardWidget : null
         }
         Region {
           item: workspaceWidget.visible && workspaceWidget.opacity > 0.05 ? workspaceWidget : null
@@ -148,6 +152,17 @@ Scope {
         y: Math.round(widgetsWindow.mediaCornerOffset)
         anchors {
           horizontalCenter: parent.horizontalCenter
+        }
+      }
+
+      ClipboardWidget {
+        id: clipboardWidget
+        winW: widgetsWindow.width
+        winH: widgetsWindow.height
+        y: widgetsWindow.height - height - widgetsWindow.verticalMargin
+        anchors {
+          right: parent.right
+          rightMargin: widgetsWindow.clipboardRightMargin
         }
       }
 

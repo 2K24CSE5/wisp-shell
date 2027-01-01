@@ -89,7 +89,9 @@ Singleton {
       startupApps: [],
       networkDataLimitEnabled: false,
       networkDataLimitGb: 10,
-      networkDataWarningPercent: 80
+      networkDataWarningPercent: 80,
+      clipboardHistoryEnabled: true,
+      clipboardHistoryLimit: 50
     })
 
   property string wallpaper: defaultSettings.wallpaper
@@ -171,6 +173,8 @@ Singleton {
   property bool networkDataLimitEnabled: defaultSettings.networkDataLimitEnabled
   property int networkDataLimitGb: defaultSettings.networkDataLimitGb
   property int networkDataWarningPercent: defaultSettings.networkDataWarningPercent
+  property bool clipboardHistoryEnabled: defaultSettings.clipboardHistoryEnabled
+  property int clipboardHistoryLimit: defaultSettings.clipboardHistoryLimit
 
   property bool loaded: false
   readonly property string settingsFileUrl: Directory.ready ? Directory.toFileUrl(Directory.settingsFile) : ""
