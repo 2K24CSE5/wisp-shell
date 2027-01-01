@@ -381,7 +381,7 @@ Item {
 
           Item {
             id: aliasRowWrap
-            visible: BluetoothService.available
+            visible: BluetoothService.available && BluetoothService.powered
             Layout.fillWidth: true
             Layout.preferredHeight: root.rowHeight
             readonly property real editorInputWidth: Math.max(140, Math.min(220, Math.round(root.winW * 0.14)))
