@@ -14,8 +14,6 @@ Item {
   signal backClicked
 
   readonly property int layoutSpace: UserInterface.space(winW, winH, "layout")
-  readonly property int sectionSpace: UserInterface.space(winW, winH, "section")
-  readonly property int rowHeight: UserInterface.size(winW, winH, "displaySmall")
   readonly property int actionButtonSize: UserInterface.size(winW, winH, "titleLarge")
   readonly property int actionIconSize: UserInterface.size(winW, winH, "bodyMedium")
   readonly property int subLabelFontSize: UserInterface.size(winW, winH, "labelMedium")

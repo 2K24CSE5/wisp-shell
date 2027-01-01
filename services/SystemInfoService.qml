@@ -48,7 +48,7 @@ Singleton {
 
   Process {
     id: infoProc
-    running: true
+    running: false
     command: ["sh", "-c", [
       "os=$(grep -m1 '^PRETTY_NAME=' /etc/os-release 2>/dev/null | cut -d= -f2- | tr -d '\"')",
       "kernel=$(uname -r 2>/dev/null)",

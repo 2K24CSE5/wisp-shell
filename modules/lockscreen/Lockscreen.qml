@@ -89,6 +89,7 @@ WlSessionLock {
           anchors.fill: parent
           source: WallpaperService.displayedSource
           fillMode: Image.PreserveAspectCrop
+          sourceSize: Qt.size(Math.max(1, Math.round(width)), Math.max(1, Math.round(height)))
           asynchronous: true
           cache: true
           smooth: true
