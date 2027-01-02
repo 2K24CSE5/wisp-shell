@@ -708,7 +708,12 @@ Item {
                 winH: root.winH
                 icon: "text_fields"
                 title: "Text Font"
-                subtitle: Config.textFont
+                subtitle: {
+                  const scaleLabel = Math.abs(Config.textScale - 1.0) > 0.001
+                    ? " · " + SettingsService.findOptionLabel(UserInterface.textScaleOptions, Config.textScale, "Default")
+                    : "";
+                  return Config.textFont + scaleLabel;
+                }
 
                 Text {
                   text: "chevron_right"

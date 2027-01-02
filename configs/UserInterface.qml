@@ -10,6 +10,23 @@ Singleton {
   readonly property int referenceEdge: 864
   readonly property string iconFont: Config.iconFont
   readonly property string textFont: Config.textFont
+  readonly property var textScaleOptions: [
+    { label: "Compact", value: 0.9 },
+    { label: "Default", value: 1.0 },
+    { label: "Large", value: 1.12 }
+  ]
+  readonly property var textScaleRoles: ({
+      labelMini: true,
+      labelSmall: true,
+      labelMedium: true,
+      labelLarge: true,
+      labelWide: true,
+      bodyCompact: true,
+      bodySmall: true,
+      bodyMedium: true,
+      bodyLarge: true,
+      bodyWide: true
+    })
   readonly property int baseRadius: Config.baseRadius
   readonly property int innerRadius: baseRadius > 0 ? Math.max(1, Math.round(baseRadius / 3)) : 0
 
@@ -316,6 +333,12 @@ Singleton {
     }
 
     const raw = percentValue(root.referenceEdge, entry.pct) * scaleFactor(scale, 1.0);
-    return Math.max(entry.min, Math.round(raw));
+    const base = Math.max(entry.min, Math.round(raw));
+    if (root.textScaleRoles[name]) {
+      const userScale = Number(Config.textScale);
+      if (Number.isFinite(userScale) && userScale > 0)
+        return Math.max(8, Math.round(base * userScale));
+    }
+    return base;
   }
 }

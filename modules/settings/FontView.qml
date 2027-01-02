@@ -78,12 +78,15 @@ Item {
       onBackClicked: root.backClicked()
 
       IconButton {
-        visible: Config.textFont !== Config.defaultSettings.textFont
+        visible: Config.textFont !== Config.defaultSettings.textFont || Math.abs(Config.textScale - Config.defaultSettings.textScale) > 0.001
         winW: root.winW
         winH: root.winH
         icon: "restart_alt"
         backgroundColor: Theme.surfaceBackdrop
-        onClicked: SettingsService.setTextFont(Config.defaultSettings.textFont)
+        onClicked: {
+          SettingsService.setTextFont(Config.defaultSettings.textFont);
+          Config.set("textScale", Config.defaultSettings.textScale);
+        }
       }
     }
 
@@ -125,6 +128,24 @@ Item {
             font.pixelSize: root.titleFontSize
             color: Theme.muted
           }
+        }
+      }
+
+      SettingsRow {
+        winW: root.winW
+        winH: root.winH
+        icon: "format_size"
+        title: "Text Size"
+        subtitle: "Adjust interface text size"
+
+        SegmentedControl {
+          winW: root.winW
+          winH: root.winH
+          segmentColor: Theme.overlayBackdrop
+          hoverColor: Theme.subtleTint
+          options: UserInterface.textScaleOptions
+          value: Config.textScale
+          onSelected: nextValue => Config.set("textScale", Number(nextValue))
         }
       }
     }

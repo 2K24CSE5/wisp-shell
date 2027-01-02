@@ -15,6 +15,7 @@ Singleton {
       wallpaperFit: "fill",
       iconFont: "Material Symbols Rounded",
       textFont: "Inter",
+      textScale: 1.0,
       paletteMode: "dark",
       paletteSource: "matugen",
       palettePreset: "default",
@@ -105,6 +106,7 @@ Singleton {
   property string wallpaperFit: defaultSettings.wallpaperFit
   property string iconFont: defaultSettings.iconFont
   property string textFont: defaultSettings.textFont
+  property real textScale: defaultSettings.textScale
   property string paletteMode: defaultSettings.paletteMode
   property string paletteSource: defaultSettings.paletteSource
   property string palettePreset: defaultSettings.palettePreset
