@@ -31,6 +31,8 @@ Singleton {
   property bool starshipAvailable: true
   property bool vesktopAvailable: true
   property bool vscodeAvailable: true
+  property bool lastWantGtkFont: false
+  property bool lastWantQtFont: false
 
   function mixHex(a: string, b: string, t: real): string {
     const parse = hex => {
@@ -136,6 +138,12 @@ Singleton {
     root.lastSignature = signature;
     root.lastVscodeThemeContentSig = vscodeThemeContentSig;
     root.lastVscodeActiveTheme = wantVscode ? vscodeActiveTheme : "";
+    if (wantGtk && !root.lastWantGtkFont)
+      SettingsService.syncGtkFont(Config.textFont);
+    if (wantQt && !root.lastWantQtFont)
+      SettingsService.syncQtFont(Config.textFont);
+    root.lastWantGtkFont = wantGtk;
+    root.lastWantQtFont = wantQt;
 
     const ghosttyThemesDir = Directory.expand(Directory.ghosttyDir + "/themes");
     const ghosttyThemePath = Directory.expand(Directory.ghosttyThemeFile);

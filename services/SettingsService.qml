@@ -512,6 +512,51 @@ Singleton {
 
   function setTextFont(fontName) {
     setTrimmedString("textFont", fontName);
+    const trimmed = String(fontName || "").trim();
+    if (Config.themeAppsEnabled && Config.themeGtk)
+      syncGtkFont(trimmed);
+    if (Config.themeAppsEnabled && Config.themeQt)
+      syncQtFont(trimmed);
+  }
+
+  function syncGtkFont(fontName) {
+    const family = String(fontName || Config.textFont || "").trim();
+    if (!family || !ThemeService.gtkAvailable)
+      return;
+    const safeFamily = family.replace(/'/g, "'\\''");
+    gtkFontSyncProcess.command = ["sh", "-c", "cur=$(gsettings get org.gnome.desktop.interface font-name 2>/dev/null | tr -d \"'\"); sz=$(printf '%s' \"$cur\" | grep -oE '[0-9]+(\\.[0-9]+)?$' || true); [ -n \"$sz\" ] || sz=11; gsettings set org.gnome.desktop.interface font-name '" + safeFamily + " '\"$sz\""];
+    gtkFontSyncProcess.running = false;
+    gtkFontSyncProcess.running = true;
+  }
+
+  function syncQtFont(fontName) {
+    const family = String(fontName || Config.textFont || "").trim();
+    if (!family || !ThemeService.qtAvailable)
+      return;
+    const py = [
+      "import os, re, sys",
+      "fam = sys.argv[1]",
+      "home = os.path.expanduser('~')",
+      "for sub in ('qt6ct/qt6ct.conf', 'qt5ct/qt5ct.conf'):",
+      "    p = os.path.join(home, '.config', sub)",
+      "    if not os.path.isfile(p):",
+      "        continue",
+      "    text = open(p, encoding='utf-8').read()",
+      "    m = re.search(r'(?m)^general=(.+)$', text)",
+      "    if m:",
+      "        parts = m.group(1).split(',')",
+      "        parts[0] = fam",
+      "        val = ','.join(parts)",
+      "        text = re.sub(r'(?m)^general=.+$', f'general={val}', text, count=1)",
+      "    elif re.search(r'(?m)^\\[Fonts\\]\\s*$', text):",
+      "        text = re.sub(r'(?m)^(\\[Fonts\\]\\s*)$', f'\\\\1\\ngeneral={fam},11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1', text, count=1)",
+      "    else:",
+      "        text = text.rstrip() + f'\\n\\n[Fonts]\\ngeneral={fam},11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\\n'",
+      "    open(p, 'w', encoding='utf-8').write(text)"
+    ].join("\n");
+    qtFontSyncProcess.command = ["python3", "-c", py, family];
+    qtFontSyncProcess.running = false;
+    qtFontSyncProcess.running = true;
   }
 
   function setBaseRadius(radius) {
@@ -809,6 +854,14 @@ Singleton {
     interval: Motion.durationShort
     repeat: false
     onTriggered: root.finishTabSwap()
+  }
+
+  Process {
+    id: gtkFontSyncProcess
+  }
+
+  Process {
+    id: qtFontSyncProcess
   }
 
   Timer {

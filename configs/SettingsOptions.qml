@@ -143,6 +143,7 @@ Singleton {
     { tabIndex: 0, icon: "wallpaper", title: "Wallpaper", subtitle: "Choose a wallpaper", keywords: "background image picture", match: "Wallpaper", available: true },
     { tabIndex: 0, icon: "palette", title: "Palette Source", subtitle: "Choose where colors come from", keywords: "theme accent scheme matugen dynamic preset custom colors", match: "Palette Source", available: true },
     { tabIndex: 0, icon: "dark_mode", title: "Palette Mode", subtitle: "Switch between dark and light palette", keywords: "dark light appearance theme mode", match: "Palette Mode", available: true },
+    { tabIndex: 0, icon: "text_fields", title: "Text Font", subtitle: "Choose the shell interface font", keywords: "font typography typeface text family", match: "Text Font", available: true },
     { tabIndex: 0, icon: "rounded_corner", title: "Corner Radius", subtitle: "Choose a roundness for the shell", keywords: "roundness corners shell", match: "Corner Radius", available: true },
     { tabIndex: 0, icon: "animation", title: "Animation Speed", subtitle: "Adjust motion speed or turn animations off", keywords: "animations motion speed reduce off fast slow", match: "Animation Speed", available: true },
     { tabIndex: 0, icon: "tune", title: "Motion Style", subtitle: "Choose how animations ease and settle", keywords: "animations motion curve easing crisp expressive bouncy", match: "Motion Style", available: true },

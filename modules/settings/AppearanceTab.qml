@@ -680,6 +680,47 @@ Item {
           }
 
           Item {
+            id: textFontRow
+            Layout.fillWidth: true
+            Layout.preferredHeight: root.rowHeight
+
+            InteractiveSurface {
+              anchors {
+                fill: parent
+                leftMargin: -root.sectionSpace
+                rightMargin: -root.sectionSpace
+              }
+              radius: UserInterface.baseRadius
+              color: "transparent"
+              hoverColor: Theme.subtleTint
+              rippleColor: Theme.primary
+              pressedScale: 0.99
+              interactive: !viewStack.showingSubView
+              onClicked: viewStack.push(Qt.resolvedUrl("FontView.qml"))
+
+              SettingsRow {
+                anchors {
+                  fill: parent
+                  leftMargin: root.sectionSpace
+                  rightMargin: root.sectionSpace
+                }
+                winW: root.winW
+                winH: root.winH
+                icon: "text_fields"
+                title: "Text Font"
+                subtitle: Config.textFont
+
+                Text {
+                  text: "chevron_right"
+                  font.family: UserInterface.iconFont
+                  font.pixelSize: root.rowIconSize
+                  color: Theme.text
+                }
+              }
+            }
+          }
+
+          Item {
             id: appThemingRow
             Layout.fillWidth: true
             Layout.preferredHeight: root.rowHeight
