@@ -16,6 +16,9 @@ Singleton {
       iconFont: "Material Symbols Rounded",
       textFont: "Inter",
       textScale: 1.0,
+      cursorTheme: "wisp-cursor",
+      cursorSize: 28,
+      cursorStyle: "minimal",
       paletteMode: "dark",
       paletteSource: "matugen",
       palettePreset: "default",
@@ -107,6 +110,9 @@ Singleton {
   property string iconFont: defaultSettings.iconFont
   property string textFont: defaultSettings.textFont
   property real textScale: defaultSettings.textScale
+  property string cursorTheme: defaultSettings.cursorTheme
+  property int cursorSize: defaultSettings.cursorSize
+  property string cursorStyle: defaultSettings.cursorStyle
   property string paletteMode: defaultSettings.paletteMode
   property string paletteSource: defaultSettings.paletteSource
   property string palettePreset: defaultSettings.palettePreset

@@ -33,6 +33,16 @@ Singleton {
   property bool vscodeAvailable: true
   property bool lastWantGtkFont: false
   property bool lastWantQtFont: false
+  property string lastCursorSig: ""
+  property string lastCursorThemeSig: ""
+  property string pendingCursorThemeSig: ""
+  property bool pendingCursorSync: false
+  property int cursorRevision: 0
+  property int cursorPreviewRevision: 0
+  property var installedCursors: []
+  readonly property string activeCursorXTheme: Config.cursorTheme === "wisp-cursor"
+    ? ("wisp-cursor-" + (String(Config.cursorStyle || "minimal").trim() || "minimal"))
+    : (String(Config.cursorTheme || "wisp-cursor").trim() || "wisp-cursor")
 
   function mixHex(a: string, b: string, t: real): string {
     const parse = hex => {
@@ -144,6 +154,7 @@ Singleton {
       SettingsService.syncQtFont(Config.textFont);
     root.lastWantGtkFont = wantGtk;
     root.lastWantQtFont = wantQt;
+    root.syncCursor();
 
     const ghosttyThemesDir = Directory.expand(Directory.ghosttyDir + "/themes");
     const ghosttyThemePath = Directory.expand(Directory.ghosttyThemeFile);
@@ -566,8 +577,133 @@ Singleton {
     }
   }
 
+  function scanInstalledCursors(): void {
+    if (!Directory.ready || cursorScanProc.running)
+      return;
+    cursorScanProc.command = [
+      "sh",
+      "-c",
+      'for root in "$HOME/.icons" "$HOME/.local/share/icons" /usr/share/icons; do [ -d "$root" ] || continue; for d in "$root"/*; do [ -d "$d/cursors" ] || continue; name=$(basename "$d"); [ "$name" = "default" ] && continue; printf "%s\n" "$name"; done; done | sort -u'
+    ];
+    cursorScanProc.running = true;
+  }
+
+  function syncCursor(): void {
+    if (!Directory.ready || !root.activeScheme)
+      return;
+    const themeName = String(Config.cursorTheme || "wisp-cursor").trim() || "wisp-cursor";
+    const isWisp = themeName === "wisp-cursor";
+    const xTheme = root.activeCursorXTheme;
+    const fill = String(root.activeScheme.surface || root.activeScheme.background || "#1b211f");
+    const bg = String(root.activeScheme.background || "#0e1513");
+    const stroke = String(root.activeScheme.text || "#dee4e0");
+    const accent = String(root.activeScheme.primary || "#84d6c2");
+    const style = String(Config.cursorStyle || "minimal");
+    const size = Math.max(16, Math.min(64, Number(Config.cursorSize) || 28));
+    const sig = xTheme + "|" + (isWisp ? (style + "|" + bg + "|" + fill + "|" + stroke + "|" + accent + "|") : "") + size;
+    if (sig === root.lastCursorSig)
+      return;
+    if (cursorSyncProc.running) {
+      root.pendingCursorSync = true;
+      return;
+    }
+    root.pendingCursorSync = false;
+    root.lastCursorSig = sig;
+    const script = Directory.shellDir + "/scripts/generate-cursor.py";
+    const gset = root.gtkAvailable
+      ? 'gsettings set org.gnome.desktop.interface cursor-theme "$1" && gsettings set org.gnome.desktop.interface cursor-size "$2"'
+      : "";
+    if (isWisp) {
+      const paletteSig = bg + "|" + fill + "|" + stroke + "|" + accent;
+      if (paletteSig === root.lastCursorThemeSig) {
+        if (!gset)
+          return;
+        root.pendingCursorThemeSig = "";
+        cursorSyncProc.command = ["sh", "-c", gset, "_", xTheme, String(size)];
+      } else {
+        root.pendingCursorThemeSig = paletteSig;
+        const iconsRoot = Directory.homeDir + "/.icons";
+        const cmd = gset
+          ? 'python3 "$3" --all-styles --fill "$4" --stroke "$5" --accent "$6" --bg "$7" --out "$8" && ' + gset
+          : 'python3 "$3" --all-styles --fill "$4" --stroke "$5" --accent "$6" --bg "$7" --out "$8"';
+        cursorSyncProc.command = ["sh", "-c", cmd, "_", xTheme, String(size), script, fill, stroke, accent, bg, iconsRoot];
+      }
+    } else {
+      root.pendingCursorThemeSig = "";
+      const prevDir = Directory.cacheDir + "/cursor-preview";
+      const cmd = gset
+        ? 'python3 "$3" --extract-theme "$1" --out "$4" && ' + gset
+        : 'python3 "$3" --extract-theme "$1" --out "$4"';
+      cursorSyncProc.command = ["sh", "-c", cmd, "_", xTheme, String(size), script, prevDir];
+    }
+    cursorSyncProc.running = true;
+  }
+
+  Process {
+    id: cursorScanProc
+    running: false
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: {
+        const lines = text.split("\n").map(s => s.trim()).filter(s => s.length > 0 && !s.startsWith("wisp-cursor"));
+        const out = [{ id: "wisp-cursor", label: "Wisp Cursor" }];
+        for (let i = 0; i < lines.length; i++) {
+          out.push({ id: lines[i], label: lines[i] });
+        }
+        root.installedCursors = out;
+      }
+    }
+  }
+
+  Process {
+    id: cursorSyncProc
+    running: false
+
+    stderr: SplitParser {
+      splitMarker: ""
+      onRead: data => {
+        const msg = data.trim();
+        if (msg.length > 0)
+          console.warn("ThemeService cursor sync stderr:", msg);
+      }
+    }
+
+    onExited: exitCode => {
+      if (exitCode === 0) {
+        if (root.pendingCursorThemeSig) {
+          root.lastCursorThemeSig = root.pendingCursorThemeSig;
+          root.cursorRevision += 1;
+        } else {
+          root.cursorPreviewRevision += 1;
+        }
+      } else {
+        root.lastCursorSig = "";
+      }
+      root.pendingCursorThemeSig = "";
+    }
+
+    onRunningChanged: {
+      if (!running && root.pendingCursorSync) {
+        root.pendingCursorSync = false;
+        Qt.callLater(() => root.syncCursor());
+      }
+    }
+  }
+
   Connections {
     target: Config
+    function onCursorThemeChanged() {
+      if (Directory.ready)
+        root.syncCursor();
+    }
+    function onCursorStyleChanged() {
+      if (Directory.ready && Config.cursorTheme === "wisp-cursor")
+        root.syncCursor();
+    }
+    function onCursorSizeChanged() {
+      if (Directory.ready)
+        root.syncCursor();
+    }
     function onThemeAppsEnabledChanged() {
       if (Directory.ready)
         syncTimer.restart();

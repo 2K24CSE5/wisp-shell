@@ -145,6 +145,7 @@ Singleton {
     { tabIndex: 0, icon: "dark_mode", title: "Palette Mode", subtitle: "Switch between dark and light palette", keywords: "dark light appearance theme mode", match: "Palette Mode", available: true },
     { tabIndex: 0, icon: "text_fields", title: "Text Font", subtitle: "Choose the shell interface font", keywords: "font typography typeface text family", match: "Text Font", available: true },
     { tabIndex: 0, icon: "format_size", title: "Text Size", subtitle: "Adjust interface text size", keywords: "font size text scale compact large typography", match: "Text Size", available: true },
+    { tabIndex: 0, icon: "arrow_selector_tool", title: "Cursor", subtitle: "Minimal rounded cursor matching your theme", keywords: "cursor pointer mouse theme custom size", match: "Cursor", available: true },
     { tabIndex: 0, icon: "rounded_corner", title: "Corner Radius", subtitle: "Choose a roundness for the shell", keywords: "roundness corners shell", match: "Corner Radius", available: true },
     { tabIndex: 0, icon: "animation", title: "Animation Speed", subtitle: "Adjust motion speed or turn animations off", keywords: "animations motion speed reduce off fast slow", match: "Animation Speed", available: true },
     { tabIndex: 0, icon: "tune", title: "Motion Style", subtitle: "Choose how animations ease and settle", keywords: "animations motion curve easing crisp expressive bouncy", match: "Motion Style", available: true },

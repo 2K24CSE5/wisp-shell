@@ -132,7 +132,12 @@ overview {
   workspace-shadow {
     off
   }
-}
+}${Config.cursorTheme.length > 0 ? `
+
+cursor {
+  xcursor-theme "${ThemeService.activeCursorXTheme}"
+  xcursor-size ${Config.cursorSize}
+}` : ""}
 
 recent-windows {
   highlight {
